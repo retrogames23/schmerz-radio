@@ -500,7 +500,11 @@ export type StoryFlag =
   /** Gespräch beendet — danach nimmt Elsner nicht mehr ab. */
   | "elsnerCalled"
   | "hanneElsnerGreeting"
-  /** Warnbrief erhalten — vorbereitet, wird später gesetzt. */
+  /** Entscheidung B: Gruppe suchen oder nicht. Schließen einander aus. */
+  | "searchPursued"
+  | "searchDropped"
+  | "setsukoAskedLetter"
+  /** Warnbrief gelesen (siehe dialogs/warnbrief.ts). */
   | "gotWarnbrief"
   | "ralfToldWarnbrief"
   // Akt II — Morgenzeilen der E67-Nachbarn
@@ -717,7 +721,7 @@ export type SceneImageSize = { w: number; h: number };
 
 export interface SceneDecal {
   id: string;
-  kind: "television" | "ledTicker";
+  kind: "television" | "ledTicker" | "letter";
   /** Optionale Schrägstellung in Grad, damit Decals perspektivisch zur Wand passen. */
   skewY?: number;
   /** Eigener Laufband-Text (nur kind "ledTicker"); ohne Angabe der E67-Standard. */

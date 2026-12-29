@@ -1,4 +1,5 @@
 import { elsnerCallId } from "../dialogs/elsner";
+import { warnbriefWaiting } from "../dialogs/warnbrief";
 import apartmentBg from "@/assets/scene-apartment.jpg";
 import apartmentNoRadioBg from "@/assets/scene-apartment-no-radio.jpg";
 import hallwayBg from "@/assets/scene-hallway.jpg";
@@ -42,7 +43,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
       api.hasFlag("tookPainRadio") ? apartmentNoRadioBg : apartmentBg,
     title: "Wohnung 2611 — Gebäude E67",
     intro: (api) => {
-      // Akt II — am Morgen nach der Protokoll-Übergabe. Der Auftrag kommt
+      // Akt II — am Morgen danach. Der Auftrag kommt
       // per Dienstmail; das Schreiben liegt bei Vossbeck (3603).
       if (api.hasFlag("act2Started")) {
         const friendly = api.hasFlag("miraEndFriendly");
@@ -54,11 +55,16 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             : "Im Korridor draußen: Schritte, die nicht stehen bleiben.";
         if (!api.hasFlag("act2LetterPickedUp")) {
           return [
-            "Layard wacht ohne Wecker auf. Auf dem Tisch liegt nichts mehr, was jemandem gehört.",
+            api.hasItem("protocol")
+              ? "Layard wacht ohne Wecker auf. Auf dem Tisch liegt das Protokoll, daneben der Zettel: Tür 3502."
+              : "Layards Wohnung am Vormittag. Auf dem Tisch liegt nichts mehr, was jemandem gehört.",
             "Im Dienstpostfach: Rechercheauftrag 28/1194. Erhebung vor Ort, Gebäude E71.",
             "Das Legitimationsschreiben liegt in der Kantinenverwaltung, Zimmer 3603, zur Abholung bereit.",
             mira,
           ].join(" ");
+        }
+        if (warnbriefWaiting(api)) {
+          return "Layards Wohnung. Auf dem Boden liegt ein Umschlag, unter der Tür durchgeschoben. Vorhin ist er noch nicht da gewesen.";
         }
         return [
           "Layards Wohnung. Auf dem Tisch das offizielle Schreiben, daneben ein leerer Becher.",
@@ -68,6 +74,42 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
       }
       return "Layard. Ein-Zimmer-Wohnung, Gebäude E67. Auf dem Tisch:  das Schmerz-Radio. Heute hat er Urlaub. Heute will er weiter — tiefer. Stell die Frequenz auf 104,6 und dreh die Lautstärke voll auf.";
     },
+    // Umschlag auf dem Boden (ungelesen) bzw. auf dem Tisch (gelesen).
+    // Die beiden ersten Einträge entsprechen `warnbriefWaiting`.
+    decals: [
+      {
+        id: "letterFloor",
+        kind: "letter",
+        x: 48.6,
+        y: 90,
+        w: 5.4,
+        h: 4.6,
+        skewY: -7,
+        requires: ["act2Started", "elsnerOrderTold"],
+        hiddenWhen: ["gotWarnbrief"],
+      },
+      {
+        id: "letterFloorLate",
+        kind: "letter",
+        x: 48.6,
+        y: 90,
+        w: 5.4,
+        h: 4.6,
+        skewY: -7,
+        requires: ["act2Started", "zvsIntakeDone", "walterBearing", "heardZeroIsInfinity"],
+        hiddenWhen: ["gotWarnbrief", "elsnerOrderTold"],
+      },
+      {
+        id: "letterDesk",
+        kind: "letter",
+        x: 19.5,
+        y: 65,
+        w: 5,
+        h: 3.4,
+        skewY: 4,
+        requires: ["gotWarnbrief"],
+      },
+    ],
     hotspots: [
       {
         id: "radio",
@@ -304,6 +346,28 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             api.goTo("hallway");
           }
         },
+      },
+      {
+        id: "warnbriefFloor",
+        x: 47.4,
+        y: 87.5,
+        w: 7.8,
+        h: 10,
+        label: "Umschlag auf dem Boden",
+        kind: "use",
+        visible: warnbriefWaiting,
+        onUse: (api) => api.startDialog("warnbrief"),
+      },
+      {
+        id: "warnbriefDesk",
+        x: 18.5,
+        y: 63.5,
+        w: 7,
+        h: 7,
+        label: "Brief ohne Absender",
+        kind: "look",
+        requires: ["gotWarnbrief"],
+        onUse: (api) => api.startDialog("warnbriefAgain"),
       },
     ],
   },

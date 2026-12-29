@@ -31,7 +31,7 @@
 - **[UMGESETZT]** Nur eine Nacht vergangen. E67-Nachbarn (Philippe, Bodo, Helka, Ennis, Kowalk, Brust, Kroll) haben je eine einmalige Morgenzeile; höchstens die Mappe fällt auf.
 - **[UMGESETZT]** Morgen-Beschreibungen: Korridor 26 (Siegel 2615 hängt noch), 36, 46, 56, Aufzug, Lobby, Kantine, 2613, Konbini (Regelverkauf, kein Einkauf).
 - **[UMGESETZT]** Ralf: Vertrauen über kleine Gefallen (Tee aus 3602, Laufband vorlesen); Akt-II-Begrüßung; Beobachtungen im Verbindungsgang.
-- **[FEHLT]** Ralfs Warnbrief-Beobachtung ist vorbereitet (`gotWarnbrief`), wird mit dem Warnbrief freigeschaltet.
+- **[UMGESETZT]** Ralfs Warnbrief-Beobachtung (nach `gotWarnbrief`).
 
 ### Sektor 28 / E71
 - **[UMGESETZT]** Gemeinschaftsraum, Bibliothek, Kino, Nerds.
@@ -63,9 +63,9 @@
 - Tür 1531 (E71) bleibt versiegelt, aber aus anderem, banalem Grund.
 
 ### Setsukos Warnbrief (Katalysator für die Nichtsuche)
-- **[FEHLT]** Setsuko schreibt Layard einen anonymen Warnbrief (Zettel an seiner Wohnungstür oder auf dem Schreibtisch), sobald er in E71 tief genug gebohrt hat (z. B. nach Walters Peilung oder dem zweiten Setsuko-Gespräch).
-- **[FEHLT]** Tonfall: besorgt, nicht drohend — sie will ihn schützen, ohne die Gruppe zu verraten („Hören Sie auf zu fragen, bevor jemand anfängt, Ihnen zuzuhören").
-- **[FEHLT]** Der Brief ist der konkrete Auslöser für Entscheidung B: Layard wählt aktiv zwischen „Ich gehe der Sache auf den Grund" und „Das geht zu weit. Ich bin Rechercheur, kein Ermittler."
+- **[UMGESETZT]** Setsuko schreibt Layard einen anonymen Warnbrief (Umschlag, unter der Tür von 2611 durchgeschoben). Auslöser ist der Anruf bei Elsner; wer ihn auslässt, bekommt den Brief nach der Aufnahme in 5011, wenn er Walters Peilung und den Namen „Zero is Infinity" kennt. Spricht Layard Setsuko darauf an, gibt sie nichts zu; nur ihr Satz über die Kälte klingt nach dem Brief.
+- **[UMGESETZT]** Tonfall: freundlich, fürsorglich, ohne jede Warnung im Wortlaut. Sie will ihn schützen, ohne die Gruppe zu verraten. Verräterisch sind nur Kleinigkeiten („bei uns", der Rat, sich warm anzuziehen, ausgerechnet von ihr, der genau gesetzte letzte Punkt). Keine Figur erklärt sie.
+- **[UMGESETZT]** Der Brief ist der konkrete Auslöser für Entscheidung B: Layard wählt aktiv zwischen „Ich gehe der Sache auf den Grund" und „Das geht zu weit. Ich bin Rechercheur, kein Ermittler."
 
 ### Verbreitung der Schmerz-Radios (schließt das Reichweiten-Loch)
 - **[FEHLT]** Schmerz-Radios sind obskure Einzelstücke. Elsner hat über zehn Jahre nur etwa 30–40 Geräte gelötet (Bastler, Phantomschmerz-Patienten).
@@ -96,10 +96,10 @@
 
 ### Die zwei Entscheidungen
 - **[TEILWEISE] A – Beweise abgeben vs. behalten:** Mechanik bei Sasse angelegt, finale Abgabe/Akte schließen fehlt.
-- **[FEHLT] B – Gruppe suchen vs. nicht suchen:** Ausgelöst durch Setsukos Warnbrief (s. o.), innerer Monolog mit expliziter Wahl:
+- **[TEILWEISE] B – Gruppe suchen vs. nicht suchen** (`searchPursued` / `searchDropped`, bis Akt III am Brief auf dem Tisch änderbar; Folgen fehlen)**:** Ausgelöst durch Setsukos Warnbrief (s. o.), innerer Monolog mit expliziter Wahl:
   - „Ich gehe der Sache auf den Grund."
   - „Das geht zu weit. Ich bin Rechercheur, kein Ermittler."
-  Wählt er Letzteres, wird die Spur im Notizbuch als „nicht weiterverfolgt" vermerkt. Kein Zeitdruck.
+  Wählt er Letzteres, wird die Spur auf dem Umschlag als „nicht weiterverfolgt" vermerkt. Kein Zeitdruck.
 
 ## Die vier Enden
 | | Gruppe suchen & finden | Gruppe nicht suchen |

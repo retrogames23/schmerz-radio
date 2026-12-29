@@ -11,6 +11,7 @@
  */
 
 import type { GameApi } from "./types";
+import { searchDecided, warnbriefWaiting } from "./dialogs/warnbrief";
 
 export interface HintQuest {
   /** Stabile ID, z.B. "act1.b3Authorization". */
@@ -563,6 +564,18 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Der Empfang hat dir eine Zimmernummer genannt.",
       "Zimmer 5011, die Treppe hinauf. Du entscheidest bei jeder Frage, was du offenlegst. Es gibt keine falsche Antwort.",
+    ],
+  },
+  {
+    id: "act2.warnbrief",
+    title: "Akt II — Post ohne Absender",
+    priority: 23.5,
+    isActive: (a) => warnbriefWaiting(a) || a.hasFlag("gotWarnbrief"),
+    isResolved: (a) => searchDecided(a),
+    hints: [
+      "Jemand ist an deiner Wohnungstür gewesen.",
+      "Sieh dich in Wohnung 2611 auf dem Boden um. Liegt der Umschlag schon auf dem Tisch, wartet er dort auf deine Entscheidung.",
+      "Lies den Brief in Wohnung 2611 und entscheide, ob du weitersuchst. Beides ist erlaubt, und du kannst es dir vorerst noch anders überlegen.",
     ],
   },
   {

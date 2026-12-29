@@ -58,7 +58,6 @@ function deepTopics(api: GameApi): DialogChoice[] {
     out.push({ text: "Ist dir hier draußen in letzter Zeit irgendwas Komisches aufgefallen?", next: "tDelivery", action: (a) => a.setFlag("ralfToldDelivery") });
   if (api.hasFlag("ralfToldDelivery") && api.hasFlag("elsnerOrderTold") && !api.hasFlag("ralfToldCount"))
     out.push({ text: "Die Kartons an der Rampe. Können es hundertzwanzig gewesen sein?", next: "tCount", action: (a) => a.setFlag("ralfToldCount") });
-  // Vorbereitet: wird erst mit dem Warnbrief freigeschaltet.
   if (api.hasFlag("gotWarnbrief") && !api.hasFlag("ralfToldWarnbrief"))
     out.push({ text: "Jemand hat mir einen Brief zugesteckt. Hast du was gesehen?", next: "tWarnbrief", action: (a) => a.setFlag("ralfToldWarnbrief") });
   return out;
@@ -454,7 +453,7 @@ export const ralfDialogs: Record<string, DialogTree> = {
       tWarnbrief: {
         id: "tWarnbrief",
         speaker: "RALF",
-        text: "Ein Brief. Ja. Gestern früh ist jemand mit einem Umschlag Richtung E67 gelaufen und ohne zurückgekommen. Schnell, leise, Farbe an den Fingern. Mehr sage ich nicht — aber ich glaube, wer so etwas schreibt, hat Angst um dich. Nicht vor dir.",
+        text: "Vorhin ist jemand mit einem Umschlag Richtung E67 gegangen und ohne zurückgekommen. Hin sehr langsam, zurück sehr schnell. — Leute, die drohen wollen, machen das andersherum.",
         subtext: "Er wägt jedes Wort ab. Er will helfen, ohne jemanden zu verraten.",
         next: "hubB",
       },
