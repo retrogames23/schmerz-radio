@@ -340,6 +340,7 @@ export const atmosphereWhitelist: string[] = [
   "setsuko",
   "walter",
   "hanne",
+  "elsner",
   "ralf",
   "okwu",
   "helka",
