@@ -772,7 +772,7 @@ const duelEndgameResult: DialogTree = {
     tryAgain: {
       id: "tryAgain",
       speaker: "VOSSBECK",
-      text: "Knapp daneben, Bewohner Worag. Sie haben noch Versuche. Aber heute nicht mehr — gehen Sie. Üben Sie. Kommen Sie wieder.",
+      text: "Knapp daneben, Bewohner Worag. Noch sind nicht alle Versuche verbraucht. Üben Sie. Kommen Sie wieder.",
       end: true,
     },
   },

@@ -157,6 +157,14 @@ function knowledgeLines(): Record<string, DialogLine> {
   return lines;
 }
 
+/** Sasses Schlusswort hängt davon ab, wie viel Layard offengelegt hat. */
+export function closingLine(api: GameApi): "close1" | "close1All" | "close1None" {
+  const asked = askableAt5011(api);
+  const withheld = asked.filter((e) => api.getDisclosure(e.id) === "withheld");
+  if (withheld.length === 0) return "close1All";
+  return withheld.length === asked.length ? "close1None" : "close1";
+}
+
 const CONTENT_END_TEXT = [
   "Was Layard gesagt hat, steht jetzt in einer Kladde. Was er nicht gesagt hat, nimmt er wieder mit.",
   "[ Hier endet der bisher spielbare Teil von Akt II. Die Geschichte wird fortgesetzt. ]",
@@ -228,7 +236,7 @@ const sasseDialog: DialogTree = {
           return [{ text: "Es ist nichts dazugekommen.", next: "nothingNew" }];
         }
         if (open.length === 0) {
-          return [{ text: "Mehr habe ich nicht.", next: "close1" }];
+          return [{ text: "Mehr habe ich nicht.", next: closingLine(api) }];
         }
         const first = open[0];
         return [
@@ -256,25 +264,59 @@ const sasseDialog: DialogTree = {
       subtext: "Sie fährt die Zeilen mit dem Stiftende ab, ohne zu zählen.",
       next: "close2",
     },
+    // Alles offengelegt: hier wäre „weniger, als Sie wissen“ falsch.
+    close1All: {
+      id: "close1All",
+      speaker: "SASSE",
+      text: "Dann zähle ich zusammen. — Kein Strich. In keiner Zeile. Das kommt selten vor.",
+      subtext: "Sie blättert einmal zurück, als müsste sich doch noch einer finden.",
+      next: "close2All",
+    },
+    close2All: {
+      id: "close2All",
+      speaker: "SASSE",
+      text: "Sie haben auf jede Frage geantwortet, Herr Worag. Ob das klug war, dafür habe ich keine Spalte. Ich vermerke die Vorsprache, Sie bekommen eine Bescheinigung mit Paraphe.",
+      choices: [
+        {
+          text: "Danke, Frau Sasse.",
+          next: "close4",
+          action: (a: GameApi) => a.setFlag("zvsIntakeDone"),
+        },
+      ],
+    },
+    // Alles verschwiegen: es steht nichts in der Kladde.
+    close1None: {
+      id: "close1None",
+      speaker: "SASSE",
+      text: "Dann zähle ich zusammen. — Das geht schnell. Lauter Striche.",
+      subtext: "Sie sagt es ohne Vorwurf. Sie zieht unter die Striche noch einen.",
+      next: "close2None",
+    },
+    close2None: {
+      id: "close2None",
+      speaker: "SASSE",
+      text: "Sie sind durch den halben Sektor gefahren, um mir nichts zu sagen. Auch das ist eine Vorsprache. Sie bekommen eine Bescheinigung mit Paraphe.",
+      choices: [
+        { text: "Woran merken Sie, dass da etwas wäre?", next: "close3" },
+        {
+          text: "Danke, Frau Sasse.",
+          next: "close4",
+          action: (a: GameApi) => a.setFlag("zvsIntakeDone"),
+        },
+      ],
+    },
     close2: {
       id: "close2",
       speaker: "SASSE",
       text: "Sie haben mir mehr gesagt als die meisten, und weniger, als Sie wissen. Das ist die übliche Menge. Ich vermerke die Vorsprache, Sie bekommen eine Bescheinigung mit Paraphe.",
-      choicesFn: (api) => {
-        const withheld = KNOWLEDGE_ENTRIES.filter(
-          (e) => api.getDisclosure(e.id) === "withheld",
-        ).length;
-        const out: DialogChoice[] = [];
-        if (withheld > 0) {
-          out.push({ text: "Woran merken Sie das?", next: "close3" });
-        }
-        out.push({
+      choices: [
+        { text: "Woran merken Sie das?", next: "close3" },
+        {
           text: "Danke, Frau Sasse.",
           next: "close4",
           action: (a: GameApi) => a.setFlag("zvsIntakeDone"),
-        });
-        return out;
-      },
+        },
+      ],
     },
     close3: {
       id: "close3",

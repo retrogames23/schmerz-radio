@@ -102,7 +102,7 @@ export const PARAMEDICS_LINES: ParamedicsLine[][] = [
 export const PARAMEDICS_PROTOCOL_ITEM = {
   name: "Einsatzprotokoll (verschlüsselt)",
   description:
-    "Ein versiegeltes Protokoll. Ziel: Gebäude E71, Zimmer 1534. Etikett: „Fall-ID 5245@E67@2613“.",
+    "Ein versiegeltes Protokoll. Ziel: Gebäude E71, Zimmer 1534. Etikett: „Fall-ID 5245@E67@2615“.",
 } as const;
 
 // ─── Ending ────────────────────────────────────────────────────────
@@ -155,20 +155,16 @@ export function buildEndingBaseFrames(npcCount: number): string[][] {
       "Auf 104,6 — heute zum ersten Mal — kein Klopfen.",
       "Nur ein Rauschen. Vielleicht trägt es etwas. Vielleicht nicht.",
       "Layard nimmt das Protokoll in die Hand.",
-      "Sie ist leichter, als sie heute Morgen war.",
+      "Es ist leichter, als es heute Morgen war.",
     ],
     [
-      "Später. Sektor-Leitstelle E67, Etage 3, Aufgang 5, Tür 3502.",
-      "Insa Bauerfeind nimmt das Protokoll persönlich entgegen.",
-      "Sie dreht es einmal in der Hand, legt es auf ihren Stapel — nicht darunter, darauf.",
+      "Leitstelle E67. Etage 3, Aufgang 5, Tür 3502.",
+      "Er schreibt die Nummer auf einen Zettel, obwohl er sie sich längst gemerkt hat.",
     ],
     [
-      "„Ich werde das richtig zuweisen, Herr Worag. Das haben Sie nicht selbst zu tragen.“",
-      "Sie sieht ihn an, länger als nötig. „Gehen Sie nach Hause, Worag. Schlafen Sie.“",
-    ],
-    [
-      "Layard geht. Der Korridor ist leer, das Licht ist das gleiche wie heute Morgen.",
-      "Zum ersten Mal seit langem trägt er nichts mehr in der Tasche, das jemandem gehört.",
+      "Heute nicht mehr. Morgen.",
+      "Er legt das Protokoll zurück auf den Tisch, mit dem Etikett nach oben.",
+      "Zum ersten Mal seit langem gibt es jemanden, der darauf wartet.",
     ],
   ];
 }
@@ -228,7 +224,7 @@ export const ACT2_ASSIGNMENT_BEATS: Act2BridgeBeat[] = [
     header: "E67 · Wohnung 2611 · Morgen",
     style: "black",
     lines: [
-      "Layard wacht ohne Wecker auf. Auf dem Tisch liegt nichts mehr, was jemandem gehört.",
+      "Layard wacht ohne Wecker auf. Auf dem Tisch liegt das Protokoll, daneben der Zettel: Tür 3502.",
       "Er kocht Wasser, setzt sich vor das Terminal und tut, was er seit elf Jahren jeden Morgen tut: Postfach.",
     ],
   },

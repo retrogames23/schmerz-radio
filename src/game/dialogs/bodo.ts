@@ -927,7 +927,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
         id: "vierkantschluessel",
         name: "Vierkantschlüssel",
         description:
-          "Kurzer Stahlgriff mit quadratischer Nuss. Öffnet die Wartungstür neben dem Empfangstresen in der Lobby E67. Bodo hat ihn seit '89 nicht abgegeben.",
+          "Kurzer Stahlgriff mit quadratischer Nuss. Passt in den Schlitz »K« im Aufzug E67: Betriebsfahrt in den Keller. Bodo hat ihn seit '89 nicht abgegeben.",
       });
     },
     lines: {
@@ -962,7 +962,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bkk4: {
         id: "bkk4",
         speaker: "BODO",
-        text: "Der hier. Seit '89 nicht abgegeben, hat auch keiner verlangt. Tür neben dem Tresen, Blech, kein Schild, das noch stimmt.",
+        text: "Der hier. Seit '89 nicht abgegeben, hat auch keiner verlangt. Im Aufzug, unter den Knöpfen, ist ein Schlitz. »K«. Da rein und eine Vierteldrehung.",
         subtext: "Er angelt den Schlüssel aus einer Blechdose neben dem Sessel.",
         next: "bkk5",
       },

@@ -234,7 +234,7 @@ export function Inventory() {
               Aktentasche
             </div>
             <div className="font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground">
-              {inventory.length}/6
+              {inventory.length} {inventory.length === 1 ? "Ding" : "Dinge"}
             </div>
           </div>
 

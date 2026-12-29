@@ -870,7 +870,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       v5: {
         id: "v5",
         speaker: "VOSSBECK",
-        text: "Drei Runden. Zwei Treffer — und ich gebe den Code frei. Sonst wird der Antrag heute abschlägig beschieden. Sie haben drei Versuche, dann ist er es permanent.",
+        text: "Vier Runden. Zwei Treffer — und ich gebe den Code frei. Sie haben drei Versuche. Danach wird der Antrag abschlägig beschieden, und Sie üben wieder bei Herrn Brust.",
         hiddenWhen: ["duelEndgameWon"],
         next: "v6",
       },
