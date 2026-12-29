@@ -28,9 +28,8 @@ export const pubScenes: Record<string, Scene> = {
         kind: "talk",
         onUse: (api) => {
           api.setFlag("metMarv");
-          window.dispatchEvent(
-            new CustomEvent("freechat:open", { detail: { npcId: "marv9" } }),
-          );
+          // Fester Dialog zuerst; das freie Gespräch liegt als Knopf darin.
+          api.startDialog("marvDoor");
         },
       },
       {
@@ -48,7 +47,7 @@ export const pubScenes: Record<string, Scene> = {
             api.showText([
               "MARV-9 (aus dem Lautsprecher, müde):",
               "„… nicht jetzt, Layard. Wir kennen uns kaum. Sag etwas. Oder geh.“",
-              "Der Magnetriegel bleibt zu.",
+              "Der Magnetriegel bleibt zu. Die bronzene Maske rechts daneben wartet.",
             ]);
           }
         },

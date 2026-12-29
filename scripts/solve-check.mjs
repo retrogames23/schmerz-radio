@@ -92,6 +92,22 @@ function checkPathConsistency() {
 // ══════════════════════════════════════════════════════════════════
 // Ebene 2 — Headless-Simulator
 // ══════════════════════════════════════════════════════════════════
+/**
+ * Der Simulator kennt keine Wege und klickt in jeder Szene sofort. Räume
+ * hinter einer Schwelle werden deshalb hier an sie gebunden — sonst wäre
+ * Stegmann schon vor dem ersten Telefonat besucht. `REPEAT_USE`: Hotspots,
+ * die mehrfach hintereinander benutzt werden müssen (Warten auf die Sanitäter).
+ */
+const REPEAT_USE = { waitParamedics: 3 };
+const SCENE_GATES = {
+  pubVestibule: ["sectorDoorOpen"],
+  e71Lobby: ["sectorDoorOpen"],
+  room1534: ["wearingMedMask", "metReceptionist"],
+};
+for (const id of Object.keys(SCENE_GATES)) {
+  if (!scenes[id]) add("HARD", "Szene fehlt", `SCENE_GATES verweist auf unbekannte Szene "${id}".`);
+}
+
 function makeSim({ variant, monotone, radioActive, rng, blockedFlags = [] }) {
   const blocked = new Set(blockedFlags);
   const flags = new Set();
@@ -192,13 +208,16 @@ function makeSim({ variant, monotone, radioActive, rng, blockedFlags = [] }) {
     !(o.hiddenWhen ?? []).some((f) => flags.has(f));
 
   function runHotspot(scene, hs) {
+    if ((SCENE_GATES[scene.id] ?? []).some((f) => !flags.has(f))) return;
     if (!visibleByFlags(hs)) return;
     if (hs.visible) {
       let ok = true;
       safe(() => (ok = !!hs.visible(api)), `visible ${scene.id}/${hs.id}`);
       if (!ok) return;
     }
-    safe(() => hs.onUse(api), `hotspot ${scene.id}/${hs.id}`);
+    for (let i = 0; i < (REPEAT_USE[hs.id] ?? 1); i++) {
+      safe(() => hs.onUse(api), `hotspot ${scene.id}/${hs.id}`);
+    }
   }
 
   const enteredDialogs = new Set();
@@ -320,8 +339,6 @@ for (const variant of ["win", "lose"]) {
       variant,
       monotone: true,
       radioActive,
-      // Akt-II-Rückkehr aus E71 gehört nicht in einen Akt-I-Lauf.
-      blockedFlags: ["mikaelRejectedProtocol", "calledInsaAfterE71"],
     }).run();
     runs.push({ name: `fixpunkt-${variant}-radio${radioActive ? "an" : "aus"}`, ...r });
   }
@@ -336,10 +353,6 @@ for (const variant of ["win", "lose"]) {
     blockedFlags: [
       "miraFlatOpen",
       "miraTerminalTrespass",
-      // Akt-II-Rückkehr aus E71 — darf den Akt-I-Telefonstrang nicht
-      // vorzeitig überschreiben.
-      "mikaelRejectedProtocol",
-      "calledInsaAfterE71",
     ],
   }).run();
   runs.push({ name: "pflichtstrang-ohne-heizungspfad", ...r });

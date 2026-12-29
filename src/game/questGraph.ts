@@ -174,11 +174,51 @@ export const criticalPath: QuestStep[] = [
     gibt: { flags: ["sectorDoorOpen"] },
   },
   {
+    id: "act1.marvDoor",
+    title: "MARV-9 zuhören — die Kneipentür öffnet sich (ohne KI lösbar)",
+    ort: "pubVestibule",
+    wer: "marv9",
+    braucht: { flags: ["sectorDoorOpen"] },
+    gibt: { flags: ["marvUnlocked"] },
+  },
+  {
+    id: "act1.medMask",
+    title: "OP-Maske am Automaten der Kneipentoilette ziehen",
+    ort: "pubToilet",
+    wer: "—",
+    braucht: { flags: ["marvUnlocked"], items: ["reichsmark"] },
+    gibt: { items: ["medMask"] },
+  },
+  {
+    id: "act1.receptionMask",
+    title: "Mit Maske am Empfang E71 vorbei",
+    ort: "sector",
+    wer: "—",
+    braucht: { items: ["medMask"] },
+    gibt: { flags: ["wearingMedMask"] },
+  },
+  {
+    id: "act1.stegmann",
+    title: "Stegmann nimmt das Protokoll nicht an",
+    ort: "room1534",
+    wer: "mikael",
+    braucht: { flags: ["wearingMedMask", "protocolReceived"] },
+    gibt: { flags: ["mikaelRejectedProtocol"] },
+  },
+  {
+    id: "act1.callInsaAfterE71",
+    title: "Insa aus der Wohnung anrufen — Abspann Akt I",
+    ort: "apartment",
+    wer: "insa",
+    braucht: { flags: ["mikaelRejectedProtocol", "phoneRepaired"] },
+    gibt: { flags: ["calledInsaAfterE71", "ending"] },
+  },
+  {
     id: "act1.toAct2",
     title: "Ending-Screen Akt I → Akt II beginnen",
     ort: "—",
     wer: "—",
-    braucht: { flags: ["sectorDoorOpen"] },
+    braucht: { flags: ["ending"] },
     gibt: { flags: ["act2Started"] },
   },
   {
@@ -220,9 +260,15 @@ export const externalSteps: ExternalStep[] = [
     gibt: { flags: ["readTagescodeViaMira"] },
   },
   {
+    id: "ext.condomAutomat",
+    quelle: "src/components/game/CondomAutomatOverlay.tsx (OP-Maske)",
+    braucht: { flags: ["marvUnlocked"], items: ["reichsmark"] },
+    gibt: { items: ["medMask"] },
+  },
+  {
     id: "ext.endingToAct2",
     quelle: "src/components/game/Ending.tsx",
-    braucht: { flags: ["sectorDoorOpen"] },
+    braucht: { flags: ["ending"] },
     gibt: { flags: ["act2Started"] },
   },
   {
@@ -333,4 +379,4 @@ export const atmosphereWhitelist: string[] = [
 /**
  * Items, die der Spielstand von Beginn an enthält (siehe GameContext).
  */
-export const startItems: InventoryItemId[] = ["residentId"];
+export const startItems: InventoryItemId[] = ["residentId", "reichsmark"];

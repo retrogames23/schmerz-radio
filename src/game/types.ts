@@ -368,6 +368,8 @@ export type StoryFlag =
   | "metBrust"
   | "kowalkToldHerDaughter"
   | "gotB3Ration"
+  /** Brust hat eingeräumt, dass im neuen Aushang nichts »widerrufen« wird. */
+  | "knowsAushangNotRevoked"
   | "gaveB3ToPhilippe"
   | "gotParamedicsReport"
   | "refusedB3Favor"
@@ -603,7 +605,9 @@ export type StoryFlag =
   /** Sachbearbeiterin 5011 kennengelernt. */
   | "metSasse"
   /** Die Befragung in 5011 ist einmal vollständig durchlaufen. */
-  | "zvsIntakeDone";
+  | "zvsIntakeDone"
+  /** Hinweis auf das vorläufige Ende des spielbaren Inhalts gezeigt. */
+  | "sawContentEnd";
 
 export interface InventoryItem {
   id: InventoryItemId;

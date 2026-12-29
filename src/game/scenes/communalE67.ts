@@ -214,7 +214,10 @@ export const communalE67Scenes: Record<string, Scene> = {
         h: 14,
         label: "Quittungsblock Schicht B",
         kind: "use",
-        requires: ["noticedTransferCode"],
+        // Tillas Akte ODER Kowalks Fälschungs-Angebot schickt Layard hierher.
+        visible: (api) =>
+          api.hasFlag("noticedTransferCode") ||
+          api.hasFlag("kowalkOfferedForgery"),
         hiddenWhen: ["tookQuittungBlanko"],
         onUse: (api) => {
           api.setFlag("tookQuittungBlanko");

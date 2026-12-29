@@ -365,17 +365,78 @@ export const HINT_QUESTS: HintQuest[] = [
   },
 
 
-  // 16) Übergang Akt I → Akt II — Ending-Screen, Weiterspielen-Button
+  // 16) E71: Empfang → Maske (Kneipe, MARV-9) → Stegmann → Insa → Akt II
+  {
+    id: "act1.e71Reception",
+    title: "In E71 nach dem Abschnittsverantwortlichen fragen",
+    priority: 16,
+    isActive: (a) =>
+      a.hasFlag("sectorDoorOpen") && !a.hasFlag("receptionRefusedNoMask"),
+    isResolved: (a) =>
+      a.hasFlag("wearingMedMask") || a.hasFlag("mikaelRejectedProtocol"),
+    hints: [
+      "Die Schleuse ist offen. Auf der anderen Seite gibt es jemanden, der für das Protokoll zuständig sein müsste.",
+      "Geh durch den Verbindungsgang nach E71 und sprich mit dem Empfang.",
+    ],
+  },
+  {
+    id: "act1.marvDoor",
+    title: "An MARV-9 vorbeikommen",
+    priority: 17,
+    isActive: (a) =>
+      a.hasFlag("receptionRefusedNoMask") && !a.hasFlag("wearingMedMask"),
+    isResolved: (a) => a.hasFlag("marvUnlocked"),
+    hints: [
+      "Ohne Maske kein E71. Im Verbindungsgang gibt es einen Ort, an dem Leute kaufen, was sie anderswo nicht bekommen — aber die Tür dorthin hat eine eigene Meinung.",
+      "Der Türsteher der Kneipe „Zum stillen Funk“ heißt MARV-9. Bitten, Bestechen und Tricksen helfen nicht. Er möchte, dass ihm jemand zuhört.",
+      "Klick die bronzene Maske neben der Kneipentür an und frag nach MARV selbst: wie lange er hier hängt, wie es ihm geht, ob Pjotr ihm fehlt. Wer ihn vorher mit dem Ölkännchen aus 5610 ölt, spart sich die erste Frage.",
+    ],
+  },
+  {
+    id: "act1.medMask",
+    title: "Eine Maske für E71 besorgen",
+    priority: 18,
+    isActive: (a) =>
+      a.hasFlag("receptionRefusedNoMask") && a.hasFlag("marvUnlocked"),
+    isResolved: (a) => a.hasFlag("wearingMedMask"),
+    hints: [
+      "Die Kneipe hat mehr im Angebot als Bier.",
+      "Auf der Toilette der Kneipe hängt ein Automat. Er nimmt Reichsmark, und davon hast du ein paar.",
+      "Geh in die Toilette der Kneipe, wirf am Automaten eine Reichsmark ein und zieh die OP-Maske. Danach wieder zum Empfang in E71.",
+    ],
+  },
+  {
+    id: "act1.stegmann",
+    title: "Das Protokoll abgeben",
+    priority: 19,
+    isActive: (a) => a.hasFlag("wearingMedMask"),
+    isResolved: (a) => a.hasFlag("mikaelRejectedProtocol"),
+    hints: [
+      "Der Empfang lässt dich durch. Jetzt fehlt noch der Mann, dem das Protokoll gehört.",
+      "Mikael Stegmann, Zimmer 1534 in E71.",
+      "Fahr in E71 mit dem Aufzug zu Korridor 15, geh in Zimmer 1534 und sprich mit Mikael Stegmann.",
+    ],
+  },
+  {
+    id: "act1.callInsaAfterE71",
+    title: "Insa Bescheid geben",
+    priority: 19,
+    isActive: (a) => a.hasFlag("mikaelRejectedProtocol"),
+    isResolved: (a) =>
+      a.hasFlag("calledInsaAfterE71") || a.hasFlag("act2Started"),
+    hints: [
+      "Stegmann hat das Protokoll nicht genommen. Es gibt jemanden, der wissen sollte, dass du es noch hast.",
+      "Geh zurück in deine Wohnung 2611 und ruf Insa an.",
+    ],
+  },
   {
     id: "act1.toAct2",
     title: "Weiter nach Akt II",
-    priority: 16,
-    isActive: (a) => a.hasFlag("sectorDoorOpen") && !a.hasFlag("act2Started"),
+    priority: 19,
+    isActive: (a) => a.hasFlag("ending") && !a.hasFlag("act2Started"),
     isResolved: (a) => a.hasFlag("act2Started"),
     hints: [
-      "Akt I ist zu Ende — aber die Geschichte ist es nicht. Insas Stimme im Kopf war kein Abschied.",
-      "Auf dem Akt-I-Ending-Screen gibt es neben „Neu beginnen“ einen zweiten Button, der dich weiterspielen lässt.",
-      "Klick auf dem Ending-Screen den Button „▸ Akt II beginnen“. Der nächste Morgen beginnt automatisch: Layard bricht mit dem Protokoll zur Leitstelle auf.",
+      "Akt I ist zu Ende. Klick auf dem Abspann-Bildschirm den Button „▸ Akt II beginnen“.",
     ],
   },
 
@@ -392,14 +453,11 @@ export const HINT_QUESTS: HintQuest[] = [
     priority: 50,
     isActive: (a) => a.hasFlag("philippeAskedFavor"),
     isResolved: (a) =>
-      a.hasFlag("gotB3Authorization") ||
-      a.hasFlag("gotB3Ration") ||
-      a.hasFlag("duelEndgameWon") ||
-      a.hasFlag("refusedB3Favor"),
+      a.hasFlag("gaveB3ToPhilippe") || a.hasFlag("refusedB3Favor"),
     hints: [
-      "Philippe hat dich um eine B3-Ration gebeten. Die Kantine gibt die nicht ohne Weiteres heraus — du brauchst entweder das Endduell oder einen anderen Hebel bei Kowalk/Brust.",
-      "Gewinnst du das Endduell gegen Vossbeck (für den Tagescode), gibt er die B3-Ration automatisch mit frei. Sonst hilft nur Kowalks Kniff am Tresen.",
-      "Spiel den Vossbeck-Pfad zu Ende: Brust → drei Trainingsfälle in Folge → Vossbeck in 3603 schlagen. Mit dem Sieg liegt die B3-Dose neben dem Tagescode auf dem Tresen.",
+      "Philippe hat dich um seine B3-Ration gebeten und dir seine Vollmacht 4317 mitgegeben. In der Kantine 3602 ist man sich über die Zuständigkeit nicht einig. Das kann ein Vorteil sein.",
+      "Leg die Vollmacht bei Frau Kowalk vor. Erst sagt Brust nein. Dann hilft entweder etwas Persönliches (frag Kowalk vorher nach ihrer Tochter) oder Brusts eigenes Regelwerk (frag ihn vorher, welcher Aushang gilt).",
+      "Frag Kowalk nach ihrer Tochter oder Brust nach dem geltenden Aushang. Sag dann bei Kowalk „Ich habe eine Vollmacht“ und wähl am Ende die neue Antwort. Bring die Dose anschließend zu Philippe in 2613.",
     ],
   },
   // ── Optional: Trockensiegel-Abdruck aus der Vollmacht 4317 reiben ─
@@ -431,9 +489,7 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) =>
       a.hasItem("formblatt17V") ||
       a.hasItem("formblatt17VForged") ||
-      a.hasFlag("duelEndgameWon") ||
-      a.hasFlag("gotB3Ration") ||
-      a.hasFlag("refusedB3Favor"),
+      a.hasFlag("duelEndgameWon"),
     hints: [
       "Kowalk hat dir den Weg erklärt. Der nächste Schritt ist nicht Vossbeck, sondern Brust — am rechten Tresen der Kantine 3602.",
       "Sprich Brust an und wähle „Trainingsfall“. Jeder Trainingsfall ergänzt dein Phrasenbuch — verlierst du, lernst du den Konter trotzdem (Brust nennt ihn dir selbst).",
@@ -487,6 +543,40 @@ export const HINT_QUESTS: HintQuest[] = [
   },
 
   {
+    id: "act2.zvs",
+    title: "Akt II — Zur Zentralverwaltungsstelle",
+    priority: 22,
+    isActive: (a) => a.hasFlag("act2LetterPickedUp"),
+    isResolved: (a) => a.hasFlag("zvsSentTo5011") || a.hasFlag("zvsIntakeDone"),
+    hints: [
+      "Mit dem Schreiben darfst du in E71 fragen, wen du willst. Was du herausfindest, will am Ende jemand aufnehmen.",
+      "Hör dich bei den Bewohnern in E71 um. Danach geht es zur Zentralverwaltungsstelle Sektor 28 — sie steht auf deiner Karte.",
+      "Öffne oben die Karte, fahr zur Zentralverwaltungsstelle Sektor 28, geh durch das Portal und melde dich am Empfang.",
+    ],
+  },
+  {
+    id: "act2.sasse",
+    title: "Akt II — Aufnahme in Zimmer 5011",
+    priority: 23,
+    isActive: (a) => a.hasFlag("zvsSentTo5011"),
+    isResolved: (a) => a.hasFlag("zvsIntakeDone"),
+    hints: [
+      "Der Empfang hat dir eine Zimmernummer genannt.",
+      "Zimmer 5011, die Treppe hinauf. Du entscheidest bei jeder Frage, was du offenlegst. Es gibt keine falsche Antwort.",
+    ],
+  },
+  {
+    id: "act2.contentEnd",
+    title: "Akt II — Fortsetzung folgt",
+    priority: 24,
+    isActive: (a) => a.hasFlag("zvsIntakeDone"),
+    isResolved: () => false,
+    hints: [
+      "Hier endet der bisher spielbare Teil der Geschichte. Du kannst dich weiter umsehen; eine offene Hauptaufgabe gibt es im Moment nicht.",
+    ],
+  },
+
+  {
     id: "act1.phoneRepair",
     title: "Das Telefon ist tot",
     priority: 13,
@@ -531,7 +621,14 @@ export const HINT_QUESTS: HintQuest[] = [
  * Liefert alle gerade offenen Quests, sortiert nach `priority` (aufsteigend).
  */
 export function getActiveHints(api: GameApi): HintQuest[] {
-  return HINT_QUESTS.filter((q) => open(q.isActive(api), q.isResolved(api))).sort(
+  // In Akt II sind die Aufgaben aus Akt I vorbei — sie verdecken sonst
+  // die aktuelle.
+  const act2 = api.hasFlag("act2Started");
+  return HINT_QUESTS.filter(
+    (q) =>
+      !(act2 && q.id.startsWith("act1.")) &&
+      open(q.isActive(api), q.isResolved(api)),
+  ).sort(
     (a, b) => a.priority - b.priority,
   );
 }

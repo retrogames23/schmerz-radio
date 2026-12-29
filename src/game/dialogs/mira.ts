@@ -1180,7 +1180,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       mf2: {
         id: "mf2",
         speaker: "MIRA",
-        text: "Das Terminal ist offen. Schau dich um, lies, was du willst. Ich passe nicht auf. Wenn du was kaputt machst, ist es eh nicht meins.",
+        text: "Die Tür ist offen, das Terminal auch. Schau dich um, lies, was du willst. Ich passe nicht auf. Wenn du was kaputt machst, ist es eh nicht meins.",
         end: true,
       },
     },
