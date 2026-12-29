@@ -341,6 +341,7 @@ export const atmosphereWhitelist: string[] = [
   "walter",
   "hanne",
   "elsner",
+  "search",
   "ralf",
   "okwu",
   "helka",

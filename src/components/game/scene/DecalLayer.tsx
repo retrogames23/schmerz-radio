@@ -46,6 +46,16 @@ export const DecalLayer = memo(function DecalLayer({
             </div>
           );
         }
+        if (d.kind === "letter") {
+          return (
+            <div
+              key={d.id}
+              className="pointer-events-none absolute z-10 select-none rounded-[1px] border border-black/50 bg-gradient-to-br from-[#b3a27a] to-[#75673f] shadow-[0_3px_6px_rgba(0,0,0,0.7)]"
+              style={{ left: `${d.x}%`, top: `${d.y}%`, width: `${d.w}%`, height: `${d.h}%`, transform: d.skewY ? `skewY(${d.skewY}deg)` : undefined }}
+              aria-hidden
+            />
+          );
+        }
         if (d.kind !== "television") return null;
         return (
           <div
