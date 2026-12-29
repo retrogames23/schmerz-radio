@@ -106,7 +106,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             text: "Was war nochmal der Weg?",
             next: "kRecap",
             requires: ["knowsVossbeckPath"],
-            hiddenWhen: ["vossbeckSummoned", "gotB3Ration"],
+            hiddenWhen: ["vossbeckSummoned", "duelEndgameWon"],
           },
           {
             text: "Ich wollte mich nur umsehen.",
@@ -704,7 +704,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             },
             nextDialog: () => pickTrainingFallId(),
             requires: ["knowsVossbeckPath"],
-            hiddenWhen: ["duelStarted", "vossbeckSummoned", "gotB3Ration"],
+            hiddenWhen: ["duelStarted", "vossbeckSummoned", "duelEndgameWon"],
           },
           {
             text: "Ich habe eine Vollmacht. 4317.",
@@ -722,15 +722,17 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             nextDialog: () => pickTrainingFallId(),
             // Erst sichtbar, sobald Layard weiß, warum er im Behörden-Ton
             // schlagfertig werden muss (Vossbeck-Pfad über Kowalk/Brust erfahren).
+            // NICHT an der B3-Ration festmachen: Wer sie zuerst holt, käme
+            // sonst nie an Formblatt 17/V und Tagescode.
             requires: ["knowsVossbeckPath"],
-            hiddenWhen: ["gotB3Ration"],
+            hiddenWhen: ["duelEndgameWon"],
           },
           {
             // Erst sichtbar nach 3-Streak — Brust verweist explizit auf Vossbeck.
             text: "Ich glaube, ich bin bereit für Vossbeck.",
             next: "bVossbeckHint",
             requires: ["vossbeckSummoned"],
-            hiddenWhen: ["gotB3Ration"],
+            hiddenWhen: ["duelEndgameWon"],
           },
           {
             text: "Welcher Aushang gilt jetzt eigentlich?",

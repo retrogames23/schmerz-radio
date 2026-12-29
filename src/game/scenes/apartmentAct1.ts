@@ -1,3 +1,4 @@
+import { elsnerCallId } from "../dialogs/elsner";
 import apartmentBg from "@/assets/scene-apartment.jpg";
 import apartmentNoRadioBg from "@/assets/scene-apartment-no-radio.jpg";
 import hallwayBg from "@/assets/scene-hallway.jpg";
@@ -134,7 +135,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         // AND has the Einsatzprotokoll in der Tasche — sonst gibt es
         // gar keinen Anlass, die Leitstelle anzurufen.
         requires: ["sawEmptyOffice", "protocolReceived"],
-        hiddenWhen: ["calledInsaAfterE71"],
+        hiddenWhen: ["calledInsaAfterE71", "act2Started"],
         onUse: (api) => {
           // Pflicht-Rätsel: Der Apparat ist tot, sobald Layard ihn zum
           // ersten Mal benutzen will. Reparieren kann nur die
@@ -182,6 +183,35 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             // Vossbeck-Hinweis. Sie selbst gibt keinen Code mehr heraus.
             api.startDialog("insaDispatch");
           }
+        },
+      },
+      {
+        // Derselbe Apparat in Akt II. Die Leitstelle braucht Layard hier
+        // nicht mehr; eine Nummer hat er erst aus Hannes Plattenhülle.
+        id: "phoneAct2",
+        x: 70.8,
+        y: 30,
+        w: 6.7,
+        h: 22,
+        label: "Telefon",
+        kind: "use",
+        requires: ["act2Started"],
+        onUse: (api) => {
+          if (!api.hasFlag("hanneInventor")) {
+            api.showText([
+              "Layard hebt ab. Das Freizeichen ist da, sauber und gleichgültig.",
+              "Es fällt ihm niemand ein, den er anrufen könnte.",
+            ]);
+            return;
+          }
+          if (api.hasFlag("elsnerCalled")) {
+            api.showText([
+              "Layard wählt 014, dann 30 72 19. Es läutet zwanzigmal.",
+              "Elsner nimmt nicht mehr ab. Bis Weihnachten sind es noch sieben Wochen.",
+            ]);
+            return;
+          }
+          api.startDialog(elsnerCallId(api));
         },
       },
       {

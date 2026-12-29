@@ -37,6 +37,7 @@ type Speaker =
   | "SETSUKO"
   | "WALTER"
   | "HANNE"
+  | "ELSNER"
   | "ZVSEMPFANG"
   | "SASSE"
   | "KROLL"
@@ -265,6 +266,12 @@ const PROFILES: Record<Speaker, VoiceProfile> = {
     voiceId: "XB0fDUnXU5powFXDhCwa", // Charlotte
     speed: 1.02,
     settings: { stability: 0.45, similarity_boost: 0.8, style: 0.4, use_speaker_boost: true },
+  },
+  ELSNER: {
+    // Konrad Elsner, Sektor 14, nur am Telefon — alt, rau, trocken.
+    voiceId: "N2lVS1w4EtoT3dr4eOWO", // Callum
+    speed: 0.88,
+    settings: { stability: 0.6, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
   },
   ZVSEMPFANG: {
     // Empfang der Zentralverwaltungsstelle — knapp, geübt, unbeteiligt.

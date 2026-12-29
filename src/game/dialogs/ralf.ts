@@ -56,6 +56,8 @@ function deepTopics(api: GameApi): DialogChoice[] {
     out.push({ text: "Wer läuft hier eigentlich so durch den Gang?", next: "tGang", action: (a) => a.setFlag("ralfToldGang") });
   if (api.hasFlag("act2Started") && (api.hasFlag("ralfFavorTea") || api.hasFlag("ralfFavorNews")) && !api.hasFlag("ralfToldDelivery"))
     out.push({ text: "Ist dir hier draußen in letzter Zeit irgendwas Komisches aufgefallen?", next: "tDelivery", action: (a) => a.setFlag("ralfToldDelivery") });
+  if (api.hasFlag("ralfToldDelivery") && api.hasFlag("elsnerOrderTold") && !api.hasFlag("ralfToldCount"))
+    out.push({ text: "Die Kartons an der Rampe. Können es hundertzwanzig gewesen sein?", next: "tCount", action: (a) => a.setFlag("ralfToldCount") });
   // Vorbereitet: wird erst mit dem Warnbrief freigeschaltet.
   if (api.hasFlag("gotWarnbrief") && !api.hasFlag("ralfToldWarnbrief"))
     out.push({ text: "Jemand hat mir einen Brief zugesteckt. Hast du was gesehen?", next: "tWarnbrief", action: (a) => a.setFlag("ralfToldWarnbrief") });
@@ -440,6 +442,13 @@ export const ralfDialogs: Record<string, DialogTree> = {
         speaker: "RALF",
         text: "Komisch war das im Spätsommer. Ein Lieferwagen ohne Aufschrift, nachts an der Rampe. Kartons, alle gleich groß, Schuhkarton-Format. Zwei Leute haben ausgeladen. Einer hat dabei geraucht, die andere hat gezählt.",
         subtext: "Keine Gesichter, keine Namen. Nur die Kartons, die hat er sich gemerkt.",
+        next: "hubB",
+      },
+      tCount: {
+        id: "tCount",
+        speaker: "RALF",
+        text: "Gezählt hat sie, nicht ich. Aber es hat drei Zigaretten lang gedauert, und ich rauche langsam. — Hundertzwanzig kommt hin.",
+        subtext: "Er fragt nicht, woher Layard die Zahl hat. Er merkt sie sich.",
         next: "hubB",
       },
       tWarnbrief: {

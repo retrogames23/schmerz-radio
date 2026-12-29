@@ -195,6 +195,7 @@ const HOTSPOT_REACTIONS: Record<string, ItemReactionMap> = {
   bodoTerminal: TERMINAL_REACTIONS,
   keypadCall: KEYPAD_REACTIONS,
   phoneApt: PHONE_REACTIONS,
+  phoneAct2: PHONE_REACTIONS,
   phone2613: PHONE_REACTIONS,
   bodoPhone: PHONE_REACTIONS,
 };

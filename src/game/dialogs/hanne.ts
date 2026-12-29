@@ -894,7 +894,24 @@ const invest = {
   ),
 };
 
+/** Nach dem Anruf bei Elsner. Von der Bestellung erzählt Layard ihr nichts. */
+const elsnerGreeting = {
+  ...chain(
+    "kon",
+    [
+      ["HANNE", "Das behauptet er seit zweiundzwanzig Jahren. — Moment. Er hat abgenommen? Im November?"],
+      ["LAYARD", "Beim zehnten Läuten."],
+      ["HANNE", "Dann hat er Besuch von einem Gedanken. Ist er wenigstens noch stolz auf sein Ding?"],
+      ["LAYARD", "Er macht sich Sorgen."],
+      ["HANNE", "Das ist bei Konrad dasselbe."],
+      ["SYSTEM", "Von den hundertzwanzig Geräten sagt Layard nichts. Er könnte nicht begründen, warum."],
+    ],
+    [back("Reden wir über etwas anderes."), bye()],
+  ),
+};
+
 const strands: Record<string, DialogLine> = weave({
+  ...elsnerGreeting,
   ...invest,
   ...usa,
   ...fuller,
@@ -915,6 +932,11 @@ function hubLine(text: string): DialogLine {
       const choices: DialogChoice[] = [];
       const pending = pendingHubChoice(api);
       if (pending) choices.push(pending);
+      if (api.hasFlag("elsnerCalled") && !api.hasFlag("hanneElsnerGreeting")) {
+        choices.push(
+          go("Ich soll Sie von Konrad grüßen. Die Platte gehört ihm.", "kon", "hanneElsnerGreeting"),
+        );
+      }
       if (api.hasFlag("hanneSleeveHint") && !api.hasFlag("hanneInventor")) {
         choices.push({
           text: "Welche Platte habt ihr damals noch gleich gehört?",

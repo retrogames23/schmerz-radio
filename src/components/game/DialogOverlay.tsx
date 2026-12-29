@@ -182,6 +182,7 @@ export function DialogOverlay() {
     "HERBERT",
     "ZVSEMPFANG",
     "SASSE",
+    "ELSNER",
   ];
 
   // Vorgängerzeile finden (für „Merge ↑").
@@ -296,6 +297,7 @@ export function DialogOverlay() {
     HERBERT: "text-amber-glow",
     ZVSEMPFANG: "text-phosphor",
     SASSE: "text-amber-glow",
+    ELSNER: "text-amber-glow",
   };
 
   // Tastatur: Space / Enter / Klick-irgendwohin → weiter (nur wenn keine Auswahl)

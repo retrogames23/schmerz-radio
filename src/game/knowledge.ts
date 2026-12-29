@@ -239,6 +239,18 @@ export const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     askedAt5011: false,
     from,
   })),
+  {
+    id: "radioBulkOrder",
+    label: "Anonyme Bestellung: 120 Schmerz-Radios nach Sektor 28",
+    source: "Konrad Elsner, Sektor 14 (Telefon)",
+    sensitivity: "brisant",
+    question: "",
+    share: "",
+    withhold: "",
+    noted: "",
+    askedAt5011: false,
+    from: "elsnerOrderTold",
+  },
 ];
 
 export const knowledgeById = (id: KnowledgeFlag): KnowledgeEntry | undefined =>

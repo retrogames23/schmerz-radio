@@ -43,7 +43,7 @@
 
 ### ZVS, Zimmer 5011
 - **[TEILWEISE]** Frau Sasse nimmt Wissen auf (`shared` / `withheld`). `zvsIntakeDone` wird gesetzt, aber nicht ausgewertet; Story endet bei „Kommen Sie wieder, wenn etwas dazukommt."
-- **[FEHLT]** Konrad Elsner anrufen (Nummer bekannt, Anruf ohne Wirkung). Geplant: Elsner erzählt von der Großbestellung (siehe „Verbreitung der Schmerz-Radios").
+- **[UMGESETZT]** Konrad Elsner anrufen (Telefon in 2611, Akt II, ab `hanneInventor`). Er legt auf, wenn Layard sich dienstlich meldet. Danach: Großbestellung (`elsnerOrderTold`), Wirkung, Reichweite, Zusammenbrüche; Anschluss bei Ralf (Anzahl Kartons) und Hanne (Gruß, die Bestellung verschweigt Layard ihr).
 
 ## Akt III / Finale: Zero is Infinity
 
@@ -69,8 +69,8 @@
 
 ### Verbreitung der Schmerz-Radios (schließt das Reichweiten-Loch)
 - **[FEHLT]** Schmerz-Radios sind obskure Einzelstücke. Elsner hat über zehn Jahre nur etwa 30–40 Geräte gelötet (Bastler, Phantomschmerz-Patienten).
-- **[FEHLT]** Elsner-Anruf (Nummer aus Hannes Plattenhülle): Er erzählt verblüfft von einer anonymen Großbestellung über 120 Geräte vor etwa zwei Monaten, bezahlt per gedecktem Bankscheck, Lieferung an eine Laderampe in Sektor 28. Das ist eine Spur zur Gruppe.
-- **[FEHLT]** Die 120 Geräte sind kein Neubau: Nach der Pleite der Vertriebsfirma Mitte der 80er blieben Elsner mehrere Kisten unverkaufter Restbestände und Bausätze im Schuppen. Er war froh, sie loszuwerden. Deshalb sehen alle verteilten Geräte gleich aus (80er-Gehäuse, gleiche Festquarze).
+- **[UMGESETZT]** Elsner-Anruf (Nummer aus Hannes Plattenhülle): Er erzählt verblüfft von einer anonymen Großbestellung über 120 Geräte vor etwa zwei Monaten, bezahlt per gedecktem Bankscheck, Lieferung an eine Laderampe in Sektor 28. Das ist eine Spur zur Gruppe.
+- **[UMGESETZT]** Die 120 Geräte sind kein Neubau: Nach der Pleite der Vertriebsfirma Mitte der 80er blieben Elsner mehrere Kisten unverkaufter Restbestände und Bausätze im Schuppen. Er war froh, sie loszuwerden. Deshalb sehen alle verteilten Geräte gleich aus (80er-Gehäuse, gleiche Festquarze).
 - **[FEHLT]** Zero is Infinity verteilt die Geräte kostenlos und anonym („Für schlaflose Nächte. Einfach einschalten."): in Postfächern, Gemeinschaftsräumen, Kantinenecken. Erst dadurch erreicht 104,6 eine relevante Zahl von Menschen; das erklärt, warum die Zusammenbrüche erst seit wenigen Wochen gehäuft auftreten.
 
 - **[UMGESETZT]** Leise Hinweise in Akt II (optional): „Zu verschenken“-Kiste im Gemeinschaftsraum 1530 mit Gerät und Zettel (Sigi/Ruven kommentieren); Fundsache-Meldung auf dem Laufband im Konbini E67 und Krolls Bemerkung („Schon das zweite diesen Monat“); Ralf erinnert sich an einen Lieferwagen ohne Aufschrift mit gleich großen Kartons an der Rampe (nach einem Gefallen).

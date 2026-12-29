@@ -135,7 +135,9 @@ export type KnowledgeFlag =
   | "rumor1046Addiction"
   | "rumorConspiracy"
   /** Name und Telefonnummer des Radio-Erfinders. */
-  | "radioInventorContact";
+  | "radioInventorContact"
+  /** Anonyme Bestellung über 120 Schmerz-Radios nach Sektor 28. */
+  | "radioBulkOrder";
 
 /** Hat Layard ein Wissensstück offengelegt oder verschwiegen? */
 export type DisclosureChoice = "shared" | "withheld";
@@ -482,6 +484,22 @@ export type StoryFlag =
   | "askedNerdsGiveaway"
   | "askedKrollFundsache"
   | "ralfToldDelivery"
+  | "ralfToldCount"
+  // Akt II — Anruf bei Konrad Elsner (Sektor 14)
+  /** Layard hat sich falsch gemeldet, Elsner hat aufgelegt. */
+  | "elsnerHungUp"
+  /** Elsner redet mit Layard. */
+  | "elsnerReached"
+  /** Elsner hat von der anonymen Bestellung über 120 Geräte erzählt. */
+  | "elsnerOrderTold"
+  | "elsnerAskedEffect"
+  | "elsnerAskedRange"
+  | "elsnerAskedCollapse"
+  | "elsnerToldRamp"
+  | "elsnerToldGift"
+  /** Gespräch beendet — danach nimmt Elsner nicht mehr ab. */
+  | "elsnerCalled"
+  | "hanneElsnerGreeting"
   /** Warnbrief erhalten — vorbereitet, wird später gesetzt. */
   | "gotWarnbrief"
   | "ralfToldWarnbrief"
@@ -779,6 +797,7 @@ export interface DialogLine {
     | "SETSUKO"
     | "WALTER"
     | "HANNE"
+    | "ELSNER"
     | "ZVSEMPFANG"
     | "SASSE"
     | "KROLL"

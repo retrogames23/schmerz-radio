@@ -566,6 +566,18 @@ export const HINT_QUESTS: HintQuest[] = [
     ],
   },
   {
+    id: "act2.elsner",
+    title: "Akt II — Die Nummer in der Plattenhülle (optional)",
+    priority: 25,
+    isActive: (a) => a.hasFlag("act2Started") && a.hasFlag("hanneInventor"),
+    isResolved: (a) => a.hasFlag("elsnerOrderTold"),
+    hints: [
+      "Du hast eine Telefonnummer in Sektor 14. Dafür brauchst du einen Apparat.",
+      "Zuhause in Wohnung 2611 hängt dein Telefon an der Wand. Denk daran, was Hanne dir zum Abschied rät.",
+      "Ruf aus Wohnung 2611 an und melde dich nicht dienstlich. Sag Konrad Elsner, dass du auf 104,6 etwas gehört hast, und frag ihn, wie viele Geräte es gibt.",
+    ],
+  },
+  {
     id: "act2.contentEnd",
     title: "Akt II — Fortsetzung folgt",
     priority: 24,
