@@ -300,7 +300,8 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "Tür 4603. Verschlossen. Auf dem Boden davor: ein vertrocknetes Stück Brot.",
+            "Tür 4603. Am Rahmen klebt ein kleines Siegel der Abteilung Liegenschaften: „Hausschwammverdacht. Betreten untersagt.“",
+            "Auf dem Boden davor: ein vertrocknetes Stück Brot.",
           ]),
       },
       {

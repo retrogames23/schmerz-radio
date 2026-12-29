@@ -1,4 +1,5 @@
 import { elsnerCallId } from "../dialogs/elsner";
+import { evening, folderWaiting, takeFolder } from "../dialogs/bericht";
 import { warnbriefWaiting } from "../dialogs/warnbrief";
 import apartmentBg from "@/assets/scene-apartment.jpg";
 import apartmentNoRadioBg from "@/assets/scene-apartment-no-radio.jpg";
@@ -108,6 +109,18 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         h: 3.4,
         skewY: 4,
         requires: ["gotWarnbrief"],
+      },
+      {
+        // Entspricht `folderWaiting`.
+        id: "reportFolder",
+        kind: "folder",
+        x: 25.6,
+        y: 65.4,
+        w: 4.6,
+        h: 3.6,
+        skewY: 4,
+        requires: ["act2Started", "zvsIntakeDone"],
+        hiddenWhen: ["tookReportFolder"],
       },
     ],
     hotspots: [
@@ -264,11 +277,14 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         h: 28,
         label: "Bett",
         kind: "look",
-        onUse: (api) =>
+        onUse: (api) => {
+          // Feierabend: Ausklang von Akt II, sobald der Bericht abgegeben ist.
+          if (api.hasFlag("reportFiled")) return evening(api);
           api.showText([
             "Ungemacht. Wie immer.",
             "Schlaf ist B2-konform: ausreichend, geschmacklos.",
-          ]),
+          ]);
+        },
       },
       {
         // Wandregal über dem Bett. Enthält das einzige Buch, das Layard
@@ -357,6 +373,17 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         kind: "use",
         visible: warnbriefWaiting,
         onUse: (api) => api.startDialog("warnbrief"),
+      },
+      {
+        id: "reportFolder",
+        x: 25.3,
+        y: 64.4,
+        w: 5.2,
+        h: 6,
+        label: "Mappe 28/1194",
+        kind: "use",
+        visible: folderWaiting,
+        onUse: takeFolder,
       },
       {
         id: "warnbriefDesk",

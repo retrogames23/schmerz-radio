@@ -121,6 +121,21 @@ function VorgangsstreifenIcon() {
   );
 }
 
+/** Mappe 28/1194 — graue Dienstmappe mit Etikett. */
+function ErhebungsmappeIcon() {
+  return (
+    <>
+      <rect x="3" y="5" width="8" height="3" fill={ICON_DK} />
+      <rect x="3" y="7" width="18" height="14" fill={ICON_DK} />
+      <rect x="5" y="4" width="14" height="4" fill={ICON_HI} />
+      <rect x="4" y="8" width="16" height="12" fill={ICON_FG} />
+      <rect x="7" y="11" width="10" height="5" fill={ICON_BG} />
+      <rect x="8" y="12" width="8" height="1" fill={ICON_HI} />
+      <rect x="8" y="14" width="5" height="1" fill={ICON_HI} />
+    </>
+  );
+}
+
 /** Wartungsnotiz 5610 — kleines Karteikärtchen mit Zifferncode. */
 function WartungsnotizIcon() {
   return (
@@ -425,6 +440,7 @@ const ICON_MAP: Record<InventoryItemId, () => React.ReactElement> = {
   gfaManifest: FlyerIcon,
   wartungsnotiz5610: WartungsnotizIcon,
   vorgangsstreifen5610: VorgangsstreifenIcon,
+  erhebungsmappe: ErhebungsmappeIcon,
   residentId: ResidentIdIcon,
   e67Handbook: E67HandbookIcon,
   b3Authorization: B3AuthorizationIcon,

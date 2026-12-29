@@ -49,6 +49,8 @@ export type InventoryItemId =
   | "wartungsnotiz5610"
   // Ausdruck aus dem Vorgangsknoten 5610 (Papierstreifen, Beleg für 5011)
   | "vorgangsstreifen5610"
+  // Mappe zum Rechercheauftrag 28/1194 (Entscheidung A, Akt II)
+  | "erhebungsmappe"
   | "residentId"
   | "e67Handbook"
   | "b3Authorization"
@@ -500,6 +502,14 @@ export type StoryFlag =
   /** Gespräch beendet — danach nimmt Elsner nicht mehr ab. */
   | "elsnerCalled"
   | "hanneElsnerGreeting"
+  /** Entscheidung A: Bericht 28/1194 und einzelne Blätter (dialogs/bericht.ts). */
+  | "tookReportFolder"
+  | "reportFiled"
+  | "sheetBearing"
+  | "sheetOrder"
+  | "sheetLetter"
+  | "sheetName"
+  | "sheetStrip"
   /** Entscheidung B: Gruppe suchen oder nicht. Schließen einander aus. */
   | "searchPursued"
   | "searchDropped"
@@ -721,7 +731,7 @@ export type SceneImageSize = { w: number; h: number };
 
 export interface SceneDecal {
   id: string;
-  kind: "television" | "ledTicker" | "letter";
+  kind: "television" | "ledTicker" | "letter" | "folder";
   /** Optionale Schrägstellung in Grad, damit Decals perspektivisch zur Wand passen. */
   skewY?: number;
   /** Eigener Laufband-Text (nur kind "ledTicker"); ohne Angabe der E67-Standard. */
