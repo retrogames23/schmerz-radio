@@ -522,17 +522,8 @@ export const insaDialogs: Record<string, DialogTree> = {
     start: "ic1",
     onEnd: (api) => {
       api.setFlag("insaCallbackBurnDone");
-      // Nach dem burn-Anruf hat Insa den Code NUR DANN übergeben, wenn
-      // Layard vorher beim Abschnittsverantwortlichen war (sawEmptyOffice).
-      // Sonst weiß er gar nicht, wohin mit dem Protokoll — und Insa
-      // kann ihm den Code nicht „einfach so“ geben. In dem Fall setzen
-      // wir die Flags nicht; Layard muss erst zum leeren Büro gehen
-      // und dann über das normale Telefon-Geflecht (insa2a → insa2)
-      // den Code anfordern.
-      if (api.hasFlag("sawEmptyOffice")) {
-        api.setFlag("calledInsa2");
-        api.setFlag("calledForCode");
-      }
+      // Den Tagescode gibt es hier NICHT — der läuft allein über Vossbeck.
+      // Sonst übersprang der Löschlauf den ganzen Kantinen-Strang.
     },
     lines: {
       ic1: {
@@ -578,7 +569,23 @@ export const insaDialogs: Record<string, DialogTree> = {
       ic5: {
         id: "ic5",
         speaker: "INSA",
-        text: "Den Code für die Quadrantenschleuse habe ich nicht, Worag, das wissen Sie. Den gibt nur Vossbeck, Tür 3603. Kommen Sie trotzdem rüber, Worag. Es ist heute kein guter Tag, allein zu bleiben.",
+        text: "Am Code für die Quadrantenschleuse ändert das nichts, Worag. Ich habe ihn nicht. Rufen Sie mich nachher noch einmal an, dann sage ich Ihnen, wer ihn herausgibt.",
+        requires: ["sawEmptyOffice"],
+        hiddenWhen: ["insaSentToKowalkForCode", "calledForCode"],
+        next: "ic5v",
+      },
+      ic5v: {
+        id: "ic5v",
+        speaker: "INSA",
+        text: "Am Code für die Quadrantenschleuse ändert das nichts, Worag. Den gibt nur Vossbeck, Tür 3603. Und zu dem kommen Sie über Frau Kowalk, nicht über mich.",
+        requires: ["sawEmptyOffice", "insaSentToKowalkForCode"],
+        hiddenWhen: ["calledForCode"],
+        next: "ic5c",
+      },
+      ic5c: {
+        id: "ic5c",
+        speaker: "INSA",
+        text: "Und bleiben Sie heute nicht zu lange allein. Es ist kein guter Tag dafür. Auf Wiederhören.",
         requires: ["sawEmptyOffice"],
         next: "ic5b",
       },
@@ -605,7 +612,8 @@ export const insaDialogs: Record<string, DialogTree> = {
         id: "ic6",
         speaker: "SYSTEM",
         text: "[ Im Terminal liegt eine Nachricht der Leitstelle. Datum: 06.11.1997. Acht Ziffern, ohne Punkte. ]",
-        requires: ["sawEmptyOffice"],
+        requires: ["calledForCode"],
+        hiddenWhen: ["sectorDoorOpen"],
         end: true,
       },
     },

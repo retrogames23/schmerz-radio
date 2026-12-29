@@ -157,10 +157,23 @@ function knowledgeLines(): Record<string, DialogLine> {
   return lines;
 }
 
+const CONTENT_END_TEXT = [
+  "Was Layard gesagt hat, steht jetzt in einer Kladde. Was er nicht gesagt hat, nimmt er wieder mit.",
+  "[ Hier endet der bisher spielbare Teil von Akt II. Die Geschichte wird fortgesetzt. ]",
+  "[ Du kannst dich weiter frei bewegen, mit allen reden und offene Nebenaufgaben beenden. ]",
+];
+
 const sasseDialog: DialogTree = {
   id: "sasse5011",
   start: "s1",
   onStart: (api) => deriveKnowledge(api),
+  onEnd: (api) => {
+    // Vorläufiges Ende des spielbaren Inhalts — einmalig ansagen, sonst
+    // sucht der Spieler nach einer Aufgabe, die es noch nicht gibt.
+    if (!api.hasFlag("zvsIntakeDone") || api.hasFlag("sawContentEnd")) return;
+    api.setFlag("sawContentEnd");
+    api.showText(CONTENT_END_TEXT);
+  },
   lines: {
     s1: {
       id: "s1",
@@ -174,6 +187,8 @@ const sasseDialog: DialogTree = {
       speaker: "SASSE",
       text: "Sie müssen mir nichts sagen. Was Sie sagen, wird aufgenommen; was Sie nicht sagen, fehlt nicht. Es steht dann eben nichts da.",
       hiddenWhen: ["metSasse"],
+      // Beim Wiederkommen sind s1/s2 ausgeblendet: weiter zur Begrüßung.
+      next: "sBack",
       choices: [
         {
           text: "Verstanden. Fangen wir an.",
@@ -186,6 +201,13 @@ const sasseDialog: DialogTree = {
           action: (a: GameApi) => a.setFlag("metSasse"),
         },
       ],
+    },
+    sBack: {
+      id: "sBack",
+      speaker: "SASSE",
+      text: "Herr Worag. Setzen Sie sich. Die Kladde liegt noch da, wo sie lag.",
+      requires: ["metSasse"],
+      next: "hub",
     },
     s3: {
       id: "s3",
@@ -202,6 +224,9 @@ const sasseDialog: DialogTree = {
         const open = askableAt5011(api).filter(
           (e) => api.getDisclosure(e.id) === null,
         );
+        if (open.length === 0 && api.hasFlag("zvsIntakeDone")) {
+          return [{ text: "Es ist nichts dazugekommen.", next: "nothingNew" }];
+        }
         if (open.length === 0) {
           return [{ text: "Mehr habe ich nicht.", next: "close1" }];
         }
@@ -211,6 +236,12 @@ const sasseDialog: DialogTree = {
           { text: "Ich möchte hier abbrechen.", next: "pause" },
         ];
       },
+    },
+    nothingNew: {
+      id: "nothingNew",
+      speaker: "SASSE",
+      text: "Dann steht heute nichts da. Auch das ist eine Auskunft.",
+      end: true,
     },
     pause: {
       id: "pause",

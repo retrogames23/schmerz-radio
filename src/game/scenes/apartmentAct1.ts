@@ -345,6 +345,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             !api.hasFlag("gaveB3ToPhilippe")
           ) {
             api.setFlag("gaveB3ToPhilippe");
+            api.removeItem("b3Ration");
             api.startDialog("philippeReceivesB3");
             return;
           }
@@ -672,7 +673,8 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         kind: "talk",
         onUse: (api) => {
           if (
-            api.hasFlag("noticedTransferCode") &&
+            (api.hasFlag("noticedTransferCode") ||
+              api.hasFlag("kowalkOfferedForgery")) &&
             !api.hasFlag("tookPencilStub")
           ) {
             api.showText([
@@ -725,7 +727,9 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         h: 6,
         label: "Bleistiftstummel",
         kind: "use",
-        requires: ["noticedTransferCode"],
+        visible: (api) =>
+          api.hasFlag("noticedTransferCode") ||
+          api.hasFlag("kowalkOfferedForgery"),
         hiddenWhen: ["tookPencilStub"],
         onUse: (api) => {
           api.setFlag("tookPencilStub");

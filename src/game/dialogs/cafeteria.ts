@@ -53,13 +53,20 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             hiddenWhen: ["forgedQuittung4317", "receivedTillaTransfer"],
           },
           {
-            // Notausgang nach drei Niederlagen bei Vossbeck — Kowalk
+            // Notausgang, wenn das Training bei Brust nicht klappt — Kowalk
             // bietet einen gefälschten Formblatt 17/V an, mit dem Layard
             // trotzdem in Vossbecks Audienz kommt.
             text: "[ Frau Kowalk … Brust gibt mir kein Formblatt. Gibt es einen anderen Weg? ]",
             next: "kForge1",
-            requires: ["knowsVossbeckPath"],
-            hiddenWhen: ["kowalkOfferedForgery", "usedForgeryRoute"],
+            // Erst nach dem ersten Trainingsfall bei Brust — vorher weiß
+            // Layard nicht, dass er dort durchfällt.
+            requires: ["knowsVossbeckPath", "duelStarted"],
+            hiddenWhen: [
+              "kowalkOfferedForgery",
+              "usedForgeryRoute",
+              "vossbeckSummoned",
+              "duelEndgameWon",
+            ],
           },
           {
             // Hilfe nochmal hören, falls der Spieler aus dem Dialog raus ist.
@@ -354,7 +361,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       kForge2: {
         id: "kForge2",
         speaker: "KOWALK",
-        text: "Brust gibt Ihnen kein Formblatt 17/V. Gut. Vossbeck merkt sich Gesichter, die dreimal an seiner Tür standen — Sie kommen so nicht mehr durch.",
+        text: "Brust gibt Ihnen kein Formblatt 17/V. Gut. Er ist gründlich, und gründlich dauert. Ohne Formblatt schaut Vossbeck nicht einmal hoch — so kommen Sie heute nicht durch.",
         next: "kForge3",
       },
       kForge3: {
@@ -533,6 +540,18 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         speaker: "KOWALK",
         text: "Bringen Sie das mit Brust hinter sich. Dann verhandelt Vossbeck.",
         choices: [
+          {
+            // Lösungsweg A: Mitgefühl. Kowalk hat von Tilla erzählt.
+            text: "[ Leise ] Marteau schafft es heute nicht durch die Kantine. Er braucht die Dose. Wie Tilla.",
+            next: "kSideA1",
+            requires: ["kowalkToldHerDaughter"],
+          },
+          {
+            // Lösungsweg B: Brust mit seinem eigenen Regelwerk schlagen.
+            text: "Herr Brust — ist Aushang sieben Punkt eins je widerrufen worden?",
+            next: "kSideB1",
+            requires: ["knowsAushangNotRevoked"],
+          },
           {
             text: "Verstanden. Ich übe mit Brust.",
             next: "k0",
@@ -778,7 +797,13 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         speaker: "BRUST",
         text: "Bei mehrfacher Überlagerung gilt der jüngere, sofern der ältere ausdrücklich widerrufen wurde. Das Wort »widerrufen« kommt im neuen Aushang nicht vor. Das ist … nicht ganz aushangkonform.",
         subtext: "Das ist das erste Mal, dass er die Stimme leiser macht.",
-        next: "b0",
+        choices: [
+          {
+            text: "[ Nicht widerrufen. Notiert. ]",
+            action: (api) => api.setFlag("knowsAushangNotRevoked"),
+            next: "b0",
+          },
+        ],
       },
       bTube1: {
         id: "bTube1",

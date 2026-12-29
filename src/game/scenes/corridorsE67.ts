@@ -264,6 +264,8 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         onUse: (api) => {
           if (
             api.hasFlag("miraTrustEarned") ||
+            // Belege abgeliefert: Mira hat ihr Terminal freigegeben.
+            api.hasFlag("miraTerminalUnlocked") ||
             api.hasFlag("miraFlatOpen") ||
             (api.hasFlag("phoneBroken") && !api.hasFlag("phoneRepaired"))
           ) {

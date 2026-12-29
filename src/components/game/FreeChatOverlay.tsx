@@ -149,7 +149,8 @@ function FreeChatInner({
   const marv: MarvUpdate | null = isMarv
     ? {
         empathyScore: game.marvState.empathyScore,
-        unlocked: game.marvState.unlocked,
+        unlocked:
+          game.marvState.unlocked || game.flags.has("marvUnlocked"),
         oiled: game.marvState.oiled,
         messageCount: game.marvState.messageCount,
         delta: 0,
@@ -392,7 +393,8 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
         marvState: isMarv
           ? {
               empathyScore: game.marvState.empathyScore,
-              unlocked: game.marvState.unlocked,
+              unlocked:
+          game.marvState.unlocked || game.flags.has("marvUnlocked"),
               oiled: game.marvState.oiled,
               messageCount: game.marvState.messageCount,
             }
