@@ -84,7 +84,7 @@ export type InventoryItemId =
   | "painRadio"
   // Bodos vergessene grüne Thermoskanne aus Tech-Knoten 5610
   | "bodoThermos"
-  // Vierkantschlüssel für die Wartungstür zum Keller E67 (von Bodo)
+  // Vierkantschlüssel für die Betriebsfahrt in den Keller E67 (von Bodo)
   | "vierkantschluessel"
   // Reichswährung — zählbar (count > 1).
   | "reichsmark"
@@ -884,7 +884,7 @@ export interface GameApi {
   resetBrustWinStreak: () => void;
   /**
    * Transiente Trefferzählung innerhalb eines einzelnen Trainings- oder
-   * Endduell-Falls (3 Runden). `bumpDuelHit` zählt einen Treffer für
+   * Endduell-Falls (4 Runden). `bumpDuelHit` zählt einen Treffer für
    * Layard, `getDuelHits` liest den Stand, `resetDuelHits` setzt ihn auf
    * 0 (zu Beginn jedes Falls).
    */

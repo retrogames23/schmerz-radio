@@ -1158,6 +1158,9 @@ export const miraDialogs: Record<string, DialogTree> = {
             text: "[ Beenden ]",
             action: (api) => {
               api.setFlag("miraEvidenceDelivered");
+              api.removeItem("belegAushangAufzug");
+              api.removeItem("belegAushangKorridor46");
+              api.removeItem("belegAushangGemeinschaftsraum");
               easeMiraDistance(api);
               api.setFlag("miraTerminalUnlocked");
             },

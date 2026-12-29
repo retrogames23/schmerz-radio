@@ -287,7 +287,7 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) => a.hasFlag("calledForCode"),
     hints: [
       "Du hast das Formblatt. Jetzt zählt nur noch das eine Gespräch — bei Vossbeck nebenan in 3603.",
-      "Vossbeck führt das Endduell: drei Runden, zwei Treffer. Bei Sieg wird der Tagescode verschickt.",
+      "Vossbeck führt das Endduell: vier Runden, zwei Treffer. Bei Sieg wird der Tagescode verschickt.",
       "Geh in Tür 3603 (Kantinenverwaltung), gib das Formblatt 17/V ab und schlag Vossbeck im Endduell. Danach ist der Code unterwegs — wo er landet, ist eine andere Frage.",
     ],
   },
@@ -323,8 +323,8 @@ export const HINT_QUESTS: HintQuest[] = [
       a.hasFlag("readTagescodeViaMira") || a.hasFlag("miraFlatOpen"),
     hints: [
       "Mira lässt dich nicht an ihre Maschine. Aber sie sitzt auch nicht in der Wohnung, wenn es darin nicht auszuhalten ist — sie hat selbst erzählt, wie sie '95 zwei Stunden im Korridor stand. Bodo (2612) sagt dasselbe über Betriebstechnik.",
-      "Unter der Lobby E67 liegt die Heizungszentrale. Die Wartungstür neben dem Empfangstresen braucht einen Vierkantschlüssel — Bodo in 2612 hat einen, rückt ihn aber erst raus, wenn du ihm seine grüne Thermoskanne aus 5610 zurückgebracht hast.",
-      "Thermoskanne zu Bodo bringen, Vierkantschlüssel holen, Wartungstür in der Lobby öffnen, im Keller Steigstrang 46 (vierter Regler) aufdrehen. Mira geht in den Korridor, die Tür 4601 bleibt offen — dann an ihr Terminal.",
+      "Unter der Lobby E67 liegt die Heizungszentrale. Im Aufzug führt der Schlitz »K« dorthin. Er braucht einen Vierkantschlüssel — Bodo in 2612 hat einen, rückt ihn aber erst raus, wenn du ihm seine grüne Thermoskanne aus 5610 zurückgebracht hast.",
+      "Thermoskanne zu Bodo bringen, Vierkantschlüssel holen, im Aufzug den Schlitz »K« benutzen, im Keller Steigstrang 46 (vierter Regler) aufdrehen. Mira geht in den Korridor, die Tür 4601 bleibt offen — dann an ihr Terminal.",
 
     ],
   },
@@ -508,7 +508,7 @@ export const HINT_QUESTS: HintQuest[] = [
       a.hasFlag("calledForCode"),
     hints: [
       "Vossbeck sitzt nebenan in der Kantinenverwaltung — Tür 3603 im Korridor 36, direkt neben der Kantine. Mit dem Formblatt 17/V in der Hand nimmt er dich an.",
-      "Drei Runden, zwei Treffer. Bei Sieg legt Vossbeck den Tagescode direkt in dein Terminal-Postfach.",
+      "Vier Runden, zwei Treffer. Bei Sieg legt Vossbeck den Tagescode direkt in dein Terminal-Postfach.",
       "Vossbecks Phrasen sind neu formuliert, treffen aber dieselben Muster wie Brusts (Tradition, Stapel-Bluff, Vorgesetzten-Drohung). Die Konter aus dem Training passen sinngemäß — wer dort fleißig war, hat sie im Phrasenbuch.",
     ],
   },

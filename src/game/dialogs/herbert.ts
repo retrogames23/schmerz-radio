@@ -45,7 +45,7 @@ export const herbertDialogs: Record<string, DialogTree> = {
         id: "hb2",
         speaker: "HERBERT",
         hiddenWhen: ["metHerbert"],
-        text: "Herbert. Ich mache das hier seit neunzehn Jahren, dienstags, donnerstags, sonntags. Setzen Sie sich, wenn Sie mögen.",
+        text: "Herbert. Ich mache das hier seit neunzehn Jahren, dienstags, donnerstags, sonntags. Freitags sortiere ich nur, da steht die Tür trotzdem offen. Setzen Sie sich, wenn Sie mögen.",
         next: "hh1",
       },
       hh1: {

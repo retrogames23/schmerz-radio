@@ -736,7 +736,7 @@ export const insaDialogs: Record<string, DialogTree> = {
       ip5: {
         id: "ip5",
         speaker: "INSA",
-        text: "Ich weiß. Das ist nicht Ihr Fehler und nicht Ihre Zuständigkeit. Ich weise es richtig zu.",
+        text: "Ich weiß. Das ist nicht Ihr Fehler und nicht Ihre Zuständigkeit. Ich weise es richtig zu. Das haben Sie nicht selbst zu tragen.",
         subtext: "Es klingt nicht nach Trost. Es klingt nach einem Vorgang, der endlich in der richtigen Hand liegt.",
         choices: [
           {
@@ -769,7 +769,7 @@ export const insaDialogs: Record<string, DialogTree> = {
       ip7: {
         id: "ip7",
         speaker: "INSA",
-        text: "Trinken Sie den Tee drüben aus, Worag. Sie sehen aus, als hätten Sie einen langen Tag gehabt. Und morgen ist auch noch einer.",
+        text: "Trinken Sie den Tee drüben aus, Worag. Sie sehen aus, als hätten Sie wenig geschlafen. Und der Tag hat gerade erst angefangen.",
         subtext: "Sie greift schon nach dem abgehobenen Hörer. Der Rest des Sektors wartet.",
         end: true,
       },

@@ -10,6 +10,8 @@ import {
   PATIENCE_MAX,
 } from "@/game/npcPatience";
 import { scenes } from "@/game/scenes";
+import { playUnlock } from "@/audio/sfx";
+import { useSettings } from "@/audio/SettingsContext";
 import { useLlmRuntime } from "@/llm/useLlmRuntime";
 import type { ChatMsg, LlmContext } from "@/llm/runtime";
 import { createCloudRuntime } from "@/llm/cloudLlmRuntime";
@@ -143,6 +145,11 @@ function FreeChatInner({
   const persistedRef = useRef(false);
 
   const isMarv = npcId === "marv9";
+  const { sfxVolume } = useSettings();
+  const sfxVolumeRef = useRef(sfxVolume);
+  sfxVolumeRef.current = sfxVolume;
+  /** Die Tür ging in genau diesem Gespräch auf. */
+  const [doorOpened, setDoorOpened] = useState(false);
   // Marv-Zustand kommt aus dem aktuellen Spielstand (GameContext) —
   // nicht mehr aus einer accountweiten DB-Tabelle. Damit startet jede
   // neue Session bei 0/3 und Fortschritt hängt am Save-Slot.
@@ -208,6 +215,8 @@ function FreeChatInner({
         messageCount: u.messageCount,
       });
       if (u.justUnlocked) {
+        setDoorOpened(true);
+        playUnlock(0.7 * sfxVolumeRef.current);
         try { game.api.setFlag("marvUnlocked"); } catch { /* ignore */ }
       }
     });
@@ -617,6 +626,14 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
                 </div>
               </div>
             ))}
+            {doorOpened && !sending && (
+              <p
+                role="status"
+                className="self-center text-center font-display text-base italic text-phosphor"
+              >
+                [ Der Magnetriegel klickt. Die Tür zur Kneipe ist offen. ]
+              </p>
+            )}
             {sending && (
               <div className="self-start font-mono-crt text-sm italic text-amber-glow">
                 {persona.displayName} sagt …

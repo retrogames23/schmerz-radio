@@ -207,7 +207,9 @@ export const corridorsE67Scenes: Record<string, Scene> = {
           if (api.hasFlag("belegAushangKorridor46")) {
             api.showText([
               "Nur noch ein helleres Rechteck an der Wand und vier Papierecken",
-              "unter den Reißnägeln. Das Plakat steckt zusammengefaltet in Layards Tasche.",
+              api.hasFlag("miraEvidenceDelivered")
+                ? "unter den Reißnägeln. Das Plakat liegt jetzt bei Mira."
+                : "unter den Reißnägeln. Das Plakat steckt zusammengefaltet in Layards Tasche.",
             ]);
             return;
           }

@@ -32,7 +32,9 @@ export const communalE67Scenes: Record<string, Scene> = {
           if (api.hasFlag("belegAushangGemeinschaftsraum")) {
             api.showText([
               "Helleres Rechteck auf der Holzwand, zwei Papierecken unter den Nadeln.",
-              "Das Blatt steckt zusammengefaltet in Layards Tasche.",
+              api.hasFlag("miraEvidenceDelivered")
+                ? "Das Blatt liegt jetzt bei Mira."
+                : "Das Blatt steckt zusammengefaltet in Layards Tasche.",
             ]);
             return;
           }

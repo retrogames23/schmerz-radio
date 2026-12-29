@@ -221,7 +221,9 @@ export const elevatorE67Scenes: Record<string, Scene> = {
           if (api.hasFlag("belegAushangAufzug")) {
             api.showText([
               "Leerer Kork. Ein paar Reißnägel, eine abgerissene Papierecke.",
-              "Der Aushang zur Resonanz-Hygiene liegt zusammengefaltet in Layards Tasche.",
+              api.hasFlag("miraEvidenceDelivered")
+                ? "Der Aushang zur Resonanz-Hygiene liegt jetzt bei Mira."
+                : "Der Aushang zur Resonanz-Hygiene liegt zusammengefaltet in Layards Tasche.",
             ]);
             return;
           }

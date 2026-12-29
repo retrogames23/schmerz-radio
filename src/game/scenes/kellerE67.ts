@@ -5,8 +5,8 @@ import type { Scene } from "../types";
  * Keller E67 — Heizungszentrale unter der Lobby.
  *
  * Zweiter Weg an Miras Terminal: Wer Strang 46 hochdreht, treibt Mira
- * aus ihrer Wohnung. Die Tür oben ist nur mit Bodos Vierkantschlüssel
- * zu öffnen (und den gibt es erst nach der Thermoskanne).
+ * aus ihrer Wohnung. Hinunter geht es nur im Aufzug mit Bodos Vierkant-
+ * schlüssel (und den gibt es erst nach der Thermoskanne).
  */
 export const kellerE67Scenes: Record<string, Scene> = {
   kellerE67: {
