@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { isEmbeddedPreview } from "@/dev/devMode";
 import { useGame } from "@/game/GameContext";
 import { scenes } from "@/game/scenes";
 import { getDialog } from "@/game/dialogs/lookup";
@@ -8,6 +9,10 @@ import { getDialog } from "@/game/dialogs/lookup";
  * Leitstellen-CCTV (Dev). Datenschutz-Prinzip: Spieler senden NUR, solange
  * irgendwo ein geöffneter Monitor „pingt". Ohne Ping wird nichts erfasst
  * oder übertragen — der Beacon lauscht nur passiv auf dem Kanal.
+ *
+ * Der Kanal ist öffentlich: Wer ihn kennt, könnte pingen und mitlesen. Beides
+ * läuft deshalb nur in der eingebetteten Lovable-Vorschau, nie bei Spielern
+ * der veröffentlichten Seite.
  */
 const CHANNEL = "cctv-leitstelle";
 const PING_EVERY_MS = 3000;
@@ -42,13 +47,16 @@ function clientId(): string {
   return id;
 }
 
-/** Läuft bei jedem Spieler. Sendet nur nach Empfang eines Monitor-Pings. */
+export const cctvAvailable = isEmbeddedPreview;
+
+/** Sendet nur in der Vorschau und nur nach Empfang eines Monitor-Pings. */
 export function CctvBeacon() {
   const game = useGame();
   const gameRef = useRef(game);
   gameRef.current = game;
 
   useEffect(() => {
+    if (!cctvAvailable()) return;
     const cid = clientId();
     let lastPing = 0;
     let timer: ReturnType<typeof setInterval> | null = null;

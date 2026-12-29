@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Dices, LogIn, LogOut, ScrollText, Trash2, ArrowLeft, Lock } from "lucide-react";
-import { useAuth } from "@/auth/AuthContext";
+import { registeredUser, useAuth } from "@/auth/AuthContext";
 import { AuthDialog } from "@/auth/AuthDialog";
 import {
   SLOT_INDICES,
@@ -158,7 +158,7 @@ function DsaHeroManager() {
             </div>
           </div>
           <div className="text-xs">
-            {loading ? null : user ? (
+            {loading ? null : user && registeredUser(user) ? (
               <div className="flex items-center gap-2">
                 <span className="hidden sm:inline opacity-70 max-w-[180px] truncate">
                   {user.email}

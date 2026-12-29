@@ -6,6 +6,7 @@ import {
   openRouterHeaders,
   resolveDsaMasterModel,
 } from "@/lib/aiModel";
+import { consumeGuestQuota } from "@/lib/guestQuota.server";
 import { isDailyBudgetReached } from "@/game/dsa/lore/dailyBudget.server";
 import { AUTHORS_NOTE, extractNpcMarkers, injectAuthorsNote, mergeNpcStates, npcTrackerBlock, sceneQueryFrom, type NpcState } from "@/game/dsa/masterDirectives";
 import { searchDsaRulebook } from "@/game/dsa/lore/rulebook.server";
@@ -577,6 +578,9 @@ export const Route = createFileRoute("/api/public/dsa-master")({
         const authHeader = request.headers.get("authorization") ?? "";
         const userToken = authHeader.replace(/^Bearer\s+/i, "");
         let uid: string | null = null;
+        // Anonyme Supabase-Konten entstehen still im Spiel (Kneipe, Klowand)
+        // und lassen sich beliebig oft anlegen: Sie gelten hier als Gäste.
+        let isGuest = true;
         if (userToken) {
           const userClient = createClient(supabaseUrl, supabasePub, {
             global: { headers: { Authorization: `Bearer ${userToken}` } },
@@ -585,6 +589,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           const { data: u, error: authErr } = await userClient.auth.getUser(userToken);
           if (authErr || !u?.user?.id) return json(401, { error: "Ungültiges Token." });
           uid = u.user.id;
+          isGuest = !!u.user.is_anonymous;
         }
 
         let body: unknown;
@@ -715,8 +720,37 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           return json(200, { ok: true });
         }
 
+        // Vor jedem KI-Aufruf: Tages-Notbremse und Gast-Kontingent.
+        // Unterstützer*innen spielen immer weiter.
+        const refuseBeforeAi = async (): Promise<Response | null> => {
+          if (!isDonor && (await isDailyBudgetReached())) {
+            return json(402, {
+              error:
+                "Der Meister ruht heute — das Tagesbudget für freie Runden ist aufgebraucht. Morgen geht es weiter, oder du unterstützt das Projekt und spielst sofort weiter.",
+              code: "donation_required",
+            });
+          }
+          if (!isGuest) return null;
+          const quota = await consumeGuestQuota(admin, {
+            guestId: uid ?? anonId!,
+            ip,
+            secret: serviceKey,
+          });
+          if (quota === "ok") return null;
+          if (quota === "error") {
+            return json(500, { error: "Kontingent-Zähler nicht erreichbar." });
+          }
+          return json(402, {
+            error:
+              quota === "guest_limit"
+                ? "Dein Schnupper-Abenteuer ist vorbei. Melde dich an und unterstütze das Projekt, um weitere Runden zu spielen."
+                : "Von deinem Anschluss wurde heute schon viel geschnuppert. Melde dich an, um weiterzuspielen, oder komm morgen wieder.",
+            code: "donation_required",
+          });
+        };
+
         // Angemeldete Spieler verbrauchen Cloud-Requests aus ihrem Profil.
-        // Anonyme Spieler bekommen genau ein Abenteuer pro anon_id.
+        // Gäste bekommen genau ein Abenteuer.
         if (uid) {
           const { data: incRows, error: incErr } = await admin.rpc(
             "try_increment_cloud_request_count",
@@ -737,14 +771,17 @@ export const Route = createFileRoute("/api/public/dsa-master")({
         if (action === "start") {
           // Anonyme: nur ein Abenteuer insgesamt. Existiert bereits eins
           // (egal welcher Status), gibts den Spendenhinweis.
-          if (anonId && !uid) {
-            const { data: existing } = await admin
+          if (isGuest) {
+            const existingQ = admin
               .from("dsa_llm_adventures")
-              .select("session_id, status")
-              .eq("anon_id", anonId)
-              .limit(1)
-              .maybeSingle();
-            if (existing && existing.session_id !== sessionId) {
+              .select("session_id, status");
+            const { data: existingRows } = await (uid
+              ? existingQ.eq("user_id", uid)
+              : existingQ.eq("anon_id", anonId!)
+            ).limit(20);
+            const rows = (existingRows ?? []) as { session_id: string; status: string }[];
+            const existing = rows.find((r) => r.session_id === sessionId) ?? rows[0];
+            if (rows.some((r) => r.session_id !== sessionId)) {
               return json(402, {
                 error:
                   "Dein Schnupper-Abenteuer ist vorbei. Melde dich an und unterstütze das Projekt, um weitere Runden zu spielen.",
@@ -780,7 +817,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           // Spieler bekommen den Spenden-Hinweis.
           let wishBrief: string | null = null;
           if (DONOR_ONLY_SETTINGS.has(settingId)) {
-            if (!uid) {
+            if (!uid || isGuest) {
               return json(401, {
               error:
                   "Diese Abenteuerart ist Unterstützer*innen vorbehalten. Bitte melde dich an und unterstütze das Projekt.",
@@ -821,6 +858,8 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           if (!isCharacterSummary(character)) {
             return json(400, { error: "Charakter fehlt oder ungültig." });
           }
+          const refusal = await refuseBeforeAi();
+          if (refusal) return refusal;
           const setting = getSetting(settingId)!;
           const characterSnap: DsaCharacterSummary = {
             name: sanitizePromptField(character.name, 60) || "Namenlos",
@@ -956,7 +995,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           // Anonyme Schnupper-Abenteuer sind auf ANON_MAX_TURNS Meisterwenden
           // begrenzt — sonst laufen einzelne Sessions unbegrenzt weiter und
           // verursachen den Löwenanteil der AI-Kosten.
-          if (!uid) {
+          if (isGuest) {
             const priorTurns = Array.isArray(row.messages)
               ? (row.messages as StoredTurn[]).filter((m) => m?.role === "assistant").length
               : 0;
@@ -967,17 +1006,6 @@ export const Route = createFileRoute("/api/public/dsa-master")({
                 code: "donation_required",
               });
             }
-          }
-
-          // Tages-Notbremse: ist das globale Budget aufgebraucht, ruht der
-          // Meister für Gratis-Runden bis morgen. Unterstützer*innen
-          // spielen weiter.
-          if (!isDonor && (await isDailyBudgetReached())) {
-            return json(402, {
-              error:
-                "Der Meister ruht heute — das Tagesbudget für freie Runden ist aufgebraucht. Morgen geht es weiter, oder du unterstützt das Projekt und spielst sofort weiter.",
-              code: "donation_required",
-            });
           }
 
           let newTurn: StoredTurn;
@@ -1023,6 +1051,9 @@ export const Route = createFileRoute("/api/public/dsa-master")({
               content: `[COMBAT_RESULT] ${parts.join(" ")}`,
             };
           }
+
+          const refusal = await refuseBeforeAi();
+          if (refusal) return refusal;
 
           // Verlauf zusammenstellen, ggf. zusammenfassen.
           const rawMessages = (row.messages ?? []) as StoredTurn[];

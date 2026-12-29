@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Navigate, Outlet, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, Crown, Dices, LogOut, Play, RefreshCw, UserX } from "lucide-react";
-import { useAuth } from "@/auth/AuthContext";
+import { registeredUser, useAuth } from "@/auth/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { getFreshAccessToken } from "@/auth/freshToken";
 import {
@@ -44,7 +44,8 @@ function VorzimmerPage() {
   const { roomId } = useParams({ from: "/dsa/gruppe/$roomId" });
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { user, loading: authLoading } = useAuth();
+  const { user: authUser, loading: authLoading } = useAuth();
+  const user = registeredUser(authUser);
   const [room, setRoom] = useState<RoomState | null>(null);
   const [members, setMembers] = useState<MemberState[]>([]);
   const [me, setMe] = useState<MemberState | null>(null);
