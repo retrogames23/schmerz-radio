@@ -727,6 +727,7 @@ export const Route = createFileRoute("/api/public/dsa-group")({
         });
         const { data: u, error: authErr } = await userClient.auth.getUser(userToken);
         if (authErr || !u?.user?.id) return json(401, { error: "Ungültiges Token." });
+        if (u.user.is_anonymous) return json(401, { error: "Anmeldung erforderlich." });
         const uid = u.user.id;
 
         let body: unknown;

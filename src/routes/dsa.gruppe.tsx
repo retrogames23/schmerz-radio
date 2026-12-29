@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Lock, Plus, Users, LogIn, Trash2 } from "lucide-react";
-import { useAuth } from "@/auth/AuthContext";
+import { registeredUser, useAuth } from "@/auth/AuthContext";
 import { AuthDialog } from "@/auth/AuthDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { getFreshAccessToken } from "@/auth/freshToken";
@@ -40,7 +40,8 @@ interface RoomRow {
 }
 
 function GruppeLobby() {
-  const { user, loading } = useAuth();
+  const { user: authUser, loading } = useAuth();
+  const user = registeredUser(authUser);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [rooms, setRooms] = useState<RoomRow[]>([]);

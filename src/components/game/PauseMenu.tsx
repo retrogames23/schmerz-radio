@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useGame, type SaveSummary } from "@/game/GameContext";
 import { useSettings } from "@/audio/SettingsContext";
 import { stopSpeech } from "@/audio/speech";
-import { useAuth } from "@/auth/AuthContext";
+import { registeredUser, useAuth } from "@/auth/AuthContext";
 import { AuthDialog } from "@/auth/AuthDialog";
 import { CloseButton } from "./CloseButton";
 
@@ -132,7 +132,7 @@ export function PauseMenu({ open, onClose }: Props) {
             <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
               Spielstände
             </div>
-            {user ? (
+            {user && registeredUser(user) ? (
               <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted-foreground">
                 <span className="truncate max-w-[180px]">{user.email}</span>
                 <button

@@ -225,7 +225,8 @@ export const Route = createFileRoute("/api/public/npc-chat")({
           if (authErr || !u?.user?.id) {
             return json(401, { error: "Ungültiges Token." });
           }
-          uid = u.user.id;
+          // Anonyme Konten sind beliebig oft anlegbar und gelten nicht als Anmeldung.
+          uid = u.user.is_anonymous ? null : u.user.id;
         }
 
         // Body vorziehen, damit wir die anonId für den Gate haben.

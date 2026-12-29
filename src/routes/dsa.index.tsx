@@ -6,7 +6,7 @@ import { ImpressumOverlay } from "@/components/game/ImpressumOverlay";
 import { OpenSourceOverlay } from "@/components/game/OpenSourceOverlay";
 import { CreditsOverlay } from "@/components/game/CreditsOverlay";
 import { DonationModal } from "@/components/donation/DonationModal";
-import { useAuth } from "@/auth/AuthContext";
+import { registeredUser, useAuth } from "@/auth/AuthContext";
 import { AuthDialog } from "@/auth/AuthDialog";
 import {
   DSA_ATTRIBUTION_HEADLINE,
@@ -269,7 +269,8 @@ function DsaFooter() {
 }
 
 function AuthControl() {
-  const { user, signOut, loading } = useAuth();
+  const { user: authUser, signOut, loading } = useAuth();
+  const user = registeredUser(authUser);
   const [authOpen, setAuthOpen] = useState(false);
   if (loading) return null;
   return (

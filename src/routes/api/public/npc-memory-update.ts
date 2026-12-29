@@ -72,6 +72,7 @@ export const Route = createFileRoute("/api/public/npc-memory-update")({
         const { data: u, error: authErr } = await userClient.auth.getUser(userToken);
         const uid = u?.user?.id;
         if (authErr || !uid) return json(401, { error: "Ungültiges Token." });
+        if (u.user.is_anonymous) return json(401, { error: "Anmeldung erforderlich." });
 
         const now = Date.now();
         const last = lastUpdate.get(uid) ?? 0;

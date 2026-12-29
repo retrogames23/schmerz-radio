@@ -2,7 +2,7 @@ import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getDsaModel } from "@/lib/dsaModelPreference";
 import { ArrowLeft, Loader2, Maximize2, Minimize2, ScrollText, Send } from "lucide-react";
-import { useAuth } from "@/auth/AuthContext";
+import { registeredUser, useAuth } from "@/auth/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { getFreshAccessToken } from "@/auth/freshToken";
 import { parseMasterTurn, type MasterCheck, type SpokenLine } from "@/game/dsa/llmAdventure";
@@ -78,7 +78,8 @@ const EXTEND_PREFIX = "⏳";
 
 function SpielraumPage() {
   const { roomId } = useParams({ from: "/dsa/gruppe/$roomId/spiel" });
-  const { user } = useAuth();
+  const { user: authUser } = useAuth();
+  const user = registeredUser(authUser);
   const [room, setRoom] = useState<RoomRow | null>(null);
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [messages, setMessages] = useState<MessageRow[]>([]);

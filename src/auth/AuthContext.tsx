@@ -21,6 +21,14 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
 }
 
+/**
+ * Das übergebene Konto, wenn es ein echtes ist. Anonyme Konten entstehen
+ * still in der Kneipe und dürfen den Anmelde-Knopf nicht verdecken.
+ */
+export function registeredUser(user: User | null): User | null {
+  return user && !user.is_anonymous ? user : null;
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {

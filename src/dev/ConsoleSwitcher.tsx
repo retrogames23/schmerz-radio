@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useGame } from "@/game/GameContext";
-import { CctvMonitor } from "./cctv";
+import { cctvAvailable, CctvMonitor } from "./cctv";
 
 /**
  * Eintrag im Konsolen-Switcher. `open` löst die jeweilige Konsole/Overlay
@@ -67,7 +67,7 @@ const consoles: ConsoleEntry[] = [
   },
   {
     id: "cctv",
-    title: "Leitstelle · CCTV 4 Monitore (Live-Spieler)",
+    title: "Leitstelle · CCTV 4 Monitore (nur Vorschau)",
     open: () => {},
   },
   {
@@ -107,13 +107,14 @@ export function ConsoleSwitcher() {
 
   const closeCctv = useCallback(() => setCctvOpen(false), []);
 
+  const available = consoles.filter((c) => c.id !== "cctv" || cctvAvailable());
   const filtered = filter
-    ? consoles.filter(
+    ? available.filter(
         (c) =>
           c.id.toLowerCase().includes(filter.toLowerCase()) ||
           c.title.toLowerCase().includes(filter.toLowerCase()),
       )
-    : consoles;
+    : available;
 
   return (
     <>
