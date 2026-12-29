@@ -1,4 +1,4 @@
-import type { DialogChoice, DialogLine, DialogTree, GameApi } from "../types";
+import type { DialogChoice, DialogLine, DialogTree, GameApi, StoryFlag } from "../types";
 
 /**
  * Der Warnbrief (Akt II) und Layards Entscheidung, ob er weitersucht.
@@ -48,7 +48,7 @@ const decisions: DialogChoice[] = [
       a.setFlag("searchDropped");
     },
   },
-  { text: "[ Den Brief auf den Tisch legen. Noch nichts entscheiden. ]", endsDialog: true },
+  { text: "[ Zurück auf den Tisch damit. Noch nichts entscheiden. ]", endsDialog: true },
 ];
 
 const outcome: Record<string, DialogLine> = {
@@ -79,18 +79,24 @@ const outcome: Record<string, DialogLine> = {
 };
 
 /** Der Brief in zwei Absätzen: `<id>` und `<id>b`. */
-const letter = (id: string, next: string): Record<string, DialogLine> => ({
+const letter = (
+  id: string,
+  next: string,
+  hiddenWhen?: StoryFlag[],
+): Record<string, DialogLine> => ({
   [id]: {
     id,
     speaker: "SYSTEM",
     text: "„Lieber Herr Worag, man hat Ihnen heute viele Türen aufgemacht. Das kommt bei uns nicht oft vor, und an Ihrem Schreiben hat es nicht gelegen. Manches hört auf, sobald es jemand aufschreibt.“",
     next: `${id}b`,
+    hiddenWhen,
   },
   [`${id}b`]: {
     id: `${id}b`,
     speaker: "SYSTEM",
     text: "„Für einen Bericht haben Sie längst genug. Bleiben Sie heute Abend zu Hause. Und ziehen Sie sich warm an, es wird kalt.“",
     next,
+    hiddenWhen,
   },
 });
 
@@ -124,9 +130,17 @@ export const warnbriefDialogs: Record<string, DialogTree> = {
   },
   warnbriefAgain: {
     id: "warnbriefAgain",
-    start: "a1",
+    start: "a0",
     lines: {
-      ...letter("a1", "a2"),
+      // Liegt der Brief bei Frau Sasse, ist nur der Umschlag noch da.
+      a0: {
+        id: "a0",
+        speaker: "SYSTEM",
+        text: "Nur noch der Umschlag. Den Brief hat Frau Sasse gestempelt. Was darin steht, weiß Layard auch so.",
+        requires: ["sheetLetter"],
+        next: "a1",
+      },
+      ...letter("a1", "a2", ["sheetLetter"]),
       a2: {
         id: "a2",
         speaker: "LAYARD",

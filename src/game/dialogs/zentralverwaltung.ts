@@ -1,5 +1,6 @@
 import type { DialogChoice, DialogLine, DialogTree, GameApi } from "../types";
 import { KNOWLEDGE_ENTRIES, askableAt5011, deriveKnowledge } from "../knowledge";
+import { reportChoices, reportLines } from "./bericht";
 
 /**
  * Zentralverwaltungsstelle Sektor 28 — Empfang und Zimmer 5011.
@@ -165,23 +166,10 @@ export function closingLine(api: GameApi): "close1" | "close1All" | "close1None"
   return withheld.length === asked.length ? "close1None" : "close1";
 }
 
-const CONTENT_END_TEXT = [
-  "Was Layard gesagt hat, steht jetzt in einer Kladde. Was er nicht gesagt hat, nimmt er wieder mit.",
-  "[ Hier endet der bisher spielbare Teil von Akt II. Die Geschichte wird fortgesetzt. ]",
-  "[ Du kannst dich weiter frei bewegen, mit allen reden und offene Nebenaufgaben beenden. ]",
-];
-
 const sasseDialog: DialogTree = {
   id: "sasse5011",
   start: "s1",
   onStart: (api) => deriveKnowledge(api),
-  onEnd: (api) => {
-    // Vorläufiges Ende des spielbaren Inhalts — einmalig ansagen, sonst
-    // sucht der Spieler nach einer Aufgabe, die es noch nicht gibt.
-    if (!api.hasFlag("zvsIntakeDone") || api.hasFlag("sawContentEnd")) return;
-    api.setFlag("sawContentEnd");
-    api.showText(CONTENT_END_TEXT);
-  },
   lines: {
     s1: {
       id: "s1",
@@ -233,13 +221,17 @@ const sasseDialog: DialogTree = {
           (e) => api.getDisclosure(e.id) === null,
         );
         if (open.length === 0 && api.hasFlag("zvsIntakeDone")) {
-          return [{ text: "Es ist nichts dazugekommen.", next: "nothingNew" }];
+          return [
+            ...reportChoices(api),
+            { text: "Es ist nichts dazugekommen.", next: "nothingNew" },
+          ];
         }
         if (open.length === 0) {
           return [{ text: "Mehr habe ich nicht.", next: closingLine(api) }];
         }
         const first = open[0];
         return [
+          ...reportChoices(api),
           { text: "Weiter", next: `q_${first.id}` },
           { text: "Ich möchte hier abbrechen.", next: "pause" },
         ];
@@ -333,12 +325,13 @@ const sasseDialog: DialogTree = {
     close4: {
       id: "close4",
       speaker: "SASSE",
-      text: "Kommen Sie wieder, wenn etwas dazukommt. Und, Herr Worag: dazukommen wird etwas.",
+      text: "Den Bericht zu 28/1194 brauche ich heute noch. Mit dem, was dazugehört. Und, Herr Worag: dazugehören wird etwas.",
       subtext:
         "Sie sagt es freundlich, wie eine Terminvereinbarung. Genau das macht es schlimm.",
       end: true,
     },
     ...knowledgeLines(),
+    ...reportLines,
   },
 };
 

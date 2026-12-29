@@ -591,10 +591,34 @@ export const HINT_QUESTS: HintQuest[] = [
     ],
   },
   {
+    id: "act2.report",
+    title: "Akt II — Der Bericht zu 28/1194",
+    priority: 23.7,
+    isActive: (a) => a.hasFlag("zvsIntakeDone"),
+    isResolved: (a) => a.hasFlag("reportFiled"),
+    hints: [
+      "Frau Sasse will den Bericht heute noch. Deine Unterlagen liegen zu Hause.",
+      "Nimm in Wohnung 2611 die graue Mappe vom Schreibtisch und bring sie in Zimmer 5011. Je mehr du vorher herausgefunden hast, desto mehr Blätter kannst du vorlegen.",
+      "Leg Frau Sasse in Zimmer 5011 die Blätter vor, die du abgeben willst, und schließ den Bericht mit „Das ist alles“ ab. Du musst nichts vorlegen. Gestempeltes bekommst du nicht zurück.",
+    ],
+  },
+  {
+    id: "act2.evening",
+    title: "Akt II — Feierabend",
+    priority: 23.8,
+    isActive: (a) => a.hasFlag("reportFiled"),
+    // Alte Spielstände kennen `sawContentEnd` schon vor dem Bericht.
+    isResolved: (a) => a.hasFlag("reportFiled") && a.hasFlag("sawContentEnd"),
+    hints: [
+      "Der Bericht ist abgegeben. Der Tag war lang.",
+      "Geh nach Hause in Wohnung 2611 und leg dich ins Bett.",
+    ],
+  },
+  {
     id: "act2.contentEnd",
     title: "Akt II — Fortsetzung folgt",
     priority: 24,
-    isActive: (a) => a.hasFlag("zvsIntakeDone"),
+    isActive: (a) => a.hasFlag("reportFiled") && a.hasFlag("sawContentEnd"),
     isResolved: () => false,
     hints: [
       "Hier endet der bisher spielbare Teil der Geschichte. Du kannst dich weiter umsehen; eine offene Hauptaufgabe gibt es im Moment nicht.",

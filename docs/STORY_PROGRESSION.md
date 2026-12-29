@@ -42,7 +42,7 @@
 - **[TEILWEISE]** Tür 1531: versiegelt, nicht betretbar.
 
 ### ZVS, Zimmer 5011
-- **[TEILWEISE]** Frau Sasse nimmt Wissen auf (`shared` / `withheld`). `zvsIntakeDone` wird gesetzt, aber nicht ausgewertet; Story endet bei „Kommen Sie wieder, wenn etwas dazukommt."
+- **[UMGESETZT]** Frau Sasse nimmt Wissen auf (`shared` / `withheld`). Danach verlangt sie den Bericht zu 28/1194 (Entscheidung A, s. u.).
 - **[UMGESETZT]** Konrad Elsner anrufen (Telefon in 2611, Akt II, ab `hanneInventor`). Er legt auf, wenn Layard sich dienstlich meldet. Danach: Großbestellung (`elsnerOrderTold`), Wirkung, Reichweite, Zusammenbrüche; Anschluss bei Ralf (Anzahl Kartons) und Hanne (Gruß, die Bestellung verschweigt Layard ihr).
 
 ## Akt III / Finale: Zero is Infinity
@@ -58,7 +58,7 @@
 - **[FEHLT]** Erst im Unterschlupf brechen harte Beweise (z. B. Okwus Akten) ihre Überzeugung: Konstruktionsfehler, keine Befreiung.
 
 ### Unterschlupf
-- **[FEHLT]** Improvisiertes Sendestudio hinter Tür **4603 in E67** (Korridor 46, Miras Etage). Torben Heise hat die Wohnung amtlich versiegelt („Hausschwammverdacht“); das Siegel ist die Tarnung. Die Antenne läuft über die Steigleitung zum Dach. Damit stimmt Walters Peilung (Nordwest, 300–500 m, E67).
+- **[FEHLT]** Improvisiertes Sendestudio hinter Tür **4603 in E67** (Korridor 46, Miras Etage). Torben Heise hat die Wohnung amtlich versiegelt („Hausschwammverdacht“); das Siegel ist die Tarnung (an der Tür schon zu sehen). Die Antenne läuft über die Steigleitung zum Dach. Damit stimmt Walters Peilung (Nordwest, 300–500 m, E67).
 - **[FEHLT]** Mira (4601) hört 104,6 nicht, spürt aber die Nähe der Endstufe (Brummen in der Wand, Schlaflosigkeit). Das bleibt Andeutung, keine Schuldzuweisung.
 - Tür 1531 (E71) bleibt versiegelt, aber aus anderem, banalem Grund.
 
@@ -95,7 +95,10 @@
 - **[FEHLT]** Layards Schlussentscheidung: Behörden/ZVS einschalten (sichere Abschaltung, aber Verhaftung und Prozess für alle) oder außerbehördliche Lösung (das Kollektiv zerlegt das Studio selbst; die Hardliner könnten woanders neu anfangen).
 
 ### Die zwei Entscheidungen
-- **[TEILWEISE] A – Beweise abgeben vs. behalten:** Mechanik bei Sasse angelegt, finale Abgabe/Akte schließen fehlt.
+- **[TEILWEISE] A – Beweise abgeben vs. behalten** (`src/game/dialogs/bericht.ts`; Folgen in Akt III fehlen)**:** Layard bringt Frau Sasse die Mappe zu 28/1194 und legt die Blätter einzeln vor. Was gestempelt ist, bleibt dort; nachreichen geht bis Akt III. Was er beim ersten Besuch nur gesagt hat, bleibt „Wahrnehmung" und zählt nicht.
+  - **Regel (im Spiel nie ausgesprochen):** Die Verwaltung braucht einen Ort und eine Person. Ort: Walters Peilung. Person: Elsners Bestellung (Bankscheck) oder der Warnbrief (Handschrift). Ort und Person zusammen gelten als „Beweise abgegeben" (`evidenceGiven`).
+  - Nur Ort: Termin zur Nachmessung Mitte Januar. Nur Person: höfliche Nachfrage, die Gruppe ist gewarnt. Der Name „Zero is Infinity" und der Vorgangsstreifen führen zu niemandem. All das gilt als „Beweise behalten".
+  - Danach Feierabend in 2611 (Bett) als Ausklang von Akt II, je nach A und B verschieden.
 - **[TEILWEISE] B – Gruppe suchen vs. nicht suchen** (`searchPursued` / `searchDropped`, bis Akt III am Brief auf dem Tisch änderbar; Folgen fehlen)**:** Ausgelöst durch Setsukos Warnbrief (s. o.), innerer Monolog mit expliziter Wahl:
   - „Ich gehe der Sache auf den Grund."
   - „Das geht zu weit. Ich bin Rechercheur, kein Ermittler."
