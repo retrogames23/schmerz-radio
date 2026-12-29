@@ -13,7 +13,7 @@ const loadGameShell = () => import("./GameShell");
 const GameShell = lazy(loadGameShell);
 
 export function Game() {
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState<false | "new" | "resume">(false);
 
   // GameShell-Bundle bereits im Hintergrund vorladen, während der
   // Titelbildschirm sichtbar ist. So ist es beim Klick auf
@@ -32,10 +32,10 @@ export function Game() {
             nach dem ersten Layout-Durchlauf sichtbar ins Querformat. */}
         <MobileStage uprightOnPortrait>
           <TitleScreen
-            onStart={() => {
+            onStart={(mode) => {
               unlockAudio();
               preloadVoices();
-              setStarted(true);
+              setStarted(mode);
             }}
           />
         </MobileStage>
@@ -45,7 +45,7 @@ export function Game() {
 
   return (
     <Suspense fallback={<GameLoading />}>
-      <GameShell />
+      <GameShell resume={started === "resume"} />
     </Suspense>
   );
 }

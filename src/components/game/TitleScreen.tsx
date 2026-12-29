@@ -4,6 +4,11 @@ import rainPolicySource from "@/game/rainPolicy.ts?raw";
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import titleTrackAsset from "@/assets/the-glass-hour.mp3.asset.json";
+import {
+  formatSaveDate,
+  readAutosaveMeta,
+  type AutosaveMeta,
+} from "@/game/autosave";
 import { ImpressumOverlay } from "./ImpressumOverlay";
 import { OpenSourceOverlay } from "./OpenSourceOverlay";
 import { CreditsOverlay } from "./CreditsOverlay";
@@ -34,8 +39,11 @@ const PRE_ALPHA_WARNING_UI_TEXT = {
   cancel: "Abbrechen",
 } as const;
 
+const OVERWRITE_NOTICE =
+  "Dein automatischer Spielstand wird überschrieben, sobald du im neuen Spiel vorankommst.";
+
 interface Props {
-  onStart: () => void;
+  onStart: (mode: "new" | "resume") => void;
 }
 
 export function TitleScreen({ onStart }: Props) {
@@ -48,6 +56,9 @@ export function TitleScreen({ onStart }: Props) {
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [warningOpen, setWarningOpen] = useState(false);
   const [donationOpen, setDonationOpen] = useState(false);
+  // Erst nach dem Mounten lesen: Der Server kennt den Browserspeicher nicht.
+  const [autosave, setAutosave] = useState<AutosaveMeta | null>(null);
+  useEffect(() => setAutosave(readAutosaveMeta()), []);
   useEffect(() => {
     // Im Dev-Modus (?dev=1) startet die Titelmusik nicht automatisch.
     if (isDevMode()) return;
@@ -108,7 +119,7 @@ export function TitleScreen({ onStart }: Props) {
     setWarningOpen(true);
   };
 
-  const handleConfirmStart = () => {
+  const handleConfirmStart = (mode: "new" | "resume") => {
     // Stop title music before entering the game (game has its own playlist).
     startedRef.current = true;
     const a = audioRef.current;
@@ -120,7 +131,7 @@ export function TitleScreen({ onStart }: Props) {
     }
     setMusicOn(false);
     setWarningOpen(false);
-    onStart();
+    onStart(mode);
   };
 
   return (
@@ -202,13 +213,34 @@ export function TitleScreen({ onStart }: Props) {
           Ein klassisches Cozypunk-Point-&amp;-Click-Adventure
         </p>
 
-        <div className="relative z-30 mt-40 flex justify-center">
+        <div
+          className={`relative z-30 flex flex-col items-center gap-3 ${
+            // Der zweite Knopf nimmt Platz weg, den die Fußzeile auf Handys braucht.
+            autosave ? "mt-14 sm:mt-28" : "mt-40"
+          }`}
+        >
+          {autosave && (
+            <button
+              type="button"
+              onClick={() => handleConfirmStart("resume")}
+              className="pointer-events-auto relative z-30 rounded-sm border border-amber-glow bg-background/85 px-4 py-3 sm:px-8 font-display text-amber-glow backdrop-blur-sm transition hover:bg-amber-glow/15"
+            >
+              <span className="block whitespace-nowrap text-base uppercase tracking-[0.4em] amber-glow">
+                ▸ Weiterspielen
+              </span>
+              <span className="mt-1 block font-mono-crt text-xs text-foreground/80">
+                {[autosave.sceneTitle, formatSaveDate(autosave.savedAt)]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleStartRequest}
             className="pointer-events-auto relative z-30 rounded-sm border border-amber-glow/70 bg-background/80 px-8 py-3 font-display text-base uppercase tracking-[0.4em] text-amber-glow backdrop-blur-sm transition hover:bg-amber-glow/15 amber-glow whitespace-nowrap"
           >
-            ▸ Spiel beginnen
+            {autosave ? "▸ Neues Spiel" : "▸ Spiel beginnen"}
           </button>
         </div>
       </div>
@@ -307,6 +339,11 @@ export function TitleScreen({ onStart }: Props) {
             <p className="mt-4 font-mono-crt text-sm leading-relaxed text-foreground">
               {PRE_ALPHA_WARNING_UI_TEXT.body}
             </p>
+            {autosave && (
+              <p className="mt-3 font-mono-crt text-sm leading-relaxed text-amber-glow">
+                {OVERWRITE_NOTICE}
+              </p>
+            )}
             <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
@@ -317,7 +354,7 @@ export function TitleScreen({ onStart }: Props) {
               </button>
               <button
                 type="button"
-                onClick={handleConfirmStart}
+                onClick={() => handleConfirmStart("new")}
                 autoFocus
                 className="rounded-sm border border-amber-glow/70 bg-amber-glow/10 px-4 py-2 font-mono-crt text-xs uppercase tracking-[0.3em] text-amber-glow transition hover:bg-amber-glow/20 amber-glow"
               >

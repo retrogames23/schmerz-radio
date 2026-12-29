@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 import { useGame, type SaveSummary } from "@/game/GameContext";
+import {
+  formatSaveDate,
+  readAutosaveMeta,
+  type AutosaveMeta,
+} from "@/game/autosave";
 import { useSettings } from "@/audio/SettingsContext";
 import { stopSpeech } from "@/audio/speech";
 import { registeredUser, useAuth } from "@/auth/AuthContext";
@@ -28,31 +33,19 @@ const SCENE_LABEL: Record<string, string> = {
   corridor56: "Korridor 56 — E67",
 };
 
-function formatDate(iso: string) {
-  try {
-    return new Date(iso).toLocaleString("de-DE", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return iso;
-  }
-}
-
 export function PauseMenu({ open, onClose }: Props) {
   const { saveGame, loadGame, listSaves, deleteSave } = useGame();
   const settings = useSettings();
   const { user, signOut } = useAuth();
   const [slots, setSlots] = useState<Array<SaveSummary | null>>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [autosave, setAutosave] = useState<AutosaveMeta | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [busySlot, setBusySlot] = useState<number | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    setAutosave(readAutosaveMeta());
     let cancelled = false;
     listSaves().then((s) => {
       if (!cancelled) setSlots(s);
@@ -154,10 +147,16 @@ export function PauseMenu({ open, onClose }: Props) {
             )}
           </div>
 
+          <p className="text-xs text-muted-foreground">
+            {autosave
+              ? `Automatisch gesichert in diesem Browser: ${[autosave.sceneTitle, formatSaveDate(autosave.savedAt)].filter(Boolean).join(" · ")}`
+              : "Dein Fortschritt wird in diesem Browser automatisch gesichert."}
+          </p>
+
           {!user && (
             <p className="rounded-sm border border-amber-glow/30 bg-amber-glow/5 p-3 text-xs italic text-muted-foreground">
-              Zum Speichern und Laden bitte mit E-Mail oder Google anmelden.
-              Spielstände werden sicher in der Cloud gespeichert.
+              Für feste Spielstände in der Cloud bitte mit E-Mail oder Google
+              anmelden. Damit spielst du auch auf anderen Geräten weiter.
             </p>
           )}
 
@@ -174,7 +173,7 @@ export function PauseMenu({ open, onClose }: Props) {
                   <div className="mt-1 truncate text-sm text-foreground">
                     {SCENE_LABEL[slot.scene] ?? slot.scene}{" "}
                     <span className="text-muted-foreground">
-                      · {slot.inventoryCount} Items · {formatDate(slot.savedAt)}
+                      · {slot.inventoryCount} Items · {formatSaveDate(slot.savedAt)}
                     </span>
                   </div>
                 ) : (
