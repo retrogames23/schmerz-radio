@@ -12,6 +12,15 @@ import {
 import { getDialog } from "./dialogs/lookup";
 import { scenes } from "./scenes";
 import { STARTER_COUNTERS } from "./bureaucracyDuel";
+import { readAutosaveState, writeAutosave } from "./autosave";
+import { getBusRide } from "./busRideState";
+import {
+  INITIAL_MARV_STATE,
+  newDsaSessionId,
+  restorePersisted,
+  type MarvSaveState,
+  type PersistedState,
+} from "./persistence";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/auth/AuthContext";
 import { markEssentialAssetsLoaded as notifyLoaderEssentialAssets } from "@/llm/webLlmLoader";
@@ -33,19 +42,7 @@ import "./books/gfaManifest";
 import "./books/fullerZettel";
 import { getLibraryReadableBook } from "./books/libraryBooks";
 
-export interface MarvSaveState {
-  empathyScore: number;
-  unlocked: boolean;
-  oiled: boolean;
-  messageCount: number;
-}
-
-const INITIAL_MARV_STATE: MarvSaveState = {
-  empathyScore: 0,
-  unlocked: false,
-  oiled: false,
-  messageCount: 0,
-};
+export type { MarvSaveState };
 
 interface GameState {
   scene: SceneId;
@@ -190,37 +187,6 @@ export interface SaveSummary {
 
 const NUM_SLOTS = 3;
 
-interface PersistedState {
-  scene: SceneId;
-  flags: StoryFlag[];
-  knowledge: KnowledgeFlag[];
-  /** Offenlegen/Verschweigen je Wissensstück (ältere Saves haben es nicht). */
-  disclosures?: DisclosureMap;
-  inventory: InventoryItem[];
-  resonance: number;
-  ending: boolean;
-  savedAt: string;
-  /** Legacy single-floor field — still read for backwards compatibility. */
-  miraFloor?: 3 | 4 | 5 | null;
-  /** Current encoding: which floors Mira occupies this run (length 2). */
-  miraFloors?: Array<3 | 4 | 5> | null;
-  /** Floor where Philippe appears in the corridor this run. */
-  philippeFloor?: 3 | 4 | 5 | null;
-  /** DSA-Charakter, falls Layard schon einen erwürfelt hat. */
-  dsaCharacter?: DsaCharacterSummary | null;
-  /**
-   * UUID des laufenden DSA-Abenteuers. Wird mit dem Save persistiert,
-   * damit jeder Slot sein eigenes Meister-Gedächtnis behält.
-   */
-  dsaSessionId?: string | null;
-  /** Gelernte Konter aus dem Paragraphen-Notizbuch. */
-  learnedParagraphs?: string[];
-  /** Laufende Siegesserie bei Brust; ältere Saves hatten dieses Feld nicht. */
-  brustWinStreak?: number;
-  /** MARV-9 Empathie-Zustand — hängt am Save, nicht am Account. */
-  marvState?: MarvSaveState;
-}
-
 // Keep the context identity when Vite refreshes this module: an already
 // mounted provider and freshly loaded consumers must use the same object.
 const GameContext =
@@ -231,23 +197,53 @@ if (import.meta.hot) {
   import.meta.hot.data.gameContext = GameContext;
 }
 
-export function GameProvider({ children }: { children: ReactNode }) {
+const isKnownScene = (id: string): id is SceneId => id in scenes;
+
+/** Debug-Sprünge (?scene=, ?flags=) laden und schreiben keinen Autosave. */
+function isDebugJump(): boolean {
+  if (typeof window === "undefined") return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.has("scene") || params.has("flags");
+}
+
+export function GameProvider({
+  children,
+  resume = false,
+}: {
+  children: ReactNode;
+  /** Mit dem automatischen Spielstand dieses Browsers weiterspielen. */
+  resume?: boolean;
+}) {
+  const [autosaveEnabled] = useState(() => !isDebugJump());
+  const [restored] = useState(() =>
+    resume && autosaveEnabled
+      ? restorePersisted(readAutosaveState(), isKnownScene)
+      : null,
+  );
   const { user } = useAuth();
   const userRef = useRef(user);
   useEffect(() => {
     userRef.current = user;
   }, [user]);
 
-  const [scene, setScene] = useState<SceneId>("apartment");
+  const [scene, setScene] = useState<SceneId>(
+    () => restored?.scene ?? "apartment",
+  );
   const [previousScene, setPreviousScene] = useState<SceneId | null>(null);
-  const [flags, setFlags] = useState<Set<StoryFlag>>(() => new Set());
+  const [flags, setFlags] = useState<Set<StoryFlag>>(
+    () => restored?.flags ?? new Set(),
+  );
   const [knowledge, setKnowledge] = useState<Set<KnowledgeFlag>>(
-    () => new Set(),
+    () => restored?.knowledge ?? new Set(),
   );
   // Offenlegen/Verschweigen pro Wissensstück. Wird wie `knowledge`
   // persistiert und ist die Grundlage für spätere Entscheidungen.
-  const [disclosures, setDisclosures] = useState<DisclosureMap>({});
-  const [inventory, setInventory] = useState<InventoryItem[]>([]);
+  const [disclosures, setDisclosures] = useState<DisclosureMap>(
+    () => restored?.disclosures ?? {},
+  );
+  const [inventory, setInventory] = useState<InventoryItem[]>(
+    () => restored?.inventory ?? [],
+  );
   const [caption, setCaption] = useState<string | null>(null);
   const [textOverlay, setTextOverlay] = useState<string[] | null>(null);
   const textOverlayCloseRef = useRef<(() => void) | null>(null);
@@ -267,24 +263,25 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [radioActive, setRadioActive] = useState(false);
   const [tvOpen, setTvOpen] = useState(false);
   const [amigaWorkbenchOpen, setAmigaWorkbenchOpen] = useState(false);
-  const [resonance, setResonance] = useState(0);
-  const [ending, setEnding] = useState(false);
+  const [resonance, setResonance] = useState(() => restored?.resonance ?? 0);
+  const [ending, setEnding] = useState(() => restored?.ending ?? false);
   const [burnSequence, setBurnSequence] = useState<boolean>(false);
   const [cutscene, setCutscene] = useState<CutsceneId | null>(null);
   const [dsaCreatorOpen, setDsaCreatorOpen] = useState(false);
   const [dsaSheetOpen, setDsaSheetOpen] = useState(false);
   const [dsaCharacter, setDsaCharacterState] =
-    useState<DsaCharacterSummary | null>(null);
+    useState<DsaCharacterSummary | null>(
+      () => restored?.dsaCharacter ?? null,
+    );
   const dsaCharacterRef = useRef<DsaCharacterSummary | null>(null);
   dsaCharacterRef.current = dsaCharacter;
   // UUID für die laufende DSA-Sitzung (= Save-Slot oder frischer
   // Spielstart). Neue Spielinstanz → frische UUID → frisches
   // LLM-Gedächtnis serverseitig. Load eines Saves → restored.
-  const dsaSessionIdRef = useRef<string>(
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : `sess-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  const [initialDsaSessionId] = useState(
+    () => restored?.dsaSessionId ?? newDsaSessionId(),
   );
+  const dsaSessionIdRef = useRef<string>(initialDsaSessionId);
   const [dsaAdventureOpen, setDsaAdventureOpen] = useState(false);
   const [dsaBeat, setDsaBeatState] = useState<string | null>(null);
   const dsaBeatRef = useRef<string | null>(null);
@@ -298,14 +295,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [notizbuchOpen, setNotizbuchOpen] = useState(false);
   const [kantinenverordnungOpen, setKantinenverordnungOpen] = useState(false);
   const [learnedParagraphs, setLearnedParagraphs] = useState<Set<string>>(
-    () => new Set(STARTER_COUNTERS),
+    () => restored?.learnedParagraphs ?? new Set(STARTER_COUNTERS),
   );
   const learnedParagraphsRef = useRef(learnedParagraphs);
   learnedParagraphsRef.current = learnedParagraphs;
-  const brustWinStreakRef = useRef(0);
+  const brustWinStreakRef = useRef(restored?.brustWinStreak ?? 0);
   const duelHitsRef = useRef(0);
   const [marvState, setMarvStateInternal] =
-    useState<MarvSaveState>(INITIAL_MARV_STATE);
+    useState<MarvSaveState>(
+      () => restored?.marvState ?? INITIAL_MARV_STATE,
+    );
   const marvStateRef = useRef(marvState);
   marvStateRef.current = marvState;
   const updateMarvState = useCallback((next: MarvSaveState) => {
@@ -984,29 +983,102 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setDialogLineId(null);
   }, [dialogId, api]);
 
+  /** Vollständiger Spielstand aus den aktuellen Refs — für Slot und Autosave. */
+  const snapshot = useCallback(
+    (): PersistedState => ({
+      scene: sceneRef.current,
+      flags: Array.from(flagsRef.current),
+      knowledge: Array.from(knowledgeRef.current),
+      disclosures: disclosuresRef.current,
+      inventory: inventoryRef.current,
+      resonance: resonanceRef.current,
+      ending: endingRef.current,
+      savedAt: new Date().toISOString(),
+      miraFloors: miraFloorsRef.current,
+      philippeFloor: philippeFloorRef.current,
+      dsaCharacter: dsaCharacterRef.current,
+      dsaSessionId: dsaSessionIdRef.current,
+      learnedParagraphs: Array.from(learnedParagraphsRef.current),
+      brustWinStreak: brustWinStreakRef.current,
+      marvState: marvStateRef.current,
+    }),
+    [],
+  );
+
+  // Automatischer Spielstand. Gesichert wird nur in ruhigen Momenten: Mitten
+  // in einem Dialog oder einer Sequenz sind Flags oft erst halb gesetzt, ein
+  // Neuladen an dieser Stelle könnte das Spiel blockieren.
+  const calm =
+    !dialogId &&
+    !textOverlay &&
+    !cutscene &&
+    !burnSequence &&
+    !ending &&
+    !nodeOpen &&
+    !keypadOpen &&
+    !pneumaticOpen &&
+    !dsaCreatorOpen;
+  const calmRef = useRef(calm);
+  calmRef.current = calm;
+  const lastAutosaveRef = useRef<string | null>(null);
+  const autosaveNow = useCallback(() => {
+    if (!autosaveEnabled || !calmRef.current || getBusRide()) return;
+    const state = snapshot();
+    // Ein frisch gestartetes Spiel überschreibt noch keinen alten Stand.
+    if (
+      state.scene === "apartment" &&
+      state.flags.length === 0 &&
+      state.knowledge.length === 0 &&
+      !state.dsaCharacter
+    ) {
+      return;
+    }
+    const fingerprint = JSON.stringify({ ...state, savedAt: "" });
+    if (fingerprint === lastAutosaveRef.current) return;
+    const ok = writeAutosave(
+      { savedAt: state.savedAt, sceneTitle: scenes[state.scene]?.title ?? "" },
+      state,
+    );
+    if (ok) lastAutosaveRef.current = fingerprint;
+  }, [autosaveEnabled, snapshot]);
+
+  useEffect(() => {
+    if (!calm) return;
+    const t = setTimeout(autosaveNow, 600);
+    return () => clearTimeout(t);
+  }, [
+    calm,
+    autosaveNow,
+    scene,
+    flags,
+    knowledge,
+    disclosures,
+    inventory,
+    resonance,
+    learnedParagraphs,
+    marvState,
+    dsaCharacter,
+  ]);
+
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") autosaveNow();
+    };
+    window.addEventListener("pagehide", autosaveNow);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("pagehide", autosaveNow);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, [autosaveNow]);
+
   // Save/Load-Callbacks: stabilisiert via useCallback, damit Save-Menüs
   // nicht bei jedem State-Tick re-rendern.
   const saveGame = useCallback(
     async (slot: number): Promise<SaveSummary> => {
       const u = userRef.current;
       if (!u) throw new Error("Nicht angemeldet.");
-      const payload: PersistedState = {
-        scene: sceneRef.current,
-        flags: Array.from(flagsRef.current),
-        knowledge: Array.from(knowledgeRef.current),
-        disclosures: disclosuresRef.current,
-        inventory: inventoryRef.current,
-        resonance: resonanceRef.current,
-        ending: endingRef.current,
-        savedAt: new Date().toISOString(),
-        miraFloors: miraFloorsRef.current,
-        philippeFloor: philippeFloorRef.current,
-        dsaCharacter: dsaCharacterRef.current,
-        dsaSessionId: dsaSessionIdRef.current,
-        learnedParagraphs: Array.from(learnedParagraphsRef.current),
-        brustWinStreak: brustWinStreakRef.current,
-        marvState: marvStateRef.current,
-      };
+      const payload = snapshot();
       const summary: SaveSummary = {
         slot,
         scene: payload.scene,
@@ -1033,7 +1105,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (error) throw new Error(error.message);
       return summary;
     },
-    [],
+    [snapshot],
   );
 
   const loadGame = useCallback(async (slot: number): Promise<boolean> => {
@@ -1046,80 +1118,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
       .eq("slot", slot + 1)
       .maybeSingle();
     if (error || !data) return false;
-    const persisted = data.payload as unknown as PersistedState;
-    setScene(persisted.scene);
-    setFlags(new Set(persisted.flags));
-    setKnowledge(new Set(persisted.knowledge));
-    const restoredDisclosures = persisted.disclosures ?? {};
-    disclosuresRef.current = restoredDisclosures;
-    setDisclosures(restoredDisclosures);
-    setInventory(persisted.inventory);
-    setResonance(persisted.resonance);
-    setEnding(persisted.ending);
-    const restoredParagraphs = new Set(persisted.learnedParagraphs ?? []);
-    // Grundstock aus dem Phrasenbuch immer sicherstellen — auch für alte
-    // Spielstände, die vor Einführung der Starter-Konter angelegt wurden.
-    for (const id of STARTER_COUNTERS) restoredParagraphs.add(id);
-    learnedParagraphsRef.current = restoredParagraphs;
-    setLearnedParagraphs(restoredParagraphs);
-    // Migration alter Spielstände: Vor der Persistenz des Zählers waren die
-    // gewonnenen Trainingsfälle nur als Flags vorhanden. Aus ihnen stellen wir
-    // die naheliegende laufende Serie wieder her, damit ein Load sie nicht auf 0
-    // zurücksetzt.
-    const restoredStreak =
-      typeof persisted.brustWinStreak === "number"
-        ? Math.max(0, Math.min(3, persisted.brustWinStreak))
-        : persisted.flags.includes("vossbeckSummoned")
-          ? 3
-          : persisted.flags.includes("duelTrainingWon2")
-            ? 2
-            : persisted.flags.includes("duelTrainingWon1")
-              ? 1
-              : 0;
-    brustWinStreakRef.current = restoredStreak;
+    const r = restorePersisted(data.payload, isKnownScene);
+    if (!r) return false;
+    setScene(r.scene);
+    setPreviousScene(null);
+    setFlags(r.flags);
+    setKnowledge(r.knowledge);
+    disclosuresRef.current = r.disclosures;
+    setDisclosures(r.disclosures);
+    setInventory(r.inventory);
+    setResonance(r.resonance);
+    setEnding(r.ending);
+    learnedParagraphsRef.current = r.learnedParagraphs;
+    setLearnedParagraphs(r.learnedParagraphs);
+    brustWinStreakRef.current = r.brustWinStreak;
     duelHitsRef.current = 0;
-    // MARV-Zustand aus dem Save wiederherstellen (Fallback: leer, damit
-    // alte Saves nicht plötzlich mit alten Cross-Account-Werten starten).
-    const restoredMarv: MarvSaveState = persisted.marvState
-      ? {
-          empathyScore: Math.max(0, Math.min(10, persisted.marvState.empathyScore ?? 0)),
-          unlocked: Boolean(persisted.marvState.unlocked),
-          oiled: Boolean(persisted.marvState.oiled),
-          messageCount: Math.max(0, persisted.marvState.messageCount ?? 0),
-        }
-      : INITIAL_MARV_STATE;
-    marvStateRef.current = restoredMarv;
-    setMarvStateInternal(restoredMarv);
-    if (persisted.dsaCharacter) {
-      const c = persisted.dsaCharacter;
-      const migrated = {
-        ...c,
-        leMax:
-          typeof (c as { leMax?: number }).leMax === "number"
-            ? (c as { leMax: number }).leMax
-            : c.le,
-      };
-      dsaCharacterRef.current = migrated;
-      setDsaCharacterState(migrated);
-    } else {
-      dsaCharacterRef.current = null;
-      setDsaCharacterState(null);
-    }
-    // Restore the DSA session id for this save slot — or mint a fresh
-    // one for legacy saves, so the adventure starts with empty memory.
-    if (typeof persisted.dsaSessionId === "string" && persisted.dsaSessionId) {
-      dsaSessionIdRef.current = persisted.dsaSessionId;
-    } else {
-      dsaSessionIdRef.current =
-        typeof crypto !== "undefined" && "randomUUID" in crypto
-          ? crypto.randomUUID()
-          : `sess-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    }
+    marvStateRef.current = r.marvState;
+    setMarvStateInternal(r.marvState);
+    dsaCharacterRef.current = r.dsaCharacter;
+    setDsaCharacterState(r.dsaCharacter);
+    dsaSessionIdRef.current = r.dsaSessionId;
     miraFloorsRef.current = [4];
     philippeFloorRef.current = 5;
-    void persisted.miraFloors;
-    void persisted.miraFloor;
-    void persisted.philippeFloor;
     setCaption(null);
     setTextOverlay(null);
     setDialogId(null);

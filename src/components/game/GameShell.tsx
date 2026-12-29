@@ -148,7 +148,7 @@ function DsaMusicBridge() {
 }
 
 
-export default function GameShell() {
+export default function GameShell({ resume = false }: { resume?: boolean }) {
   const [pauseOpen, setPauseOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState<false | HelpTab>(false);
 
@@ -167,7 +167,7 @@ export default function GameShell() {
   return (
     <SettingsProvider>
       <MusicPlayer>
-        <GameProvider>
+        <GameProvider resume={resume}>
           <InventoryDragProvider>
             <GameStage
               pauseOpen={pauseOpen}
