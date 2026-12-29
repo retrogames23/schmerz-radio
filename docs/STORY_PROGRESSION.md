@@ -85,7 +85,7 @@
   - **Vera Kesten** (~26), Manifest- und Textschreiberin der Gruppe (kein Bezug zu Miras Z.K.S.). Kompromisslos: „Ihr nennt es Anfall — wir nennen es Leben."
 - **[FEHLT]** Bekehrbare (wenden sich nach den Beweisen gegen den harten Kern):
   - **Setsuko Arai**, Künstlerin, Hannes Kontakt zur Gruppe; bricht an Okwus Akten.
-  - **Kora Lindt** (~34), ehemalige Schulfunk-Sprecherin, die Stimme auf 104,6; wollte Einsamen Gesellschaft leisten.
+  - **Kora Lindt** (~34), ehemalige Schulfunk-Mitarbeiterin; stellt die Tonfolgen für 104,6 zusammen (Pulse, Pausen, Atemtakt). Auf Sendung ist nie ein Wort zu hören: 104,6 überträgt keine Sprache. Sie wollte Einsamen Gesellschaft leisten.
   - **Torben Heise** (~42), Sachbearbeiter Liegenschaften; hat 4603 (E67) amtlich versiegelt („Hausschwammverdacht") und versorgt den Strom. Kippt aus Angst vor einem Disziplinarverfahren.
 - Abgrenzung: Z.K.S. bleibt ausschließlich Miras Kürzel (Flugblatt, Graffiti, Terminal) und hat mit Zero is Infinity nichts zu tun.
 
