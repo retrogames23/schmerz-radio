@@ -357,7 +357,8 @@ for (const variant of ["win", "lose"]) {
   }).run();
   runs.push({ name: "pflichtstrang-ohne-heizungspfad", ...r });
 }
-for (const seed of [1, 7, 42, 1337, 2611]) {
+// Viele Reihenfolgen: Sackgassen zeigen sich oft nur in jeder zehnten.
+for (const seed of [...Array.from({ length: 60 }, (_, i) => i + 1), 1337, 2611]) {
   const r = makeSim({
     variant: "win",
     monotone: false,
