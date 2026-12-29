@@ -453,7 +453,7 @@ export const ralfDialogs: Record<string, DialogTree> = {
       tWarnbrief: {
         id: "tWarnbrief",
         speaker: "RALF",
-        text: "Ein Brief. Ja. Vorhin ist jemand mit einem Umschlag Richtung E67 gelaufen und ohne zurückgekommen. Schnell, leise, Farbe an den Fingern. Mehr sage ich nicht — aber ich glaube, wer so etwas schreibt, hat Angst um dich. Nicht vor dir.",
+        text: "Vorhin ist jemand mit einem Umschlag Richtung E67 gegangen und ohne zurückgekommen. Hin sehr langsam, zurück sehr schnell. — Leute, die drohen wollen, machen das andersherum.",
         subtext: "Er wägt jedes Wort ab. Er will helfen, ohne jemanden zu verraten.",
         next: "hubB",
       },

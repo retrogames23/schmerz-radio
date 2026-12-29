@@ -63,8 +63,8 @@
 - Tür 1531 (E71) bleibt versiegelt, aber aus anderem, banalem Grund.
 
 ### Setsukos Warnbrief (Katalysator für die Nichtsuche)
-- **[UMGESETZT]** Setsuko schreibt Layard einen anonymen Warnbrief (Umschlag, unter der Tür von 2611 durchgeschoben). Auslöser ist der Anruf bei Elsner; wer ihn auslässt, bekommt den Brief nach der Aufnahme in 5011, wenn er Walters Peilung und den Namen „Zero is Infinity" kennt. Spricht Layard Setsuko darauf an, verrät sie sich beinahe, gibt aber nichts zu.
-- **[UMGESETZT]** Tonfall: besorgt, nicht drohend — sie will ihn schützen, ohne die Gruppe zu verraten („Hören Sie auf zu fragen, bevor jemand anfängt, Ihnen zuzuhören").
+- **[UMGESETZT]** Setsuko schreibt Layard einen anonymen Warnbrief (Umschlag, unter der Tür von 2611 durchgeschoben). Auslöser ist der Anruf bei Elsner; wer ihn auslässt, bekommt den Brief nach der Aufnahme in 5011, wenn er Walters Peilung und den Namen „Zero is Infinity" kennt. Spricht Layard Setsuko darauf an, gibt sie nichts zu; nur ihr Satz über die Kälte klingt nach dem Brief.
+- **[UMGESETZT]** Tonfall: freundlich, fürsorglich, ohne jede Warnung im Wortlaut. Sie will ihn schützen, ohne die Gruppe zu verraten. Verräterisch sind nur Kleinigkeiten („bei uns", der Rat, sich warm anzuziehen, ausgerechnet von ihr, der genau gesetzte letzte Punkt). Keine Figur erklärt sie.
 - **[UMGESETZT]** Der Brief ist der konkrete Auslöser für Entscheidung B: Layard wählt aktiv zwischen „Ich gehe der Sache auf den Grund" und „Das geht zu weit. Ich bin Rechercheur, kein Ermittler."
 
 ### Verbreitung der Schmerz-Radios (schließt das Reichweiten-Loch)

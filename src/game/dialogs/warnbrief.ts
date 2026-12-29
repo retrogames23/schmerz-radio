@@ -3,10 +3,11 @@ import type { DialogChoice, DialogLine, DialogTree, GameApi } from "../types";
 /**
  * Der Warnbrief (Akt II) und Layards Entscheidung, ob er weitersucht.
  *
- * Geschrieben hat ihn Setsuko; das Spiel sagt es nicht, es deutet es nur
- * an (rote Farbe, der Satz vom einzelnen Punkt, Ralfs Beobachtung, ihr
- * Versprecher). Ton: besorgt, nicht drohend. Der Brief verrät weder die
- * Gruppe noch einen Ort.
+ * Geschrieben hat ihn Setsuko; das Spiel sagt es nie. Der Brief ist
+ * freundlich und warnt mit keinem Wort. Nur Kleinigkeiten stimmen nicht:
+ * „bei uns“, der Rat zum Mantel (ausgerechnet von ihr), ein sehr genau
+ * gesetzter letzter Punkt. Niemand im Spiel erklärt diese Zeichen — bitte
+ * so lassen.
  */
 
 /**
@@ -77,11 +78,20 @@ const outcome: Record<string, DialogLine> = {
   },
 };
 
-const letter = (id: string, next: string): DialogLine => ({
-  id,
-  speaker: "SYSTEM",
-  text: "„Herr Worag. Hören Sie auf zu fragen, bevor jemand anfängt, Ihnen zuzuhören. Einer allein fällt auf wie ein Fleck an der Wand, und Flecken werden gemeldet. Das ist keine Drohung. Es wäre nur schade um Sie.“",
-  next,
+/** Der Brief in zwei Absätzen: `<id>` und `<id>b`. */
+const letter = (id: string, next: string): Record<string, DialogLine> => ({
+  [id]: {
+    id,
+    speaker: "SYSTEM",
+    text: "„Lieber Herr Worag, man hat Ihnen heute viele Türen aufgemacht. Das kommt bei uns nicht oft vor, und an Ihrem Schreiben hat es nicht gelegen. Manches hört auf, sobald es jemand aufschreibt.“",
+    next: `${id}b`,
+  },
+  [`${id}b`]: {
+    id: `${id}b`,
+    speaker: "SYSTEM",
+    text: "„Für einen Bericht haben Sie längst genug. Bleiben Sie heute Abend zu Hause. Und ziehen Sie sich warm an, es wird kalt.“",
+    next,
+  },
 });
 
 export const warnbriefDialogs: Record<string, DialogTree> = {
@@ -93,20 +103,20 @@ export const warnbriefDialogs: Record<string, DialogTree> = {
       w1: {
         id: "w1",
         speaker: "SYSTEM",
-        text: "Der Umschlag ist unter der Tür durchgerutscht, bis fast vors Bett. Kein Stempel, kein Absender, keine Rohrpostnummer. Jemand ist selbst hier gewesen.",
+        text: "Ein Umschlag, unter der Tür durchgerutscht bis fast vors Bett. Kein Stempel, kein Absender. Das Papier darin ist kein Vordruck.",
         next: "w2",
       },
-      w2: letter("w2", "w3"),
+      ...letter("w2", "w3"),
       w3: {
         id: "w3",
         speaker: "SYSTEM",
-        text: "Keine Unterschrift. Unten auf dem Papier sitzt ein roter Fingerabdruck, sauber rund, aus Farbe, die noch nicht ganz trocken ist.",
+        text: "Darunter steht kein Name. Die Schrift ist schnell, nur der letzte Punkt nicht. Der ist sehr genau gesetzt.",
         next: "w4",
       },
       w4: {
         id: "w4",
         speaker: "LAYARD",
-        text: "Der Auftrag heißt: erheben und zusammenfassen. Von Suchen steht da nichts.",
+        text: "Zu Hause bleiben und sich warm anziehen. Eins von beiden braucht man nicht.",
         choices: decisions,
       },
       ...outcome,
@@ -116,7 +126,7 @@ export const warnbriefDialogs: Record<string, DialogTree> = {
     id: "warnbriefAgain",
     start: "a1",
     lines: {
-      a1: letter("a1", "a2"),
+      ...letter("a1", "a2"),
       a2: {
         id: "a2",
         speaker: "LAYARD",
@@ -129,8 +139,9 @@ export const warnbriefDialogs: Record<string, DialogTree> = {
 };
 
 /**
- * Setsuko auf den Brief ansprechen. Sie gibt nichts zu — aber sie kennt
- * seinen Inhalt, bevor Layard ihn nennt.
+ * Setsuko auf den Brief ansprechen. Sie gibt nichts zu, und Layard hakt
+ * nicht nach. Wer aufpasst, hört den Rat aus dem Brief wieder — und merkt,
+ * dass sie ihn zum ersten Mal nicht auffordert, sich weniger zu bedecken.
  */
 export function setsukoLetterChoice(api: GameApi): DialogChoice[] {
   if (!api.hasFlag("gotWarnbrief") || api.hasFlag("setsukoAskedLetter")) return [];
@@ -145,18 +156,18 @@ export function setsukoLetterChoice(api: GameApi): DialogChoice[] {
 
 export function setsukoLetterLines(hub: string): Record<string, DialogLine> {
   return {
-    wb1: { id: "wb1", speaker: "SETSUKO", text: "Und? Hören Sie auf?", next: "wb2" },
-    wb2: { id: "wb2", speaker: "LAYARD", text: "Ich habe noch nicht gesagt, was darin steht.", next: "wb3" },
+    wb1: { id: "wb1", speaker: "SETSUKO", text: "Ohne Namen! Das ist die ehrlichste Sorte. Da hat niemand etwas davon.", next: "wb2" },
+    wb2: { id: "wb2", speaker: "LAYARD", text: "Ich weiß nicht, ob ich ihn verstanden habe.", next: "wb3" },
     wb3: {
       id: "wb3",
       speaker: "SETSUKO",
-      text: "Nein. Haben Sie nicht. — In Briefen ohne Namen steht immer dasselbe, Herr Mantel. Sonst könnte man ja unterschreiben.",
+      text: "Dann lesen Sie ihn noch mal. — Und bei der Kälte laufen Sie trotzdem durch den halben Sektor.",
       next: "wb4",
     },
     wb4: {
       id: "wb4",
       speaker: "SYSTEM",
-      text: "Sie wäscht einen Pinsel aus, der schon sauber ist. Das Wasser bleibt klar.",
+      text: "Layards Mantel ist bis oben zugeknöpft. Sie sieht es. Diesmal sagt sie nichts dazu.",
       next: hub,
     },
   };
