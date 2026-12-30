@@ -53,7 +53,7 @@
 .bk-acts small,.bk-pop small,.bk-start small{display:block;font-weight:normal;font-size:13px;margin-top:2px}
 .bk-acts button:disabled,.bk-pop button:disabled,.bk-row button:disabled{opacity:.42;cursor:default}
 .bk .bk-main{background:#6b1a0e;color:#fff1d0}
-.bk-row{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap}.bk-row button{min-height:44px;font-size:14px;padding:4px 10px}.bk-row button[aria-pressed=true]{background:#2f5527;color:#fff}.bk-row span{font-size:14px}.bk-row .bk-end{margin-left:auto}
+.bk-orders{display:flex;gap:6px;align-items:center}.bk-row{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap}.bk-row button{min-height:44px;font-size:14px;padding:4px 10px}.bk-row button[aria-pressed=true]{background:#2f5527;color:#fff}.bk-row span{font-size:14px}.bk-ctrl{display:flex;gap:6px;margin-left:auto}
 .bk-pop{position:absolute;left:10px;right:10px;bottom:calc(100% + 6px);background:#e4d3a8;border:2px solid #2a1a0a;border-radius:4px;padding:8px;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));box-shadow:0 6px 24px #000}
 .bk-over{position:absolute;inset:0;z-index:20;background:rgba(8,5,2,.72);overflow-y:auto;display:flex}
 .bk-start{margin:auto;width:min(640px,calc(100% - 20px));background:#e4d3a8;color:#2a1a0a;border:3px solid #2a1a0a;border-radius:4px;padding:18px;box-shadow:0 10px 50px #000}
@@ -65,5 +65,5 @@
 @media(min-width:900px){.bk-acts{grid-template-columns:repeat(6,minmax(0,1fr))}.bk-tag{font-size:14px}.bk-num{font-size:40px}.bk-num.big{font-size:58px}.bk-say{font-size:17px;margin-left:24px}.bk-top{padding-left:24px}}
 /* Rechts unten sitzt ab dieser Breite der Musikknopf der Seite. */
 @media(min-width:640px){.bk-row{padding-right:130px}}
-@media(max-width:560px){.bk-row{gap:5px}.bk-row button{font-size:13px;padding:4px 7px}.bk-row span{font-size:13px}.bk-pick{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-pick img{aspect-ratio:29/17}}
+@media(max-width:560px){.bk-orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 5px;flex:1 0 100%}.bk-orders span{grid-column:1/-1}.bk-ctrl{flex:1 0 100%;gap:5px}.bk-ctrl button{flex:1 1 0;min-width:0}.bk-row{gap:5px}.bk-row button{font-size:13px;padding:4px 7px}.bk-row span{font-size:13px}.bk-pick{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-pick img{aspect-ratio:29/17}}
 @media(prefers-reduced-motion:reduce){.bk-cam,.bk-fig{transition:none}.bk-num{animation-name:none}}

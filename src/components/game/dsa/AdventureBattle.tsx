@@ -46,7 +46,7 @@ export function AdventureBattle({ heroes, foes, intent, hero, sceneTag, onDone }
         <div className="bk-over">
           <div className="bk-start">
             <h1>So kämpfst du</h1>
-            <p>Tippe auf ein gelbes Feld, um zu gehen, und auf einen Gegner, um ihn als Ziel zu wählen. Dann entscheidest du dich für eine Handlung. Yelva und Brem kämpfen selbst; unten sagst du ihnen, worauf sie achten sollen.</p>
+            <p>Tippe auf ein gelbes Feld, um zu gehen, und auf einen Gegner, um ihn als Ziel zu wählen. Dann entscheidest du dich für eine Handlung. Yelva und Brem ziehen von allein. Unten kannst du ihnen sagen, ob sie selbst entscheiden, dein Ziel angreifen oder dich beschützen sollen.</p>
             <p>Von hinten triffst du leichter. Hindernisse schützen vor Schüssen. Wer neben einem Gegner steht und weggeht, kassiert einen Hieb.</p>
             <button type="button" className="bk-main" autoFocus onClick={() => {
               try { localStorage.setItem(SEEN_KEY, "1"); } catch { /* ohne Speicher erscheint die Erklärung wieder */ }

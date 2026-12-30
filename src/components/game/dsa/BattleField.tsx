@@ -18,9 +18,9 @@ import "./battle.css";
  */
 
 const ORDERS: { id: GroupOrder; title: string }[] = [
-  { id: "frei", title: "nach Gefühl" },
-  { id: "fokus", title: "mein Ziel" },
-  { id: "schutz", title: "schützt mich" },
+  { id: "frei", title: "selbst entscheiden" },
+  { id: "fokus", title: "mein Ziel angreifen" },
+  { id: "schutz", title: "mich beschützen" },
 ];
 /** Dauer je Ereignis in Millisekunden bei normalem Tempo. */
 const PACE: Partial<Record<BattleEvent["kind"], number>> = {
@@ -447,14 +447,16 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
           <button type="button" disabled={!mine || !!hero?.acted || !hero?.potions || hero.le >= hero.leMax} onClick={() => after(heroPotion(battle))}>Heiltrank<small>{hero?.potions ? `${hero.potions} dabei` : "leer"}</small></button>
         </div>
         <div className="bk-row">
-          {mates.length > 0 && <>
-            <span>{mates.map(plain).join(", ")}:</span>
+          {mates.length > 0 && <div className="bk-orders" role="group">
+            <span>{mates.map(plain).join(" und ")} {mates.length > 1 ? "sollen" : "soll"} …</span>
             {ORDERS.map((o) => <button key={o.id} type="button" aria-pressed={order === o.id} onClick={() => command(o.id)}>{o.title}</button>)}
-          </>}
-          {known.length > 0 && <button type="button" className="bk-end" disabled={!mine} onClick={endTurn}>Zug beenden</button>}
-          <button type="button" className={known.length > 0 ? "" : "bk-end"} disabled={!canFlee} title="Ihr zieht euch zurück" onClick={() => after(heroFlee(battle))}>Flucht{canFlee && hero ? ` ${Math.round(fleeChance(battle, hero) * 100)} %` : ""}</button>
-          <button type="button" aria-pressed={fast} onClick={() => setFast((f) => !f)}>Schneller</button>
-          <button type="button" disabled={!mine} onClick={rollOut}>Auswürfeln</button>
+          </div>}
+          <div className="bk-ctrl">
+            {known.length > 0 && <button type="button" disabled={!mine} onClick={endTurn}>Zug beenden</button>}
+            <button type="button" disabled={!canFlee} title="Ihr zieht euch zurück" onClick={() => after(heroFlee(battle))}>Flucht{canFlee && hero ? ` ${Math.round(fleeChance(battle, hero) * 100)} %` : ""}</button>
+            <button type="button" aria-pressed={fast} onClick={() => setFast((f) => !f)}>Schneller</button>
+            <button type="button" disabled={!mine} onClick={rollOut}>Automatisch zu Ende</button>
+          </div>
         </div>
       </div>
 
