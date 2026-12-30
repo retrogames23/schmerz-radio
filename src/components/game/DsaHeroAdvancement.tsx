@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CloseButton } from "./CloseButton";
 import { ATTR_LABEL, ATTR_ORDER, type Attr } from "@/game/dsa/dice";
 import {
@@ -99,7 +99,7 @@ export function DsaHeroAdvancement({
 
         <div className="dsa-adventure-footer shrink-0 flex items-center justify-between px-5 sm:px-6 py-3 text-xs">
           <span className="opacity-80">
-            Steigerungen werden sofort gespeichert.
+            Einmal tippen wählt, noch einmal tippen bezahlt.
           </span>
           <div className="flex items-center gap-3">
             <button
@@ -146,10 +146,13 @@ function TabBtn({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
+      // .dsa-typed setzt eine eigene Schriftfarbe, die Tailwind überstimmt.
+      style={active ? { color: "#f1e6c8" } : undefined}
       className={
-        "dsa-typed text-[11px] uppercase tracking-widest font-bold px-3 py-1.5 border-2 " +
+        "dsa-typed min-h-9 text-[11px] uppercase tracking-widest font-bold px-3 py-1.5 border-2 " +
         (active
-          ? "bg-[rgba(30,18,8,0.85)] text-[#f1e6c8] border-[rgba(30,18,8,0.85)]"
+          ? "bg-[rgba(30,18,8,0.85)] border-[rgba(30,18,8,0.85)]"
           : "dsa-ink border-[rgba(30,18,8,0.55)] hover:bg-black/5")
       }
     >
@@ -174,6 +177,13 @@ function Row({
   hint?: string;
 }) {
   const can = ap >= cost;
+  // Ausgegebene AP gibt es nicht zurück: erst der zweite Tipp bezahlt.
+  const [ask, setAsk] = useState(false);
+  useEffect(() => {
+    if (!ask) return;
+    const t = window.setTimeout(() => setAsk(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [ask]);
   return (
     <div className="flex items-center justify-between gap-3 border-b border-[rgba(20,12,4,0.4)] py-1.5 dsa-typed dsa-ink text-[13px] font-semibold">
       <div className="min-w-0 flex-1">
@@ -187,17 +197,21 @@ function Row({
       </div>
       <button
         type="button"
-        onClick={onStep}
+        onClick={() => {
+          if (ask) onStep();
+          setAsk(!ask);
+        }}
         disabled={!can}
+        style={ask && can ? { backgroundColor: "#2d5a1e", borderColor: "#2d5a1e" } : undefined}
         className={
-          "px-2 py-1 border-2 text-[10px] uppercase tracking-widest font-bold rounded-sm " +
+          "min-h-9 min-w-[7rem] px-2 py-1 border-2 text-[10px] uppercase tracking-widest font-bold rounded-sm " +
           (can
             ? "border-[rgba(30,18,8,0.85)] bg-[rgba(30,18,8,0.85)] text-[#f1e6c8] hover:bg-[rgba(30,18,8,1)]"
             : "border-[rgba(20,12,4,0.3)] opacity-40 cursor-not-allowed")
         }
         title={can ? `+1 für ${cost} AP` : `Benötigt ${cost} AP`}
       >
-        +1 · {cost} AP
+        {ask && can ? `${cost} AP ausgeben?` : `+1 · ${cost} AP`}
       </button>
     </div>
   );

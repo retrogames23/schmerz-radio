@@ -22,6 +22,12 @@ export function drainMasterNotes(): string {
   return s;
 }
 
+/** Legt eine nicht zugestellte Präfix-Zeile zurück an den Anfang. */
+export function requeueMasterNotes(line: string): void {
+  const notes = line.replace(/^\[INVENTAR\]\s*/, "").trim();
+  if (notes) queue.unshift(notes);
+}
+
 /** Würfelt eine DSA3-Eigenschaftsprobe: 1W20 ≤ Wert − Erschwernis. 1 gelingt immer, 20 misslingt immer. */
 export function rollAttributeCheck(
   value: number,

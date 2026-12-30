@@ -1,3 +1,4 @@
+import { CheckPrompt, PlayerTurn } from "@/components/game/dsa/CheckViews";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getDsaModel } from "@/lib/dsaModelPreference";
@@ -10,7 +11,6 @@ import { resolveSceneImage, sceneCaption } from "@/game/dsa/sceneImages";
 import { portraitFor } from "@/game/dsa/portraits";
 import { rollAttributeCheck, rollTalentCheck } from "@/game/dsa/pendingMasterNotes";
 import { defaultTalents } from "@/game/dsa/advancement";
-import { TALENTS } from "@/game/dsa/rules/talents";
 import { playDiceRoll } from "@/audio/sfx";
 import { chatLiveTrack } from "@/dev/chatLive";
 import { useSettings } from "@/audio/SettingsContext";
@@ -553,34 +553,6 @@ function SpielraumPage() {
                   )}
                 </div>
               )}
-              {turns.check && !isDone && !hasPending && !busy && me?.hero_snapshot && (
-                <div className="pt-2 flex flex-wrap items-center gap-3">
-                  <span className="font-serif italic text-[#2a1f10]/80">
-                    Tjark verlangt eine {turns.check.talentId ? "Talentprobe" : "Probe"} auf{" "}
-                    {turns.check.label}
-                    {turns.check.modifier !== 0 &&
-                      ` (${turns.check.modifier > 0 ? "erschwert um " : "erleichtert um "}${Math.abs(turns.check.modifier)})`}
-                    {" — "}
-                    {turns.check.talentId
-                      ? (() => {
-                          const def = TALENTS.find((x) => x.id === turns.check!.talentId);
-                          const taw = myTaw(turns.check!.talentId!);
-                          const probe = def?.probe
-                            .map((a) => `${a} ${me.hero_snapshot!.attrs?.[a] ?? "?"}`)
-                            .join(" · ");
-                          return `${probe} · TaW ${taw}${taw === 0 ? " (ungelernt)" : ""}`;
-                        })()
-                      : `dein Wert: ${turns.check.attr ? (me.hero_snapshot.attrs?.[turns.check.attr] ?? "?") : "?"}`}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleRollCheck}
-                    className="inline-flex items-center gap-2 rounded border-2 border-[#3a2c1a] bg-[#f1e6c8] px-4 py-2 text-sm font-bold uppercase tracking-wider text-[#2a1f10] shadow-[0_2px_0_rgba(0,0,0,0.35)] hover:-translate-y-px transition-transform"
-                  >
-                    🎲 {turns.check.talentId ? "3W20 würfeln" : "W20 würfeln"}
-                  </button>
-                </div>
-              )}
               {showHostPause && (
                 <div className="rounded border-2 border-[#3a2c1a]/50 bg-[#fbf2d8] px-3 py-2 font-serif text-sm text-[#2a1f10]">
                   ⏸ Der Gastgeber ist gerade offline — das Spiel pausiert.
@@ -597,6 +569,16 @@ function SpielraumPage() {
 
             {!isDone ? (
               <div className="dsa-adventure-header border-t border-[#3a2c1a]/30 px-3 sm:px-4 py-3">
+                {turns.check && !hasPending && !busy && me?.hero_snapshot && (
+                  <div className="mb-3">
+                    <CheckPrompt
+                      check={turns.check}
+                      attrs={(me.hero_snapshot.attrs ?? {}) as Record<string, number>}
+                      taw={turns.check.talentId ? myTaw(turns.check.talentId) : 0}
+                      onRoll={handleRollCheck}
+                    />
+                  </div>
+                )}
                 <div className="flex items-end gap-2">
                   <textarea
                     value={draft}
@@ -776,17 +758,6 @@ function MasterTurn({ lines }: { lines: SpokenLine[] }) {
           <span>{l.text}</span>
         </div>
       ))}
-    </div>
-  );
-}
-
-function PlayerTurn({ name, text }: { name: string; text: string }) {
-  return (
-    <div className="font-serif text-[15px] leading-relaxed italic text-[#2a1f10]/85 pl-3 border-l-2 border-[#3a2c1a]/40">
-      <span className="text-[10px] not-italic font-bold uppercase tracking-widest text-[#2a1f10]/60 mr-2">
-        {name}
-      </span>
-      {text}
     </div>
   );
 }
