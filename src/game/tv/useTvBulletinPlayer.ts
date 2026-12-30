@@ -1,5 +1,6 @@
-import { authHeaders } from "@/lib/authHeaders";
 import { useCallback, useEffect, useRef } from "react";
+import { say, stopSpeech } from "@/audio/speech";
+import { tvVoice } from "@/audio/voices";
 import type { Channel } from "./channels";
 
 interface Options {
@@ -12,11 +13,8 @@ interface Options {
 }
 
 /**
- * Lädt für jedes Bulletin die Sprecher-Audiospur per TTS und schaltet
- * nach `ended` automatisch weiter. Bei deaktiviertem TTS oder Fehlern
- * greift der hold-basierte Fallback-Timer. Aus Television.tsx
- * extrahiert, damit der TV-Renderer nicht das ganze Audio-Setup
- * neu evaluieren muss.
+ * Spricht die Meldung und schaltet danach weiter. Ohne Ton bleibt sie
+ * `channel.hold` Sekunden stehen, ebenso wenn das Sprechen nicht klappt.
  */
 export function useTvBulletinPlayer({
   open,
@@ -26,26 +24,10 @@ export function useTvBulletinPlayer({
   setDuck,
   onAdvance,
 }: Options) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const fetchAbortRef = useRef<AbortController | null>(null);
-  const fallbackTimerRef = useRef<number | null>(null);
-
+  const cancelRef = useRef<(() => void) | null>(null);
   const stop = useCallback(() => {
-    if (fetchAbortRef.current) {
-      fetchAbortRef.current.abort();
-      fetchAbortRef.current = null;
-    }
-    if (audioRef.current) {
-      audioRef.current.onended = null;
-      audioRef.current.onerror = null;
-      audioRef.current.pause();
-      audioRef.current.src = "";
-      audioRef.current = null;
-    }
-    if (fallbackTimerRef.current) {
-      window.clearTimeout(fallbackTimerRef.current);
-      fallbackTimerRef.current = null;
-    }
+    cancelRef.current?.();
+    cancelRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -53,73 +35,37 @@ export function useTvBulletinPlayer({
     stop();
     setDuck(1);
 
-    if (!ttsEnabled) {
-      fallbackTimerRef.current = window.setTimeout(() => {
-        onAdvance();
-      }, channel.hold * 1000);
-      return () => {
-        stop();
-        setDuck(1);
-      };
-    }
-
-    const ac = new AbortController();
-    fetchAbortRef.current = ac;
-
-    authHeaders()
-      .then((auth) =>
-        fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", ...auth },
-          body: JSON.stringify({
-            voiceId: channel.voiceId,
-            text: bulletin,
-            speed: 0.95,
-          }),
-          signal: ac.signal,
-        }),
-      )
-      .then(async (resp) => {
-        if (ac.signal.aborted) return;
-        if (!resp.ok) throw new Error(`TTS ${resp.status}`);
-        const blob = await resp.blob();
-        if (ac.signal.aborted) return;
-        const url = URL.createObjectURL(blob);
-        const a = new Audio(url);
-        a.volume = 1;
-        a.onended = () => {
-          URL.revokeObjectURL(url);
-          setDuck(1);
-          onAdvance();
-        };
-        a.onerror = () => {
-          URL.revokeObjectURL(url);
-          setDuck(1);
-          fallbackTimerRef.current = window.setTimeout(() => {
-            onAdvance();
-          }, 1500);
-        };
-        audioRef.current = a;
-        setDuck(0.18);
-        void a.play().catch(() => {
-          setDuck(1);
-          fallbackTimerRef.current = window.setTimeout(() => {
-            onAdvance();
-          }, channel.hold * 1000);
-        });
-      })
-      .catch((err) => {
-        if ((err as Error).name === "AbortError") return;
-        setDuck(1);
-        fallbackTimerRef.current = window.setTimeout(() => {
-          onAdvance();
-        }, channel.hold * 1000);
-      });
-
-    return () => {
-      stop();
+    let live = true;
+    let timer = 0;
+    let voiced = false;
+    const started = performance.now();
+    cancelRef.current = () => {
+      if (!live) return;
+      live = false;
+      window.clearTimeout(timer);
+      if (voiced) stopSpeech();
       setDuck(1);
     };
+    const hold = (ms: number) => {
+      timer = window.setTimeout(() => live && onAdvance(), ms);
+    };
+
+    if (!ttsEnabled) hold(channel.hold * 1000);
+    else {
+      voiced = true;
+      void say(tvVoice(channel.voiceId), bulletin, 1, {
+        onStart: () => live && setDuck(0.18),
+      }).then(() => {
+        if (!live) return;
+        setDuck(1);
+        // Kaum etwas zu hören gewesen: Die Meldung bleibt so lange stehen wie ohne Ton.
+        const heard = performance.now() - started;
+        if (heard > 3000) onAdvance();
+        else hold(channel.hold * 1000 - heard);
+      });
+    }
+
+    return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, channel, bulletin, ttsEnabled]);
 

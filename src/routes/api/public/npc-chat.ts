@@ -176,7 +176,7 @@ export const Route = createFileRoute("/api/public/npc-chat")({
           return json(500, { error: "OpenRouter nicht konfiguriert." });
         }
 
-        // Origin-Guard (gleich wie /api/tts)
+        // Origin-Guard 
         const origin = request.headers.get("origin");
         if (origin) {
           try {

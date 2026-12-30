@@ -12,7 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DsaRouteImport } from './routes/dsa'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ApiTtsRouteImport } from './routes/api/tts'
+import { Route as VertonungRouteImport } from './routes/vertonung'
+import { Route as ApiVoiceStudioRouteImport } from './routes/api/voice-studio'
 import { Route as DsaIndexRouteImport } from './routes/dsa.index'
 import { Route as DsaSlotRouteImport } from './routes/dsa.$slot'
 import { Route as DsaGruppeRouteImport } from './routes/dsa.gruppe'
@@ -50,9 +51,14 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiTtsRoute = ApiTtsRouteImport.update({
-  id: '/api/tts',
-  path: '/api/tts',
+const VertonungRoute = VertonungRouteImport.update({
+  id: '/vertonung',
+  path: '/vertonung',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVoiceStudioRoute = ApiVoiceStudioRouteImport.update({
+  id: '/api/voice-studio',
+  path: '/api/voice-studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DsaIndexRoute = DsaIndexRouteImport.update({
@@ -170,7 +176,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dsa': typeof DsaRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/api/tts': typeof ApiTtsRoute
+  '/vertonung': typeof VertonungRoute
+  '/api/voice-studio': typeof ApiVoiceStudioRoute
   '/dsa/$slot': typeof DsaSlotRoute
   '/dsa/gruppe': typeof DsaGruppeRouteWithChildren
   '/dsa/helden': typeof DsaHeldenRoute
@@ -196,7 +203,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/api/tts': typeof ApiTtsRoute
+  '/vertonung': typeof VertonungRoute
+  '/api/voice-studio': typeof ApiVoiceStudioRoute
   '/dsa/$slot': typeof DsaSlotRoute
   '/dsa/gruppe': typeof DsaGruppeRouteWithChildren
   '/dsa/helden': typeof DsaHeldenRoute
@@ -224,7 +232,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dsa': typeof DsaRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/api/tts': typeof ApiTtsRoute
+  '/vertonung': typeof VertonungRoute
+  '/api/voice-studio': typeof ApiVoiceStudioRoute
   '/dsa/$slot': typeof DsaSlotRoute
   '/dsa/gruppe': typeof DsaGruppeRouteWithChildren
   '/dsa/helden': typeof DsaHeldenRoute
@@ -253,7 +262,8 @@ export interface FileRouteTypes {
     | '/'
     | '/dsa'
     | '/sitemap.xml'
-    | '/api/tts'
+    | '/vertonung'
+    | '/api/voice-studio'
     | '/dsa/$slot'
     | '/dsa/gruppe'
     | '/dsa/helden'
@@ -279,7 +289,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/sitemap.xml'
-    | '/api/tts'
+    | '/vertonung'
+    | '/api/voice-studio'
     | '/dsa/$slot'
     | '/dsa/gruppe'
     | '/dsa/helden'
@@ -306,7 +317,8 @@ export interface FileRouteTypes {
     | '/'
     | '/dsa'
     | '/sitemap.xml'
-    | '/api/tts'
+    | '/vertonung'
+    | '/api/voice-studio'
     | '/dsa/$slot'
     | '/dsa/gruppe'
     | '/dsa/helden'
@@ -334,7 +346,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DsaRoute: typeof DsaRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  ApiTtsRoute: typeof ApiTtsRoute
+  VertonungRoute: typeof VertonungRoute
+  ApiVoiceStudioRoute: typeof ApiVoiceStudioRoute
   ApiPublicAuskunftRoute: typeof ApiPublicAuskunftRoute
   ApiPublicBlockfallScoreRoute: typeof ApiPublicBlockfallScoreRoute
   ApiPublicDonationCheckoutRoute: typeof ApiPublicDonationCheckoutRoute
@@ -374,11 +387,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/tts': {
-      id: '/api/tts'
-      path: '/api/tts'
-      fullPath: '/api/tts'
-      preLoaderRoute: typeof ApiTtsRouteImport
+    '/vertonung': {
+      id: '/vertonung'
+      path: '/vertonung'
+      fullPath: '/vertonung'
+      preLoaderRoute: typeof VertonungRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/voice-studio': {
+      id: '/api/voice-studio'
+      path: '/api/voice-studio'
+      fullPath: '/api/voice-studio'
+      preLoaderRoute: typeof ApiVoiceStudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dsa/': {
@@ -577,7 +597,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DsaRoute: DsaRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  ApiTtsRoute: ApiTtsRoute,
+  VertonungRoute: VertonungRoute,
+  ApiVoiceStudioRoute: ApiVoiceStudioRoute,
   ApiPublicAuskunftRoute: ApiPublicAuskunftRoute,
   ApiPublicBlockfallScoreRoute: ApiPublicBlockfallScoreRoute,
   ApiPublicDonationCheckoutRoute: ApiPublicDonationCheckoutRoute,
