@@ -27,6 +27,7 @@ import {
 } from "@/game/dsa/gear";
 import { portraitFor } from "@/game/dsa/portraits";
 import { DsaHeroAdvancement } from "./DsaHeroAdvancement";
+import { HeroChronicle } from "./dsa/HeroChronicle";
 import type { DsaHero } from "@/game/types";
 
 /**
@@ -461,6 +462,8 @@ export function DsaCharacterSheet() {
               })()}
             </section>
           )}
+
+          {hero.memory && <HeroChronicle memory={hero.memory} />}
 
           {/* Zauber (nur magisch begabte Klassen) */}
           {cls?.magic && (

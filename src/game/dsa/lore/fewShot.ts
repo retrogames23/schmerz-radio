@@ -14,7 +14,11 @@ Spieler: Ich klopfe an die Tür der Mühle.
 <START>
 Spieler: Ich will die Spuren am Bachufer lesen.
 [TJARK] Der Boden ist weich vom Regen, die Abdrücke verwischen schon. Das verlangt ein geübtes Auge.
-[CHECK: Fährtensuchen +2]
+[CHECK: Fährtensuchen | schwer | Du verlierst eine Stunde]
+
+<START>
+Spieler: [PROBE] Fährtensuchen +3: 3W20=14/9/12 — misslungen
+[TJARK] Eine Stunde kniest du im Schlamm, dann steht fest: Die Spur, der du folgst, ist deine eigene. Als du dich aufrichtest, glimmt drüben am Waldrand ein Lagerfeuer auf, das vorhin nicht da war. Wer immer dort sitzt, hat dich längst gesehen.
 
 <START>
 Spieler: weiter

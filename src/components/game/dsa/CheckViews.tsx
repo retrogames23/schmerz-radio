@@ -1,12 +1,13 @@
 import { useMemo } from "react";
 import { Dices } from "lucide-react";
 import { checkChance, parseCheckLine, type CheckLine } from "@/game/dsa/checkLine";
+import { difficultyName, fairCheck } from "@/game/dsa/difficulty";
 import type { MasterCheck } from "@/game/dsa/llmAdventure";
 import { TALENTS } from "@/game/dsa/rules/talents";
 
 /** Aufforderung zur Probe mit Werten, Erfolgschance und Würfelknopf. */
 export function CheckPrompt({
-  check,
+  check: asked,
   attrs,
   taw,
   onRoll,
@@ -16,6 +17,7 @@ export function CheckPrompt({
   taw: number;
   onRoll: () => void;
 }) {
+  const check = useMemo(() => fairCheck(asked, taw), [asked, taw]);
   const chance = useMemo(() => checkChance(check, attrs, taw), [check, attrs, taw]);
   const def = check.talentId ? TALENTS.find((t) => t.id === check.talentId) : null;
   const values = def ? def.probe : check.attr ? [check.attr] : [];
@@ -27,7 +29,7 @@ export function CheckPrompt({
           {check.modifier !== 0 && (
             <span className="font-normal">
               {" "}
-              ({check.modifier > 0 ? "erschwert um " : "erleichtert um "}
+              ({difficultyName(check.modifier)}, {check.modifier > 0 ? "+" : "−"}
               {Math.abs(check.modifier)})
             </span>
           )}
@@ -36,8 +38,17 @@ export function CheckPrompt({
           {values.map((a) => `${a} ${attrs[a] ?? "?"}`).join(" · ")}
           {def && ` · Talentwert ${taw}${taw === 0 ? " (ungelernt)" : ""}`}
           {" · "}
-          <span className="whitespace-nowrap">Chance etwa {Math.max(1, Math.round(chance))} %</span>
+          <span className="whitespace-nowrap">
+            Chance etwa {Math.max(1, Math.round(chance.success))} %
+          </span>
+          {chance.near >= 1 && (
+            <>
+              {", "}
+              <span className="whitespace-nowrap">mit Nachteil +{Math.round(chance.near)} %</span>
+            </>
+          )}
         </div>
+        {check.stake && <div className="text-sm italic">Sonst droht: {check.stake}</div>}
       </div>
       <button
         type="button"
@@ -50,6 +61,12 @@ export function CheckPrompt({
     </div>
   );
 }
+
+const OUTCOME = {
+  success: { label: "Gelungen", color: "#2d5a1e" },
+  near: { label: "Knapp – gelingt mit Nachteil", color: "#7a4a08" },
+  fail: { label: "Misslungen", color: "#6b1a0e" },
+} as const;
 
 function CheckResult({ check }: { check: CheckLine }) {
   return (
@@ -72,9 +89,9 @@ function CheckResult({ check }: { check: CheckLine }) {
         ))}
         <span
           className="font-bold uppercase tracking-wider"
-          style={{ color: check.success ? "#2d5a1e" : "#6b1a0e" }}
+          style={{ color: OUTCOME[check.outcome].color }}
         >
-          {check.success ? "Gelungen" : "Misslungen"}
+          {OUTCOME[check.outcome].label}
         </span>
       </div>
       {check.notes.length > 0 && <div className="mt-1 text-[13px]">{check.notes.join(" · ")}</div>}

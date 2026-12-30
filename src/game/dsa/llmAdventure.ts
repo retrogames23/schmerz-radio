@@ -1,3 +1,4 @@
+import { splitCheck } from "./difficulty";
 import { parseMoney } from "./money";
 import { TALENTS } from "./rules/talents";
 import { DSA_SCENE_TAGS } from "./sceneImages";
@@ -154,7 +155,7 @@ export interface ParsedMasterTurn {
 const SPEAKER_RE = /^\s*\[(TJARK|BREM|YELVA)\]\s*/i;
 const SCENE_RE = /\[SCENE:\s*([a-z0-9_]+)\s*\]/i;
 const COMBAT_RE = /\[COMBAT:\s*([a-z0-9_,\s-]+)\]/i;
-const CHECK_RE = /\[CHECK:\s*([^\]+\-]+?)\s*(?:([+-]\s*\d+))?\s*\]/i;
+const CHECK_RE = /\[CHECK:\s*([^\]]+?)\s*\]/i;
 
 export interface MasterCheck {
   /** Eigenschaftskürzel bei reiner Eigenschaftsprobe. */
@@ -164,6 +165,8 @@ export interface MasterCheck {
   /** Anzeigename (Eigenschaft oder Talent). */
   label: string;
   modifier: number;
+  /** Was bei einem Misserfolg droht, in den Worten des Meisters. */
+  stake?: string;
 }
 
 const ATTR_IDS = ["MU", "KL", "CH", "FF", "GE", "IN", "KK"];
@@ -289,12 +292,12 @@ export function parseMasterTurn(raw: string): ParsedMasterTurn {
     if (ids.length > 0) combat = { enemyIds: ids };
   }
 
-  const check = checkMatch
-    ? resolveCheckTarget(
-        checkMatch[1],
-        checkMatch[2] ? parseInt(checkMatch[2].replace(/\s+/g, ""), 10) : 0,
-      )
-    : null;
+  let check: MasterCheck | null = null;
+  if (checkMatch) {
+    const c = splitCheck(checkMatch[1]);
+    check = resolveCheckTarget(c.name, c.modifier);
+    if (check && c.stake) check.stake = c.stake;
+  }
 
   const sumDelta = (re: RegExp) => {
     let t = 0;

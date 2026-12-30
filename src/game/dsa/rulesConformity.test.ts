@@ -32,12 +32,12 @@ describe("DSA3-Talentprobe", () => {
   it("erkennt [CHECK: Klettern +2] als Talentprobe", () => {
     const p = parseMasterTurn("[TJARK] Die Mauer ist glitschig. [CHECK: Klettern +2]");
     assert.equal(p.check?.talentId, "klettern");
-    assert.equal(p.check?.modifier, 2);
+    assert.equal(p.check?.modifier, 3);
   });
   it("erkennt [CHECK: GE] weiter als Eigenschaftsprobe", () => {
     const p = parseMasterTurn("[TJARK] Ausweichen! [CHECK: GE -1]");
     assert.equal(p.check?.attr, "GE");
-    assert.equal(p.check?.modifier, -1);
+    assert.equal(p.check?.modifier, 0);
   });
   it("meldet das Ergebnis mit TaW und TaP* an den Meister", () => {
     const r = rollTalentCheck("klettern", attrs, 4, 0, [5, 5, 5]);

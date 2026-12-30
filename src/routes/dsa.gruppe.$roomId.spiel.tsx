@@ -9,7 +9,8 @@ import { getFreshAccessToken } from "@/auth/freshToken";
 import { parseMasterTurn, type MasterCheck, type SpokenLine } from "@/game/dsa/llmAdventure";
 import { resolveSceneImage, sceneCaption } from "@/game/dsa/sceneImages";
 import { portraitFor } from "@/game/dsa/portraits";
-import { rollAttributeCheck, rollTalentCheck } from "@/game/dsa/pendingMasterNotes";
+import { rollCheck } from "@/game/dsa/checkLine";
+import { fairCheck } from "@/game/dsa/difficulty";
 import { defaultTalents } from "@/game/dsa/advancement";
 import { playDiceRoll } from "@/audio/sfx";
 import { chatLiveTrack } from "@/dev/chatLive";
@@ -408,22 +409,9 @@ function SpielraumPage() {
     const snap = me?.hero_snapshot;
     if (!check || !snap) return;
     if (sfxVolume > 0) playDiceRoll(0.6 * sfxVolume);
-    let line: string | null = null;
-    if (check.talentId) {
-      line = rollTalentCheck(
-        check.talentId,
-        snap.attrs ?? {},
-        myTaw(check.talentId),
-        check.modifier,
-      ).line;
-    } else if (check.attr) {
-      const value = snap.attrs?.[check.attr] ?? 10;
-      const r = rollAttributeCheck(value, check.modifier);
-      const mod =
-        check.modifier === 0 ? "±0" : check.modifier > 0 ? `+${check.modifier}` : `${check.modifier}`;
-      line = `[PROBE] ${check.attr} ${mod}: 1W20=${r.roll} gegen ${r.target} — ${r.success ? "gelungen" : "misslungen"}`;
-    }
-    if (line) void call("submitAction", { text: line });
+    const taw = check.talentId ? myTaw(check.talentId) : 0;
+    const line = rollCheck(fairCheck(check, taw), snap.attrs ?? {}, taw);
+    void call("submitAction", { text: line });
   }
 
   const imgSrc = resolveSceneImage(turns.sceneTag);

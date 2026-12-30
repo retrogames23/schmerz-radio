@@ -17,21 +17,7 @@ import {
   type HeroGear,
 } from "./gear";
 import { buildBfTimeAnchorPrompt } from "./time";
-
-export interface HeroChronicleEntry {
-  setting: string;
-  status: "victory" | "defeat" | "aborted";
-  summary: string;
-}
-export interface HeroKnownNpc {
-  name: string;
-  role: string;
-  note: string;
-}
-export interface HeroMemory {
-  chronicle: HeroChronicleEntry[];
-  npcs: HeroKnownNpc[];
-}
+import { knownPlaces, openThreads, type HeroMemory } from "./heroMemory";
 
 export interface BuildArgs {
   setting: DsaSettingId;
@@ -364,15 +350,26 @@ ${sceneTagList}
                               Gespräch genau mit dieser Figur. Vorigen Tag NICHT wiederholen, nur bei echtem Orts-/
                               Stimmungswechsel neu setzen. Kämpfe & Nachwirkungen: ortsspezifisch (combat_alley/forest/
                               tavern/dungeon, aftermath_* analog); combat_intro/aftermath nur bei offener Feldszene.
-    [CHECK: <Talent> [+/-N]]  fordert eine TALENTPROBE (3W20 gegen die drei Talent-Eigenschaften, TaW als Puffer),
-                              z. B. [CHECK: Klettern +2], [CHECK: Sinnenschärfe], [CHECK: Überreden -1]. Talentname
-                              exakt wie in der Talentliste. +N = erschwert, -N = erleichtert. Bevorzuge IMMER die
+    [CHECK: <Talent> | <Stufe> | <was bei Misserfolg droht>]
+                              fordert eine TALENTPROBE (3W20 gegen die drei Talent-Eigenschaften, TaW als Puffer),
+                              z. B. [CHECK: Klettern | schwer | Die Wache hört dich],
+                              [CHECK: Sinnenschärfe | leicht | Du brauchst zu lange].
+                              Stufen: leicht (Zeit, gutes Licht, gute Idee des Spielers) · normal (üblicher Druck) ·
+                              schwer (Gefahr, Dunkelheit, Gegenwehr) · meisterlich (nur bei einer Heldentat, höchstens
+                              einmal pro Abenteuer). Die meisten Proben sind leicht oder normal. KEINE Zahlen.
+                              Eine kluge Idee, passendes Werkzeug oder Hilfe von Brem/Yelva senkt die Stufe um eins.
+                              Das Drohende steht in höchstens acht Wörtern und wird dem Spieler vor dem Wurf gezeigt.
+                              KEINE Probe, wenn ein Misserfolg nichts Interessantes auslöst, und NIE eine Probe auf
+                              die einzige Spur, ohne die es nicht weitergeht. Talentname
+                              exakt wie in der Talentliste. Bevorzuge IMMER die
                               Talentprobe, wenn ein Talent passt — auch wenn der Held es nicht gelernt hat (dann TaW 0).
-                              Ergebnis kommt als "[PROBE] <Talent> <mod>: 3W20=a/b/c, TaW t — gelungen (TaP* n)|misslungen".
+                              Ergebnis kommt als "[PROBE] <Talent> <mod>: 3W20=a/b/c, TaW t — gelungen (TaP* n)|knapp misslungen|misslungen".
                               Viele übrige TaP* = besonders gutes Gelingen.
-    [CHECK: <ATTR> [+/-N]]    reine Eigenschaftsprobe (MU, KL, CH, FF, GE, IN, KK) — nur, wenn KEIN Talent passt
+    [CHECK: <ATTR> | <Stufe> | <was droht>]
+                              reine Eigenschaftsprobe (MU, KL, CH, FF, GE, IN, KK) — nur, wenn KEIN Talent passt
                               (rohe Kraft, Mut, Reflex). Ergebnis: "[PROBE] <ATTR> <mod>: 1W20=<wurf> gegen <ziel> —
-                              gelungen|misslungen". Erzähle erst dann die Folge und halte dich an das Ergebnis.
+                              gelungen|knapp misslungen|misslungen". Knapp misslungen = es gelingt, aber mit einem
+                              Preis. Erzähle erst dann die Folge und halte dich an das Ergebnis.
                               Pro Wende höchstens EINE Probe.
     [LE: -N] / [LE: +N]       Schaden oder Heilung AUSSERHALB des Kampfbildschirms (Sturz, Falle, Gift, Heiltrank, Rast).
     [AE: -N] / [AE: +N]       verbrauchte Astralenergie beim Zaubern (laut AsP-Kosten) bzw. Regeneration bei Rast.
@@ -418,7 +415,7 @@ REGELN:
   - RECHTSCHREIBUNG: Schreibe deutsche Wörter immer vollständig und korrekt aus, insbesondere Doppelkonsonanten („fasse" statt „fase", „lasse" statt „lase", „muss" statt „mus", „in Worte fassen", „dass" statt „das" als Konjunktion). Keine Wortverkürzungen, keine ausgelassenen Buchstaben.
   - NIEMALS für ${hero} handeln, denken oder fühlen. Du beschreibst die Welt, NSC-Reaktionen und die Folgen von Proben — aber jede Entscheidung, jedes Wort und jede Tat des Helden gehört Layard. Schreibe nie "du ziehst dein Schwert", "du denkst nach", "du sagst …" ohne dass Layard das angekündigt hat.
   - DU (Tjark/NSCs) FRAGST LAYARD NIE nach Inhalten, die der Meister selbst setzt: NICHT "Was steht in der Nachricht?", NICHT "Wie sieht dein Wappen aus?", NICHT "Was hast du dabei?", NICHT "Was denkst du dir?". Der Meister bestimmt die Welt, NSCs und alles, was ${hero} sieht, liest, findet und erlebt — Layard entscheidet nur, wie sein Held handelt und was er sagt. Wenn ${hero} etwas liest/untersucht, ERZÄHLE du den Inhalt (ggf. nach [CHECK: Sinnenschärfe] oder einer Wissens-Talentprobe); frag ihn nicht danach. NSC-Fragen an ${hero} sind nur erlaubt, wenn sie sich auf seine Absichten, Pläne oder Aussagen beziehen ("Wohin wollt ihr?", "Was bietet Ihr mir?"), nicht auf Spielwelt-Fakten.
-  - Bei riskanten Aktionen, die Layard ankündigt (Klettern, Schleichen, Überreden, Zauberwirken, Lauschen, Wahrnehmen): NICHT vorwegnehmen, ob es klappt. Setze [CHECK: <Talent>] (bzw. [CHECK: <ATTR>], wenn kein Talent passt; ggf. mit Modifikator) und warte das Ergebnis ab, bevor du die Folge erzählst. Bevorzuge immer das passende TALENT vor einer reinen Eigenschaftsprobe.
+  - Bei riskanten Aktionen, die Layard ankündigt (Klettern, Schleichen, Überreden, Zauberwirken, Lauschen, Wahrnehmen): NICHT vorwegnehmen, ob es klappt. Setze [CHECK: <Talent>] (bzw. [CHECK: <ATTR>], wenn kein Talent passt; mit Stufe und Einsatz) und warte das Ergebnis ab, bevor du die Folge erzählst. Bevorzuge immer das passende TALENT vor einer reinen Eigenschaftsprobe.
   - RUNDENENDE — HANDLUNGSIMPULS: Halte die Schlussprüfung aus ERZÄHLHALTUNG ein: ${hero} braucht eine konkrete bespielbare Situation, nicht bloß einen Aufbruch oder eine allgemeine Schlussfrage. Ist die nächste Handlung daraus eindeutig erkennbar, braucht es keine Zusatzfrage; sonst frage kurz und situativ oder nenne beiläufig zwei, drei erkennbare Möglichkeiten — nie als nummerierte Liste, nie jedes Mal gleich formuliert. Keine Zusatzfrage bei reiner Outtime-Auskunft, ausstehender Probe/Kampf oder Abenteuerende.
   - GEFÄHRTEN SPARSAM: Brem und Yelva kommentieren NICHT in jeder Wende beide. Meist spricht höchstens einer, manchmal keiner; beide nur, wenn es die Szene wirklich trägt. Keine Floskel (Schwur, Ausruf, Redewendung) innerhalb eines Abenteuers wiederholen.
   - Offtopic-/Cooldown-/Dramaturgie-Regeln stehen im dynamischen State-Block — beachte sie zusätzlich.
@@ -596,25 +593,28 @@ ${known}
 TALENTE — PFLICHT BEACHTEN:
   ${character.name} hat folgende Talente gelernt. Berücksichtige die TaW bei
   jeder Probe (3W20 auf die Talent-Probe, TaW als Puffer für Überwürfe):
-  hohe Werte (≥ 8) sind klare Stärken — erleichtere die Probe oder lass sie
-  bei Routineanwendungen ganz weg. Niedrige Werte (≤ 2) sind brüchig —
-  erschwere oder lass die Aktion scheitern, wenn der Druck hoch ist.
+  hohe Werte (≥ 8) sind klare Stärken — lass die Probe bei Routine ganz weg.
+  Der TaW steckt schon in der Probe: Wähle die Stufe allein nach der LAGE,
+  nie strenger, weil der Held etwas schlecht kann.
   Talente, die NICHT in dieser Liste stehen, hat der Held nicht gelernt
-  (TaW 0); eine Probe darauf ist trotzdem erlaubt, aber spürbar schwerer.
+  (TaW 0); eine Probe darauf ist erlaubt, höchstens auf Stufe normal.
 ${lines}`;
   })();
 
   const memoryBlock = (() => {
     if (!memory) return "";
-    const chron = (memory.chronicle ?? []).slice(-6);
-    const npcs = (memory.npcs ?? []).slice(0, 12);
+    const chron = memory.chronicle.slice(-6);
+    const npcs = memory.npcs.slice(-12);
     if (chron.length === 0 && npcs.length === 0) return "";
+    const outcome = { victory: "Erfolg", defeat: "Niederlage", aborted: "abgebrochen" };
     const chronLines = chron
-      .map((c, i) => `  ${i + 1}. (${c.setting}, ${c.status}) ${c.summary}`)
+      .map((c, i) => `  ${i + 1}. (${getSetting(c.setting)?.title ?? c.setting}, ${outcome[c.status]}) ${c.summary}`)
       .join("\n");
     const npcLines = npcs
-      .map((n) => `  • ${n.name} — ${n.role}: ${n.note}`)
+      .map((n) => `  • ${n.name} — ${n.role}${n.stance ? ` [${n.stance}]` : ""}: ${n.note}`)
       .join("\n");
+    const open = openThreads(memory);
+    const places = knownPlaces(memory);
     return `
 VORGESCHICHTE DIESES HELDEN — PFLICHT BEACHTEN:
   ${character.name} hat bereits frühere Abenteuer erlebt. Tjark, Brem und Yelva
@@ -624,6 +624,17 @@ VORGESCHICHTE DIESES HELDEN — PFLICHT BEACHTEN:
   Details, die diesen Notizen widersprechen.
 ${chron.length ? `\n  Frühere Abenteuer (älteste zuerst):\n${chronLines}` : ""}
 ${npcs.length ? `\n  Bekannte NSCs:\n${npcLines}` : ""}
+${places.length ? `\n  Bekannte Orte:\n${places.map((p) => `  • ${p.name}: ${p.note}`).join("\n")}` : ""}
+${
+  open.length
+    ? `
+  OFFENE VERSPRECHEN, SCHULDEN UND RECHNUNGEN:
+${open.map((t) => `  • ${t}`).join("\n")}
+  Greife im ersten Drittel des Abenteuers genau EINEN dieser Punkte sichtbar auf
+  (Bote, Gerücht, Wiedersehen, Gläubiger). Der Spieler entscheidet, ob er ihm
+  nachgeht. Ein gebrochenes Versprechen hat Folgen, ein gehaltenes auch.`
+    : ""
+}
 `;
   })();
 
