@@ -1,5 +1,5 @@
 import type { GameApi, SceneId } from "../types";
-import { philippeWaitsInCorridor36 } from "../scenes/_shared";
+import { bodoIsAway, philippeWaitsInCorridor36 } from "../scenes/_shared";
 
 /**
  * Lebendige Figuren: Markierungspunkte in Bildpixeln des Szenenbilds.
@@ -243,5 +243,50 @@ export const FIGURE_RIGS: Partial<Record<SceneId, FigureRig>> = {
     head: { center: [1224, 195], radius: [64, 80] },
     neck: [1228, 278],
     body: { center: [1215, 420], radius: [155, 165], still: 500 },
+  },
+  apt1102: {
+    speaker: "SETSUKO",
+    image: [1536, 864],
+    scale: 0.48,
+    move: 0.9,
+    area: { x: 780, y: 135, w: 320, h: 430 },
+    eyes: [
+      { left: [892.5, 214.5], right: [904.5, 215], upper: 2.6, lower: 3.2 },
+      { left: [920, 213], right: [933, 211], upper: 2.8, lower: 3.4 },
+    ],
+    mouth: { left: [902.8, 241.6], right: [928.8, 239.9], sag: 1.7 },
+    chin: 262,
+    throat: 273,
+    head: { center: [921, 213], radius: [57, 60] },
+    neck: [920, 269],
+    body: { center: [940, 400], radius: [130, 145], still: 510 },
+  },
+  // Bodo liest: Der Blick ist gesenkt, die Lider bleiben, wie sie sind.
+  apt2612: {
+    speaker: "BODO",
+    visible: (api) => !bodoIsAway(api),
+    image: [1376, 768],
+    scale: 0.55,
+    move: 0.9,
+    area: { x: 195, y: 195, w: 290, h: 310 },
+    mouth: { left: [336.5, 323], right: [368.5, 324], sag: -6.7 },
+    chin: 343,
+    throat: 354,
+    head: { center: [337, 278], radius: [54, 67] },
+    neck: [325, 345],
+    body: { center: [330, 375], radius: [115, 100], still: 440 },
+  },
+  // Walter steht mit dem Rücken zum Betrachter: nur Atem und Kopf.
+  apt1103: {
+    speaker: "WALTER",
+    image: [1376, 768],
+    scale: 0.7,
+    move: 1.1,
+    area: { x: 325, y: 60, w: 300, h: 510 },
+    chin: 224,
+    throat: 238,
+    head: { center: [425, 152], radius: [66, 76] },
+    neck: [430, 215],
+    body: { center: [470, 372], radius: [125, 170], still: 520 },
   },
 };
