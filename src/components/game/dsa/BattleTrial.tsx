@@ -53,6 +53,22 @@ const TEXTURE = 150;
 const pct = (o: Odds) => `${Math.round(o.chance * 100)} %`;
 const plain = (u: { name: string }) => u.name.replace(/^der /, "");
 
+const list = (n: string[]) => (n.length > 1 ? `${n.slice(0, -1).join(", ")} und ${n[n.length - 1]}` : n[0]);
+
+/** Was der Kampf hinterlässt: gefallene Gefährten, besiegte und geflohene Gegner. */
+function aftermath(s: BattleState): string[] {
+  const names = (side: string, test: (u: BattleUnit) => boolean) =>
+    s.units.filter((u) => u.id !== "hero" && u.side === side && test(u)).map(plain);
+  const out: string[] = [];
+  const hurt = names("hero", (u) => u.le <= 0);
+  const beaten = names("foe", (u) => u.le <= 0);
+  const gone = names("foe", (u) => u.le > 0 && !!u.outOfFight);
+  if (hurt.length) out.push(`Am Boden: ${list(hurt)}.`);
+  if (beaten.length) out.push(`Besiegt: ${list(beaten)}.`);
+  if (gone.length) out.push(`Entkommen: ${list(gone)}.`);
+  return out;
+}
+
 export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?: () => void }) {
   const [heroId, setHeroId] = useState<TrialHeroId>("krieger");
   const [level, setLevel] = useState<TrialLevel>("normal");
@@ -406,19 +422,28 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
         </div>
       </div>
 
-      {(!battle || over) && (
+      {over && battle && hero && (
         <div className="bk-over">
           <div className="bk-start">
-            <h1>{!battle ? "Überfall im Wald" : battle.phase === "victory" ? "Ihr habt gewonnen" : "Ihr seid geschlagen"}</h1>
-            <p>{!battle
-              ? "Wegelagerer versperren euch den Weg. Yelva und Brem stehen dir bei. Das ist ein Probekampf: Nichts davon wirkt sich auf deine Helden aus."
-              : battle.phase === "victory"
-                ? `Nach ${battle.round} Runden ist es vorbei. Du hast noch ${hero?.le} von ${hero?.leMax} Leben.`
-                : `In Runde ${battle.round} gehst du zu Boden.`}</p>
+            <h1>{battle.phase === "victory" ? "Ihr habt gewonnen" : "Ihr seid geschlagen"}</h1>
+            <p>{battle.phase === "victory"
+              ? `Nach ${battle.round} Runden ist es vorbei. ${hero.name} hat noch ${hero.le} von ${hero.leMax} Leben.`
+              : `In Runde ${battle.round} geht ${hero.name} zu Boden.`}</p>
+            {aftermath(battle).map((t) => <p key={t}>{t}</p>)}
+            {/* Im Abenteuer erzählt Tjark hier weiter; im Probekampf geht es zurück zur Aufstellung. */}
+            <button type="button" className="bk-main" onClick={() => setBattle(null)}>Weiter</button>
+          </div>
+        </div>
+      )}
+      {!battle && (
+        <div className="bk-over">
+          <div className="bk-start">
+            <h1>Überfall im Wald</h1>
+            <p>Wegelagerer versperren euch den Weg. Yelva und Brem stehen dir bei. Das ist ein Probekampf: Nichts davon wirkt sich auf deine Helden aus.</p>
             <h2>Wer kämpft?</h2>
             <div className="bk-pick">
               {(Object.keys(TRIAL_HEROES) as TrialHeroId[]).map((id) => (
-                <button key={id} type="button" aria-pressed={heroId === id} onClick={() => { if (battle) setBattle(null); setHeroId(id); }}>
+                <button key={id} type="button" aria-pressed={heroId === id} onClick={() => setHeroId(id)}>
                   <img src={HEROES[id]} alt="" />{TRIAL_HEROES[id].name}, {TRIAL_HEROES[id].title}<small>{TRIAL_HEROES[id].hint}</small>
                 </button>
               ))}
@@ -427,8 +452,9 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
             <div className="bk-pick three">
               {LEVELS.map((l) => <button key={l.id} type="button" aria-pressed={level === l.id} onClick={() => setLevel(l.id)}>{l.title}<small>{l.hint}</small></button>)}
             </div>
-            {!battle && <><h2>Gut zu wissen</h2><p>Von hinten triffst du leichter. Felsen schützen vor Schüssen. Wer neben einem Gegner steht und weggeht, kassiert einen Hieb.</p></>}
-            <button type="button" className="bk-main" onClick={start}>{battle ? "Noch einmal kämpfen" : "Kampf beginnen"}</button>
+            <h2>Gut zu wissen</h2>
+            <p>Von hinten triffst du leichter. Felsen schützen vor Schüssen. Wer neben einem Gegner steht und weggeht, kassiert einen Hieb.</p>
+            <button type="button" className="bk-main" onClick={start}>Kampf beginnen</button>
             {onLeave && <button type="button" style={{ width: "100%", marginTop: 8 }} onClick={onLeave}>Zurück zur Tafelrunde</button>}
           </div>
         </div>
