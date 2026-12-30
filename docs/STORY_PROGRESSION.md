@@ -113,10 +113,49 @@
 - **[FEHLT] Ende 1 – Der pflichtbewusste Beamte:** Gerichtsprozess, Layard sagt als Zeuge aus; das System bleibt starr.
 - **[FEHLT] Ende 2 – Die stille Einigung:** Layard überzeugt die Mehrheit der Gruppe in 4603; diese wendet sich gegen den harten Kern, der Sender wird freiwillig abgeschaltet, die Gruppe löst sich auf. Kein Prozess; Layard trägt das Geheimnis allein.
 - **[FEHLT] Ende 3 – Die nüchterne Verhaftung:** Während Layard verhandelt, klopfen zwei Beamte des Ordnungsdienstes in grauen Dienstmänteln (ausgelöst durch seine Protokolle). Kein Sturm, keine Waffen: Kennkarten vorzeigen, Hände auf den Tisch, Bänder in Kartons mit Trockensiegel, ein Elektriker klemmt die Antenne ab. Torben geht still mit, Gero verweigert das Protokoll und wird förmlich hinausgeleitet. Layard erhält nur einen Durchschlag des Sicherstellungsprotokolls. Danach Prozess; Layard steht zwischen allen Stühlen.
+- **[FEHLT] Ende 4 – Innere Emigration:** Weder Abgabe noch Suche. Layard schließt die Wohnungstür; 104,6 sendet weiter, die Zusammenbrüche häufen sich.
 
 ### Der Prozess (Ende 1 und 3)
 - **[FEHLT]** Undramatisch: holzgetäfelter Saal des Mandatsgerichts Sektor 28, drei ältere Beisitzer, ratternde Schreibmaschine, keine Geschworenen, keine Plädoyers.
 - **[FEHLT]** Anklage auf Verwaltungstatbestände: unbefugte Frequenzbelegung und Leistungserhöhung, Zweckentfremdung und Siegelmissbrauch an Wohnung 4603, Gefährdung der Resonanz-Hygiene durch ungenehmigte Übertragung. Keine Staatsfeindlichkeit.
 - **[FEHLT]** Layard sagt als Zeuge aus und liest ruhig aus Notizbuch und ZVS-Vermerken vor.
 - **[FEHLT]** Urteil: Geldstrafen, Arbeitsauflagen für Gero und Vera, Versetzung für Torben. Das System wankt nicht; die Akte wird abgelegt.
-- **[FEHLT] Ende 4 – Innere Emigration:** Weder Abgabe noch Suche. Layard schließt die Wohnungstür; 104,6 sendet weiter, die Zusammenbrüche häufen sich.
+
+### Schlussszene: Das Gerichtsgebäude (Ende 1 und 3)
+
+**Vorgabe**
+- **[FEHLT]** Neue Szenen: Gerichtsgebäude außen und innen. Innen Sicherheitsschleuse und Empfang wie in einem westdeutschen Gericht Ende der 80er.
+- **[FEHLT]** Am Empfang zeigt Layard seine Vorladung und erfährt die Nummer des Gerichtssaals.
+- **[FEHLT]** Sobald er das Gebäude betritt, läuft ein unsichtbarer Timer.
+- **[FEHLT]** Sein eigener Prozess beginnt erst, wenn er den richtigen Saal betritt. Zu spät kommen kann er nicht.
+- **[FEHLT]** Er kann ein halbes Dutzend andere Säle betreten: völlig andere Verfahren, völlig andere Menschen, normaler, realistischer Gerichtsalltag ohne Bezug zur Haupthandlung.
+- **[FEHLT]** Diese Verfahren beginnen alle in der Sekunde, in der der Timer startet, und laufen weiter, egal wo Layard ist. Er kann eines ganz ansehen oder mehrere in Teilen. Alles freiwillig.
+
+**Technisch machbar** (geprüft am 30.12.2026, noch nichts gebaut)
+- Eine gemeinsame Uhr für das Gebäude. Jedes Verfahren ist eine Liste aus Zeitpunkt, Sprecher und Text; der Saal zeigt, was zu diesem Zeitpunkt dran ist. Wer später kommt, steigt mitten im Satz ein, Verpasstes wird nicht nachgeholt.
+- Die Texte laufen von selbst weiter, ohne „Weiter"-Knopf. Der Dialog, den das Spiel bisher hat, wartet auf Klicks und eignet sich dafür nicht; es braucht eine eigene Zuschaueranzeige.
+- Vorbild ist die Uhr der Passanten auf dem Vorplatz (`src/game/ambientWalk.ts`): Sie hält bei Pause an. Dasselbe gilt hier für Menü und verdeckten Tab.
+- Neu nötig: Die abgelaufene Zeit muss in den Spielstand, sonst fangen nach dem Laden alle Verfahren von vorn an.
+
+**Aufwand (Schätzung)**
+- Bilder: außen, Halle mit Schleuse und Empfang, Flur mit Saaltüren, der eigene Saal, dazu zwei bis drei Säle für die übrigen Verfahren (mehrfach nutzbar) und die Beteiligten.
+- Text: Bei etwa sechs Sekunden je Zeile sind die sechs Verfahren (zusammen 39 Minuten) rund 390 Zeilen, dazu Layards eigener Prozess.
+
+**Entschieden am 30.12.2026** (alles **[FEHLT]**)
+- **Die sechs Verfahren**, alle öffentlich, alle gleichzeitig ab Betreten des Gebäudes:
+
+| Saal | Fall | Stimmung | Dauer |
+|---|---|---|---|
+| A | Wasserschaden: ausgelaufene Waschmaschine, zwei Nachbarn streiten um die Zimmerdecke darunter. Eigentlich geht es um etwas anderes. | komisch, dann bitter | 9 Min. |
+| B | Schlägerei in der Kneipe: vier Zeugen, keiner hat etwas gesehen. | trocken komisch | 8 Min. |
+| C | Auffahrunfall: Ein Gutachter erklärt sehr ausführlich Bremswege. | zäh, genau | 7 Min. |
+| D | Kündigung: Ein Bäcker kam elfmal zu spät. Vergleich, keiner ist zufrieden. | nüchtern | 6 Min. |
+| E | Ladendiebstahl: Eine ältere Frau hat Kaffee und Batterien gestohlen. Einstellung. | leise, traurig | 5 Min. |
+| F | Der Angeklagte kommt nicht: Alle warten, unterhalten sich, dann wird vertagt. | fast nichts passiert | 4 Min. |
+
+- **Nach einem Verfahren:** Die Leute packen zusammen und gehen. Danach ist der Saal leer bis auf jemanden, der die Akten einsammelt; an der Tür steht „Sitzung beendet". Einzelne Beteiligte sitzen noch kurz im Flur (z. B. die beiden Nachbarn, jeder auf einer anderen Bank).
+- **Layards eigener Prozess:** Er beginnt, wenn Layard den Saal betritt, mit Aufruf und Belehrung. Dann muss Layard hinaus, bis er als Zeuge gerufen wird; solange kann er in andere Säle gehen. Nach der Aussage darf er bleiben und hört das Urteil. Was die Gruppe gesagt hat, während er draußen war, erfährt er nie.
+- **Ende 2 und 4** führen nicht ins Gericht, sondern bekommen einen kurzen, stillen Schluss im Haus:
+  - Ende 2: Wochen später ist das Siegel an 4603 weg, es riecht nach frischer Farbe. Layard schaltet das Radio ein und hört auf 104,6 nur Rauschen. Er lässt es an.
+  - Ende 4: Wie am Anfang des Spiels ein Zusammenbruch, Schritte, Sanitäter im Flur. Diesmal bleibt Layard hinter seiner Tür. Am Terminal liegt ein neuer Rechercheauftrag, gleicher Betreff, höhere Nummer.
+- Bewusst in Kauf genommen: Die Gerichtsszene sieht nur, wer Ende 1 oder 3 erreicht.
