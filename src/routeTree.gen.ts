@@ -17,6 +17,7 @@ import { Route as DsaIndexRouteImport } from './routes/dsa.index'
 import { Route as DsaSlotRouteImport } from './routes/dsa.$slot'
 import { Route as DsaGruppeRouteImport } from './routes/dsa.gruppe'
 import { Route as DsaHeldenRouteImport } from './routes/dsa.helden'
+import { Route as DsaProbekampfRouteImport } from './routes/dsa.probekampf'
 import { Route as ApiPublicAuskunftRouteImport } from './routes/api/public/auskunft'
 import { Route as ApiPublicBlockfallScoreRouteImport } from './routes/api/public/blockfall-score'
 import { Route as ApiPublicDonationCheckoutRouteImport } from './routes/api/public/donation-checkout'
@@ -72,6 +73,11 @@ const DsaGruppeRoute = DsaGruppeRouteImport.update({
 const DsaHeldenRoute = DsaHeldenRouteImport.update({
   id: '/helden',
   path: '/helden',
+  getParentRoute: () => DsaRoute,
+} as any)
+const DsaProbekampfRoute = DsaProbekampfRouteImport.update({
+  id: '/probekampf',
+  path: '/probekampf',
   getParentRoute: () => DsaRoute,
 } as any)
 const ApiPublicAuskunftRoute = ApiPublicAuskunftRouteImport.update({
@@ -168,6 +174,7 @@ export interface FileRoutesByFullPath {
   '/dsa/$slot': typeof DsaSlotRoute
   '/dsa/gruppe': typeof DsaGruppeRouteWithChildren
   '/dsa/helden': typeof DsaHeldenRoute
+  '/dsa/probekampf': typeof DsaProbekampfRoute
   '/dsa/': typeof DsaIndexRoute
   '/api/public/auskunft': typeof ApiPublicAuskunftRoute
   '/api/public/blockfall-score': typeof ApiPublicBlockfallScoreRoute
@@ -193,6 +200,7 @@ export interface FileRoutesByTo {
   '/dsa/$slot': typeof DsaSlotRoute
   '/dsa/gruppe': typeof DsaGruppeRouteWithChildren
   '/dsa/helden': typeof DsaHeldenRoute
+  '/dsa/probekampf': typeof DsaProbekampfRoute
   '/dsa': typeof DsaIndexRoute
   '/api/public/auskunft': typeof ApiPublicAuskunftRoute
   '/api/public/blockfall-score': typeof ApiPublicBlockfallScoreRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/dsa/$slot': typeof DsaSlotRoute
   '/dsa/gruppe': typeof DsaGruppeRouteWithChildren
   '/dsa/helden': typeof DsaHeldenRoute
+  '/dsa/probekampf': typeof DsaProbekampfRoute
   '/dsa/': typeof DsaIndexRoute
   '/api/public/auskunft': typeof ApiPublicAuskunftRoute
   '/api/public/blockfall-score': typeof ApiPublicBlockfallScoreRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/dsa/$slot'
     | '/dsa/gruppe'
     | '/dsa/helden'
+    | '/dsa/probekampf'
     | '/dsa/'
     | '/api/public/auskunft'
     | '/api/public/blockfall-score'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
     | '/dsa/$slot'
     | '/dsa/gruppe'
     | '/dsa/helden'
+    | '/dsa/probekampf'
     | '/dsa'
     | '/api/public/auskunft'
     | '/api/public/blockfall-score'
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/dsa/$slot'
     | '/dsa/gruppe'
     | '/dsa/helden'
+    | '/dsa/probekampf'
     | '/dsa/'
     | '/api/public/auskunft'
     | '/api/public/blockfall-score'
@@ -395,6 +407,13 @@ declare module '@tanstack/react-router' {
       path: '/helden'
       fullPath: '/dsa/helden'
       preLoaderRoute: typeof DsaHeldenRouteImport
+      parentRoute: typeof DsaRoute
+    }
+    '/dsa/probekampf': {
+      id: '/dsa/probekampf'
+      path: '/probekampf'
+      fullPath: '/dsa/probekampf'
+      preLoaderRoute: typeof DsaProbekampfRouteImport
       parentRoute: typeof DsaRoute
     }
     '/api/public/auskunft': {
@@ -540,6 +559,7 @@ interface DsaRouteChildren {
   DsaSlotRoute: typeof DsaSlotRoute
   DsaGruppeRoute: typeof DsaGruppeRouteWithChildren
   DsaHeldenRoute: typeof DsaHeldenRoute
+  DsaProbekampfRoute: typeof DsaProbekampfRoute
   DsaIndexRoute: typeof DsaIndexRoute
 }
 
@@ -547,6 +567,7 @@ const DsaRouteChildren: DsaRouteChildren = {
   DsaSlotRoute: DsaSlotRoute,
   DsaGruppeRoute: DsaGruppeRouteWithChildren,
   DsaHeldenRoute: DsaHeldenRoute,
+  DsaProbekampfRoute: DsaProbekampfRoute,
   DsaIndexRoute: DsaIndexRoute,
 }
 
