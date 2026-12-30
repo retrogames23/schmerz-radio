@@ -57,7 +57,7 @@ export function DsaCharacterCreator() {
   const [chosenName, setChosenName] = useState<string>("");
   const [chosenGender, setChosenGender] = useState<Geschlecht>("männlich");
   const [nameTouched, setNameTouched] = useState<boolean>(false);
-  const [signingOpen, setSigningOpen] = useState<boolean>(false);
+  const topRef = useRef<HTMLDivElement | null>(null);
   const cancelRef = useRef(false);
 
   useEffect(() => {
@@ -76,7 +76,6 @@ export function DsaCharacterCreator() {
     setChosenName("");
     setChosenGender("männlich");
     setNameTouched(false);
-    setSigningOpen(false);
   }, [dsaCreatorOpen, flagsToken]);
 
   const fullAttrs: Attrs | null = useMemo(() => {
@@ -205,7 +204,7 @@ export function DsaCharacterCreator() {
 
   /**
    * Direktwahl: vorgefertigter, gebalancter Charakter ohne Würfeln.
-   * Setzt Werte, LE/AE, Klasse — und springt direkt zum Unterschreiben.
+   * Setzt Werte, LE/AE, Klasse — und springt direkt zum letzten Schritt.
    */
   function handlePickPremade(cid: DsaClassId) {
     const cls = DSA_CLASSES.find((c) => c.id === cid);
@@ -221,9 +220,6 @@ export function DsaCharacterCreator() {
     // Namensvorschlag passend zur Klasse + aktuellem Geschlecht.
     setChosenName(pickRandomName(cid, chosenGender));
     setNameTouched(false);
-    // Direkt den Unterschreiben-Dialog öffnen, damit Spieler nur noch Name
-    // und Geschlecht festlegen muss.
-    setSigningOpen(true);
   }
 
   function handleConfirm() {
@@ -249,28 +245,23 @@ export function DsaCharacterCreator() {
     openDsaAdventure();
   }
 
-  function handleOpenSigning() {
-    if (!chosenClassId) return;
-    // Falls noch kein Name vorgeschlagen wurde, einen pre-fillen.
-    if (!chosenName.trim()) {
-      const cid = chosenClass?.id ?? "krieger";
-      setChosenName(pickRandomName(cid, chosenGender));
-    }
-    setSigningOpen(true);
-  }
-
   function handleCancel() {
     cancelRef.current = true;
     closeDsaCreator();
   }
+
+  // Jeder Schritt beginnt oben, sonst landet man auf dem Handy mittendrin.
+  useEffect(() => {
+    topRef.current?.scrollTo?.(0, 0);
+  }, [phase]);
 
   if (!dsaCreatorOpen) return null;
 
   const flavor = chosenClass ? CLASS_FLAVOR[chosenClass.id] : null;
   const persona = {
     name: chosenName,
-    typus: chosenClass?.name ?? "",
-    stand: flavor?.stand ?? "",
+    typus: chosenClass ? classDisplayName(chosenClass, chosenGender) : "",
+    stand: (chosenGender === "weiblich" && flavor?.standW) || flavor?.stand || "",
     heimat: flavor?.heimat ?? "",
     goetter: flavor?.goetter ?? "",
     haar: flavor?.haar ?? "",
@@ -283,12 +274,13 @@ export function DsaCharacterCreator() {
       : `Nochmal würfeln (${rollCount}× geworfen)`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-x-hidden overflow-y-auto bg-black/85 px-2 py-2 sm:absolute sm:items-center sm:px-4 sm:py-4">
+    <div ref={topRef} className="fixed inset-0 z-50 flex items-start justify-center overflow-x-hidden overflow-y-auto bg-black/85 px-2 py-2 sm:absolute sm:items-center sm:px-4 sm:py-4">
       <div className="relative my-2 w-full max-w-4xl sm:my-auto">
         <CloseButton
           onClick={handleCancel}
           label="Charakter-Erschaffung abbrechen"
-          className="absolute -right-1 -top-1 z-20"
+          // Handy: links, rechts oben sitzt dort der Musikknopf.
+          className="absolute -left-1 -top-1 z-20 sm:left-auto sm:-right-1"
         />
 
         {/* Der Bogen */}
@@ -312,7 +304,7 @@ export function DsaCharacterCreator() {
               </div>
             </div>
             {phase === "review" && chosenClass && (
-              <div className="dsa-stamp text-xs sm:text-sm">
+              <div className="dsa-stamp hidden text-sm sm:block">
                 {chosenClass.name}
               </div>
             )}
@@ -323,7 +315,10 @@ export function DsaCharacterCreator() {
             )}
           </div>
 
+          <StepLine phase={phase} />
+
           {/* Persönliche Angaben */}
+          {phase === "review" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 mb-5">
             {/* Name — editierbar, sobald eine Klasse gewählt wurde */}
             <div className="flex min-w-0 items-end gap-2">
@@ -396,8 +391,10 @@ export function DsaCharacterCreator() {
             <Field label="Haar" value={persona.haar} />
             <Field label="Augen" value={persona.augen} />
           </div>
+          )}
 
           {/* Eigenschaften + LE/AE */}
+          {phase !== "class" && (
           <div className="flex flex-col lg:flex-row gap-5 mb-5">
             <div className="flex-1">
               <div className="dsa-typed text-[10px] uppercase tracking-[0.3em] dsa-ink-faded mb-2 border-b border-[rgba(30,18,8,0.55)] pb-1">
@@ -415,6 +412,7 @@ export function DsaCharacterCreator() {
               </div>
             </div>
 
+            {phase === "review" && (
             <div className="flex flex-row lg:flex-col gap-3 lg:w-32">
               <div className="flex-1">
                 <div className="dsa-typed text-[9px] uppercase tracking-widest dsa-ink-faded text-center mb-1">
@@ -437,10 +435,13 @@ export function DsaCharacterCreator() {
                 </div>
               </div>
             </div>
+            )}
           </div>
+          )}
 
           {/* Negative Eigenschaften (Deko) + Talente-Andeutung */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+          {phase === "review" && (
+          <div className="hidden sm:grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
             <div>
               <div className="dsa-typed text-[10px] uppercase tracking-[0.3em] dsa-ink-faded mb-2 border-b border-[rgba(30,18,8,0.55)] pb-1">
                 Negative Eigenschaften
@@ -468,9 +469,16 @@ export function DsaCharacterCreator() {
               </div>
             </div>
           </div>
+          )}
 
           {/* Aktions-Bereich (am Tisch) */}
-          <div className="border-t-2 border-[rgba(30,18,8,0.85)] pt-4 space-y-3">
+          <div
+            className={
+              phase === "class"
+                ? "space-y-3"
+                : "border-t-2 border-[rgba(30,18,8,0.85)] pt-4 space-y-3"
+            }
+          >
             {phase === "class" && (
               <>
                 <p className="dsa-typed text-sm dsa-ink leading-relaxed">
@@ -478,12 +486,7 @@ export function DsaCharacterCreator() {
                   willst. Klasse zuerst, Werte danach. So weißt du, worauf du
                   hinwürfelst." Er klopft auf das Regelheft.
                 </p>
-                <p className="dsa-typed text-xs dsa-ink-faded">
-                  Wähle eine Klasse — die Mindestwerte siehst du dann unter
-                  jeder Eigenschaft. Du würfelst sieben Mal nacheinander
-                  (1W6+7) und verteilst jeden Wurf selbst.
-                </p>
-                <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
                   {DSA_CLASSES.map((c) => {
                     const selected = chosenClassId === c.id;
                     const minBits = c.min
@@ -521,47 +524,35 @@ export function DsaCharacterCreator() {
                   })}
                 </div>
                 {chosenClass && (
-                  <p className="dsa-typed text-xs dsa-ink italic">
-                    {chosenClass.blurb}
-                  </p>
-                )}
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleConfirmClass}
-                    disabled={!chosenClassId}
-                    className="dsa-stamp text-sm hover:bg-[rgba(255,250,230,0.5)] cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-                  >
-                    ▸ Klasse wählen — los würfeln
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCancel}
-                    className="dsa-typed text-xs uppercase tracking-widest dsa-ink-faded underline px-2"
-                  >
-                    Doch nicht
-                  </button>
-                </div>
-
-                {/* Shortcut: vorgefertigter Charakter ohne Würfeln */}
-                <div className="mt-4 pt-3 border-t border-dashed border-[rgba(30,18,8,0.45)]">
-                  <p className="dsa-typed text-xs dsa-ink-faded italic mb-2">
-                    Keinen Nerv mehr? Gib mir einfach einen fertigen …
-                  </p>
-                  <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
-                    {DSA_CLASSES.map((c) => (
+                  <>
+                    <p className="dsa-typed text-sm dsa-ink italic">{chosenClass.blurb}</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
                       <button
-                        key={c.id}
                         type="button"
-                        onClick={() => handlePickPremade(c.id)}
-                        title={c.blurb}
-                        className="dsa-typed text-xs px-2 py-1.5 text-left transition border border-[rgba(30,18,8,0.6)] dsa-ink hover:bg-[rgba(255,250,230,0.5)] cursor-pointer"
+                        onClick={() => handlePickPremade(chosenClass.id)}
+                        className="dsa-typed min-h-11 border-2 border-[#6b1a0e] px-3 py-2 text-left hover:bg-[rgba(180,60,40,0.12)]"
                       >
-                        … {c.name}
+                        <span className="block text-sm font-bold">Fertigen Helden nehmen</span>
+                        <span className="block text-xs">Ausgewogene Werte, gleich weiter zum Namen.</span>
                       </button>
-                    ))}
-                  </div>
-                </div>
+                      <button
+                        type="button"
+                        onClick={handleConfirmClass}
+                        className="dsa-typed min-h-11 border-2 border-[#6b1a0e] px-3 py-2 text-left hover:bg-[rgba(180,60,40,0.12)]"
+                      >
+                        <span className="block text-sm font-bold">Selbst würfeln</span>
+                        <span className="block text-xs">Sieben Würfe mit 1W6+7, die du frei verteilst.</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={handleCancel}
+                  className="dsa-typed text-xs uppercase tracking-widest dsa-ink-faded underline px-2 py-2"
+                >
+                  Doch nicht
+                </button>
               </>
             )}
 
@@ -637,6 +628,8 @@ export function DsaCharacterCreator() {
                 )}
                 <div className="dsa-typed text-[11px] dsa-ink-faded">
                   Klasse: <span className="dsa-ink font-semibold">{chosenClass?.name}</span>
+                  {chosenClass?.min &&
+                    ` (${Object.entries(chosenClass.min).map(([k, v]) => `${k} ≥ ${v}`).join(", ")})`}
                   {" · "}
                   Geworfen: {ATTR_ORDER.filter((a) => typeof attrs[a] === "number").length} / 7
                 </div>
@@ -676,6 +669,18 @@ export function DsaCharacterCreator() {
                   </div>
                 )}
 
+                {chosenClassId && meetsMinimums() && (
+                  <button
+                    type="button"
+                    onClick={handleConfirm}
+                    disabled={!chosenName.trim()}
+                    className="dsa-typed min-h-11 w-full border-2 border-[#6b1a0e] bg-[#6b1a0e] px-4 text-base font-bold hover:bg-[#4f1209] disabled:opacity-40"
+                    style={{ color: "#f1e6c8" }}
+                  >
+                    Unterschreiben und losspielen
+                  </button>
+                )}
+
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <button
                     type="button"
@@ -693,36 +698,6 @@ export function DsaCharacterCreator() {
                   >
                     Klasse ändern
                   </button>
-                  {chosenClassId && meetsMinimums() && (
-                    <button
-                      type="button"
-                      onClick={handleOpenSigning}
-                      title="Bogen unterschreiben"
-                      className="dsa-stamp text-sm cursor-pointer"
-                    >
-                      ▣ Bogen unterschreiben
-                    </button>
-                  )}
-                </div>
-
-                {/* Shortcut: vorgefertigter Charakter ohne Würfeln */}
-                <div className="mt-3 pt-3 border-t border-dashed border-[rgba(30,18,8,0.45)]">
-                  <p className="dsa-typed text-xs dsa-ink-faded italic mb-2">
-                    Keinen Nerv mehr? Gib mir einfach einen fertigen …
-                  </p>
-                  <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
-                    {DSA_CLASSES.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => handlePickPremade(c.id)}
-                        title={c.blurb}
-                        className="dsa-typed text-xs px-2 py-1.5 text-left transition border border-[rgba(30,18,8,0.6)] dsa-ink hover:bg-[rgba(255,250,230,0.5)] cursor-pointer"
-                      >
-                        … {c.name}
-                      </button>
-                    ))}
-                  </div>
                 </div>
               </>
             )}
@@ -734,100 +709,29 @@ export function DsaCharacterCreator() {
             <span>© Schmidt-Spiele · Ulisses</span>
           </div>
         </div>
-
-        {signingOpen && chosenClass && (
-          <div
-            className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 px-3 py-3"
-            onClick={() => setSigningOpen(false)}
-          >
-            <div
-              className="dsa-paper relative w-full max-w-md px-5 py-5 sm:px-7 sm:py-6"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="font-display text-xl dsa-ink leading-tight mb-1">
-                Bogen unterschreiben
-              </div>
-              <p className="dsa-typed text-xs dsa-ink-faded mb-4">
-                Trag noch deinen Charakternamen und das Geschlecht ein. Danach
-                wird der Bogen versiegelt — und das Abenteuer beginnt.
-              </p>
-
-              <div className="space-y-3 mb-4">
-                <div>
-                  <div className="dsa-typed text-[9px] uppercase tracking-widest dsa-ink-faded mb-1">
-                    Geschlecht
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(["männlich", "weiblich"] as const).map((g) => (
-                      <button
-                        key={g}
-                        type="button"
-                        onClick={() => setChosenGender(g)}
-                        className={`dsa-typed text-xs px-3 py-1 border transition ${
-                          chosenGender === g
-                            ? "border-[#6b1a0e] bg-[rgba(180,60,40,0.15)] dsa-ink"
-                            : "border-[rgba(30,18,8,0.45)] dsa-ink-faded hover:bg-[rgba(255,250,230,0.5)]"
-                        }`}
-                      >
-                        {g}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="dsa-typed text-[9px] uppercase tracking-widest dsa-ink-faded mb-1">
-                    Charaktername
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      autoFocus
-                      value={chosenName}
-                      onChange={(e) => {
-                        setChosenName(e.target.value);
-                        setNameTouched(true);
-                      }}
-                      placeholder="z. B. Hjalmar von Salzgar"
-                      className="dsa-rule min-w-0 flex-1 dsa-typed text-sm dsa-ink pb-0.5 bg-transparent outline-none focus:bg-[rgba(255,250,230,0.4)]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const cid = chosenClass.id;
-                        setChosenName(pickRandomName(cid, chosenGender));
-                        setNameTouched(true);
-                      }}
-                      title="Zufallsname"
-                      className="dsa-typed text-[10px] uppercase tracking-widest dsa-ink underline shrink-0"
-                    >
-                      🎲
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[rgba(30,18,8,0.4)]">
-                <button
-                  type="button"
-                  onClick={() => setSigningOpen(false)}
-                  className="dsa-typed text-xs uppercase tracking-widest dsa-ink-faded underline px-2"
-                >
-                  Zurück
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirm}
-                  disabled={!chosenName.trim()}
-                  className="dsa-stamp text-sm cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-                >
-                  ✒ Unterschreiben
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </div>
+  );
+}
+
+/** Zeigt, welcher der drei Schritte gerade dran ist. */
+function StepLine({ phase }: { phase: Phase }) {
+  const current = phase === "class" ? 0 : phase === "rolling" ? 1 : 2;
+  return (
+    <ol className="dsa-typed mb-4 grid grid-cols-3 gap-2 text-xs sm:text-sm">
+      {["1. Klasse", "2. Werte", "3. Person"].map((label, i) => (
+        <li
+          key={label}
+          aria-current={i === current ? "step" : undefined}
+          className={
+            "border-b-[3px] pb-1 " +
+            (i <= current ? "border-[#6b1a0e]" : "border-[rgba(30,18,8,0.25)]") +
+            (i === current ? " font-bold" : " opacity-70")
+          }
+        >
+          {label}
+        </li>
+      ))}
+    </ol>
   );
 }

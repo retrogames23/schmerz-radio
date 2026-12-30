@@ -32,7 +32,9 @@ function MusicToggle() {
     <button
       onClick={toggleMusic}
       title={musicEnabled ? "Musik ausschalten" : "Musik einschalten"}
-      className="fixed bottom-4 right-4 z-[80] flex items-center gap-2 rounded-full bg-black/60 px-3 py-2 text-sm text-white/90 backdrop-blur-sm transition-colors hover:bg-black/80"
+      aria-label={musicEnabled ? "Musik ausschalten" : "Musik einschalten"}
+      // Auf dem Handy oben: unten verdeckte der Knopf „Sagen“ und den Kampf.
+      className="fixed right-2 top-2 sm:bottom-4 sm:right-4 sm:top-auto z-[80] flex items-center gap-2 rounded-full bg-black/60 px-3 py-2 text-sm text-white/90 backdrop-blur-sm transition-colors hover:bg-black/80"
     >
       {musicEnabled ? (
         <>

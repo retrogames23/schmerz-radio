@@ -259,6 +259,8 @@ export function DsaCombatInteractive({
             ? "Klingen werden gezogen"
             : "Kampf läuft";
 
+  /** Taktikwahl offen: vor dem Kampf oder in der Pause. */
+  const choosing = (!hasStarted || paused) && phase === "ongoing";
   const isTerminal = phase !== "ongoing" && step >= events.length - 1;
 
   return (
@@ -286,8 +288,8 @@ export function DsaCombatInteractive({
         </div>
 
         <div className="dsa-adventure-body min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-          <div className="grid grid-cols-[1fr_auto_1fr] gap-3 sm:gap-4 items-start">
-            <div className="space-y-2">
+          <div className="grid grid-cols-2 sm:grid-cols-[1fr_auto_1fr] gap-4 items-start">
+            <div className="min-w-0 space-y-2">
               <SideLabel label="Eure Seite" align="left" />
               {stateRef.current.heroes.map((h) => (
                 <CombatantCard
@@ -304,11 +306,11 @@ export function DsaCombatInteractive({
               ))}
             </div>
 
-            <div className="flex flex-col items-center justify-center pt-8 min-w-[3rem]">
+            <div className="hidden sm:flex flex-col items-center justify-center pt-8 min-w-[3rem]">
               <ActionIndicator kind={current?.kind} heroSide={heroSide} />
             </div>
 
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <SideLabel label="Gegner" align="right" />
               {stateRef.current.foes.map((f) => (
                 <CombatantCard
@@ -325,7 +327,7 @@ export function DsaCombatInteractive({
             </div>
           </div>
 
-          {(!hasStarted || paused) && phase === "ongoing" && (
+          {choosing && (
             <>
             {intent && intent.notes.length > 0 && (
               <div className="dsa-typed text-xs dsa-ink-faded border-l-2 border-[rgba(20,12,4,0.5)] pl-2 mb-2">
@@ -344,11 +346,6 @@ export function DsaCombatInteractive({
               onChange={setTactic}
               spellFocus={spellFocus}
               onFocusChange={setSpellFocus}
-              onConfirm={() => {
-                if (!hasStarted) handleStart();
-                else setPaused(false);
-              }}
-              confirmLabel={!hasStarted ? "Kampf beginnen" : "Weiterkämpfen"}
               layard={stateRef.current.heroes.find((h) => h.id === "hero") ?? null}
             />
             </>
@@ -436,13 +433,13 @@ export function DsaCombatInteractive({
 
         <div className="dsa-adventure-footer shrink-0 flex items-center justify-between gap-3 px-5 sm:px-6 py-3">
           <div className="flex items-center gap-2">
-            {hasStarted && phase === "ongoing" && (
+            {hasStarted && phase === "ongoing" && !paused && (
               <button
                 onClick={togglePause}
                 className="inline-flex items-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#2a1f10] hover:bg-[#f1d99a]"
               >
-                {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
-                {paused ? "Weiter" : "Pause · Taktik ändern"}
+                <Pause className="h-3 w-3" />
+                Taktik ändern
               </button>
             )}
             {hasStarted && (
@@ -454,11 +451,22 @@ export function DsaCombatInteractive({
               </button>
             )}
           </div>
+          {choosing ? (
+            <button
+              type="button"
+              onClick={() => (hasStarted ? setPaused(false) : handleStart())}
+              className="inline-flex min-h-11 items-center gap-2 rounded border-2 border-[#2d5a1e] bg-[#2d5a1e] px-4 text-xs font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#1f4029]"
+            >
+              <Play className="h-3.5 w-3.5" strokeWidth={2.5} />
+              {hasStarted ? "Weiterkämpfen" : "Kampf beginnen"}
+            </button>
+          ) : (
           <button
             onClick={handleDone}
             disabled={!isTerminal}
             className={
-              "inline-flex items-center gap-2 rounded border-2 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all " +
+              "items-center gap-2 rounded border-2 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all " +
+              (isTerminal ? "inline-flex min-h-11 " : "hidden sm:inline-flex ") +
               (isTerminal
                 ? phase === "victory"
                   ? "border-[#2d5a1e] bg-[#2d5a1e] text-[#f1e6c8] shadow-[0_2px_0_rgba(0,0,0,0.35)] hover:-translate-y-px"
@@ -475,12 +483,11 @@ export function DsaCombatInteractive({
                   : phase === "aborted"
                     ? "Davongekommen — weiter"
                     : "Konsequenz — weiter"
-                : hasStarted
-                  ? "…würfelt…"
-                  : "Warte auf Taktik"}
+                : "…würfelt…"}
             </span>
             <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.5} />
           </button>
+          )}
         </div>
       </div>
     </div>
@@ -521,16 +528,12 @@ function TacticPicker({
   onChange,
   spellFocus,
   onFocusChange,
-  onConfirm,
-  confirmLabel,
   layard,
 }: {
   tactic: Tactic;
   onChange: (t: Tactic) => void;
   spellFocus: SpellFocus;
   onFocusChange: (f: SpellFocus) => void;
-  onConfirm: () => void;
-  confirmLabel: string;
   layard: Combatant | null;
 }) {
   const combatSpellIds = COMBAT_SPELL_IDS;
@@ -559,7 +562,7 @@ function TacticPicker({
   return (
     <section className="dsa-box-thick p-3 sm:p-4">
       <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold mb-2 border-b-2 border-[rgba(20,12,4,0.7)] pb-1">
-        {mageMode ? "Layards Magie-Einsatz" : "Layards Taktik"}
+        {mageMode ? "Dein Magie-Einsatz" : "Deine Taktik"}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
         {tactics.map((t) => {
@@ -664,13 +667,6 @@ function TacticPicker({
           </div>
         </div>
       )}
-      <button
-        type="button"
-        onClick={onConfirm}
-        className="w-full inline-flex items-center justify-center gap-2 rounded border-2 border-[#2d5a1e] bg-[#2d5a1e] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#f1e6c8] shadow-[0_2px_0_rgba(0,0,0,0.35)] hover:-translate-y-px"
-      >
-        {confirmLabel}
-      </button>
     </section>
   );
 }

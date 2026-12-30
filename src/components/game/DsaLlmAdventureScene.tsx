@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollText, Loader2, Send, LogOut, Dices, Swords, Maximize2, Minimize2, FileDown, Play, Lock, Sparkles } from "lucide-react";
+import { ScrollText, Loader2, Send, LogOut, Dices, Swords, Maximize2, Minimize2, FileDown, Play, Lock, Sparkles, RotateCcw, Flag } from "lucide-react";
 import { useDsaHost } from "@/game/dsa/DsaHostContext";
 import { useSettings } from "@/audio/SettingsContext";
 import { playDiceRoll } from "@/audio/sfx";
@@ -10,6 +10,8 @@ import { useMusic } from "@/audio/MusicPlayer";
 import { useAuth } from "@/auth/AuthContext";
 import { useDonationStatus } from "@/hooks/useDonationStatus";
 import { CloseButton } from "./CloseButton";
+import { CheckPrompt, PlayerTurn } from "./dsa/CheckViews";
+import { HeroBar } from "./dsa/HeroBar";
 import { DsaCombatInteractive, type CombatDoneResult } from "./DsaCombatInteractive";
 import {
   DSA_SETTINGS,
@@ -21,8 +23,12 @@ import {
   type AdventureStatus,
 } from "@/game/dsa/llmAdventure";
 import { fallbackEnemyStat, type MasterCheck } from "@/game/dsa/llmAdventure";
-import { TALENTS } from "@/game/dsa/rules/talents";
-import { drainMasterNotes, rollAttributeCheck, rollTalentCheck } from "@/game/dsa/pendingMasterNotes";
+import {
+  drainMasterNotes,
+  requeueMasterNotes,
+  rollAttributeCheck,
+  rollTalentCheck,
+} from "@/game/dsa/pendingMasterNotes";
 import {
   resolveSceneImage,
   sceneCaption,
@@ -84,13 +90,50 @@ interface LoadedAdventure {
 
 type Mode =
   | { kind: "loading" }
-  | { kind: "picker"; error?: string }
+  | { kind: "picker" }
+  /** Stand unbekannt: hier kein neues Abenteuer anbieten, es ersetzte das laufende. */
+  | { kind: "loadError"; error: string }
   | { kind: "play" };
 
 interface CombatBridge {
   heroes: Combatant[];
   foes: Combatant[];
   intent: CombatIntent | null;
+}
+
+/** Was nach einem Fehler noch einmal an den Meister geschickt werden kann. */
+type RetryAction =
+  | { kind: "say"; outtime?: boolean; override?: string }
+  | { kind: "combat"; body: Record<string, unknown> };
+
+function lastPlayerText(turns: { kind: string; text?: string }[]): string | null {
+  for (let i = turns.length - 1; i >= 0; i--) {
+    if (turns[i].kind === "player") return turns[i].text ?? null;
+  }
+  return null;
+}
+
+/** Stellt den Kampf zusammen, den der Meister mit [COMBAT: …] verlangt. */
+function buildCombat(
+  enemyIds: string[],
+  character: import("@/game/types").DsaCharacterSummary,
+  playerText: string | null,
+): CombatBridge | null {
+  // Magische Klassen bekommen hier IMMER ihre Default-Zauber — sonst
+  // startet z. B. ein Magier ohne `spells`-Block.
+  const heroFull = upgradeToHero(character as DsaHero);
+  const intent = playerText
+    ? parseCombatIntent(playerText, heroFull?.spells ?? undefined)
+    : null;
+  const foes = enemyIds
+    .map((id, i) => foeCombatantFromStat(ENEMY_STATS[id] ?? fallbackEnemyStat(id), i))
+    .filter((f): f is Combatant => !!f);
+  if (foes.length === 0) return null;
+  return {
+    heroes: [heroCombatantFromCharacter(character, heroFull), ...companionCombatants(intent)],
+    foes,
+    intent,
+  };
 }
 
 /**
@@ -224,6 +267,10 @@ export function DsaLlmAdventureScene() {
     }
   }, [enterSubmits]);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState<RetryAction | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [askEnd, setAskEnd] = useState(false);
+  const composerRef = useRef<HTMLTextAreaElement | null>(null);
   const [combat, setCombat] = useState<CombatBridge | null>(null);
   const [pendingCombat, setPendingCombat] = useState<CombatBridge | null>(null);
   const [pendingCheck, setPendingCheck] = useState<MasterCheck | null>(null);
@@ -236,6 +283,7 @@ export function DsaLlmAdventureScene() {
   // Nach dem Laden eines bestehenden Abenteuers einmal ans Ende springen,
   // damit der Spieler dort weiterliest, wo er aufgehört hat.
   const scrollToEndPendingRef = useRef(false);
+  const followRollRef = useRef(false);
 
   // Vollbild (Desktop) – analog zur Stammspiel-TopBar.
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -258,6 +306,8 @@ export function DsaLlmAdventureScene() {
 
   const dsaCharacterRef = useRef(dsaCharacter);
   dsaCharacterRef.current = dsaCharacter;
+  const turnsRef = useRef(turns);
+  turnsRef.current = turns;
 
   const nextId = useCallback(() => {
     turnIdRef.current += 1;
@@ -288,6 +338,9 @@ export function DsaLlmAdventureScene() {
     setTurns([]);
     setCombat(null);
     setPendingCombat(null);
+    setPendingCheck(null);
+    setRetry(null);
+    setAskEnd(false);
     setEndState(null);
     (async () => {
       try {
@@ -295,7 +348,7 @@ export function DsaLlmAdventureScene() {
         if (cancelled) return;
         if (!r.ok) {
           const j = await r.json().catch(() => ({ error: "Konnte Stand nicht laden." }));
-          setMode({ kind: "picker", error: j.error || "Konnte Stand nicht laden." });
+          setMode({ kind: "loadError", error: j.error || "Konnte Stand nicht laden." });
           return;
         }
         const data = (await r.json()) as { none?: boolean; adventure?: LoadedAdventure };
@@ -345,6 +398,21 @@ export function DsaLlmAdventureScene() {
         );
         if (adv.status !== "active") {
           setEndState(adv.status);
+        } else {
+          // Offene Probe oder offenen Kampf nach dem Neuladen wieder anbieten.
+          const last = adv.messages[adv.messages.length - 1];
+          const open = last?.role === "assistant" ? parseMasterTurn(last.content) : null;
+          if (open?.combat && dsaCharacterRef.current) {
+            setPendingCombat(
+              buildCombat(
+                open.combat.enemyIds,
+                dsaCharacterRef.current,
+                lastPlayerText(restored),
+              ),
+            );
+          } else if (open?.check) {
+            setPendingCheck(open.check);
+          }
         }
         if (restored.length > 0) scrollToEndPendingRef.current = true;
         setMode({ kind: "play" });
@@ -353,7 +421,7 @@ export function DsaLlmAdventureScene() {
         if (cancelled) return;
         console.error("dsa-llm load failed", e);
         const msg = e instanceof Error ? e.message : "Verbindung fehlgeschlagen.";
-        setMode({ kind: "picker", error: msg });
+        setMode({ kind: "loadError", error: msg });
       }
     })();
     return () => {
@@ -361,10 +429,20 @@ export function DsaLlmAdventureScene() {
       // Abenteuer verlassen → Live-Session sauber beenden.
       chatLiveEnd(`dsa:${heroSlot}`);
     };
-  }, [dsaAdventureOpen, authLoading, sidForLoad, heroSlot, expectsSignedInUser]);
+  }, [dsaAdventureOpen, authLoading, sidForLoad, heroSlot, expectsSignedInUser, loadAttempt]);
 
   // Bewusst kein Auto-Scroll: der Spieler bleibt an der zuletzt gelesenen
   // Stelle und scrollt nach unten, wenn er die Reaktion sehen will.
+  // Ausnahme Würfeln: Der Wurf rückt nach oben, die Antwort steht darunter.
+  useEffect(() => {
+    if (!followRollRef.current) return;
+    const box = scrollRef.current;
+    const rolls = box?.querySelectorAll<HTMLElement>("[data-dsa-roll]");
+    const last = rolls?.[rolls.length - 1];
+    if (!box || !last) return;
+    box.scrollTop += last.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+    if (turns[turns.length - 1]?.kind === "master") followRollRef.current = false;
+  }, [turns]);
 
   // Ausnahme: beim erneuten Öffnen eines fortgeschrittenen Abenteuers
   // einmalig ans Ende springen.
@@ -422,29 +500,14 @@ export function DsaLlmAdventureScene() {
         if (cur) updateHero({ ...cur, gear: data.gear });
       }
       if (data.parsed.combat && dsaCharacterRef.current) {
-        // Kampfbildschirm bauen.
-        const ch = dsaCharacterRef.current;
-        // Sicherstellen, dass magische Klassen IMMER ihre Default-Zauber
-        // mitbekommen — sonst startet z. B. ein Magier ohne `spells`-Block.
-        const heroFull = upgradeToHero(ch as DsaHero);
-        const knownSpells = heroFull?.spells ?? undefined;
-        // Freie Spielerbefehle aus dem letzten Spieler-Turn parsen.
-        const lastPlayer = [...turns].reverse().find((t) => t.kind === "player");
-        const intent = lastPlayer && lastPlayer.kind === "player"
-          ? parseCombatIntent(lastPlayer.text, knownSpells)
-          : null;
-        const hero = heroCombatantFromCharacter(ch, heroFull);
-        const companions = companionCombatants(intent);
-        const foes = data.parsed.combat.enemyIds
-          .map((id, i) => {
-            const stat = ENEMY_STATS[id] ?? fallbackEnemyStat(id);
-            return foeCombatantFromStat(stat, i);
-          })
-          .filter((f): f is Combatant => !!f);
-        if (foes.length > 0) {
-          const heroes = [hero, ...companions];
+        const next = buildCombat(
+          data.parsed.combat.enemyIds,
+          dsaCharacterRef.current,
+          lastPlayerText(turnsRef.current),
+        );
+        if (next) {
           // Erst eine Zwischenstufe — Spieler bestätigt mit "Waffen ziehen!".
-          setPendingCombat({ heroes, foes, intent });
+          setPendingCombat(next);
           return;
         }
       }
@@ -518,6 +581,7 @@ export function DsaLlmAdventureScene() {
       handleServerReply(data);
     } catch (e) {
       console.error("dsa-llm start failed", e);
+      setMode({ kind: "picker" });
       setError(e instanceof Error ? e.message : "Verbindung fehlgeschlagen.");
     } finally {
       setBusy(false);
@@ -531,9 +595,19 @@ export function DsaLlmAdventureScene() {
     // Gesammelte Heldenbogen-Änderungen mitschicken (kostet keine eigene Wende).
     const notes = opts?.outtime ? "" : drainMasterNotes();
     const text = (notes ? `${notes}\n${spoken}` : spoken).slice(0, 500);
+    followRollRef.current = raw.startsWith("[PROBE]");
+    const failed = (message: string, again: boolean) => {
+      setError(message);
+      // Eingabe, Wurf und Bogen-Notizen aufheben, damit nichts verloren geht.
+      requeueMasterNotes(notes);
+      if (!opts?.override) setComposerText(raw);
+      setTurns((t) => t.filter((x) => x.id !== myId));
+      if (again || opts?.override) setRetry({ kind: "say", ...opts });
+    };
     if (!opts?.override) setComposerText("");
     setBusy(true);
     setError(null);
+    setRetry(null);
     const myId = nextId();
     setTurns((t) => [...t, { id: myId, kind: "player", text }]);
     // LLM-Live-Mitschrift (Cheat »chatlivecheat«).
@@ -542,19 +616,14 @@ export function DsaLlmAdventureScene() {
       const r = await authedPost({ action: "say", text, heroSlot, sheet: sheetOf(dsaCharacterRef.current) }, getDsaSessionId(), expectsSignedInUser, runtimeMode);
       if (!r.ok) {
         const j = await r.json().catch(() => ({ error: "Fehler." }));
-        setError(j.error || "Tjark schweigt.");
-        // Eingabe wieder herstellen, damit sie nicht verloren ist.
-        if (!opts?.override) setComposerText(spoken);
-        setTurns((t) => t.filter((x) => x.id !== myId));
+        failed(j.error || "Tjark schweigt.", r.status === 429 || r.status >= 500);
         return;
       }
       const data = (await r.json()) as ServerReply;
       handleServerReply(data);
     } catch (e) {
       console.error("dsa-llm say failed", e);
-      setError(e instanceof Error ? e.message : "Verbindung fehlgeschlagen.");
-      if (!opts?.override) setComposerText(spoken);
-      setTurns((t) => t.filter((x) => x.id !== myId));
+      failed("Die Verbindung zu Tjark ist abgerissen.", true);
     } finally {
       setBusy(false);
     }
@@ -613,25 +682,28 @@ export function DsaLlmAdventureScene() {
       }
     }
     setDsaCharacter(nextChar);
+    dsaCharacterRef.current = nextChar;
     setCombat(null);
+    await sendCombatResult({
+      outcome: res.outcome,
+      consequenceKind: res.consequenceKind,
+      heroLe: nextChar.le,
+      heroLeMax: nextChar.leMax,
+      heroAe: nextChar.ae,
+      heroAeMax: nextChar.aeMax,
+      wounds: res.heroWounds,
+      fallen: res.fallen,
+      attrLowered: res.attrLowered,
+    });
+  }
+
+  async function sendCombatResult(body: Record<string, unknown>) {
     setBusy(true);
     setError(null);
+    setRetry(null);
     try {
       const r = await authedPost(
-        {
-          action: "combat_result",
-          heroSlot,
-          sheet: sheetOf(nextChar),
-          outcome: res.outcome,
-          consequenceKind: res.consequenceKind,
-          heroLe: nextChar.le,
-          heroLeMax: nextChar.leMax,
-          heroAe: nextChar.ae,
-          heroAeMax: nextChar.aeMax,
-          wounds: res.heroWounds,
-          fallen: res.fallen,
-          attrLowered: res.attrLowered,
-        },
+        { action: "combat_result", heroSlot, sheet: sheetOf(dsaCharacterRef.current), ...body },
         getDsaSessionId(),
         expectsSignedInUser,
         runtimeMode,
@@ -639,16 +711,51 @@ export function DsaLlmAdventureScene() {
       if (!r.ok) {
         const j = await r.json().catch(() => ({ error: "Fehler." }));
         setError(j.error || "Tjark schweigt.");
+        setRetry({ kind: "combat", body });
         return;
       }
-      const data = (await r.json()) as ServerReply;
-      handleServerReply(data);
+      handleServerReply((await r.json()) as ServerReply);
     } catch (e) {
       console.error("dsa-llm combat_result failed", e);
-      setError(e instanceof Error ? e.message : "Verbindung fehlgeschlagen.");
+      setError("Die Verbindung zu Tjark ist abgerissen.");
+      setRetry({ kind: "combat", body });
     } finally {
       setBusy(false);
     }
+  }
+
+  function handleRetry() {
+    if (!retry) return;
+    if (retry.kind === "combat") void sendCombatResult(retry.body);
+    else void handleSend({ outtime: retry.outtime, override: retry.override });
+  }
+
+  /** Bricht das Abenteuer ab; der Schlussbildschirm bietet „Weiterspielen“ an. */
+  async function handleEndAdventure() {
+    setAskEnd(false);
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await authedPost({ action: "abort", heroSlot }, getDsaSessionId(), expectsSignedInUser, runtimeMode);
+      if (!r.ok) throw new Error(`abort ${r.status}`);
+      setEndAp(null);
+      setEndState("aborted");
+    } catch (e) {
+      console.error("dsa-llm abort failed", e);
+      setError("Das Abenteuer konnte nicht beendet werden. Versuch es gleich noch einmal.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function startPhrase(phrase: string) {
+    setComposerText((t) => (t.trim() ? `${t.trimEnd()} ${phrase}` : phrase).slice(0, 500));
+    requestAnimationFrame(() => {
+      const el = composerRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
   }
 
   async function handleAbortAndPickNew() {
@@ -661,6 +768,10 @@ export function DsaLlmAdventureScene() {
     setTurns([]);
     setEndState(null);
     setEndAp(null);
+    setPendingCheck(null);
+    setPendingCombat(null);
+    setRetry(null);
+    setError(null);
     setImageTag("forest_path");
     setBusy(false);
     setMode({ kind: "picker" });
@@ -773,15 +884,33 @@ export function DsaLlmAdventureScene() {
 
         {mode.kind === "picker" && (
           <SettingPicker
-            error={mode.error ?? error}
+            error={error}
             busy={busy}
             onPick={handlePickSetting}
             onStandUp={handleStandUp}
           />
         )}
 
+        {mode.kind === "loadError" && (
+          <div className="flex-1 px-6 py-16 text-center text-[#2a1f10]">
+            <p className="font-serif text-lg">Tjark findet seine Notizen gerade nicht.</p>
+            <p className="mt-1 text-sm">{mode.error}</p>
+            <button
+              type="button"
+              onClick={() => setLoadAttempt((n) => n + 1)}
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded border-2 border-[#3a2c1a] bg-[#3a2c1a] px-4 text-xs font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#2a1f10]"
+            >
+              <RotateCcw className="h-4 w-4" strokeWidth={2.5} /> Nochmal versuchen
+            </button>
+          </div>
+        )}
+
         {mode.kind === "play" && (
           <>
+            <HeroBar
+              character={dsaCharacter}
+              onUse={busy || endState || pendingCombat || retry?.kind === "combat" ? undefined : startPhrase}
+            />
             {imgSrc && (
               <figure className="shrink-0 m-0 px-3 sm:px-5 pt-3">
                 <button
@@ -800,7 +929,7 @@ export function DsaLlmAdventureScene() {
                     src={imgSrc}
                     alt={sceneCaption(imageTag) ?? "Szene"}
                     loading="lazy"
-                    className="w-full h-32 sm:h-48 object-cover sepia-[.25] saturate-[.85]"
+                    className="w-full h-24 sm:h-40 object-cover sepia-[.25] saturate-[.85]"
                   />
                   <span
                     aria-hidden
@@ -827,63 +956,6 @@ export function DsaLlmAdventureScene() {
                   <PlayerTurn key={t.id} text={t.text} name={dsaCharacter.name} />
                 ),
               )}
-              {pendingCheck && !pendingCombat && !busy && (
-                <div className="pt-2 flex flex-wrap items-center gap-3">
-                  <span className="font-serif italic text-[#2a1f10]/80">
-                    Tjark verlangt eine {pendingCheck.talentId ? "Talentprobe" : "Probe"} auf {pendingCheck.label}
-                    {pendingCheck.modifier !== 0 &&
-                      ` (${pendingCheck.modifier > 0 ? "erschwert um " : "erleichtert um "}${Math.abs(pendingCheck.modifier)})`}
-                    {" "}—{" "}
-                    {pendingCheck.talentId
-                      ? (() => {
-                          const def = TALENTS.find((x) => x.id === pendingCheck.talentId);
-                          const taw = heroTaw(pendingCheck.talentId);
-                          const probe = def?.probe.map((a) => `${a} ${dsaCharacter.attrs[a] ?? "?"}`).join(" · ");
-                          return `${probe} · TaW ${taw}${taw === 0 ? " (ungelernt)" : ""}`;
-                        })()
-                      : `dein Wert: ${pendingCheck.attr ? dsaCharacter.attrs[pendingCheck.attr] ?? "?" : "?"}`}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleRollCheck}
-                    className="inline-flex items-center gap-2 rounded border-2 border-[#3a2c1a] bg-[#f1e6c8] px-4 py-2 text-sm font-bold uppercase tracking-wider text-[#2a1f10] shadow-[0_2px_0_rgba(0,0,0,0.35)] hover:-translate-y-px transition-transform"
-                  >
-                    🎲 {pendingCheck.talentId ? "3W20 würfeln" : "W20 würfeln"}
-                  </button>
-                </div>
-              )}
-              {pendingCombat && !busy && (
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCombat(pendingCombat);
-                      setPendingCombat(null);
-                      // Während des interaktiven Kampfes auf Kampfmusik
-                      // umschalten. Tjark setzt im Combat-Zug oft kein
-                      // eigenes [MOOD: combat], also forcieren wir das
-                      // hier; nach dem Kampf liefert der nächste Master-
-                      // Zug ohnehin einen neuen Mood.
-                      try { setMood("combat"); } catch { /* pool inaktiv */ }
-                    }}
-                    className="inline-flex items-center gap-2 rounded border-2 border-[#6b1a0e] bg-[#6b1a0e] px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-[#f1e6c8] shadow-[0_2px_0_rgba(0,0,0,0.35)] hover:-translate-y-px transition-transform"
-                  >
-                    <Swords className="h-4 w-4" strokeWidth={2.5} />
-                    Die Waffen ziehen!
-                  </button>
-                </div>
-              )}
-              {busy && (
-                <div className="flex items-center gap-2 italic text-[#2a1f10]/70 font-serif">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Tjark überlegt …
-                </div>
-              )}
-              {error && (
-                <div className="rounded border-2 border-red-900/40 bg-red-100/60 px-3 py-2 text-sm text-red-900">
-                  {error}
-                </div>
-              )}
             </div>
 
             {/* Composer / End-State */}
@@ -901,8 +973,61 @@ export function DsaLlmAdventureScene() {
               />
             ) : (
               <div className="dsa-adventure-header shrink-0 border-t border-[#3a2c1a]/30 px-3 sm:px-4 py-3">
+                {busy && (
+                  <div className="mb-2 flex items-center gap-2 italic text-[#2a1f10]/70 font-serif">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Tjark überlegt …
+                  </div>
+                )}
+                {error && !busy && (
+                  <div
+                    role="alert"
+                    className="mb-2 flex items-center justify-between gap-3 rounded border-2 border-red-900/40 bg-red-100/60 px-3 py-2 text-sm text-red-900"
+                  >
+                    <span>{error}</span>
+                    {retry && (
+                      <button
+                        type="button"
+                        onClick={handleRetry}
+                        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded border-2 border-red-900/60 bg-[#fbf2d8] px-3 text-xs font-bold uppercase tracking-wider hover:bg-[#f1d99a]"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.5} /> Nochmal
+                      </button>
+                    )}
+                  </div>
+                )}
+                {pendingCheck && !pendingCombat && !busy && (
+                  <div className="mb-3">
+                    <CheckPrompt
+                      check={pendingCheck}
+                      attrs={dsaCharacter.attrs as Record<string, number>}
+                      taw={pendingCheck.talentId ? heroTaw(pendingCheck.talentId) : 0}
+                      onRoll={handleRollCheck}
+                    />
+                  </div>
+                )}
+                {pendingCombat && !busy && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCombat(pendingCombat);
+                      setPendingCombat(null);
+                      // Während des interaktiven Kampfes auf Kampfmusik
+                      // umschalten. Tjark setzt im Combat-Zug oft kein
+                      // eigenes [MOOD: combat], also forcieren wir das
+                      // hier; nach dem Kampf liefert der nächste Master-
+                      // Zug ohnehin einen neuen Mood.
+                      try { setMood("combat"); } catch { /* pool inaktiv */ }
+                    }}
+                    className="mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded border-2 border-[#6b1a0e] bg-[#6b1a0e] px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#4f1209]"
+                  >
+                    <Swords className="h-4 w-4" strokeWidth={2.5} />
+                    Die Waffen ziehen!
+                  </button>
+                )}
                 <div className="flex items-end gap-2">
                   <textarea
+                    ref={composerRef}
                     value={composerText}
                     onChange={(e) => setComposerText(e.target.value.slice(0, 500))}
                     onKeyDown={(e) => {
@@ -922,18 +1047,18 @@ export function DsaLlmAdventureScene() {
                     }}
                     placeholder={
                       pendingCombat
-                        ? "Ein Kampf bahnt sich an — zieh die Waffen, um fortzufahren."
-                        : `Was tut ${dsaCharacter.name}? (Klick auf „Sagen")`
+                        ? "Erst der Kampf …"
+                        : `Was tut ${dsaCharacter.name}?`
                     }
                     rows={2}
-                    disabled={busy || !!pendingCombat}
+                    disabled={busy || !!pendingCombat || retry?.kind === "combat"}
                     className="flex-1 resize-none rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-3 py-2 font-sans text-base leading-relaxed text-[#2a1f10] placeholder:text-[#2a1f10]/40 focus:outline-none focus:ring-2 focus:ring-[#3a2c1a]/40 disabled:opacity-50"
                   />
                   <div className="flex flex-col gap-2">
                     <button
                       type="button"
                       onClick={() => void handleSend({ outtime: true })}
-                      disabled={busy || !composerText.trim() || !!pendingCombat}
+                      disabled={busy || !composerText.trim() || !!pendingCombat || retry?.kind === "combat"}
                       title="Als Outtime-Frage an Tjark (Regeln, Welt, Meta) schicken"
                       className="inline-flex items-center justify-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#2a1f10] hover:bg-[#f1d99a] disabled:opacity-50"
                     >
@@ -942,7 +1067,7 @@ export function DsaLlmAdventureScene() {
                     <button
                       type="button"
                       onClick={() => void handleSend()}
-                      disabled={busy || !composerText.trim() || !!pendingCombat}
+                      disabled={busy || !composerText.trim() || !!pendingCombat || retry?.kind === "combat"}
                       className="inline-flex items-center justify-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#3a2c1a] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#2a1f10] disabled:opacity-50"
                     >
                       <Send className="h-3.5 w-3.5" strokeWidth={2.5} />
@@ -950,14 +1075,48 @@ export function DsaLlmAdventureScene() {
                     </button>
                   </div>
                 </div>
-                <div className="mt-2 flex justify-between text-[10px] uppercase tracking-wider text-[#2a1f10]/60">
-                  <button
-                    type="button"
-                    onClick={handleStandUp}
-                    className="inline-flex items-center gap-1 hover:text-[#2a1f10]"
-                  >
-                    <LogOut className="h-3 w-3" /> Vom Tisch aufstehen
-                  </button>
+                {askEnd && (
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded border-2 border-[#3a2c1a]/50 bg-[#fbf2d8] px-3 py-2 text-sm text-[#2a1f10]">
+                    <span className="font-serif">
+                      Abenteuer abbrechen? Dafür gibt es keine Abenteuerpunkte.
+                    </span>
+                    <span className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleEndAdventure()}
+                        className="min-h-11 rounded border-2 border-[#6b1a0e] bg-[#6b1a0e] px-3 text-xs font-bold uppercase tracking-wider text-[#f1e6c8]"
+                      >
+                        Abbrechen
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAskEnd(false)}
+                        className="min-h-11 rounded border-2 border-[#3a2c1a] px-3 text-xs font-bold uppercase tracking-wider"
+                      >
+                        Weiterspielen
+                      </button>
+                    </span>
+                  </div>
+                )}
+                <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-[#2a1f10]/80">
+                  <span className="flex flex-wrap gap-x-4 gap-y-1">
+                    <button
+                      type="button"
+                      onClick={handleStandUp}
+                      title="Der Stand bleibt gespeichert"
+                      className="inline-flex items-center gap-1 py-1 hover:text-[#2a1f10]"
+                    >
+                      <LogOut className="h-3 w-3" /> Vom Tisch aufstehen
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAskEnd(true)}
+                      disabled={busy}
+                      className="inline-flex items-center gap-1 py-1 hover:text-[#2a1f10] disabled:opacity-50"
+                    >
+                      <Flag className="h-3 w-3" /> Abenteuer beenden
+                    </button>
+                  </span>
                   {!isCoarse && (
                     <label className="hidden sm:inline-flex items-center gap-1.5 cursor-pointer select-none normal-case tracking-normal text-[11px] text-[#2a1f10]/70 hover:text-[#2a1f10]">
                       <input
@@ -1041,17 +1200,6 @@ function MasterTurn({ lines }: { lines: SpokenLine[] }) {
           <span>{l.text}</span>
         </div>
       ))}
-    </div>
-  );
-}
-
-function PlayerTurn({ text, name }: { text: string; name: string }) {
-  return (
-    <div className="font-serif text-[15px] leading-relaxed italic text-[#2a1f10]/85 pl-3 border-l-2 border-[#3a2c1a]/40">
-      <span className="text-[10px] not-italic font-bold uppercase tracking-widest text-[#2a1f10]/60 mr-2">
-        {name}
-      </span>
-      {text}
     </div>
   );
 }

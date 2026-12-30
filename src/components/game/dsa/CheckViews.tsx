@@ -1,0 +1,112 @@
+import { useMemo } from "react";
+import { Dices } from "lucide-react";
+import { checkChance, parseCheckLine, type CheckLine } from "@/game/dsa/checkLine";
+import type { MasterCheck } from "@/game/dsa/llmAdventure";
+import { TALENTS } from "@/game/dsa/rules/talents";
+
+/** Aufforderung zur Probe mit Werten, Erfolgschance und Würfelknopf. */
+export function CheckPrompt({
+  check,
+  attrs,
+  taw,
+  onRoll,
+}: {
+  check: MasterCheck;
+  attrs: Record<string, number>;
+  taw: number;
+  onRoll: () => void;
+}) {
+  const chance = useMemo(() => checkChance(check, attrs, taw), [check, attrs, taw]);
+  const def = check.talentId ? TALENTS.find((t) => t.id === check.talentId) : null;
+  const values = def ? def.probe : check.attr ? [check.attr] : [];
+  return (
+    <div className="flex items-center justify-between gap-3 text-[#2a1f10]" data-dsa-check>
+      <div className="min-w-0 font-serif leading-snug">
+        <div className="font-bold">
+          {def ? "Talentprobe" : "Probe"}: {check.label}
+          {check.modifier !== 0 && (
+            <span className="font-normal">
+              {" "}
+              ({check.modifier > 0 ? "erschwert um " : "erleichtert um "}
+              {Math.abs(check.modifier)})
+            </span>
+          )}
+        </div>
+        <div className="text-sm">
+          {values.map((a) => `${a} ${attrs[a] ?? "?"}`).join(" · ")}
+          {def && ` · Talentwert ${taw}${taw === 0 ? " (ungelernt)" : ""}`}
+          {" · "}
+          <span className="whitespace-nowrap">Chance etwa {Math.max(1, Math.round(chance))} %</span>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onRoll}
+        className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded border-2 border-[#3a2c1a] bg-[#3a2c1a] px-3 py-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#2a1f10]"
+      >
+        <Dices className="h-4 w-4" strokeWidth={2.5} />
+        {def ? "3W20 würfeln" : "W20 würfeln"}
+      </button>
+    </div>
+  );
+}
+
+function CheckResult({ check }: { check: CheckLine }) {
+  return (
+    <div className="my-1 not-italic" data-dsa-roll>
+      <div className="mb-1 font-bold">
+        Probe auf {check.label}
+        {check.modifier !== "±0" && <span className="font-normal"> ({check.modifier})</span>}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {check.dice.map((d, i) => (
+          <span
+            key={i}
+            className={`dsa-die ${d.roll <= d.target ? "dsa-die-success" : "dsa-die-fail"}`}
+          >
+            <span className="font-display text-xl font-extrabold leading-none">{d.roll}</span>
+            <span className="text-[11px] leading-none">
+              {check.dice.length > 1 ? `${d.label} ` : ""}bis {d.target}
+            </span>
+          </span>
+        ))}
+        <span
+          className="font-bold uppercase tracking-wider"
+          style={{ color: check.success ? "#2d5a1e" : "#6b1a0e" }}
+        >
+          {check.success ? "Gelungen" : "Misslungen"}
+        </span>
+      </div>
+      {check.notes.length > 0 && <div className="mt-1 text-[13px]">{check.notes.join(" · ")}</div>}
+    </div>
+  );
+}
+
+/** Zug eines Spielers; Würfelergebnisse und Bogen-Notizen lesbar aufbereitet. */
+export function PlayerTurn({ text, name }: { text: string; name: string }) {
+  return (
+    <div className="font-serif text-[15px] leading-relaxed italic text-[#2a1f10]/85 pl-3 border-l-2 border-[#3a2c1a]/40">
+      <span className="text-[10px] not-italic font-bold uppercase tracking-widest text-[#2a1f10]/60 mr-2">
+        {name}
+      </span>
+      {text.split("\n").map((line, i) => {
+        const check = parseCheckLine(line);
+        if (check) return <CheckResult key={i} check={check} />;
+        const note = /^\[INVENTAR\]\s*(.*)$/.exec(line);
+        if (note) {
+          return (
+            <span key={i} className="block text-[13px] text-[#2a1f10]/70">
+              {note[1]}
+            </span>
+          );
+        }
+        return (
+          <span key={i}>
+            {i > 0 && <br />}
+            {line}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
