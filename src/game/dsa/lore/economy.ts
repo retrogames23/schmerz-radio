@@ -28,6 +28,7 @@ WIRTSCHAFT & ALLTAG (DSA3-Standardpreise, Mittelreich/Horasreich):
     Schwert, gut .............. 30 D
     Anderthalbhänder .......... 60 D
     Kettenhemd (RS 4) ........ 150 D
+    Lederharnisch (RS 3) ...... 50 D
     Lederrüstung (RS 2) ....... 25 D
     Holzschild ................ 10 D
     Heiltrank (1W6 LE) ........ 10–30 D, je nach Heiler

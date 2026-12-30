@@ -30,7 +30,7 @@ import {
 } from "@/game/dsa/creator/data";
 import { AttrBox, Field } from "./dsa/AttrBox";
 import { FlawPicker } from "./dsa/FlawPicker";
-import { defaultFlaws, type FlawId } from "@/game/dsa/flaws";
+import { defaultFlaws, rollFlawValues, type FlawId } from "@/game/dsa/flaws";
 
 type Phase = "class" | "rolling" | "review" | "done";
 
@@ -160,7 +160,7 @@ export function DsaCharacterCreator() {
     // Wenn alle 7 belegt sind → in Review wechseln.
     if (ATTR_ORDER.every((a) => typeof next[a] === "number")) {
       const filled = next as Attrs;
-      setLe(rollLE(filled.KK));
+      setLe(rollLE(filled.KK, chosenClassId ?? undefined));
       setPhase("review");
       setRollCount((prev) => {
         const n = prev + 1;
@@ -215,7 +215,7 @@ export function DsaCharacterCreator() {
     if (!cls) return;
     const a = balancedAttrsFor(cls);
     setAttrs(a);
-    setLe(rollLE(a.KK));
+    setLe(rollLE(a.KK, cid));
     setChosenClassId(cid);
     setRollingIdx(-1);
     setSnippy(null);
@@ -241,6 +241,7 @@ export function DsaCharacterCreator() {
       rerolled: rollCount > 1,
       geschlecht: chosenGender,
       flaws: flaws ?? defaultFlaws(chosenClass.id),
+      flawValues: rollFlawValues(chosenClass.id, flaws ?? defaultFlaws(chosenClass.id)),
     });
     setFlag("dsaCharacterRolled");
     setFlag("dsaSeatedAtTable");
@@ -451,6 +452,7 @@ export function DsaCharacterCreator() {
               <div className="dsa-typed text-[10px] uppercase tracking-[0.3em] dsa-ink-faded mb-2 border-b border-[rgba(30,18,8,0.55)] pb-1">
                 Schwächen (wähle zwei)
               </div>
+              <p className="dsa-typed text-xs dsa-ink mb-2">Wie stark jede ist, wird beim Unterschreiben ausgewürfelt: 2 bis 7, je nach Klasse.</p>
               <FlawPicker chosen={flaws ?? defaultFlaws(chosenClass?.id)} onChange={setFlaws} />
             </div>
             <div className="hidden sm:block">

@@ -138,11 +138,11 @@ export const CLASS_FLAVOR: Record<
   krieger: { stand: "Edelmann", standW: "Edelfrau", heimat: "Mittelreich, Gareth", goetter: "Rondra · Praios", haar: "dunkelbraun", augen: "graublau" },
   streuner: { stand: "Bürgerlich", heimat: "Havena, Albernia", goetter: "Phex", haar: "strohblond", augen: "braun" },
   magier: { stand: "Magier-Adept", standW: "Magier-Adeptin", heimat: "Akademie zu Punin", goetter: "Hesinde", haar: "schwarz", augen: "grün" },
-  elf: { stand: "Auelf", heimat: "Salamandersteine", goetter: "Pheks · Tairach", haar: "kupferrot", augen: "moosgrün" },
+  elf: { stand: "Auelf", heimat: "Salamandersteine", goetter: "Nurti · Zerzal", haar: "kupferrot", augen: "moosgrün" },
   zwerg: { stand: "Erzzwerg", heimat: "Xorlosch, Koschberge", goetter: "Angrosch", haar: "rotbraun", augen: "stahlgrau" },
   gaukler: { stand: "Fahrendes Volk", heimat: "Khunchom, Tulamidenlande", goetter: "Phex · Rahja", haar: "pechschwarz", augen: "haselnuss" },
   thorwaler: { stand: "Hetmann", standW: "Hetfrau", heimat: "Thorwal, Olport", goetter: "Swafnir · Travia", haar: "honigblond", augen: "eisblau" },
-  druide: { stand: "Hain-Druide", heimat: "Salamandersteine", goetter: "Sumu · Tairach", haar: "ergraut", augen: "tief schwarz" },
+  druide: { stand: "Hain-Druide", heimat: "Salamandersteine", goetter: "Sumu", haar: "ergraut", augen: "tief schwarz" },
 };
 
 /**

@@ -13,7 +13,7 @@ import { TALENTS } from "./rules/talents";
 import { rollThreeD20Probe } from "./rules/probe";
 import { checkChance } from "./checkLine";
 import { fairCheck, NEAR_MISS, snapModifier } from "./difficulty";
-import { FLAW_VALUE, flawById, type FlawId } from "./flaws";
+import { flawById, flawValue, type FlawId, type FlawValues } from "./flaws";
 import { IDEA_EFFECTS, type Idea, type IdeaEffect } from "./ideas";
 import type { MasterCheck } from "./llmAdventure";
 
@@ -75,6 +75,7 @@ export interface BattleUnit extends WoundedCombatant {
   fear?: FlawId;
   /** Jähzorn: Eine frische Wunde kann ihn auslösen. */
   hotHead?: boolean;
+  flawValues?: FlawValues;
 }
 
 export type BattleEventKind =
@@ -141,7 +142,7 @@ function view(s: BattleState): UnitView[] {
 export function placeUnit(
   c: Combatant,
   at: Cell,
-  extra: Partial<Pick<BattleUnit, "ranged" | "figure" | "leader" | "coward" | "potions" | "firstSpell" | "twice" | "wounds" | "talents" | "fear" | "hotHead">> = {},
+  extra: Partial<Pick<BattleUnit, "ranged" | "figure" | "leader" | "coward" | "potions" | "firstSpell" | "twice" | "wounds" | "talents" | "fear" | "hotHead" | "flawValues">> = {},
 ): BattleUnit {
   return {
     ...c, wounds: 0, x: at.x, y: at.y, fx: c.side === "hero" ? 1 : -1, fy: 0,
@@ -308,8 +309,9 @@ function tear(s: BattleState, ev: BattleEvent[], t: BattleUnit, dmg: number) {
 function tempt(s: BattleState, ev: BattleEvent[], u: BattleUnit, id: FlawId) {
   const roll = die(s, 20);
   const name = flawById(id)!.name;
-  const dice = `${name}: W20 ${roll}, bis ${FLAW_VALUE} gibt ${short(u)} nach`;
-  if (roll > FLAW_VALUE) {
+  const value = flawValue(u.flawValues, id);
+  const dice = `${name}: W20 ${roll}, bis ${value} gibt ${short(u)} nach`;
+  if (roll > value) {
     push(s, ev, { kind: "mood", actorId: u.id, dice, text: id === "jaehzorn" ? `${cap(short(u))} beißt die Zähne zusammen und bleibt ruhig.` : `${name} regt sich, aber ${short(u)} reißt sich zusammen.` });
     return;
   }

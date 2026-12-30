@@ -36,7 +36,7 @@ export const SPELLS: SpellDef[] = [
   {
     id: "flim_flam",
     name: "Flim Flam",
-    probe: ["KL", "IN", "CH"],
+    probe: ["KL", "KL", "FF"],
     cost: "2",
     range: "Sicht",
     target: "Bereich",
@@ -164,13 +164,13 @@ export const SPELLS: SpellDef[] = [
   {
     id: "odem_arcanum",
     name: "Odem Arcanum",
-    probe: ["KL", "KL", "IN"],
-    cost: "2",
+    probe: ["KL", "IN", "CH"],
+    cost: "5",
     range: "Sicht",
     target: "Sicht",
     effect: "Zauberer erkennt magische Auren und ihre Stärke.",
     schools: ["magier", "elf", "druide"],
-    minCost: 2,
+    minCost: 5,
   },
   // === Druidische Hauszauber (DSA3) ===
   {

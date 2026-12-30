@@ -29,7 +29,7 @@ import { portraitFor } from "@/game/dsa/portraits";
 import { DsaHeroAdvancement } from "./DsaHeroAdvancement";
 import { HeroChronicle } from "./dsa/HeroChronicle";
 import { FlawPicker } from "./dsa/FlawPicker";
-import { FLAW_VALUE, flawById, flawsOf, type FlawId } from "@/game/dsa/flaws";
+import { flawById, flawsOf, flawValue, rollFlawValues, type FlawId } from "@/game/dsa/flaws";
 import type { DsaHero } from "@/game/types";
 
 /**
@@ -318,17 +318,20 @@ export function DsaCharacterSheet() {
             </div>
             <div className="space-y-1 dsa-typed text-sm dsa-ink">
               {flawsOf(hero).map((id) => (
-                <div key={id}><span className="font-bold">{flawById(id)?.name}:</span> {flawById(id)?.hint}</div>
+                <div key={id}><span className="font-bold">{flawById(id)?.name} {flawValue(hero.flawValues, id)}:</span> {flawById(id)?.hint}</div>
               ))}
               <p className="text-xs">
-                Reizt etwas eine Schwäche, würfelst du einen W20. Bis {FLAW_VALUE} gibt {dsaCharacter.name} ihr nach.
+                Reizt etwas eine Schwäche, würfelst du einen W20. Bis zu ihrem Wert gibt {dsaCharacter.name} ihr nach.
               </p>
             </div>
             {!hero.flaws && updateHero && (
               <details className="mt-2">
                 <summary className="dsa-typed min-h-11 cursor-pointer py-2 text-sm font-bold dsa-ink">Andere Schwächen wählen</summary>
                 <FlawPicker chosen={flawsDraft ?? flawsOf(hero)} onChange={setFlawsDraft} />
-                <button type="button" className="dsa-mini-btn mt-2 min-h-11" onClick={() => updateHero({ ...hero, flaws: flawsDraft ?? flawsOf(hero) })}>
+                <button type="button" className="dsa-mini-btn mt-2 min-h-11" onClick={() => {
+                  const picked = flawsDraft ?? flawsOf(hero);
+                  updateHero({ ...hero, flaws: picked, flawValues: rollFlawValues(hero.classId, picked) });
+                }}>
                   Endgültig übernehmen
                 </button>
               </details>

@@ -5,7 +5,7 @@
 import { createBattle, FIELD_H, inPlay, placeUnit, type BattleState, type BattleUnit, type Cell } from "./battle";
 import { pickConsequence, type Combatant, type ConsequenceKind } from "./combat";
 import type { CombatIntent } from "./combatIntent";
-import { fightFear, type FlawId } from "./flaws";
+import { fightFear, type FlawId, type FlawValues } from "./flaws";
 import type { HeroGear } from "./gear";
 import { removeItem } from "./gear";
 import { WEAPONS } from "./rules/weapons";
@@ -97,7 +97,15 @@ const readable = (id: string, name: string) => {
 function blow(a: Combatant, t: Combatant): number {
   const at = Math.min(19, Math.max(2, a.at + 3)) / 20;
   const pa = Math.min(17, Math.max(0, t.pa - 1)) / 20;
-  return at * (1 - pa) * Math.max(1, a.tpDice * 3.5 + a.tpBonus - t.rs);
+  return at * (1 - pa) * hurt(a.tpDice, a.tpBonus - t.rs);
+}
+
+/** Mittlerer Schaden nach Rüstung. Auch gegen dicke Rüstung kommt mindestens 1 durch. */
+function hurt(dice: number, plus: number): number {
+  if (dice < 1) return Math.max(1, plus);
+  let sum = 0;
+  for (let w = 1; w <= 6; w++) sum += dice === 1 ? Math.max(1, w + plus) : hurt(dice - 1, plus + w);
+  return sum / 6;
 }
 
 export type FightLevel = "leicht" | "normal" | "schwer";
@@ -165,6 +173,7 @@ export interface AdventureFight {
   wounds?: number;
   talents?: Record<string, number>;
   flaws?: FlawId[];
+  flawValues?: FlawValues;
   sceneTag?: string | null;
 }
 
@@ -180,7 +189,7 @@ export function createAdventureBattle(f: AdventureFight, rng: () => number = Mat
     const behind = ranged || base.classId === "magier" || base.classId === "druide";
     units.push(placeUnit(base, { x: behind ? 0 : 1, y: 2 }, { figure: heroFigure(base.classId, f.geschlecht), ranged, potions: potionsIn(f.gear),
       wounds: f.wounds ?? 0, talents: f.talents,
-      fear: fightFear(f.flaws ?? [], f.foes.map((x) => x.id), f.sceneTag) ?? undefined, hotHead: f.flaws?.includes("jaehzorn"),
+      fear: fightFear(f.flaws ?? [], f.foes.map((x) => x.id), f.sceneTag) ?? undefined, hotHead: f.flaws?.includes("jaehzorn"), flawValues: f.flawValues,
     }));
   }
   if (!betrayal) {

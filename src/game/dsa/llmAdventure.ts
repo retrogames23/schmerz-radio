@@ -167,6 +167,8 @@ export interface MasterCheck {
   talentId?: string;
   /** Schwäche, die gereizt wird: Der Wurf entscheidet, ob der Held widersteht. */
   flawId?: string;
+  /** Wert dieser Schwäche beim Helden; ergänzt der Client. */
+  flawValue?: number;
   /** Anzeigename (Eigenschaft oder Talent). */
   label: string;
   modifier: number;

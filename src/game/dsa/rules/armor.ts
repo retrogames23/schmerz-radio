@@ -21,9 +21,10 @@ export const ARMORS: Record<string, ArmorStats> = {
   robe:             { id: "robe",              name: "Magierrobe",     rs: 0, kind: "armor" },
   lederwams:        { id: "lederwams",         name: "Lederwams",      rs: 1, kind: "armor" },
   lederruestung:    { id: "lederruestung",     name: "Lederrüstung",   rs: 2, kind: "armor" },
-  kettenhemd:       { id: "kettenhemd",        name: "Kettenhemd",     rs: 3, kind: "armor" },
-  schuppenpanzer:   { id: "schuppenpanzer",    name: "Schuppenpanzer", rs: 4, kind: "armor" },
-  plattenharnisch:  { id: "plattenharnisch",   name: "Plattenharnisch",rs: 5, kind: "armor" },
+  lederharnisch:    { id: "lederharnisch",     name: "Lederharnisch",  rs: 3, kind: "armor" },
+  kettenhemd:       { id: "kettenhemd",        name: "Kettenhemd",     rs: 4, kind: "armor" },
+  schuppenpanzer:   { id: "schuppenpanzer",    name: "Schuppenpanzer", rs: 5, kind: "armor" },
+  plattenharnisch:  { id: "plattenharnisch",   name: "Plattenharnisch",rs: 6, kind: "armor" },
 
   buckler:          { id: "buckler",           name: "Buckler",        rs: 0, paBonus: 1, kind: "shield" },
   rundschild:       { id: "rundschild",        name: "Rundschild",     rs: 0, paBonus: 2, kind: "shield" },

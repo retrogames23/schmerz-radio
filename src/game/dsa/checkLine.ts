@@ -84,7 +84,8 @@ export function rollCheck(
 ): string {
   if (check.flawId) {
     const roll = rolls?.[0] ?? 1 + Math.floor(Math.random() * 20);
-    return `[PROBE] ${check.label} ±0: 1W20=${roll} gegen ${FLAW_VALUE} — ${roll > FLAW_VALUE ? "widerstanden" : "nachgegeben"}`;
+    const value = check.flawValue ?? FLAW_VALUE;
+    return `[PROBE] ${check.label} ±0: 1W20=${roll} gegen ${value} — ${roll > value ? "widerstanden" : "nachgegeben"}`;
   }
   if (check.talentId) {
     return rollTalentCheck(check.talentId, attrs, taw, check.modifier, rolls).line;
@@ -103,7 +104,7 @@ export function checkChance(
   attrs: Record<string, number>,
   taw: number,
 ): { success: number; near: number } {
-  if (check.flawId) return { success: (20 - FLAW_VALUE) * 5, near: 0 };
+  if (check.flawId) return { success: (20 - (check.flawValue ?? FLAW_VALUE)) * 5, near: 0 };
   if (!check.talentId) {
     const target = (attrs[check.attr ?? ""] ?? 10) - check.modifier;
     // 1 gelingt immer, 20 misslingt immer.

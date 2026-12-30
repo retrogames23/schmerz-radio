@@ -1019,6 +1019,8 @@ export interface DsaCharacterSummary {
   wounds?: number;
   /** Die zwei gewählten Schwächen. Fehlt bei älteren Helden → Schwächen der Klasse. */
   flaws?: import("@/game/dsa/flaws").FlawId[];
+  /** Gewürfelte Werte dieser Schwächen. Fehlt bei älteren Helden → FLAW_VALUE. */
+  flawValues?: import("@/game/dsa/flaws").FlawValues;
   rerolled: boolean;
   /** "m" | "w" (oder freier Text). Steuert u.a. die Porträt-Auswahl. */
   geschlecht?: string;

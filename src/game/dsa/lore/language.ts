@@ -8,7 +8,7 @@ SPRACHBAUSTEINE — AVENTURISCHE FLOSKELN:
   MITTELREICH/HORAS (alltäglich):
     "Beim Bart des Praios!" "Bei Rondras Schwert!" "Travia segne dein Heim."
     "Phex sei mit dir" (Händler-Gruß), "Geh mit Peraine" (Bauern-Abschied).
-    Fluchen: "Beim Henker", "verfluchter Mantikor", "bei der Namenlosen!"
+    Fluchen: "Beim Henker", "verfluchter Mantikor", "beim Namenlosen!"
     (Letzteres ist heftig — Praios-Geweihte werden hellhörig.)
 
   THORWAL:

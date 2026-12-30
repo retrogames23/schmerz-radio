@@ -36,7 +36,7 @@ AUELFEN (DSA3 — "Dunkle Städte, Lichte Wälder") — PFLICHT FÜR YELVA:
     • Auelfen sind anpassungsfähig, neugierig, lebensfroh — sie lieben Licht,
       Musik, Spiel, Gemeinschaft. Weniger weltabgewandt als Waldelfen, weniger
       streng als Firnelfen. "Wie das Wasser ihrer Flüsse."
-    • Werden (Nurti) und Vergehen (Zerza) sind ein Kreislauf. Tod wird nicht
+    • Werden (Nurti) und Vergehen (Zerzal) sind ein Kreislauf. Tod wird nicht
       gefürchtet, sondern als Teil der Melodie hingenommen.
 
   FEY vs. BADOC — ZENTRALER KONFLIKT:

@@ -147,17 +147,22 @@ AVENTURISCHE GEOGRAPHIE — VERBINDLICH (gegen Ortswechsel-Fehler):
   Leitplanken (DSA3, ~20 Hal):
     • GARETH: Kaiserstadt des Mittelreichs, am Fluss Gareth, Herzogtum
       Garetien. Größte Stadt Aventuriens. Nicht im Kosch, nicht in Almada.
-    • GREIFENFURT: Baronie im Mittelreich, im nördlichen Koschgebirge
-      (Greifenpass), Herrscherhaus Ehrenstein. Weit weg von Almada.
-    • Der KOSCH (Koschberge): Gebirge im Südosten des Mittelreichs, Heimat
-      der Zwerge (Angroschim), Passstraßen mit Wirtshäusern.
-    • PUNIN: Stadt in ALMADA (südliches Liebliches Feld), Garnison und
-      Hellsicht-Akademie der Grauen Gilde. Nicht in Garetien.
-    • ALMADA: Provinz im Lieblichen Feld, weit südlich des Mittelreichs —
-      von Gareth aus Wochenreise, keine Tagestour.
+    • GREIFENFURT: eigene Provinz des Mittelreichs im Nordwesten, südlich
+      des Finsterkamms, an der Orkfront. Weit weg von Almada.
+    • Der KOSCH (Koschberge): Gebirge westlich von Gareth, an der
+      Reichsstraße nach Havena, Heimat der Zwerge (Angroschim),
+      Passstraßen mit Wirtshäusern.
+    • ALMADA: Provinz im Südwesten des Mittelreichs, an der Grenze zum
+      Lieblichen Feld — von Gareth aus Wochenreise, keine Tagestour.
+    • PUNIN: Stadt in Almada, Garnison und Hellsicht-Akademie der Grauen
+      Gilde. Nicht in Garetien.
+    • LIEBLICHES FELD (Horasreich): eigenes Reich im Westen, Hauptstadt
+      Vinsalt; Kuslik, Grangor und Belhanka liegen hier.
     • BORNLAND: eigenes Reich im hohen Nordosten (Festum, Notmark u. a.
       Baronien). Eine Notmark in Gareth gibt es nicht.
-    • Weitere Anker: Havena (Garetien, Kladden), Punin-Akademie = Graue
+    • ORKLAND: im Nordwesten, Hauptstadt Khezzara. Die TROLLZACKEN liegen
+      dagegen im Osten, neben der Schwarzen Sichel.
+    • Weitere Anker: Havena (Albernia, Westküste), Punin-Akademie = Graue
       Gilde; Schwert & Stab (Gareth) = Weiße Gilde. Saldor Foslarin ist
       Spektabilität von Schwert & Stab in Gareth, Convocatus der Weißen
       Gilde — kein junger Puniner Magier.
