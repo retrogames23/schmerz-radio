@@ -1055,4 +1055,6 @@ export interface DsaHero extends DsaCharacterSummary {
   gear?: import("@/game/dsa/gear").HeroGear;
   /** Chronik, bekannte Leute, offene Versprechen und Orte. */
   memory?: import("@/game/dsa/heroMemory").HeroMemory;
+  /** Wie schwer die Kämpfe im laufenden Abenteuer sind; gewählt beim Start. */
+  fightLevel?: import("@/game/dsa/battleSetup").FightLevel;
 }

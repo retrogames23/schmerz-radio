@@ -99,8 +99,11 @@ function blow(a: Combatant, t: Combatant): number {
   return at * (1 - pa) * Math.max(1, a.tpDice * 3.5 + a.tpBonus - t.rs);
 }
 
+export type FightLevel = "leicht" | "normal" | "schwer";
 /** So viel seines Lebens soll der Held im Schnitt verlieren, wenn alles gewöhnlich läuft. */
-const EVEN = 0.5;
+const EVEN: Record<FightLevel, number> = { leicht: 0.3, normal: 0.5, schwer: 0.7 };
+/** Höchstens so viel zäher werden einzelne schwache Gegner. */
+const TOUGHEST: Record<FightLevel, number> = { leicht: 2, normal: 3, schwer: 4 };
 /** 0 = jeder Kampf gleich schwer, 1 = gar nicht angepasst. */
 const KEEP = 0.3;
 
@@ -109,7 +112,7 @@ const KEEP = 0.3;
  * spazieren noch chancenlos sein. Ein schwerer Kampf bleibt schwerer als ein
  * leichter. Gerechnet wird mit vollem Leben – Wunden sollen spürbar bleiben.
  */
-export function tuneFoes(heroes: Combatant[], foes: Combatant[]): { le: number; at: number } {
+export function tuneFoes(heroes: Combatant[], foes: Combatant[], level: FightLevel = "normal"): { le: number; at: number } {
   const hero = heroes.find((h) => h.id === "hero") ?? heroes[0];
   if (!hero || !foes.length) return { le: 1, at: 0 };
   let time = 0, loss = 0;
@@ -121,9 +124,9 @@ export function tuneFoes(heroes: Combatant[], foes: Combatant[]): { le: number; 
   const danger = loss / hero.leMax;
   // Einer allein wird leicht umringt, viele zugleich drängen den Helden in die Ecke.
   const crowd = foes.length === 1 && heroes.length > 1 ? 1.5 : foes.length >= 5 ? 0.8 : foes.length === 2 ? 1.5 : 1;
-  const change = crowd * (EVEN / danger) ** (1 - KEEP);
+  const change = crowd * (EVEN[level] / danger) ** (1 - KEEP);
   const at = Math.max(-4, Math.min(3, Math.round(12 * (Math.sqrt(change) - 1))));
-  return { le: Math.max(0.45, Math.min(3, change / (1 + at / 12))), at };
+  return { le: Math.max(0.45, Math.min(TOUGHEST[level], change / (1 + at / 12))), at };
 }
 
 // ── Held ─────────────────────────────────────────────────────────
@@ -156,6 +159,8 @@ const shoots = (weaponId: string | null | undefined, weapon: string) =>
   (weaponId ? WEAPONS[weaponId]?.kind === "schuss" : false) || /bogen|armbrust|schleuder/i.test(weapon);
 
 export interface AdventureFight {
+  /** Beim Start des Abenteuers gewählt. */
+  level?: FightLevel;
   heroes: Combatant[];
   foes: Combatant[];
   intent?: CombatIntent | null;
@@ -185,7 +190,7 @@ export function createAdventureBattle(f: AdventureFight, rng: () => number = Mat
     if (brem) units.push(placeUnit({ ...brem, name: "Brem" }, { x: f.intent?.brem.backline ? 0 : 1, y: 4 }, { figure: "brem" }));
   }
   const foes = f.foes.slice(0, 6);
-  const tune = tuneFoes(units, foes);
+  const tune = tuneFoes(units, foes, f.level);
   const total = new Map<string, number>();
   const kinds = foes.map((c, i) => kindOf(c.id.replace(/#\d+$/, ""), i));
   const names = foes.map((c, i) => kinds[i].name ?? readable(c.id, c.name));

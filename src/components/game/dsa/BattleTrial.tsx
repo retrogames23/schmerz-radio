@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react";
-import { createTrial, TRIAL_FIGURES, TRIAL_HEROES, type TrialHeroId, type TrialLevel } from "@/game/dsa/battleTrial";
+import { createTrial, type TrialLevel } from "@/game/dsa/battleTrial";
 import { BattleField } from "./BattleField";
 import { BattleHowTo } from "./BattleHowTo";
-import { battleImage, lookOf } from "./battleFigures";
+import { battleImage } from "./battleFigures";
 import "./battle.css";
 
 const LEVELS: { id: TrialLevel; title: string; hint: string }[] = [
@@ -12,13 +12,12 @@ const LEVELS: { id: TrialLevel; title: string; hint: string }[] = [
 ];
 const PLACE = { ground: "wald", props: ["fels"], dark: false } as const;
 
-/** Probekampf: Held und Schwierigkeit wählen, danach läuft das Kampffeld. */
+/** Probekampf mit festem Helden: Schwierigkeit wählen, danach läuft das Kampffeld. */
 export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?: () => void }) {
-  const [heroId, setHeroId] = useState<TrialHeroId>("krieger");
   const [level, setLevel] = useState<TrialLevel>("normal");
   const [run, setRun] = useState(0);
   const [open, setOpen] = useState(0);
-  const create = useCallback(() => createTrial(heroId, level), [heroId, level]);
+  const create = useCallback(() => createTrial("krieger", level), [level]);
   if (run > open) {
     return <BattleField key={run} create={create} place={{ ...PLACE, props: [...PLACE.props] }} where="Waldlichtung" volume={volume} onDone={() => setOpen(run)} />;
   }
@@ -28,15 +27,7 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
       <div className="bk-over">
         <div className="bk-start">
           <h1>Überfall im Wald</h1>
-          <p>Wegelagerer versperren euch den Weg. Yelva und Brem stehen dir bei. Das ist ein Probekampf: Nichts davon wirkt sich auf deine Helden aus.</p>
-          <h2>Wer kämpft?</h2>
-          <div className="bk-pick">
-            {(Object.keys(TRIAL_HEROES) as TrialHeroId[]).map((id) => (
-              <button key={id} type="button" aria-pressed={heroId === id} onClick={() => setHeroId(id)}>
-                <img src={lookOf(TRIAL_FIGURES[id]).head ?? ""} alt="" />{TRIAL_HEROES[id].name}, {TRIAL_HEROES[id].title}<small>{TRIAL_HEROES[id].hint}</small>
-              </button>
-            ))}
-          </div>
+          <p>Wegelagerer versperren euch den Weg. Du führst den Krieger Alrik, Yelva und Brem kämpfen an deiner Seite. Das ist ein Probekampf, nichts davon wirkt sich auf deine Helden aus.</p>
           <h2>Wie schwer?</h2>
           <div className="bk-pick three">
             {LEVELS.map((l) => <button key={l.id} type="button" aria-pressed={level === l.id} onClick={() => setLevel(l.id)}>{l.title}<small>{l.hint}</small></button>)}

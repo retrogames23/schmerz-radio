@@ -94,6 +94,7 @@ export function upgradeToHero(c: DsaCharacterSummary | DsaHero | null): DsaHero 
         : new Date().toISOString(),
     gear: normalizeGear(h.gear, c.classId as DsaClassId),
     memory: readHeroMemory(h.memory) ?? undefined,
+    fightLevel: h.fightLevel === "leicht" || h.fightLevel === "schwer" ? h.fightLevel : "normal",
   };
 }
 

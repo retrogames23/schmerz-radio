@@ -89,6 +89,17 @@ test("Gegner richten sich nach der Gruppe, schwere bleiben aber schwerer", () =>
   assert.deepEqual(tuneFoes(hurt, x.foes), tuneFoes(x.heroes, x.foes));
 });
 
+test("Der gewählte Schwierigkeitsgrad macht jeden Kampf leichter oder schwerer und bleibt am Helden", () => {
+  for (const ids of [["ork"], ["wolf", "wolf"], ["ork", "ork", "goblin"]]) {
+    const x = fight("krieger", ids);
+    const [a, b, c] = (["leicht", "normal", "schwer"] as const).map((l) => tuneFoes(x.heroes, x.foes, l)).map((t) => t.le * (12 + t.at));
+    assert.ok(a < b && b < c, ids.join());
+  }
+  const h = upgradeToHero({ name: "P", className: "Krieger", classId: "krieger", attrs: {}, le: 30, leMax: 30, ae: null, rerolled: false })!;
+  assert.equal(h.fightLevel, "normal");
+  assert.equal(upgradeToHero(JSON.parse(JSON.stringify({ ...h, fightLevel: "schwer" })))!.fightLevel, "schwer");
+});
+
 test("Wünsche aus dem letzten Satz wirken im Kampf", () => {
   const intent = parseCombatIntent("Yelva, blende den Anführer! Brem, beschütze mich!", null);
   const s = createAdventureBattle(fight("krieger", ["wegelagerer_anfuehrer", "wegelagerer_stab"], { intent }), seeded(3));

@@ -33,7 +33,7 @@ export function AdventureBattle({ heroes, foes, intent, hero, sceneTag, onDone }
   const [back] = useState(() => resolveSceneImage(sceneTag));
   const [potions] = useState(() => potionsIn(hero.gear));
   const create = useCallback(
-    () => createAdventureBattle({ heroes, foes, intent, geschlecht: hero.geschlecht, gear: hero.gear }),
+    () => createAdventureBattle({ heroes, foes, intent, geschlecht: hero.geschlecht, gear: hero.gear, level: hero.fightLevel }),
     [heroes, foes, intent, hero],
   );
   const head = useMemo(() => {
