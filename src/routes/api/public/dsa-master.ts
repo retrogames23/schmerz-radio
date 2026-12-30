@@ -1,6 +1,6 @@
 import { applyMoneyDelta } from "@/game/dsa/money";
 import {
-  AI_MODEL_DSA_MASTER,
+  AI_MODEL_LIGHT,
   OPENROUTER_CHAT_URL,
   getModelLimits,
   openRouterHeaders,
@@ -218,15 +218,13 @@ ${transcript.slice(-6000)}`;
       method: "POST",
       headers: openRouterHeaders(apiKey),
       body: JSON.stringify({
-        model: AI_MODEL_DSA_MASTER,
+        model: AI_MODEL_LIGHT,
+        reasoning_effort: "none",
         messages: [
           { role: "system", content: sys },
           { role: "user", content: user },
         ],
         temperature: 0.3,
-        ...(getModelLimits(AI_MODEL_DSA_MASTER).reasoningEffort
-          ? { reasoning_effort: getModelLimits(AI_MODEL_DSA_MASTER).reasoningEffort }
-          : {}),
         max_tokens: 600,
         stream: false,
       }),
@@ -427,7 +425,8 @@ async function maybeSummarize(
       method: "POST",
       headers: openRouterHeaders(apiKey),
       body: JSON.stringify({
-        model: AI_MODEL_DSA_MASTER,
+        model: AI_MODEL_LIGHT,
+        reasoning_effort: "none",
         messages: [
           {
             role: "system",
@@ -440,9 +439,6 @@ async function maybeSummarize(
           },
         ],
         temperature: 0.3,
-        ...(getModelLimits(AI_MODEL_DSA_MASTER).reasoningEffort
-          ? { reasoning_effort: getModelLimits(AI_MODEL_DSA_MASTER).reasoningEffort }
-          : {}),
         max_tokens: 350,
         stream: false,
       }),

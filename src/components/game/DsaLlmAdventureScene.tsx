@@ -170,11 +170,11 @@ function DsaModelBadge() {
   return (
     <span
       className="hidden sm:inline-flex items-center gap-1.5 rounded border border-[#3a2c1a]/40 bg-[#f5e6c8]/60 px-2 py-1 text-[11px] font-serif text-[#2a1f10] shadow-sm"
-      title="KI-Meister: GPT-6 Luna"
+      title="KI-Meister: DeepSeek V4.1 Flash"
     >
       <Cpu className="h-3 w-3 opacity-70" strokeWidth={2} aria-hidden />
       <span className="opacity-70">KI:</span>
-      <span className="font-semibold">Luna</span>
+      <span className="font-semibold">DeepSeek</span>
     </span>
   );
 }

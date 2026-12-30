@@ -1,6 +1,7 @@
 import { getRequestUserId, authRequiredResponse } from "@/lib/requestUser.server";
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  AI_MODEL_LIGHT,
   OPENROUTER_CHAT_URL,
   openRouterHeaders,
 } from "@/lib/aiModel";
@@ -8,7 +9,7 @@ import {
 /** Auskunft läuft über das günstige Luna-Modell — kurze Faktenantworten
  *  brauchen kein Premium-Modell. GPT-5.6 braucht reasoning_effort
  *  "none", sonst werden Requests abgelehnt. */
-const AUSKUNFT_MODEL = "openai/gpt-6-luna";
+const AUSKUNFT_MODEL = AI_MODEL_LIGHT;
 import {
   AUSKUNFT_SYSTEM_PROMPT,
   AUSKUNFT_TRANSFER_RULES,

@@ -1,9 +1,5 @@
 import { getRequestUserId, authRequiredResponse } from "@/lib/requestUser.server";
-import {
-  AI_MODEL_MAIN,
-  OPENROUTER_CHAT_URL,
-  openRouterHeaders,
-} from "@/lib/aiModel";
+import { askCharacter } from "@/lib/characterChat";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { buildRoomSystemPrompt } from "@/game/fastWebChat/promptBuilder";
@@ -245,86 +241,55 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
           "Rufe ausschließlich das Tool `post_line` mit { persona, text } auf.",
         ].join("\n");
 
-        let upstream: Response;
-        try {
-          upstream = await fetch(OPENROUTER_CHAT_URL, {
-            method: "POST",
-            headers: openRouterHeaders(apiKey),
-            body: JSON.stringify({
-              // Kostenbremse: teures Haupt-Modell nur für Unterstützer*innen.
-              model: AI_MODEL_MAIN,
-              reasoning_effort: "none",
-              messages: [
-                { role: "system", content: guard },
-                { role: "system", content: systemPrompt },
-                { role: "user", content: userPrompt },
-              ],
-              temperature: 0.85,
-              max_tokens: donationUnlocked ? 240 : 180,
-              tools: [
-                {
-                  type: "function",
-                  function: {
-                    name: "post_line",
-                    description:
-                      "Postet eine neue Chat-Zeile von einer der erlaubten Personas.",
-                    parameters: {
-                      type: "object",
-                      properties: {
-                        persona: {
-                          type: "string",
-                          enum: allowedPersonas,
-                          description: "Welche Persona spricht.",
-                        },
-                        text: {
-                          type: "string",
-                          minLength: 1,
-                          maxLength: 200,
-                          description:
-                            "Die Chat-Zeile selbst, ohne Namens-Präfix.",
-                        },
-                      },
-                      required: ["persona", "text"],
-                      additionalProperties: false,
+        const answer = await askCharacter(apiKey, {
+          messages: [
+            { role: "system", content: guard },
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+          temperature: 0.85,
+          max_tokens: donationUnlocked ? 240 : 180,
+          tools: [
+            {
+              type: "function",
+              function: {
+                name: "post_line",
+                description:
+                  "Postet eine neue Chat-Zeile von einer der erlaubten Personas.",
+                parameters: {
+                  type: "object",
+                  properties: {
+                    persona: {
+                      type: "string",
+                      enum: allowedPersonas,
+                      description: "Welche Persona spricht.",
+                    },
+                    text: {
+                      type: "string",
+                      minLength: 1,
+                      maxLength: 200,
+                      description:
+                        "Die Chat-Zeile selbst, ohne Namens-Präfix.",
                     },
                   },
+                  required: ["persona", "text"],
+                  additionalProperties: false,
                 },
-              ],
-              tool_choice: {
-                type: "function",
-                function: { name: "post_line" },
               },
-              stream: false,
-            }),
-          });
-        } catch (e) {
-          console.error("fastweb-chat fetch failed", e);
-          return json(502, { error: "Upstream nicht erreichbar." });
-        }
-
-        if (!upstream.ok) {
-          const status = upstream.status;
-          console.error("AI Gateway error", status);
-          if (status === 429) return json(429, { error: "Rate limited" });
-          if (status === 402) return json(402, { error: "AI-Kontingent erschöpft." });
+            },
+          ],
+          tool_choice: {
+            type: "function",
+            function: { name: "post_line" },
+          },
+        });
+        if (!answer.ok) {
+          console.error("fastweb-chat upstream error", answer.status);
+          if (answer.status === 429) return json(429, { error: "Rate limited" });
+          if (answer.status === 402) return json(402, { error: "AI-Kontingent erschöpft." });
           return json(502, { error: "AI-Dienst antwortet nicht." });
         }
-
-        let data: {
-          choices?: Array<{
-            message?: {
-              tool_calls?: Array<{
-                function?: { name?: string; arguments?: string };
-              }>;
-              content?: string | null;
-            };
-          }>;
-        };
-        try {
-          data = (await upstream.json()) as typeof data;
-        } catch {
-          return json(502, { error: "Ungültige Antwort vom AI-Dienst." });
-        }
+        const data = answer.data;
 
         const argStr =
           data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments ?? "";

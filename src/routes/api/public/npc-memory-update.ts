@@ -1,4 +1,5 @@
 import {
+  AI_MODEL_LIGHT,
   OPENROUTER_CHAT_URL,
   openRouterHeaders,
 } from "@/lib/aiModel";
@@ -6,7 +7,7 @@ import {
 /** Gedächtnis-Fortschreibung läuft über das günstigste Tool-fähige
  *  Modell — Zusammenfassen + Flurfunk-Extraktion braucht kein
  *  Premium-Modell. */
-const MEMORY_MODEL = "openai/gpt-6-luna";
+const MEMORY_MODEL = AI_MODEL_LIGHT;
 import { createFileRoute } from "@tanstack/react-router";
 import { npcPersonas } from "@/game/npcPersonas";
 import { createClient } from "@supabase/supabase-js";
