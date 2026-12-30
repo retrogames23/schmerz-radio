@@ -8,7 +8,8 @@ import { getOverridesFor } from "@/dev/overlayQAState";
 import { Eye, EyeOff } from "lucide-react";
 import { NpcLayer } from "./scene/NpcLayer";
 import { LivingFigure } from "./scene/LivingFigure";
-import { FIGURE_RIGS } from "@/game/figures/rigs";
+import { RoomLife } from "./scene/RoomLife";
+import { FIGURE_RIGS, PET_RIGS } from "@/game/figures/rigs";
 import { E71LobbyLife } from "./scene/E71LobbyLife";
 import { PlazaWalker } from "./scene/PlazaWalker";
 import { PlazaRain } from "./scene/PlazaRain";
@@ -43,6 +44,7 @@ export function SceneView() {
       ? current.background(api)
       : current.background;
   const rig = FIGURE_RIGS[scene];
+  const pet = PET_RIGS[scene];
   const figure = rig && (rig.visible?.(api) ?? true) ? rig : undefined;
   // Optionaler Bild-Zoom (siehe Scene.bgFocus). Wird gemeinsam auf
   // Hintergrund UND Hotspot-/NPC-/Decal-Layer angewendet, damit das
@@ -323,6 +325,8 @@ export function SceneView() {
         />
         {scene === "elevator" && <div className="fluorescent-flicker" aria-hidden="true" />}
         {figure && bgReady && <LivingFigure rig={figure} src={backgroundSrc} />}
+        {pet && bgReady && <LivingFigure rig={pet} src={backgroundSrc} />}
+        <RoomLife scene={scene} />
         {scene === "zvsRoom5011" && (
           <div className="r5011-ambience" aria-hidden="true">
             <div className="r5011-window" />

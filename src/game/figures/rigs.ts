@@ -290,3 +290,19 @@ export const FIGURE_RIGS: Partial<Record<SceneId, FigureRig>> = {
     body: { center: [470, 372], radius: [125, 170], still: 520 },
   },
 };
+
+/** Tiere: atmen nur. Lotti schläft auf dem Hocker, mit und ohne Bodo. */
+export const PET_RIGS: Partial<Record<SceneId, FigureRig>> = {
+  apt2612: {
+    speaker: "",
+    image: [1376, 768],
+    scale: 0.5,
+    move: 0.9,
+    area: { x: 605, y: 440, w: 200, h: 125 },
+    chin: 505,
+    throat: 510,
+    head: { center: [646, 505], radius: [1, 1] },
+    neck: [660, 505],
+    body: { center: [705, 510], radius: [58, 50], still: 545 },
+  },
+};
