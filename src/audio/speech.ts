@@ -564,6 +564,24 @@ export async function speak(speaker: Speaker, text: string, volume = 1) {
   }
 }
 
+/**
+ * Was gerade zu hören ist, für die Mundbewegung der Figuren. `progress`
+ * (0 … 1) gibt es nur bei einer Tonspur, nicht bei der Browser-Stimme.
+ */
+export function getSpeechState(): {
+  phase: "idle" | "loading" | "playing";
+  progress: number | null;
+} {
+  if (currentAudio) {
+    const { currentTime, duration, paused } = currentAudio;
+    if (paused || !currentTime || !Number.isFinite(duration)) return { phase: "loading", progress: null };
+    return { phase: "playing", progress: currentTime / duration };
+  }
+  if (typeof window !== "undefined" && window.speechSynthesis?.speaking)
+    return { phase: "playing", progress: null };
+  return { phase: currentFetch ? "loading" : "idle", progress: null };
+}
+
 export function stopSpeech() {
   if (currentFetch) {
     currentFetch.abort();

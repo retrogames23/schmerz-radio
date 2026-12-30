@@ -1439,3 +1439,57 @@ body:has([data-dsa-page]) * {
   .plaza-walker { visibility: hidden; }
   .plaza-rain { visibility: hidden; }
 }
+
+/* ---- Zimmer 5011: Tageslicht, Schreibtischlampe, Staub ---- */
+.r5011-ambience { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* Wolken ziehen vor dem Fenster vorbei */
+.r5011-window {
+  position: absolute; left: 14%; top: 0; width: 24%; height: 62%;
+  background: radial-gradient(ellipse at 40% 40%, rgba(190, 215, 225, 0.34) 0%, rgba(170, 200, 212, 0.12) 45%, transparent 72%);
+  mix-blend-mode: soft-light;
+  animation: r5011-clouds 23s ease-in-out infinite;
+}
+@keyframes r5011-clouds {
+  0%, 100% { opacity: 0.2; }
+  22% { opacity: 0.9; }
+  41% { opacity: 0.45; }
+  63% { opacity: 1; }
+  82% { opacity: 0; }
+}
+.r5011-lamp {
+  position: absolute; left: 66%; top: 38%; width: 33%; height: 46%;
+  background: radial-gradient(ellipse at 50% 14%, rgba(255, 214, 140, 0.42) 0%, rgba(255, 196, 110, 0.16) 34%, transparent 68%);
+  mix-blend-mode: soft-light;
+  animation: r5011-lamp 11s ease-in-out infinite;
+}
+@keyframes r5011-lamp {
+  0%, 100% { opacity: 0.55; }
+  28% { opacity: 0.8; }
+  46% { opacity: 0.6; }
+  71% { opacity: 0.85; }
+  72% { opacity: 0.3; }
+  73% { opacity: 0.8; }
+  74% { opacity: 0.45; }
+  75.5% { opacity: 0.8; }
+}
+.r5011-dust {
+  position: absolute; width: 0.17%; aspect-ratio: 1; border-radius: 50%;
+  background: rgba(255, 226, 170, 0.75); filter: blur(0.4px); opacity: 0;
+  animation: r5011-dust 17s linear infinite;
+}
+.r5011-dust-1 { left: 79%; top: 62%; }
+.r5011-dust-2 { left: 84%; top: 58%; animation-duration: 21s; animation-delay: -6s; }
+.r5011-dust-3 { left: 81.5%; top: 66%; animation-duration: 19s; animation-delay: -11s; }
+.r5011-dust-4 { left: 86%; top: 64%; animation-duration: 25s; animation-delay: -15s; }
+.r5011-dust-5 { left: 77%; top: 57%; animation-duration: 23s; animation-delay: -3s; }
+@keyframes r5011-dust {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: 0.5; }
+  50% { transform: translate(700%, -1500%); opacity: 0.32; }
+  80% { opacity: 0.5; }
+  100% { transform: translate(-300%, -3100%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r5011-window, .r5011-lamp { animation: none; opacity: 0.6; }
+  .r5011-dust { animation: none; }
+}

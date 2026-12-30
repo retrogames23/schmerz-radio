@@ -7,6 +7,8 @@ import { useQA } from "@/dev/overlayQAState";
 import { getOverridesFor } from "@/dev/overlayQAState";
 import { Eye, EyeOff } from "lucide-react";
 import { NpcLayer } from "./scene/NpcLayer";
+import { LivingFigure } from "./scene/LivingFigure";
+import { FIGURE_RIGS } from "@/game/figures/rigs";
 import { E71LobbyLife } from "./scene/E71LobbyLife";
 import { PlazaWalker } from "./scene/PlazaWalker";
 import { PlazaRain } from "./scene/PlazaRain";
@@ -317,6 +319,16 @@ export function SceneView() {
           }`}
         />
         {scene === "elevator" && <div className="fluorescent-flicker" aria-hidden="true" />}
+        {FIGURE_RIGS[scene] && bgReady && <LivingFigure rig={FIGURE_RIGS[scene]} src={backgroundSrc} />}
+        {scene === "zvsRoom5011" && (
+          <div className="r5011-ambience" aria-hidden="true">
+            <div className="r5011-window" />
+            <div className="r5011-lamp" />
+            {[1, 2, 3, 4, 5].map((n) => (
+              <div key={n} className={`r5011-dust r5011-dust-${n}`} />
+            ))}
+          </div>
+        )}
         {scene === "pub" && (
           <div className="pub-ambience" aria-hidden="true">
             <div className="pub-lamp" />
