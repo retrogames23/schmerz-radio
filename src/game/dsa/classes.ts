@@ -102,7 +102,8 @@ export const DSA_CLASSES: ReadonlyArray<DsaClass> = [
     id: "thorwaler",
     name: "Thorwaler",
     nameW: "Thorwalerin",
-    min: { MU: 13, KK: 14 },
+    // Ein Eigenschaftswurf (1W6+7) reicht nur bis 13.
+    min: { MU: 13, KK: 13 },
     magic: false,
     blurb:
       "Salzwasser im Bart, Axt im Gürtel, Met im Bauch. Verhandelt selten zweimal über denselben Preis.",

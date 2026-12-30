@@ -157,6 +157,12 @@ async function authedPost(
   });
 }
 
+/** Talente, Zauber und Ausrüstung für den Meister (ohne Porträt). */
+function sheetOf(c: import("@/game/types").DsaCharacterSummary | null) {
+  const h = upgradeToHero(c);
+  return h ? { talents: h.talents, spells: h.spells, gear: h.gear } : null;
+}
+
 function normalizeHeroSlot(value: number | undefined): 1 | 2 | 3 | 4 | 5 | 6 {
   return value === 1 || value === 2 || value === 3 || value === 4 || value === 5 || value === 6
     ? value
@@ -184,13 +190,11 @@ export function DsaLlmAdventureScene() {
     dsaAdventureOpen,
     dsaCharacter,
     setDsaCharacter,
-    clearDsaCharacter,
     closeDsaAdventure,
     toggleDsaSheet,
     dsaSheetOpen,
     getDsaSessionId,
     dsaHeroSlot,
-    openDsaCreator,
     creditHeroAp,
     updateHero,
     confirmActiveSession,
@@ -406,7 +410,10 @@ export function DsaLlmAdventureScene() {
                 nextAe ?? 0,
               );
         if (cur.le !== data.heroLe || cur.ae !== nextAe || cur.aeMax !== nextAeMax) {
-          setDsaCharacter({ ...cur, le: data.heroLe, ae: nextAe, aeMax: nextAeMax });
+          const next = { ...cur, le: data.heroLe, ae: nextAe, aeMax: nextAeMax };
+          // Gleich merken: Die Ausrüstung unten baut auf diesem Stand auf.
+          dsaCharacterRef.current = next;
+          setDsaCharacter(next);
         }
       }
       setPendingCheck(data.status === "active" && !data.parsed.combat ? data.parsed.check ?? null : null);
@@ -487,6 +494,7 @@ export function DsaLlmAdventureScene() {
           setting: settingId,
           heroSlot,
           character: healed,
+          sheet: sheetOf(healed),
           ...(wishBrief ? { wishBrief } : {}),
         },
         startedSid,
@@ -531,7 +539,7 @@ export function DsaLlmAdventureScene() {
     // LLM-Live-Mitschrift (Cheat »chatlivecheat«).
     chatLiveTrack(`dsa:${heroSlot}`, "dsa", `DSA · ${dsaCharacter?.name ?? "Abenteuer"}`).user(text);
     try {
-      const r = await authedPost({ action: "say", text, heroSlot }, getDsaSessionId(), expectsSignedInUser, runtimeMode);
+      const r = await authedPost({ action: "say", text, heroSlot, sheet: sheetOf(dsaCharacterRef.current) }, getDsaSessionId(), expectsSignedInUser, runtimeMode);
       if (!r.ok) {
         const j = await r.json().catch(() => ({ error: "Fehler." }));
         setError(j.error || "Tjark schweigt.");
@@ -613,6 +621,7 @@ export function DsaLlmAdventureScene() {
         {
           action: "combat_result",
           heroSlot,
+          sheet: sheetOf(nextChar),
           outcome: res.outcome,
           consequenceKind: res.consequenceKind,
           heroLe: nextChar.le,
@@ -651,15 +660,9 @@ export function DsaLlmAdventureScene() {
     }
     setTurns([]);
     setEndState(null);
+    setEndAp(null);
     setImageTag("forest_path");
     setBusy(false);
-    // Bei Niederlage: neuen Charakter rollen.
-    if (endState === "defeat") {
-      clearDsaCharacter();
-      closeDsaAdventure();
-      openDsaCreator();
-      return;
-    }
     setMode({ kind: "picker" });
   }
 
@@ -1234,10 +1237,9 @@ function EndBanner({
     status === "victory"
       ? "Sieg! Das Abenteuer ist zu Ende."
       : status === "defeat"
-        ? "Niederlage. Dein Held ist gefallen."
+        ? "Niederlage. Dieses Abenteuer ist verloren."
         : "Abenteuer abgebrochen.";
-  const newLabel =
-    status === "defeat" ? "Neuen Charakter rollen" : "Neues Abenteuer wählen";
+  const newLabel = "Neues Abenteuer wählen";
 
   const [downloading, setDownloading] = useState<"docx" | "pdf" | null>(null);
   const exportPayload = () => ({

@@ -33,6 +33,14 @@ import { AP_DEFAULTS, clampAp } from "@/game/dsa/advancement";
 import { addItem, defaultGearFor, removeItem, type HeroGear } from "@/game/dsa/gear";
 import { callChatWithLoreTool } from "@/game/dsa/lore/tool";
 import { selectActiveWorldInfo } from "@/game/dsa/lore/worldInfo";
+import {
+  capStoredMessages,
+  countMasterTurns,
+  readAdventureLog,
+  stripEndMarker,
+} from "@/game/dsa/adventureLog";
+import { readHeroSheet, type HeroSheet } from "@/game/dsa/heroSheet";
+import { summarizeOlderHalf } from "@/game/dsa/summarize.server";
 import { sanitizeReply } from "@/game/dsa/replyCleanup";
 import { DSA_FEW_SHOT_EXAMPLES } from "@/game/dsa/lore/fewShot";
 
@@ -51,7 +59,6 @@ const HARD_LIMIT = 50;
 /** Meisterwenden pro anonymem Schnupper-Abenteuer. */
 const ANON_MAX_TURNS = 20;
 const MAX_USER_INPUT = 500;
-const MAX_MESSAGES = 90;
 /**
  * Ab dieser Länge wird die älteste Hälfte zusammengefasst. Gleich dem
  * Fenster des Meisters: Sonst fehlen ihm Nachrichten, die weder im
@@ -66,106 +73,48 @@ const DONOR_ONLY_SETTINGS = new Set<string>(["sandbox", "wish"]);
 const MAX_CHRONICLE_ENTRIES = 8;
 const MAX_NPCS = 16;
 
+interface HeroFile extends HeroSheet {
+  memory: HeroMemory | null;
+  /** Rohes JSON aus `dsa_heroes`; null = kein gespeicherter Held. */
+  rawHero: Record<string, unknown> | null;
+}
+
 /**
- * Liest die Heldenakte (Chronik + bekannte NSCs) für einen Slot.
- * Nur für eingeloggte Spieler — anonyme spielen nur ein Schnupper-Abenteuer.
+ * Heldenakte für einen Zug: Chronik, Talente, Zauber, Ausrüstung.
+ *
+ * Nur Helden der Heldenverwaltung (`heroUid` gesetzt) liegen in
+ * `dsa_heroes`. Der Held des Hauptspiels steckt im Spielstand, der eines
+ * Gasts im Browser: Für beide gilt der Bogen, den der Client mitschickt.
  */
-async function loadHeroMemory(
+async function loadHeroFile(
   admin: ReturnType<typeof createClient<any, any, any>>,
-  uid: string | null,
+  heroUid: string | null,
   heroSlot: number,
-): Promise<HeroMemory | null> {
-  if (!uid) return null;
-  const { data: rowData } = await admin
+  clientSheet: unknown,
+): Promise<HeroFile> {
+  const fallback = (): HeroFile => ({
+    ...readHeroSheet(clientSheet, sanitizePromptField),
+    memory: null,
+    rawHero: null,
+  });
+  if (!heroUid) return fallback();
+  const { data } = await admin
     .from("dsa_heroes")
-    .select("chronicle, npcs")
-    .eq("user_id", uid)
+    .select("hero, chronicle, npcs")
+    .eq("user_id", heroUid)
     .eq("slot", heroSlot)
     .maybeSingle();
-  const row = rowData as { chronicle?: unknown; npcs?: unknown } | null;
-  if (!row) return null;
-  const chronicle = Array.isArray(row.chronicle) ? (row.chronicle as HeroChronicleEntry[]) : [];
-  const npcs = Array.isArray(row.npcs) ? (row.npcs as HeroKnownNpc[]) : [];
-  return { chronicle, npcs };
-}
-
-/**
- * Liest die gelernten Zauber des Helden (Slot) — wird in den
- * Master-Prompt eingespeist, damit nur erlaubte Sprüche gewirkt werden.
- */
-async function loadHeroSpells(
-   admin: ReturnType<typeof createClient<any, any, any>>,
-   uid: string | null,
-   heroSlot: number,
-): Promise<Record<string, number> | null> {
-  if (!uid) return null;
-  const { data: rowData } = await admin
-    .from("dsa_heroes")
-    .select("hero")
-    .eq("user_id", uid)
-    .eq("slot", heroSlot)
-    .maybeSingle();
-  const row = rowData as { hero?: { spells?: Record<string, number> } } | null;
-  const spells = row?.hero?.spells;
-  if (!spells || typeof spells !== "object") return null;
-  const out: Record<string, number> = {};
-  for (const [id, v] of Object.entries(spells)) {
-    if (/^[a-z0-9_]+$/.test(id) && typeof v === "number" && Number.isFinite(v)) {
-      out[id] = Math.max(0, Math.min(20, Math.round(v)));
-    }
-  }
-  return out;
-}
-
-/**
- * Liest die gelernten Talente (Talent-ID → TaW) des Helden — wird in
- * den Master-Prompt eingespeist, damit Proben mit realistischer
- * Erschwernis ausgespielt werden.
- */
-async function loadHeroTalents(
-   admin: ReturnType<typeof createClient<any, any, any>>,
-   uid: string | null,
-   heroSlot: number,
-): Promise<Record<string, number> | null> {
-  if (!uid) return null;
-  const { data: rowData } = await admin
-    .from("dsa_heroes")
-    .select("hero")
-    .eq("user_id", uid)
-    .eq("slot", heroSlot)
-    .maybeSingle();
-  const row = rowData as { hero?: { talents?: Record<string, number> } } | null;
-  const talents = row?.hero?.talents;
-  if (!talents || typeof talents !== "object") return null;
-  const out: Record<string, number> = {};
-  for (const [id, v] of Object.entries(talents)) {
-    if (/^[a-z0-9_]+$/.test(id) && typeof v === "number" && Number.isFinite(v)) {
-      out[id] = Math.max(-5, Math.min(20, Math.round(v)));
-    }
-  }
-  return out;
-}
-
-/** Liest die Ausrüstung des Helden aus dem dsa_heroes-JSONB. */
-async function loadHeroGearAndRow(
-  admin: ReturnType<typeof createClient<any, any, any>>,
-  uid: string | null,
-  heroSlot: number,
-): Promise<{ gear: HeroGear | null; rawHero: Record<string, unknown> | null }> {
-  if (!uid) return { gear: null, rawHero: null };
-  const { data: rowData } = await admin
-    .from("dsa_heroes")
-    .select("hero")
-    .eq("user_id", uid)
-    .eq("slot", heroSlot)
-    .maybeSingle();
-  const hero = (rowData as { hero?: Record<string, unknown> } | null)?.hero ?? null;
-  if (!hero || typeof hero !== "object") return { gear: null, rawHero: null };
-  const g = (hero as { gear?: unknown }).gear;
-  if (!g || typeof g !== "object" || !Array.isArray((g as HeroGear).items)) {
-    return { gear: null, rawHero: hero };
-  }
-  return { gear: g as HeroGear, rawHero: hero };
+  const row = data as { hero?: unknown; chronicle?: unknown; npcs?: unknown } | null;
+  if (!row) return fallback();
+  return {
+    ...readHeroSheet(row.hero, sanitizePromptField),
+    memory: {
+      chronicle: Array.isArray(row.chronicle) ? (row.chronicle as HeroChronicleEntry[]) : [],
+      npcs: Array.isArray(row.npcs) ? (row.npcs as HeroKnownNpc[]) : [],
+    },
+    rawHero:
+      row.hero && typeof row.hero === "object" ? (row.hero as Record<string, unknown>) : null,
+  };
 }
 
 async function persistHeroGear(
@@ -292,10 +241,6 @@ function json(status: number, data: unknown): Response {
   });
 }
 
-function stripEndMarker(reply: string): string {
-  return reply.replace(/^\s*\[END:\s*(?:victory|defeat|aborted)\s*\]\s*$/gim, "").trim();
-}
-
 /**
  * Letzte Säuberung der Modell-Antwort, bevor sie geparst, gespeichert oder
  * an den Client geschickt wird. Entfernt interne Reasoning-Sektionen
@@ -408,56 +353,6 @@ function isCharacterSummary(value: unknown): value is DsaCharacterSummary {
     typeof c.attrs === "object" &&
     c.attrs !== null
   );
-}
-
-/** Aktualisiert die Zusammenfassung, wenn der Verlauf zu lang wird. */
-async function maybeSummarize(
-  apiKey: string,
-  prevSummary: string,
-  messages: StoredTurn[],
-): Promise<{ summary: string; messages: StoredTurn[] }> {
-  if (messages.length < SUMMARY_TRIGGER) {
-    return { summary: prevSummary, messages };
-  }
-  // Halbe Länge nach hinten behalten, vordere Hälfte zusammenfassen.
-  const cutoff = Math.floor(messages.length / 2);
-  const toSummarize = messages.slice(0, cutoff);
-  const remaining = messages.slice(cutoff);
-  const transcript = toSummarize
-    .map((m) => `${m.role.toUpperCase()}: ${m.content}`)
-    .join("\n");
-  try {
-    const resp = await fetch(OPENROUTER_CHAT_URL, {
-      method: "POST",
-      headers: openRouterHeaders(apiKey),
-      body: JSON.stringify({
-        model: AI_MODEL_LIGHT,
-        reasoning_effort: "none",
-        messages: [
-          {
-            role: "system",
-            content:
-              "Du fasst einen DSA-Spielabend in 4–8 Stichpunkten auf Deutsch zusammen. Der ERSTE Stichpunkt ist immer der AKTUELLE SCHAUPLATZ (genauer Ort, wer anwesend ist, was gerade unmittelbar geschieht) — er darf bei späteren Zusammenfassungen nur aktualisiert, nie weggelassen werden. Danach: Setting, wichtige NPCs, getroffene Entscheidungen, gefundene/erlittene Dinge, offene Fäden. Kein Geschwafel, keine Sprecherkürzel.",
-          },
-          {
-            role: "user",
-            content: `BISHERIGE ZUSAMMENFASSUNG:\n${prevSummary || "(noch keine)"}\n\nNEUE EREIGNISSE:\n${transcript}`,
-          },
-        ],
-        temperature: 0.3,
-        max_tokens: 350,
-        stream: false,
-      }),
-    });
-    if (!resp.ok) return { summary: prevSummary, messages };
-    const data = (await resp.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const newSummary = data.choices?.[0]?.message?.content?.trim() ?? prevSummary;
-    return { summary: newSummary, messages: remaining };
-  } catch {
-    return { summary: prevSummary, messages };
-  }
 }
 
 /** Hauptaufruf: Meister sprechen lassen. */
@@ -609,7 +504,11 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           return json(400, { error: "Ungültige Session-ID." });
         }
         const heroSlotRaw = typeof b.heroSlot === "number" ? b.heroSlot : 1;
-        const heroSlot =
+        const runtimeMode: "e67" | "standalone" =
+          b.mode === "standalone" ? "standalone" : "e67";
+        // 0 = Held des Hauptspiels. Er gehört keinem Platz der Helden-
+        // verwaltung, sonst mischt er sich mit dem Helden auf Platz 1.
+        const heroSlot = runtimeMode === "e67" ? 0 :
           heroSlotRaw === 1 ||
           heroSlotRaw === 2 ||
           heroSlotRaw === 3 ||
@@ -618,8 +517,6 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           heroSlotRaw === 6
             ? heroSlotRaw
             : 1;
-        const runtimeMode: "e67" | "standalone" =
-          b.mode === "standalone" ? "standalone" : "e67";
 
         // Anonyme Spieler identifizieren sich über eine stabile, im
         // Browser gespeicherte ID. Eingeloggte Spieler senden sie weiter
@@ -641,6 +538,9 @@ export const Route = createFileRoute("/api/public/dsa-master")({
         // Best effort – Fehler werden geloggt, blockieren aber nichts.
         // Adoption of anonymous adventures by anon_id was removed: the
         // anon_id is client-supplied and cannot prove ownership.
+
+        // Nur Helden der Heldenverwaltung liegen in `dsa_heroes`.
+        const heroUid = runtimeMode === "standalone" ? uid : null;
 
         // Donor-Status für Modell-Switcher: Nur Unterstützer*innen
         // dürfen vom Default-Modell abweichen. Anonyme sind nie Spender.
@@ -800,8 +700,9 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           }
           // Eingeloggte Spieler: pro Slot darf nur EIN aktives Abenteuer
           // gleichzeitig laufen. Findet sich noch eines, wird es zuvor
-          // implizit als 'aborted' markiert.
-          if (uid) {
+          // implizit als 'aborted' markiert. Im Hauptspiel hat jeder
+          // Spielstand seine eigene Runde, dort bleibt alles stehen.
+          if (heroUid) {
             await admin
               .from("dsa_llm_adventures")
               .update({ status: "aborted" as AdventureStatus })
@@ -887,10 +788,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
               : null,
             rerolled: !!character.rerolled,
           };
-          const memory = await loadHeroMemory(admin, uid, heroSlot);
-          const knownSpells = await loadHeroSpells(admin, uid, heroSlot);
-          const knownTalents = await loadHeroTalents(admin, uid, heroSlot);
-          const gearInfo = await loadHeroGearAndRow(admin, uid, heroSlot);
+          const heroFile = await loadHeroFile(admin, heroUid, heroSlot, b.sheet);
           const staticLore = buildStaticMasterLore(settingId as DsaSettingId, runtimeMode);
           logLoreSizeOnce(settingId, staticLore);
           const dynamicState = buildDynamicMasterState({
@@ -900,11 +798,11 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             offtopicStreak: 0,
             assistantTurns: 0,
             cooldown: false,
-            memory,
-            knownSpells,
-            knownTalents,
+            memory: heroFile.memory,
+            knownSpells: heroFile.spells,
+            knownTalents: heroFile.talents,
             wishBrief,
-            gear: gearInfo.gear,
+            gear: heroFile.gear,
             mode: runtimeMode,
           });
           const opener: StoredTurn = {
@@ -944,7 +842,10 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             session_id: sessionId,
             setting: settingId,
             hero_slot: heroSlot,
-            character_snapshot: characterSnap as unknown as Record<string, unknown>,
+            character_snapshot: {
+              ...characterSnap,
+              log: { summarized: 0, turnOffset: 0 },
+            } as unknown as Record<string, unknown>,
             messages: initialMessages as unknown as Record<string, unknown>[],
             summary: "",
             current_image_tag: imgTag,
@@ -994,14 +895,17 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             return json(409, { error: "Abenteuer ist bereits beendet." });
           }
 
+          // Echte Zahl der bisherigen Meisterwenden, auch nach
+          // Zusammenfassungen (siehe adventureLog.ts).
+          const rawMessages = (Array.isArray(row.messages) ? row.messages : []) as StoredTurn[];
+          const log = readAdventureLog(row.character_snapshot, rawMessages, row.summary ?? "");
+          const assistantTurns = countMasterTurns(log, rawMessages);
+
           // Anonyme Schnupper-Abenteuer sind auf ANON_MAX_TURNS Meisterwenden
           // begrenzt — sonst laufen einzelne Sessions unbegrenzt weiter und
           // verursachen den Löwenanteil der AI-Kosten.
           if (isGuest) {
-            const priorTurns = Array.isArray(row.messages)
-              ? (row.messages as StoredTurn[]).filter((m) => m?.role === "assistant").length
-              : 0;
-            if (priorTurns >= ANON_MAX_TURNS) {
+            if (assistantTurns >= ANON_MAX_TURNS) {
               return json(402, {
                 error:
                   "Dein Schnupper-Abenteuer hat sein Rundenlimit erreicht. Melde dich an und unterstütze das Projekt, um weiterzuspielen.",
@@ -1057,18 +961,14 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           const refusal = await refuseBeforeAi();
           if (refusal) return refusal;
 
-          // Verlauf zusammenstellen, ggf. zusammenfassen.
-          const rawMessages = (row.messages ?? []) as StoredTurn[];
-          let history: StoredTurn[] = [...rawMessages, newTurn];
-          let summary = row.summary ?? "";
-          if (history.length > SUMMARY_TRIGGER) {
-            const sumResult = await maybeSummarize(apiKey, summary, history);
-            summary = sumResult.summary;
-            history = sumResult.messages;
-          }
-          if (history.length > MAX_MESSAGES) {
-            history = history.slice(history.length - MAX_MESSAGES);
-          }
+          // Der Meister bekommt den noch nicht zusammengefassten Teil
+          // wörtlich, gespeichert wird immer der ganze Verlauf.
+          const history: StoredTurn[] = [...rawMessages.slice(log.summarized), newTurn];
+          const sum = await summarizeOlderHalf(apiKey, row.summary ?? "", history, SUMMARY_TRIGGER);
+          const summary = sum.summary;
+          history.splice(0, sum.folded);
+          log.summarized += sum.folded;
+          const heroFile = await loadHeroFile(admin, heroUid, heroSlot, b.sheet);
 
           const rawSnap = row.character_snapshot as DsaCharacterSummary;
           let characterSnap: DsaCharacterSummary = {
@@ -1119,12 +1019,9 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             offtopicStreak = 0;
           }
 
-          // Cooldown-Phase: dramaturgischer Mittelteil. Wir zählen die
-          // bisherigen Meister-Wenden (assistant-Turns aus dem rohen
-          // Verlauf, vor Zusammenfassung). Trifft das Fenster, weist der
-          // Prompt Tjark an, eine Ruheszene einzuleiten und Smalltalk /
+          // Cooldown-Phase: dramaturgischer Mittelteil, einmal pro
+          // Abenteuer. Trifft das Fenster, weist der Prompt Tjark an, eine Ruheszene einzuleiten und Smalltalk /
           // Outtime stärker zuzulassen.
-          const assistantTurns = rawMessages.filter((m) => m.role === "assistant").length;
           const cooldown = !isOpenSetting && assistantTurns >= 10 && assistantTurns <= 18;
 
           const staticLore = buildStaticMasterLore(settingId, runtimeMode);
@@ -1136,11 +1033,11 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             offtopicStreak,
             assistantTurns,
             cooldown,
-            memory: await loadHeroMemory(admin, uid, heroSlot),
-            knownSpells: await loadHeroSpells(admin, uid, heroSlot),
-            knownTalents: await loadHeroTalents(admin, uid, heroSlot),
+            memory: heroFile.memory,
+            knownSpells: heroFile.spells,
+            knownTalents: heroFile.talents,
             wishBrief,
-            gear: (await loadHeroGearAndRow(admin, uid, heroSlot)).gear,
+            gear: heroFile.gear,
             mode: runtimeMode,
           });
           const minEnd = isOpenSetting ? 0 : MIN_END_ASSISTANT_TURNS;
@@ -1203,7 +1100,11 @@ export const Route = createFileRoute("/api/public/dsa-master")({
               parsed = { ...parsed, end: implied };
             }
           }
-          history.push({ role: "assistant", content: reply });
+          const stored = capStoredMessages(log, [
+            ...rawMessages,
+            newTurn,
+            { role: "assistant", content: reply },
+          ]);
 
           let nextStatus: AdventureStatus = "active";
           if (parsed.end === "victory") nextStatus = "victory";
@@ -1233,18 +1134,18 @@ export const Route = createFileRoute("/api/public/dsa-master")({
 
           if (parsed.outtimeWarn) offtopicStreak = 0;
 
-          // Item-Marker des Meisters auf den Helden anwenden (nur eingeloggt).
+          // Item-Marker des Meisters anwenden. Ohne gespeicherten Helden
+          // (Hauptspiel, Gast) übernimmt der Client das Ergebnis.
           let appliedGear: HeroGear | null = null;
-          if (uid && (parsed.itemsAdded.length > 0 || parsed.itemsRemoved.length > 0 || parsed.moneyDelta !== 0)) {
+          if (parsed.itemsAdded.length > 0 || parsed.itemsRemoved.length > 0 || parsed.moneyDelta !== 0) {
             try {
-              const cur = await loadHeroGearAndRow(admin, uid, heroSlot);
-              let g: HeroGear = cur.gear ?? defaultGearFor(
-                String(characterSnap.classId),
-              );
+              let g: HeroGear = heroFile.gear ?? defaultGearFor(String(characterSnap.classId));
               for (const name of parsed.itemsRemoved) g = removeItem(g, name);
               if (parsed.moneyDelta) g = applyMoneyDelta(g, parsed.moneyDelta);
               for (const it of parsed.itemsAdded) g = addItem(g, it);
-              await persistHeroGear(admin, uid, heroSlot, cur.rawHero, g);
+              if (heroUid && heroFile.rawHero) {
+                await persistHeroGear(admin, heroUid, heroSlot, heroFile.rawHero, g);
+              }
               appliedGear = g;
             } catch (e) {
               console.error("dsa-master apply items failed", e);
@@ -1267,12 +1168,14 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           const updateQ = admin
             .from("dsa_llm_adventures")
             .update({
-              messages: history as unknown as Record<string, unknown>[],
+              // Heilt Hauptspiel-Runden, die noch auf Platz 1 liegen.
+              ...(heroUid ? {} : { hero_slot: heroSlot }),
+              messages: stored.messages as unknown as Record<string, unknown>[],
               summary,
               current_image_tag: imgTag,
               status: nextStatus,
               offtopic_streak: offtopicStreak,
-              character_snapshot: characterSnap as unknown as Record<string, unknown>,
+              character_snapshot: { ...characterSnap, log: stored.log } as unknown as Record<string, unknown>,
               ...(parsed.end ? { ap_awarded: apAwarded, ap_reason: apReason } : {}),
             });
           const { error: upErr } = await (uid
@@ -1286,12 +1189,12 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           }
 
           // Hero-Mirror in dsa_heroes hochzählen (nur eingeloggt).
-          if (uid && parsed.end) {
+          if (heroUid && parsed.end) {
             try {
               const { data: heroRow } = await admin
                 .from("dsa_heroes")
                 .select("ap_total, adventures_played, adventures_won, chronicle, npcs")
-                .eq("user_id", uid)
+                .eq("user_id", heroUid)
                 .eq("slot", heroSlot)
                 .maybeSingle();
               if (heroRow) {
@@ -1305,7 +1208,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
                     ? ((heroRow as any).npcs as HeroKnownNpc[])
                     : [],
                 };
-                const transcript = history
+                const transcript = stored.messages
                   .filter((m) => m.role === "assistant" || m.role === "user")
                   .map((m) => `${m.role === "assistant" ? "MEISTER" : "SPIELER"}: ${m.content}`)
                   .join("\n");
@@ -1328,7 +1231,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
                     chronicle: nextChronicle,
                     npcs: chron.npcs,
                   })
-                  .eq("user_id", uid)
+                  .eq("user_id", heroUid)
                   .eq("slot", heroSlot);
               }
             } catch (e) {

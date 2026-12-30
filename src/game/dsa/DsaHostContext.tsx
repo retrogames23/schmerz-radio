@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useGame } from "@/game/GameContext";
+import { upgradeToHero } from "@/game/dsa/advancement";
 import type { DsaCharacterSummary, DsaHero } from "@/game/types";
 
 /**
@@ -41,9 +42,8 @@ export interface DsaHostValue {
   flagsToken: unknown;
 
   /**
-   * Schreibt AP-Gutschrift auf den Helden (nur Standalone implementiert
-   * sie wirklich — im Hauptspiel ein no-op, weil der DSA-Held dort über
-   * den Save-Slot persistiert wird).
+   * Schreibt AP-Gutschrift auf den Helden: standalone in den Slot, im
+   * Hauptspiel in den Spielstand.
    */
   creditHeroAp?: (ap: number, reason: string, won: boolean) => void;
 
@@ -136,6 +136,17 @@ export function useDsaHost(): DsaHostValue {
       setFlag: (flag: string) =>
         (game.api.setFlag as (f: string) => void)(flag),
       flagsToken: game.flags,
+      updateHero: game.setDsaCharacter,
+      creditHeroAp: (ap: number, _reason: string, won: boolean) => {
+        const h = upgradeToHero(game.api.getDsaCharacter());
+        if (!h) return;
+        game.setDsaCharacter({
+          ...h,
+          apTotal: h.apTotal + Math.max(0, ap),
+          adventuresPlayed: h.adventuresPlayed + 1,
+          adventuresWon: h.adventuresWon + (won ? 1 : 0),
+        } as DsaHero);
+      },
     }),
     [game],
   );
