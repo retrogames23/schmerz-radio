@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { active, advance, dist, FIELD_H, FIELD_W, heroFlee, reachable } from "./battle";
-import { createAdventureBattle, drinkFrom, LAYOUTS, outcomeOf, placeFor, potionsIn, START_CELLS, tuneFoes, type AdventureFight } from "./battleSetup";
+import { createAdventureBattle, heroFigure, drinkFrom, LAYOUTS, outcomeOf, placeFor, potionsIn, START_CELLS, tuneFoes, type AdventureFight } from "./battleSetup";
 import { companionCombatants, ENEMY_STATS, foeCombatantFromStat, heroCombatantFromCharacter } from "./combat";
 import { parseCombatIntent } from "./combatIntent";
 import { defaultGearFor } from "./gear";
@@ -42,6 +43,17 @@ test("Aufstellung: jeder steht frei, auch bei sechs Gegnern, und jeder ist errei
     }
     assert.ok(s.units.filter((u) => u.side === "foe").every((f) => s.units.filter((u) => u.side === "hero").every((h) => dist(f, h) > 1)));
   }
+});
+
+test("Jede Heldenklasse und jeder bekannte Gegner hat Figur und Porträt", () => {
+  const s = (ids: string[]) => createAdventureBattle(fight("krieger", ids), seeded(1)).units.map((u) => u.figure);
+  const figures = [
+    ...DSA_CLASSES.flatMap((c) => [heroFigure(c.id, "m"), heroFigure(c.id, "w")]),
+    ...s(["goblin", "ork", "wolf", "untoter", "soeldner", "stadtwache"]), ...s(["sumpfwurm"]), ...s(["spiegelhueter"]),
+    ...s(["wegelagerer_anfuehrer", "wegelagerer_armbrust", "wegelagerer_stab", "wegelagerer_stab"]),
+  ];
+  for (const f of new Set(figures)) for (const file of [f, `kopf-${f}`])
+    assert.ok(existsSync(new URL(`../../assets/dsa/kampf/${file}.webp`, import.meta.url)), file);
 });
 
 test("Jeder Kampf geht zu Ende, für jede Klasse", () => {

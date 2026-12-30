@@ -38,7 +38,7 @@ export function AdventureBattle({ heroes, foes, intent, hero, sceneTag, onDone }
   );
   const head = useMemo(() => {
     if (hero.portraitDataUrl) return hero.portraitDataUrl;
-    return lookOf(heroFigure(hero.classId, hero.geschlecht)).own ? null : portraitFor(hero.classId, hero.geschlecht);
+    return lookOf(heroFigure(hero.classId, hero.geschlecht)).head ? null : portraitFor(hero.classId, hero.geschlecht);
   }, [hero]);
 
   if (!explained) {

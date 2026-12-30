@@ -135,8 +135,6 @@ export function tuneFoes(heroes: Combatant[], foes: Combatant[], level: FightLev
 export function heroFigure(classId: string | undefined, geschlecht: string | null | undefined): string {
   return `${classId || "krieger"}-${String(geschlecht ?? "").toLowerCase().startsWith("w") ? "w" : "m"}`;
 }
-/** Bis eine Figur gemalt ist, steht eine ähnliche auf dem Feld. */
-export const STAND_IN: Record<string, string> = { "elf-w": "streuner-w", "gaukler-w": "streuner-w", "druide-m": "magier-m" };
 
 const POTION = /heil(trank|tr(ä|ae)nke|elixier)/i;
 export const potionsIn = (gear: HeroGear | null | undefined) =>

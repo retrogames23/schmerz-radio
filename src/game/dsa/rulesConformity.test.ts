@@ -102,7 +102,14 @@ describe("DSA3-Kampfzauber", () => {
   });
   it("Armatrutz kostet RS×RS AsP, mindestens 4", () => {
     const st = createCombatState([mage({ armatrutz: 15 }, 9)], [foe()]);
-    resolveRound(st, "magic-none", { KL: 20, CH: 20 }, { intent: { layardSpellId: "armatrutz", yelvaSpellId: null, yelva: {}, brem: {}, notes: [] } as never });
+    // Feste Würfel: Zwei Zwanziger wären ein Patzer, und der Test schlüge ab und zu fehl.
+    const random = Math.random;
+    Math.random = () => 0.5;
+    try {
+      resolveRound(st, "magic-none", { KL: 20, CH: 20 }, { intent: { layardSpellId: "armatrutz", yelvaSpellId: null, yelva: {}, brem: {}, notes: [] } as never });
+    } finally {
+      Math.random = random;
+    }
     assert.equal(st.heroes[0].armatrutzRs, 3);
     assert.equal(st.heroes[0].ae, 0);
     assert.equal(st.heroes[0].rs, 3);
