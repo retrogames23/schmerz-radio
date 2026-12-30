@@ -514,7 +514,7 @@ export interface CombatResult {
 
 // ════════════════════════════════════════════════════════════════
 // Neues interaktives Modell: Wunden, Taktiken, Fail-Forward.
-// Wird vom LLM-Abenteuer (DsaLlmAdventureScene + DsaCombatInteractive)
+// Wird vom LLM-Abenteuer (DsaLlmAdventureScene)
 // genutzt. Die ältere `resolveCombat`-API bleibt für die scripted
 // `DsaAdventureScene` unverändert bestehen.
 // ════════════════════════════════════════════════════════════════
@@ -688,7 +688,7 @@ interface RoundModifiers {
   foePa: number;
 }
 
-function pickConsequence(tactic: Tactic): ConsequenceKind {
+export function pickConsequence(tactic: Tactic): ConsequenceKind {
   const table: Record<Tactic, ConsequenceKind[]> = {
     aggressive: ["capture", "capture", "wound", "wound", "robbery"],
     defensive: ["robbery", "robbery", "robbery", "timeloss", "timeloss", "wound"],
@@ -1119,12 +1119,12 @@ function spellOwnSchool(classId: string | undefined, spell: SpellDef): boolean {
 }
 
 /** Mindestkosten — darunter kann der Spruch nicht begonnen werden. */
-function spellCost(spell: SpellDef): number {
+export function spellCost(spell: SpellDef): number {
   return Math.max(1, spell.minCost);
 }
 
 /** Ist der Spruch für diesen Zaubernden gerade sinnvoll wirkbar? */
-function spellUsable(caster: WoundedCombatant, spell: SpellDef): boolean {
+export function spellUsable(caster: WoundedCombatant, spell: SpellDef): boolean {
   if (!spell.combat) return false;
   if ((caster.ae ?? 0) < spellCost(spell)) return false;
   if (spell.id === "armatrutz" && (caster.armatrutzRs ?? 0) > 0) return false;
@@ -1198,7 +1198,7 @@ function aeTag(c: WoundedCombatant, spent: number): string {
  * Wirkt einen Zauber im Kampf. Liefert true, wenn die Aktion des Zaubernden
  * damit verbraucht ist (Spruch begonnen, egal ob gelungen).
  */
-function castCombatSpell(
+export function castCombatSpell(
   caster: WoundedCombatant,
   spell: SpellDef,
   zfw: number,

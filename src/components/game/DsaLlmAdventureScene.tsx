@@ -12,7 +12,8 @@ import { useDonationStatus } from "@/hooks/useDonationStatus";
 import { CloseButton } from "./CloseButton";
 import { CheckPrompt, PlayerTurn } from "./dsa/CheckViews";
 import { HeroBar } from "./dsa/HeroBar";
-import { DsaCombatInteractive, type CombatDoneResult } from "./DsaCombatInteractive";
+import { AdventureBattle } from "./dsa/AdventureBattle";
+import { drinkFrom, type BattleOutcome, type FightLevel } from "@/game/dsa/battleSetup";
 import {
   DSA_SETTINGS,
   parseMasterTurn,
@@ -64,8 +65,8 @@ function readEnterSubmits(): boolean {
  *   - "loading"    : Initiales Laden vom Server.
  *   - "picker"     : Setting wählen (neues Abenteuer).
  *   - "play"       : Transkript + Bild + Composer.
- * Kampfanforderungen ([COMBAT: ...]) öffnen den bestehenden
- * `DsaCombatOverlay`. Nach Auflösung wird das Ergebnis per
+ * Kampfanforderungen ([COMBAT: ...]) öffnen das Kampffeld
+ * (`AdventureBattle`). Nach Auflösung wird das Ergebnis per
  * `combat_result`-Aktion zurück an den Meister geschickt.
  */
 
@@ -101,6 +102,7 @@ interface CombatBridge {
   heroes: Combatant[];
   foes: Combatant[];
   intent: CombatIntent | null;
+  hero: DsaHero;
 }
 
 /** Was nach einem Fehler noch einmal an den Meister geschickt werden kann. */
@@ -130,11 +132,12 @@ function buildCombat(
   const foes = enemyIds
     .map((id, i) => foeCombatantFromStat(ENEMY_STATS[id] ?? fallbackEnemyStat(id), i))
     .filter((f): f is Combatant => !!f);
-  if (foes.length === 0) return null;
+  if (foes.length === 0 || !heroFull) return null;
   return {
     heroes: [heroCombatantFromCharacter(character, heroFull), ...companionCombatants(intent)],
     foes,
     intent,
+    hero: heroFull,
   };
 }
 
@@ -540,7 +543,7 @@ export function DsaLlmAdventureScene() {
     };
   }, [dsaAdventureOpen, setMoodPool]);
 
-  async function handlePickSetting(settingId: DsaSettingId, wishBrief?: string) {
+  async function handlePickSetting(settingId: DsaSettingId, level: FightLevel, wishBrief?: string) {
     if (!dsaCharacter || busy) return;
     // Zwischen Abenteuern wird stets vollständig geheilt (LE/AsP auf Maximum).
     const healed = {
@@ -550,8 +553,10 @@ export function DsaLlmAdventureScene() {
         dsaCharacter.ae === null
           ? null
           : Math.max(dsaCharacter.ae, dsaCharacter.aeMax ?? dsaCharacter.ae),
+      // Gilt für alle Kämpfe dieses Abenteuers und wandert mit dem Helden mit.
+      fightLevel: level,
     };
-    if (healed.le !== dsaCharacter.le || healed.ae !== dsaCharacter.ae) {
+    if (levelOf(dsaCharacter) !== level || healed.le !== dsaCharacter.le || healed.ae !== dsaCharacter.ae) {
       setDsaCharacter(healed);
     }
     setBusy(true);
@@ -659,7 +664,7 @@ export function DsaLlmAdventureScene() {
     void handleSend({ override: line });
   }
 
-  async function handleCombatDone(res: CombatDoneResult) {
+  async function handleCombatDone(res: BattleOutcome) {
     if (!combat || !dsaCharacter) return;
     let nextChar = { ...dsaCharacter };
     if (dsaCharacter.ae !== null && typeof res.heroAe === "number") {
@@ -679,7 +684,13 @@ export function DsaLlmAdventureScene() {
         };
       }
     }
-    setDsaCharacter(nextChar);
+    // Getrunkene Heiltränke sind weg.
+    const full = res.potionsUsed > 0 ? upgradeToHero(nextChar as DsaHero) : null;
+    if (full?.gear && updateHero) {
+      const next = { ...full, aeMax: nextChar.aeMax, gear: drinkFrom(full.gear, res.potionsUsed) };
+      nextChar = next;
+      updateHero(next);
+    } else setDsaCharacter(nextChar);
     dsaCharacterRef.current = nextChar;
     setCombat(null);
     await sendCombatResult({
@@ -689,8 +700,11 @@ export function DsaLlmAdventureScene() {
       heroLeMax: nextChar.leMax,
       heroAe: nextChar.ae,
       heroAeMax: nextChar.aeMax,
-      wounds: res.heroWounds,
       fallen: res.fallen,
+      beaten: res.beaten,
+      escaped: res.escaped,
+      rounds: res.rounds,
+      potionsUsed: res.potionsUsed,
       attrLowered: res.attrLowered,
     });
   }
@@ -884,6 +898,7 @@ export function DsaLlmAdventureScene() {
           <SettingPicker
             error={error}
             busy={busy}
+            startLevel={levelOf(dsaCharacter)}
             onPick={handlePickSetting}
             onStandUp={handleStandUp}
           />
@@ -1135,14 +1150,12 @@ export function DsaLlmAdventureScene() {
       </div>
 
       {combat && (
-        <DsaCombatInteractive
+        <AdventureBattle
           heroes={combat.heroes}
           foes={combat.foes}
-          player={{
-            KL: dsaCharacter.attrs.KL ?? 11,
-            CH: dsaCharacter.attrs.CH ?? 11,
-          }}
           intent={combat.intent}
+          hero={combat.hero}
+          sceneTag={imageTag}
           onDone={(r) => void handleCombatDone(r)}
         />
       )}
@@ -1202,20 +1215,31 @@ function MasterTurn({ lines }: { lines: SpokenLine[] }) {
   );
 }
 
+const levelOf = (c: import("@/game/types").DsaCharacterSummary | null | undefined): FightLevel => (c as DsaHero | null | undefined)?.fightLevel ?? "normal";
+
+const FIGHT_LEVELS: { id: FightLevel; title: string; hint: string }[] = [
+  { id: "leicht", title: "Leicht", hint: "Für entspannte Runden" },
+  { id: "normal", title: "Normal", hint: "Ausgewogen" },
+  { id: "schwer", title: "Schwer", hint: "Ihr müsst klug kämpfen" },
+];
+
 function SettingPicker({
   error,
   busy,
+  startLevel,
   onPick,
   onStandUp,
 }: {
   error: string | null | undefined;
   busy: boolean;
-  onPick: (id: DsaSettingId, wishBrief?: string) => void;
+  startLevel: FightLevel;
+  onPick: (id: DsaSettingId, level: FightLevel, wishBrief?: string) => void;
   onStandUp: () => void;
 }) {
   const { user } = useAuth();
   const donation = useDonationStatus();
   const isDonor = !!user && donation.unlocked;
+  const [level, setLevel] = useState<FightLevel>(startLevel);
   const [wishOpen, setWishOpen] = useState(false);
   const [wishText, setWishText] = useState("");
   const wishLen = wishText.trim().length;
@@ -1230,8 +1254,31 @@ function SettingPicker({
           Also gut. Brem (Streuner) schiebt die Würfel hin und her, Yelva
           (Elfe) poliert ihre Brille. Worauf hast du heute Lust?
         </p>
+        <p id="dsa-fight-level" className="text-xs uppercase tracking-[0.3em] opacity-60 mt-6 mb-3">
+          Wie schwer sollen die Kämpfe sein?
+        </p>
+        <div role="radiogroup" aria-labelledby="dsa-fight-level" className="grid grid-cols-3 gap-2 sm:gap-3">
+          {FIGHT_LEVELS.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              role="radio"
+              aria-checked={level === l.id}
+              disabled={busy}
+              onClick={() => setLevel(l.id)}
+              className={
+                "min-h-11 rounded border-2 border-[#3a2c1a] px-2 py-2 text-center transition-all disabled:opacity-50 " +
+                (level === l.id ? "bg-[#3a2c1a] text-[#f1e6c8]" : "bg-[#fbf2d8] hover:bg-[#f1d99a]")
+              }
+            >
+              <span className="block font-serif text-base font-bold">{l.title}</span>
+              <span className="block text-xs leading-snug opacity-80">{l.hint}</span>
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs opacity-70">Gilt für das ganze Abenteuer.</p>
         <p className="text-xs uppercase tracking-[0.3em] opacity-60 mt-6 mb-3">
-          Setting wählen
+          Welches Abenteuer?
         </p>
         {error && (
           <div className="mb-3 rounded border-2 border-red-900/40 bg-red-100/60 px-3 py-2 text-sm text-red-900">
@@ -1248,7 +1295,7 @@ function SettingPicker({
                 setWishOpen(true);
                 return;
               }
-              onPick(s.id);
+              onPick(s.id, level);
             };
             return (
               <button
@@ -1330,7 +1377,7 @@ function SettingPicker({
             <div className="mt-3 text-right">
               <button
                 type="button"
-                onClick={() => onPick("wish", wishText.trim())}
+                onClick={() => onPick("wish", level, wishText.trim())}
                 disabled={busy || !wishValid}
                 className="inline-flex items-center gap-1.5 rounded border-2 border-[#6b4a1a] bg-[#6b4a1a] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#523713] disabled:opacity-50"
               >
