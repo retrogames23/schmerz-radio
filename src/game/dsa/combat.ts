@@ -514,7 +514,7 @@ export interface CombatResult {
 
 // ════════════════════════════════════════════════════════════════
 // Neues interaktives Modell: Wunden, Taktiken, Fail-Forward.
-// Wird vom LLM-Abenteuer (DsaLlmAdventureScene + DsaCombatInteractive)
+// Wird vom LLM-Abenteuer (DsaLlmAdventureScene)
 // genutzt. Die ältere `resolveCombat`-API bleibt für die scripted
 // `DsaAdventureScene` unverändert bestehen.
 // ════════════════════════════════════════════════════════════════
@@ -688,7 +688,7 @@ interface RoundModifiers {
   foePa: number;
 }
 
-function pickConsequence(tactic: Tactic): ConsequenceKind {
+export function pickConsequence(tactic: Tactic): ConsequenceKind {
   const table: Record<Tactic, ConsequenceKind[]> = {
     aggressive: ["capture", "capture", "wound", "wound", "robbery"],
     defensive: ["robbery", "robbery", "robbery", "timeloss", "timeloss", "wound"],

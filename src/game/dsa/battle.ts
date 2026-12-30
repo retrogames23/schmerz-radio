@@ -1,5 +1,5 @@
 /**
- * Rundenkampf auf dem Kampffeld (Probekampf).
+ * Rundenkampf auf dem Kampffeld.
  *
  * Reine Regel-Logik ohne Oberfläche: Felder, Bewegung, Angriffe, Gegner- und
  * Gefährten-Entscheidungen. Jede Funktion verändert den Zustand und liefert
@@ -45,6 +45,8 @@ export interface BattleUnit extends WoundedCombatant {
   figure: string;
   leader?: boolean;
   coward?: boolean;
+  /** Steht allein gegen eine Gruppe und handelt zweimal je Runde. */
+  twice?: boolean;
   guard: boolean;
   open: boolean;
   moved: boolean;
@@ -54,6 +56,8 @@ export interface BattleUnit extends WoundedCombatant {
   /** Abwehren in dieser Runde: Jede weitere wird schwerer. */
   parries: number;
   potions: number;
+  /** Diesen Zauber wirkt die Figur gleich in ihrem ersten Zug (Wunsch des Spielers). */
+  firstSpell?: string;
 }
 
 export type BattleEventKind =
@@ -83,7 +87,7 @@ export interface BattleState {
   round: number;
   order: string[];
   turn: number;
-  phase: "ongoing" | "victory" | "defeat";
+  phase: "ongoing" | "victory" | "defeat" | "aborted";
   focusId: string | null;
   groupOrder: GroupOrder;
   rng: () => number;
@@ -100,8 +104,9 @@ export const unit = (s: BattleState, id: string | null | undefined) => s.units.f
 export const active = (s: BattleState) => unit(s, s.order[s.turn]);
 export const enemiesOf = (s: BattleState, u: BattleUnit) => s.units.filter((o) => o.side !== u.side && inPlay(o));
 const short = (u: BattleUnit) => u.name.replace(/\s*\(.*\)$/, "");
-/** „der Schläger“ → „den Schläger“ */
-const acc = (u: BattleUnit) => short(u).replace(/^der /, "den ");
+/** „der Schütze“ → „den Schützen“ */
+const bend = (u: BattleUnit) => short(u).replace(/^der (\S*e)$/, "der $1n");
+const acc = (u: BattleUnit) => bend(u).replace(/^der /, "den ");
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 function view(s: BattleState): UnitView[] {
@@ -114,7 +119,7 @@ function view(s: BattleState): UnitView[] {
 export function placeUnit(
   c: Combatant,
   at: Cell,
-  extra: Partial<Pick<BattleUnit, "ranged" | "figure" | "leader" | "coward" | "potions">> = {},
+  extra: Partial<Pick<BattleUnit, "ranged" | "figure" | "leader" | "coward" | "potions" | "firstSpell" | "twice">> = {},
 ): BattleUnit {
   return {
     ...c, wounds: 0, x: at.x, y: at.y, fx: c.side === "hero" ? 1 : -1, fy: 0,
@@ -252,7 +257,7 @@ function checkEnd(s: BattleState, ev: BattleEvent[]): boolean {
     push(s, ev, { kind: "end", text: "Dir wird schwarz vor Augen. Der Kampf ist verloren." });
   } else if (!s.units.some((u) => u.side === "foe" && inPlay(u))) {
     s.phase = "victory";
-    push(s, ev, { kind: "end", text: "Stille im Wald. Der Kampf ist gewonnen." });
+    push(s, ev, { kind: "end", text: "Dann ist es still. Der Kampf ist gewonnen." });
   }
   return s.phase !== "ongoing";
 }
@@ -381,6 +386,33 @@ export function heroPotion(s: BattleState): BattleEvent[] {
   return ev;
 }
 
+/** Aussicht, sich zu lösen: Gewandtheit, erschwert durch jeden weiteren Bedränger. */
+export function fleeChance(s: BattleState, u: BattleUnit): number {
+  const near = enemiesOf(s, u).filter((e) => dist(e, u) === 1).length;
+  return Math.min(19, Math.max(3, (u.attrs?.GE ?? 11) + 3 - 2 * Math.max(0, near - 1))) / 20;
+}
+
+/** Die Gruppe zieht sich zurück. Wer bedrängt ist, kassiert zuerst die Hiebe. */
+export function heroFlee(s: BattleState): BattleEvent[] {
+  const ev: BattleEvent[] = [];
+  const u = myTurn(s);
+  if (!u || u.acted || u.moved || u.noAttack) return ev;
+  for (const e of enemiesOf(s, u).filter((x) => dist(x, u) === 1 && !x.ranged && !x.reacted && !x.noAttack)) {
+    e.reacted = true;
+    strikeAt(s, e, u, "angriff", ev, true);
+    if (checkEnd(s, ev)) return ev;
+  }
+  const goal = Math.round(fleeChance(s, u) * 20);
+  const roll = die(s, 20);
+  const dice = `Gewandtheit ${roll} gegen ${goal}`;
+  u.acted = true; u.moved = true;
+  if (roll <= goal) {
+    s.phase = "aborted";
+    push(s, ev, { kind: "end", actorId: u.id, dice, text: "Ihr löst euch und rennt, bis euch niemand mehr folgt." });
+  } else push(s, ev, { kind: "miss", actorId: u.id, dice, text: "Der Weg ist versperrt. Ihr kommt nicht weg." });
+  return ev;
+}
+
 /** Zauber nutzen dieselben Regeln wie der bisherige Kampf. */
 function cast(s: BattleState, u: BattleUnit, t: BattleUnit, spellId: string, ev: BattleEvent[]): boolean {
   const spell = SPELLS.find((x) => x.id === spellId);
@@ -400,7 +432,7 @@ function cast(s: BattleState, u: BattleUnit, t: BattleUnit, spellId: string, ev:
     kind: main.kind === "spell-cast" ? "spell" : "spell-fail",
     actorId: u.id, targetId: main.targetId, amount: lost > 0 ? lost : undefined,
     dice: main.dice?.filter((d) => d.target !== undefined).map((d) => `${d.label.slice(0, 2)} ${d.value} gegen ${d.target}`).join(" · "),
-    text: main.text.replace(/\bauf der /g, "auf den ").replace(/\bvon der /g, "vom ").replace(/([.:!]) der /g, "$1 Der "),
+    text: main.text.replaceAll(`auf ${t.name}`, `auf ${acc(t)}`).replaceAll(`von ${t.name}`, `von ${bend(t)}`).replace(/\bvon der /g, "vom ").replace(/([.:!]) der /g, "$1 Der "),
   });
   if (lost > 0 && t.le <= 0) push(s, ev, { kind: "fall", actorId: u.id, targetId: t.id, text: `${cap(short(t))} geht zu Boden.` });
   else if (t.outOfFight) push(s, ev, { kind: "flee", actorId: t.id, text: `${cap(short(t))} ist aus dem Kampf.` });
@@ -427,6 +459,12 @@ export function heroCast(s: BattleState, spellId: string, targetId: string | nul
 function autoTurn(s: BattleState, u: BattleUnit, ev: BattleEvent[]) {
   const foes = enemiesOf(s, u);
   if (!foes.length) return;
+  if (u.firstSpell) {
+    const spell = u.firstSpell;
+    u.firstSpell = undefined;
+    const t = foes.filter((e) => canSee(s, u, e)).sort((a, b) => Number(!!b.leader) - Number(!!a.leader) || dist(a, u) - dist(b, u))[0];
+    if (t && cast(s, u, t, spell, ev)) { checkEnd(s, ev); return; }
+  }
   const mates = s.units.filter((o) => o.side === u.side && inPlay(o));
   if (u.coward && (u.le < u.leMax * 0.35 || (mates.length === 1 && u.le < u.leMax * 0.6))) {
     u.outOfFight = "geflohen";
@@ -488,7 +526,7 @@ function newRound(s: BattleState, ev: BattleEvent[]) {
     }
   }
   s.order = s.units.filter(inPlay)
-    .map((u) => ({ id: u.id, ini: u.iniBase + die(s, 6) + s.rng() * 0.5 }))
+    .flatMap((u) => (u.twice ? [u, u] : [u]).map((_, i) => ({ id: u.id, ini: u.iniBase + die(s, 6) + s.rng() * 0.5 - i * 5 })))
     .sort((a, b) => b.ini - a.ini).map((o) => o.id);
   s.turn = -1;
   push(s, ev, { kind: "round", text: `Runde ${s.round}` });

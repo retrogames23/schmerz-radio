@@ -13,6 +13,8 @@ export const TRIAL_HEROES: Record<TrialHeroId, { name: string; title: string; hi
   magier: { name: "Rohal", title: "Magier", hint: "Schwach im Nahkampf, starke Zauber", geschlecht: "m", le: 27, ae: 34, attrs: { MU: 13, KL: 14, IN: 13, CH: 12, FF: 11, GE: 11, KK: 10 }, spells: { ignifaxius: 6, blitz_dich_find: 5, armatrutz: 5, horriphobus: 4 } },
 };
 
+export const TRIAL_FIGURES: Record<TrialHeroId, string> = { krieger: "krieger-m", streuner: "streuner-w", elf: "elf-m", magier: "magier-m" };
+
 export const TRIAL_ROCKS: Cell[] = [{ x: 3, y: 1 }, { x: 2, y: 4 }, { x: 4, y: 3 }, { x: 5, y: 0 }];
 
 /** Mehr Leben für Gegner, weil auf dem Kampffeld öfter getroffen wird. */
@@ -39,7 +41,7 @@ export function createTrial(heroId: TrialHeroId, level: TrialLevel, rng?: () => 
   if (level === "schwer") foes.push(placeUnit(foe("wegelagerer_stab", 3, "der Halsabschneider"), { x: 6, y: 5 }, { figure: "schlaeger2", coward: true }));
   return createBattle(
     [
-      placeUnit(hero, { x: 1, y: 2 }, { figure: "hero", ranged: heroId === "elf", potions: 1 }),
+      placeUnit(hero, { x: 1, y: 2 }, { figure: TRIAL_FIGURES[heroId], ranged: heroId === "elf", potions: 1 }),
       placeUnit({ ...yelva, name: "Yelva" }, { x: 0, y: 1 }, { figure: "yelva", ranged: true }),
       placeUnit({ ...brem, name: "Brem" }, { x: 0, y: 4 }, { figure: "brem" }),
       ...foes,

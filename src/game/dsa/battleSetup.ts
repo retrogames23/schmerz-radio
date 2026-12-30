@@ -1,0 +1,259 @@
+/**
+ * Stellt einen Kampf aus dem Abenteuer auf das Kampffeld: Aufstellung,
+ * Gegnerverhalten, Schauplatz und das Ergebnis für den Meister.
+ */
+import { createBattle, FIELD_H, inPlay, placeUnit, type BattleState, type BattleUnit, type Cell } from "./battle";
+import { pickConsequence, type Combatant, type ConsequenceKind } from "./combat";
+import type { CombatIntent } from "./combatIntent";
+import type { HeroGear } from "./gear";
+import { removeItem } from "./gear";
+import { WEAPONS } from "./rules/weapons";
+
+// ── Schauplatz ───────────────────────────────────────────────────
+
+export type GroundId = "wald" | "stein" | "holz" | "schnee" | "sumpf" | "sand";
+export type PropId = "fels" | "kiste" | "fass";
+export interface BattlePlace { ground: GroundId; props: PropId[]; dark: boolean }
+
+const GROUNDS: [GroundId, RegExp][] = [
+  ["holz", /tavern_(?!ext)|(combat|aftermath)_tavern|hut_interior|ship|longship|library|scriptorium|council|noble_hall|guard_house|infirmary|npc_(noble|merchant|mage|witch)/],
+  ["schnee", /snow|frozen/],
+  ["sumpf", /swamp|moor/],
+  ["sand", /desert|coast|mountain_(pass|top)|harbor/],
+  ["stein", /dungeon|cave|catacomb|mine|underground|sewers|crypt|prison|dwarf|temple|throne|city|alley|town|gate|lair|blacksmith|alchemist|bridge|monastery|market|npc_priest/],
+];
+
+/** Boden und Hindernisse passend zum Szenenbild. Ohne Treffer: Waldboden. */
+export function placeFor(tag: string | null | undefined): BattlePlace {
+  const t = tag ?? "";
+  const ground = GROUNDS.find(([, re]) => re.test(t))?.[0] ?? "wald";
+  const built = ground === "holz" || /city|alley|town_|market|harbor|blacksmith|village|farmstead|stable|courtyard|bandit|siege/.test(t);
+  return { ground, props: built ? ["kiste", "fass"] : ["fels"], dark: /night|dungeon|cave|catacomb|mine|underground|sewers|crypt|prison|lair|camp_fire|burning/.test(t) };
+}
+
+/** Hindernisse. Die Startfelder beider Seiten bleiben frei (siehe Test). */
+export const LAYOUTS: Cell[][] = [
+  [{ x: 3, y: 1 }, { x: 2, y: 4 }, { x: 4, y: 3 }, { x: 5, y: 0 }],
+  [{ x: 3, y: 0 }, { x: 3, y: 3 }, { x: 2, y: 5 }, { x: 4, y: 5 }],
+  [{ x: 2, y: 1 }, { x: 4, y: 1 }, { x: 3, y: 4 }],
+  [{ x: 3, y: 2 }, { x: 3, y: 5 }, { x: 5, y: 3 }, { x: 2, y: 0 }],
+];
+const FRONT: Cell[] = [{ x: 5, y: 2 }, { x: 4, y: 4 }, { x: 5, y: 1 }, { x: 5, y: 4 }, { x: 6, y: 5 }, { x: 6, y: 0 }];
+const REAR: Cell[] = [{ x: 6, y: 1 }, { x: 6, y: 4 }, { x: 6, y: 3 }, { x: 6, y: 2 }, { x: 6, y: 0 }, { x: 6, y: 5 }];
+
+// ── Gegner ───────────────────────────────────────────────────────
+
+interface FoeKind { figure: string; name?: string; ranged?: boolean; leader?: boolean; coward?: boolean }
+
+const KNOWN: Record<string, FoeKind> = {
+  wegelagerer_anfuehrer: { figure: "anfuehrer", name: "der Anführer", leader: true },
+  wegelagerer_armbrust: { figure: "schuetze", name: "der Schütze", ranged: true, coward: true },
+  wegelagerer_stab: { figure: "schlaeger", name: "der Schläger", coward: true },
+  glatzkopf: { figure: "schlaeger", name: "der Glatzkopf" },
+  bandit_revenant: { figure: "anfuehrer", name: "der Anführer", leader: true },
+  sumpfwurm: { figure: "sumpfwurm", name: "der Sumpfwurm" },
+  spiegelhueter: { figure: "spiegelhueter", name: "der Hüter" },
+  spiegelhueter_zornig: { figure: "spiegelhueter", name: "der Hüter" },
+  spiegelhueter_milde: { figure: "spiegelhueter", name: "der Hüter" },
+  brem_npc: { figure: "brem", name: "Brem" },
+  yelva_npc: { figure: "yelva", name: "Yelva", ranged: true },
+};
+/** Der Meister darf eigene Gegner erfinden; das Wort in der ID entscheidet. */
+const BY_WORD: [RegExp, FoeKind][] = [
+  [/wolf|w(oe|ö)lfe|hund/, { figure: "wolf" }],
+  [/goblin/, { figure: "goblin", coward: true }],
+  [/(^|_)or[ck]/, { figure: "ork" }],
+  [/skelett|untot|zombie|ghul|mumie|wieder/, { figure: "untoter" }],
+  [/wurm|schlange|egel/, { figure: "sumpfwurm" }],
+  [/spinne|b(ae|ä)r(_|$)|ratte|eber|keiler|echse|drache|d(ae|ä)mon|geist|golem|troll|oger|vogel|harpyie|kr(ae|ä)he|katze|l(oe|ö)we/, { figure: "" }],
+  [/wache|gardist|b(ue|ü)ttel|garde/, { figure: "stadtwache" }],
+  [/s(oe|ö)ldner|krieger|ritter|veteran/, { figure: "soeldner" }],
+];
+const HUMAN = ["schlaeger2", "schlaeger"];
+
+function kindOf(id: string, i: number): FoeKind {
+  const known = KNOWN[id];
+  if (known) return known;
+  const hit = BY_WORD.find(([re]) => re.test(id))?.[1];
+  const ranged = /armbrust|bogen|sch(ue|ü)tz|schleuder/.test(id);
+  const leader = /anf(ue|ü)hr|haupt|boss|h(ae|ä)uptling/.test(id);
+  if (hit) return { ...hit, ranged, leader, coward: hit.coward && !leader };
+  return { figure: ranged ? "schuetze" : leader ? "anfuehrer" : HUMAN[i % 2], ranged, leader, coward: /r(ae|ä)uber|dieb|bandit|wegelager|schl(ae|ä)ger/.test(id) && !leader };
+}
+
+const UMLAUTS: [RegExp, string][] = [
+  [/fuehr/g, "führ"], [/schuetz/g, "schütz"], [/soeldn/g, "söldn"], [/raeub/g, "räub"], [/schlaeg/g, "schläg"], [/waecht/g, "wächt"],
+  [/hueter/g, "hüter"], [/haeupt/g, "häupt"], [/woelf/g, "wölf"], [/baer\b/g, "bär"], [/daemon/g, "dämon"], [/moerder/g, "mörder"], [/kaempf/g, "kämpf"],
+];
+/** „goblin_haeuptling“ → „Goblin Häuptling“ */
+const readable = (id: string, name: string) => {
+  let t = name === "Unbekannter Gegner" ? name : id.replace(/#\d+$/, "").replace(/[_-]+/g, " ");
+  for (const [re, to] of UMLAUTS) t = t.replace(re, to);
+  return t.replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+};
+
+/** Schaden, den ein Hieb von `a` im Schnitt bei `t` anrichtet. */
+function blow(a: Combatant, t: Combatant): number {
+  const at = Math.min(19, Math.max(2, a.at + 3)) / 20;
+  const pa = Math.min(17, Math.max(0, t.pa - 1)) / 20;
+  return at * (1 - pa) * Math.max(1, a.tpDice * 3.5 + a.tpBonus - t.rs);
+}
+
+/** So viel seines Lebens soll der Held im Schnitt verlieren, wenn alles gewöhnlich läuft. */
+const EVEN = 0.5;
+/** 0 = jeder Kampf gleich schwer, 1 = gar nicht angepasst. */
+const KEEP = 0.3;
+
+/**
+ * Passt die Gegner an die Gruppe an: Der Held soll weder durch jeden Kampf
+ * spazieren noch chancenlos sein. Ein schwerer Kampf bleibt schwerer als ein
+ * leichter. Gerechnet wird mit vollem Leben – Wunden sollen spürbar bleiben.
+ */
+export function tuneFoes(heroes: Combatant[], foes: Combatant[]): { le: number; at: number } {
+  const hero = heroes.find((h) => h.id === "hero") ?? heroes[0];
+  if (!hero || !foes.length) return { le: 1, at: 0 };
+  let time = 0, loss = 0;
+  const share = heroes.length > 1 ? 0.55 : 1;
+  for (const f of [...foes].sort((a, b) => a.le - b.le)) {
+    time += f.le / heroes.reduce((n, h) => n + blow(h, f), 0);
+    loss += time * blow(f, hero) * share;
+  }
+  const danger = loss / hero.leMax;
+  // Einer allein wird leicht umringt, viele zugleich drängen den Helden in die Ecke.
+  const crowd = foes.length === 1 && heroes.length > 1 ? 1.5 : foes.length >= 5 ? 0.8 : foes.length === 2 ? 1.5 : 1;
+  const change = crowd * (EVEN / danger) ** (1 - KEEP);
+  const at = Math.max(-4, Math.min(3, Math.round(12 * (Math.sqrt(change) - 1))));
+  return { le: Math.max(0.45, Math.min(3, change / (1 + at / 12))), at };
+}
+
+// ── Held ─────────────────────────────────────────────────────────
+
+/** Figuren gibt es je Klasse und Geschlecht. */
+export function heroFigure(classId: string | undefined, geschlecht: string | null | undefined): string {
+  return `${classId || "krieger"}-${String(geschlecht ?? "").toLowerCase().startsWith("w") ? "w" : "m"}`;
+}
+/** Bis eine Figur gemalt ist, steht eine ähnliche auf dem Feld. */
+export const STAND_IN: Record<string, string> = {
+  "krieger-w": "streuner-w", "zwerg-w": "streuner-w", "gaukler-w": "streuner-w", "thorwaler-w": "streuner-w", "elf-w": "streuner-w",
+  "magier-w": "streuner-w", "druide-w": "streuner-w", "druide-m": "magier-m", "zwerg-m": "krieger-m", "thorwaler-m": "krieger-m",
+  "streuner-m": "schlaeger2", "gaukler-m": "schlaeger2", goblin: "schlaeger2", ork: "schlaeger", soeldner: "anfuehrer", stadtwache: "anfuehrer",
+};
+
+const POTION = /heil(trank|tr(ä|ae)nke|elixier)/i;
+export const potionsIn = (gear: HeroGear | null | undefined) =>
+  (gear?.items ?? []).filter((i) => POTION.test(i.name)).reduce((n, i) => n + (i.count ?? 1), 0);
+/** Getrunkene Heiltränke aus dem Gepäck nehmen. */
+export function drinkFrom(gear: HeroGear, used: number): HeroGear {
+  let g = gear;
+  for (let i = 0; i < used; i++) {
+    const it = g.items.find((x) => POTION.test(x.name));
+    if (it) g = removeItem(g, `1 ${it.name}`);
+  }
+  return g;
+}
+
+const shoots = (weaponId: string | null | undefined, weapon: string) =>
+  (weaponId ? WEAPONS[weaponId]?.kind === "schuss" : false) || /bogen|armbrust|schleuder/i.test(weapon);
+
+export interface AdventureFight {
+  heroes: Combatant[];
+  foes: Combatant[];
+  intent?: CombatIntent | null;
+  geschlecht?: string | null;
+  gear?: HeroGear | null;
+}
+
+export function createAdventureBattle(f: AdventureFight, rng: () => number = Math.random): BattleState {
+  const rocks = LAYOUTS[Math.floor(rng() * LAYOUTS.length)];
+  const units: BattleUnit[] = [];
+  const base = f.heroes.find((h) => h.id === "hero");
+  // Wer am Tisch angegriffen wird, kämpft nicht auf der eigenen Seite mit –
+  // und der andere Gefährte schlägt sich dann nicht gegen den Freund.
+  const betrayal = f.foes.some((x) => /^(brem|yelva)_npc/.test(x.id));
+  if (base) {
+    const ranged = shoots(f.gear?.weaponId, base.weapon);
+    const behind = ranged || base.classId === "magier" || base.classId === "druide";
+    units.push(placeUnit(base, { x: behind ? 0 : 1, y: 2 }, { figure: heroFigure(base.classId, f.geschlecht), ranged, potions: potionsIn(f.gear) }));
+  }
+  if (!betrayal) {
+    const yelva = f.heroes.find((h) => h.id === "yelva");
+    const brem = f.heroes.find((h) => h.id === "brem");
+    if (yelva) {
+      const wish = f.intent?.yelvaSpellId ?? (f.intent?.yelva.blind ? "blitz_dich_find" : null);
+      units.push(placeUnit({ ...yelva, name: "Yelva" }, { x: 0, y: 1 }, { figure: "yelva", ranged: true, firstSpell: wish && yelva.spells?.[wish] !== undefined ? wish : undefined }));
+    }
+    if (brem) units.push(placeUnit({ ...brem, name: "Brem" }, { x: f.intent?.brem.backline ? 0 : 1, y: 4 }, { figure: "brem" }));
+  }
+  const foes = f.foes.slice(0, 6);
+  const tune = tuneFoes(units, foes);
+  const total = new Map<string, number>();
+  const kinds = foes.map((c, i) => kindOf(c.id.replace(/#\d+$/, ""), i));
+  const names = foes.map((c, i) => kinds[i].name ?? readable(c.id, c.name));
+  names.forEach((n) => total.set(n, (total.get(n) ?? 0) + 1));
+  const twice = foes.length === 1 && units.length > 1;
+  const seen = new Map<string, number>();
+  const taken: Cell[] = [];
+  let boss = false;
+  foes.forEach((c, i) => {
+    const k = kinds[i];
+    let name = names[i];
+    let figure = k.figure;
+    const nr = (seen.get(name) ?? 0) + 1;
+    seen.set(names[i], nr);
+    // Zwei gleiche Schläger sehen verschieden aus; sonst zählen wir durch.
+    if (nr === 2 && name === "der Schläger") { name = "der Halsabschneider"; figure = "schlaeger2"; }
+    else if ((total.get(name) ?? 0) > 1 && !(nr === 1 && name === "der Schläger")) name = `${name.replace(/^der /, "")} ${nr}`;
+    const at = [...(k.ranged ? REAR : FRONT), ...FRONT, ...REAR].find((p) => !taken.some((t) => t.x === p.x && t.y === p.y) && !rocks.some((r) => r.x === p.x && r.y === p.y))!;
+    taken.push(at);
+    const leader = !!k.leader && !boss;
+    if (leader) boss = true;
+    const le = Math.max(6, Math.round(c.le * tune.le));
+    units.push(placeUnit({ ...c, name, le, leMax: le, at: c.at + tune.at }, at, { figure, ranged: k.ranged, leader, coward: k.coward, twice }));
+  });
+  const s = createBattle(units, rocks, rng);
+  if (f.intent?.yelva.protect || f.intent?.brem.protect) s.groupOrder = "schutz";
+  return s;
+}
+
+/** Leute lassen einen Verlierer leben; Tiere und Untote machen keine Beute. */
+const TAKES_NONE = /wolf|hund|wurm|untot|skelett|zombie|ghul|spinne|b(ae|ä)r|ratte|spiegel/;
+
+export interface BattleOutcome {
+  outcome: "victory" | "aborted" | "defeat_consequence";
+  consequenceKind: ConsequenceKind | null;
+  attrLowered: "MU" | "KL" | "CH" | "FF" | "GE" | "IN" | "KK" | null;
+  heroLe: number;
+  heroAe: number | null;
+  /** Gefährten, die am Boden liegen. */
+  fallen: string[];
+  beaten: string[];
+  escaped: string[];
+  rounds: number;
+  potionsUsed: number;
+}
+
+export function outcomeOf(s: BattleState, potionsBefore: number, rng: () => number = Math.random): BattleOutcome {
+  const hero = s.units.find((u) => u.id === "hero");
+  const names = (side: string, ok: (u: BattleUnit) => boolean) =>
+    s.units.filter((u) => u.id !== "hero" && u.side === side && ok(u)).map((u) => u.name.replace(/^der /, ""));
+  const outcome = s.phase === "victory" ? "victory" : s.phase === "aborted" ? "aborted" : "defeat_consequence";
+  let kind: ConsequenceKind | null = null;
+  if (outcome === "defeat_consequence") {
+    const beasts = s.units.filter((u) => u.side === "foe").every((u) => TAKES_NONE.test(u.id));
+    kind = beasts ? (rng() < 0.5 ? "wound" : "timeloss") : pickConsequence("balanced");
+  }
+  const attrs = ["KK", "GE", "IN", "MU", "KL", "CH", "FF"] as const;
+  return {
+    outcome, consequenceKind: kind,
+    attrLowered: kind === "wound" ? attrs[Math.floor(rng() * attrs.length)] : null,
+    heroLe: hero ? (outcome === "defeat_consequence" ? hero.le : Math.max(1, hero.le)) : 0,
+    heroAe: hero && typeof hero.ae === "number" ? Math.max(0, hero.ae) : null,
+    fallen: names("hero", (u) => u.le <= 0),
+    beaten: names("foe", (u) => u.le <= 0),
+    escaped: names("foe", (u) => u.le > 0 && !inPlay(u)),
+    rounds: s.round,
+    potionsUsed: Math.max(0, potionsBefore - (hero?.potions ?? 0)),
+  };
+}
+
+export const START_CELLS: Cell[] = [{ x: 0, y: 1 }, { x: 0, y: 2 }, { x: 1, y: 2 }, { x: 1, y: 4 }, { x: 0, y: FIELD_H - 2 }];

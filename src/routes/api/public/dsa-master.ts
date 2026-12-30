@@ -925,12 +925,20 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             const heroLe = typeof b.heroLe === "number" ? Math.max(0, Math.round(b.heroLe)) : 0;
             const heroLeMax =
               typeof b.heroLeMax === "number" ? Math.max(1, Math.round(b.heroLeMax)) : 1;
-            const wounds = typeof b.wounds === "number" ? Math.max(0, Math.min(3, Math.round(b.wounds))) : 0;
-            const fallen = Array.isArray(b.fallen)
-              ? (b.fallen as unknown[])
-                  .filter((x): x is string => typeof x === "string")
-                  .slice(0, 6)
-              : [];
+            // Namen kommen vom Client: nur Buchstaben, Ziffern und Leerzeichen.
+            const names = (v: unknown) =>
+              Array.isArray(v)
+                ? v
+                    .filter((x): x is string => typeof x === "string")
+                    .map((x) => x.replace(/[^\p{L}\p{N} -]/gu, "").trim().slice(0, 40))
+                    .filter(Boolean)
+                    .slice(0, 6)
+                : [];
+            const fallen = names(b.fallen);
+            const beaten = names(b.beaten);
+            const escaped = names(b.escaped);
+            const rounds = typeof b.rounds === "number" ? Math.max(0, Math.min(99, Math.round(b.rounds))) : 0;
+            const potions = typeof b.potionsUsed === "number" ? Math.max(0, Math.min(20, Math.round(b.potionsUsed))) : 0;
             const kindRaw = typeof b.consequenceKind === "string" ? b.consequenceKind : "";
             const kind = ["capture", "robbery", "wound", "timeloss"].includes(kindRaw) ? kindRaw : "";
             const attrLowered =
@@ -940,9 +948,12 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             const parts = [
               `outcome=${outcome}`,
               `hero_le=${heroLe}/${heroLeMax}`,
-              `wounds=${wounds}`,
               `fallen=[${fallen.join(", ")}]`,
             ];
+            if (beaten.length) parts.push(`beaten=[${beaten.join(", ")}]`);
+            if (escaped.length) parts.push(`escaped=[${escaped.join(", ")}]`);
+            if (rounds) parts.push(`rounds=${rounds}`);
+            if (potions) parts.push(`potions_used=${potions}`);
             if (outcome === "defeat_consequence" && kind) parts.push(`kind=${kind}`);
             if (outcome === "defeat_consequence" && kind === "wound" && attrLowered) {
               parts.push(`attr_lowered=${attrLowered}`);

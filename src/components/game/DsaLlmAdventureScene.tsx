@@ -12,7 +12,8 @@ import { useDonationStatus } from "@/hooks/useDonationStatus";
 import { CloseButton } from "./CloseButton";
 import { CheckPrompt, PlayerTurn } from "./dsa/CheckViews";
 import { HeroBar } from "./dsa/HeroBar";
-import { DsaCombatInteractive, type CombatDoneResult } from "./DsaCombatInteractive";
+import { AdventureBattle } from "./dsa/AdventureBattle";
+import { drinkFrom, type BattleOutcome } from "@/game/dsa/battleSetup";
 import {
   DSA_SETTINGS,
   parseMasterTurn,
@@ -64,8 +65,8 @@ function readEnterSubmits(): boolean {
  *   - "loading"    : Initiales Laden vom Server.
  *   - "picker"     : Setting wählen (neues Abenteuer).
  *   - "play"       : Transkript + Bild + Composer.
- * Kampfanforderungen ([COMBAT: ...]) öffnen den bestehenden
- * `DsaCombatOverlay`. Nach Auflösung wird das Ergebnis per
+ * Kampfanforderungen ([COMBAT: ...]) öffnen das Kampffeld
+ * (`AdventureBattle`). Nach Auflösung wird das Ergebnis per
  * `combat_result`-Aktion zurück an den Meister geschickt.
  */
 
@@ -101,6 +102,7 @@ interface CombatBridge {
   heroes: Combatant[];
   foes: Combatant[];
   intent: CombatIntent | null;
+  hero: DsaHero;
 }
 
 /** Was nach einem Fehler noch einmal an den Meister geschickt werden kann. */
@@ -130,11 +132,12 @@ function buildCombat(
   const foes = enemyIds
     .map((id, i) => foeCombatantFromStat(ENEMY_STATS[id] ?? fallbackEnemyStat(id), i))
     .filter((f): f is Combatant => !!f);
-  if (foes.length === 0) return null;
+  if (foes.length === 0 || !heroFull) return null;
   return {
     heroes: [heroCombatantFromCharacter(character, heroFull), ...companionCombatants(intent)],
     foes,
     intent,
+    hero: heroFull,
   };
 }
 
@@ -659,7 +662,7 @@ export function DsaLlmAdventureScene() {
     void handleSend({ override: line });
   }
 
-  async function handleCombatDone(res: CombatDoneResult) {
+  async function handleCombatDone(res: BattleOutcome) {
     if (!combat || !dsaCharacter) return;
     let nextChar = { ...dsaCharacter };
     if (dsaCharacter.ae !== null && typeof res.heroAe === "number") {
@@ -679,7 +682,13 @@ export function DsaLlmAdventureScene() {
         };
       }
     }
-    setDsaCharacter(nextChar);
+    // Getrunkene Heiltränke sind weg.
+    const full = res.potionsUsed > 0 ? upgradeToHero(nextChar as DsaHero) : null;
+    if (full?.gear && updateHero) {
+      const next = { ...full, aeMax: nextChar.aeMax, gear: drinkFrom(full.gear, res.potionsUsed) };
+      nextChar = next;
+      updateHero(next);
+    } else setDsaCharacter(nextChar);
     dsaCharacterRef.current = nextChar;
     setCombat(null);
     await sendCombatResult({
@@ -689,8 +698,11 @@ export function DsaLlmAdventureScene() {
       heroLeMax: nextChar.leMax,
       heroAe: nextChar.ae,
       heroAeMax: nextChar.aeMax,
-      wounds: res.heroWounds,
       fallen: res.fallen,
+      beaten: res.beaten,
+      escaped: res.escaped,
+      rounds: res.rounds,
+      potionsUsed: res.potionsUsed,
       attrLowered: res.attrLowered,
     });
   }
@@ -1135,14 +1147,12 @@ export function DsaLlmAdventureScene() {
       </div>
 
       {combat && (
-        <DsaCombatInteractive
+        <AdventureBattle
           heroes={combat.heroes}
           foes={combat.foes}
-          player={{
-            KL: dsaCharacter.attrs.KL ?? 11,
-            CH: dsaCharacter.attrs.CH ?? 11,
-          }}
           intent={combat.intent}
+          hero={combat.hero}
+          sceneTag={imageTag}
           onDone={(r) => void handleCombatDone(r)}
         />
       )}
