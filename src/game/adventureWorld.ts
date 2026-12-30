@@ -6,7 +6,7 @@
  * - Layard kennt unsere Welt nicht. Er überlegt sich aus seiner heraus, was
  *   geworden wäre, wenn das Provisorium 1949 geendet hätte. Internet,
  *   tragbare Telefone oder die Namen unserer Orte kann er nicht kennen.
- * - Was er für selbstverständlich hält, bleibt: Läufermotoren, Rohrpost,
+ * - Was er für selbstverständlich hält, bleibt: Wankelmotoren, Rohrpost,
  *   Bildröhren. Daran merkt er nicht, dass es auch anders ginge.
  * - Unter `cut` steht, was er als unglaubwürdig gestrichen hat. Das ist fast
  *   immer genau das, was bei uns eingetroffen ist. Der Text zwinkert nie.
@@ -206,7 +206,7 @@ export const ROOMS: Record<RoomId, Room> = {
       },
       wagen: {
         names: ["wagen", "auto", "autos", "verkehr"],
-        look: "Kurze Wagen mit flacher Schnauze, der Läufermotor braucht ja kaum Platz. Rote, grüne, ein gelber. [Die Farben sind eine Vermutung. Wenn man sie sich aussuchen dürfte, würde doch keiner mehr Grau nehmen.]",
+        look: "Kurze Wagen mit flacher Schnauze, der Wankelmotor braucht ja kaum Platz. Rote, grüne, ein gelber. [Die Farben sind eine Vermutung. Wenn man sie sich aussuchen dürfte, würde doch keiner mehr Grau nehmen.]",
       },
       leute: {
         names: ["leute", "menschen", "passanten", "mappe"],
