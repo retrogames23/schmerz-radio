@@ -9,17 +9,15 @@ import { startMiraEncounter } from "../dialogs/mira";
 import philippeSprite from "@/assets/npc-philippe.png";
 import oilCanSprite from "@/assets/item-oil-can-scene.png";
 import bodoThermosSprite from "@/assets/sprite-bodo-thermos.png";
+import { MIRA_RIG, PHILIPPE_RIG } from "../figures/rigs";
 import type { Scene } from "../types";
+import { philippeWaitsInCorridor36 } from "./_shared";
 
 export const corridorsE67Scenes: Record<string, Scene> = {
   corridor36: {
     id: "corridor36",
     background: (api) =>
-      api.getPhilippeFloor() === 3 &&
-      !api.hasFlag("doorbellRang") &&
-      !api.hasFlag("metPhilippeBefore")
-        ? corridor36PhilippeBg
-        : corridor36Bg,
+      philippeWaitsInCorridor36(api) ? corridor36PhilippeBg : corridor36Bg,
     // Asset ist ~2.36:1 — auf 16:9-Bühnen würden sonst Tür 3601 und der
     // Aufzug am Rand abgeschnitten. „contain" zeigt das Bild immer ganz.
     bgFit: "contain",
@@ -161,6 +159,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       {
         id: "miraSprite46",
         src: miraSprite,
+        rig: MIRA_RIG,
         x: 37,
         y: 24.2,
         w: 19.4,
@@ -171,6 +170,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       {
         id: "philippeSprite46",
         src: philippeSprite,
+        rig: PHILIPPE_RIG,
         x: 50,
         y: 36,
         w: 9,
@@ -329,6 +329,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       {
         id: "philippeSprite56",
         src: philippeSprite,
+        rig: PHILIPPE_RIG,
         x: 62,
         y: 34,
         w: 10.5,

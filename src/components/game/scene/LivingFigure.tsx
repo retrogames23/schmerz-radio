@@ -4,7 +4,7 @@ import { getSpeechState } from "@/audio/speech";
 import { useGame } from "@/game/GameContext";
 import { getDialog } from "@/game/dialogs/lookup";
 import { createFigureMotion } from "@/game/figures/figureMotion";
-import type { FigureRig } from "@/game/figures/rigs";
+import type { FigureEye, FigureRig } from "@/game/figures/rigs";
 import { mouthTrack, type MouthTrack } from "@/game/figures/speechMouth";
 import { FIGURE_FRAGMENT, FIGURE_VERTEX } from "./figureShader";
 
@@ -12,6 +12,29 @@ const FRAME_MS = 1000 / 30;
 /** Weiteste Mundöffnung in Bildpixeln, bezogen auf die Mundbreite. */
 const OPEN_BY_WIDTH = 0.15;
 const BREATH_PX = 1.7;
+
+/** Weit außerhalb jedes Bildes: Augen und Mund bleiben dann, wie sie sind. */
+const FAR = -9999;
+const NO_EYE: FigureEye = { left: [FAR, FAR], right: [FAR + 1, FAR], upper: 1, lower: 1 };
+const NO_MOUTH: NonNullable<FigureRig["mouth"]> = {
+  left: [FAR, FAR],
+  right: [FAR + 1, FAR],
+  sag: 0,
+};
+
+/** Verkleinert große Freisteller vorab, sonst flimmern feine Kanten. */
+function shrink(image: HTMLImageElement, canvas: HTMLCanvasElement) {
+  const k = (1.5 * canvas.height) / image.naturalHeight;
+  if (k >= 1) return image;
+  const small = document.createElement("canvas");
+  small.width = Math.round(image.naturalWidth * k);
+  small.height = Math.round(image.naturalHeight * k);
+  const ctx = small.getContext("2d");
+  if (!ctx) return image;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(image, 0, 0, small.width, small.height);
+  return small;
+}
 
 /** Startet die Zeichnung; ohne WebGL bleibt einfach das gemalte Bild stehen. */
 function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement, rig: FigureRig) {
@@ -48,10 +71,21 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement, rig:
     [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
   ])
     gl.texParameteri(gl.TEXTURE_2D, key, value);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+  const format = rig.cutout ? gl.RGBA : gl.RGB;
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, Boolean(rig.cutout));
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    format,
+    format,
+    gl.UNSIGNED_BYTE,
+    rig.cutout ? shrink(image, canvas) : image,
+  );
 
   const at = (name: string) => gl.getUniformLocation(program, name);
-  const { area, eyes, mouth, head, body } = rig;
+  const { area, head, body, scale, move } = rig;
+  const eyes = rig.eyes ?? [NO_EYE, NO_EYE];
+  const mouth = rig.mouth ?? NO_MOUTH;
   gl.uniform2f(at("uSize"), ...rig.image);
   gl.uniform4f(at("uArea"), area.x, area.y, area.w, area.h);
   gl.uniform4fv(
@@ -65,6 +99,10 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement, rig:
   gl.uniform2f(at("uNeck"), ...rig.neck);
   gl.uniform4f(at("uBody"), ...body.center, ...body.radius);
   gl.uniform1f(at("uStill"), body.still);
+  gl.uniform1f(at("uK"), scale);
+  gl.uniform1f(at("uDeep"), rig.deepEyes ? 1 : 0);
+  const uPx = at("uPx");
+  gl.uniform1f(at("uSoft"), rig.cutout ? 0 : 14 * Math.min(1, scale * 1.5));
   const uLips = at("uLips");
   const uLook = at("uLook");
   const uPose = at("uPose");
@@ -74,9 +112,16 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement, rig:
   return {
     draw(pose: ReturnType<ReturnType<typeof createFigureMotion>>) {
       gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(uPx, area.w / canvas.width);
       gl.uniform2f(uLips, pose.open * openPx, pose.round);
       gl.uniform3f(uLook, pose.lids, pose.gazeX, pose.gazeY);
-      gl.uniform4f(uPose, pose.breath * BREATH_PX, pose.headTurn, pose.headX, pose.headY);
+      gl.uniform4f(
+        uPose,
+        pose.breath * BREATH_PX * move,
+        pose.headTurn,
+        pose.headX * move,
+        pose.headY * move,
+      );
       gl.uniform1f(uBrow, pose.brow);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
@@ -87,7 +132,9 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement, rig:
 /**
  * Haucht einer in den Hintergrund gemalten Figur Leben ein: atmen,
  * blinzeln, Blick, kleine Kopfbewegungen, Mund beim Sprechen. Reine Zierde,
- * nimmt keine Klicks an und ändert nichts am Spielstand.
+ * nimmt keine Klicks an und ändert nichts am Spielstand. Freigestellte
+ * Figuren zeichnet sie ganz; solange `data-live` steht, blendet `NpcLayer`
+ * das ruhende Bild darunter aus.
  */
 export const LivingFigure = memo(function LivingFigure({
   rig,
@@ -127,15 +174,22 @@ export const LivingFigure = memo(function LivingFigure({
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!host || motion.matches) return;
     const canvas = document.createElement("canvas");
-    canvas.className = "block h-full w-full";
+    canvas.className = `block h-full w-full ${rig.cutout ? "object-contain" : ""}`;
     host.append(canvas);
     let raf = 0;
     let disposed = false;
     let renderer: ReturnType<typeof createRenderer> = null;
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
-      canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      let w = canvas.clientWidth;
+      let h = canvas.clientHeight;
+      if (rig.cutout) {
+        const fit = Math.min(w / rig.image[0], h / rig.image[1]);
+        w = rig.image[0] * fit;
+        h = rig.image[1] * fit;
+      }
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
@@ -143,6 +197,7 @@ export const LivingFigure = memo(function LivingFigure({
     canvas.addEventListener("webglcontextlost", () => {
       cancelAnimationFrame(raf);
       canvas.style.display = "none";
+      delete host.dataset.live;
     });
 
     const step = createFigureMotion();
@@ -170,6 +225,7 @@ export const LivingFigure = memo(function LivingFigure({
       renderer?.draw(
         step(clamped, { mouth: mouthNow(clamped), attentive: talk.current.attentive }),
       );
+      host.dataset.live = "true";
     };
     const image = new Image();
     image.onload = () => {
@@ -184,6 +240,7 @@ export const LivingFigure = memo(function LivingFigure({
       observer.disconnect();
       renderer?.dispose();
       canvas.remove();
+      delete host.dataset.live;
     };
   }, [rig, src]);
 
@@ -192,7 +249,7 @@ export const LivingFigure = memo(function LivingFigure({
     <div
       ref={hostRef}
       aria-hidden="true"
-      className="living-figure pointer-events-none absolute"
+      className="living-figure peer pointer-events-none absolute"
       style={{
         left: `${(100 * area.x) / image[0]}%`,
         top: `${(100 * area.y) / image[1]}%`,

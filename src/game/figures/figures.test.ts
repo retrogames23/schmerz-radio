@@ -2,7 +2,7 @@ import { describe, test as it } from "node:test";
 import assert from "node:assert/strict";
 import { blinkAt, createFigureMotion } from "./figureMotion";
 import { mouthTrack } from "./speechMouth";
-import { FIGURE_RIGS } from "./rigs";
+import { FIGURE_RIGS, MIRA_RIG, PHILIPPE_RIG } from "./rigs";
 
 function seeded() {
   let s = 7;
@@ -56,12 +56,11 @@ describe("Lebendige Figuren", () => {
   });
 
   it("hat Markierungen, die im gezeichneten Ausschnitt liegen", () => {
-    for (const rig of Object.values(FIGURE_RIGS)) {
+    for (const rig of [...Object.values(FIGURE_RIGS), PHILIPPE_RIG, MIRA_RIG]) {
       const { x, y, w, h } = rig.area;
       const points = [
-        ...rig.eyes.flatMap((e) => [e.left, e.right]),
-        rig.mouth.left,
-        rig.mouth.right,
+        ...(rig.eyes ?? []).flatMap((e) => [e.left, e.right]),
+        ...(rig.mouth ? [rig.mouth.left, rig.mouth.right] : []),
         rig.neck,
       ];
       for (const [px, py] of points) assert.ok(px > x && px < x + w && py > y && py < y + h);

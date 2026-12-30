@@ -1,4 +1,5 @@
-import type { SceneId } from "../types";
+import type { GameApi, SceneId } from "../types";
+import { philippeWaitsInCorridor36 } from "../scenes/_shared";
 
 /**
  * Lebendige Figuren: Markierungspunkte in Bildpixeln des Szenenbilds.
@@ -6,7 +7,8 @@ import type { SceneId } from "../types";
  * Die Figuren sind fest in die Hintergründe gemalt. Statt neuer Bilder
  * wird das vorhandene Bild an diesen Stellen leicht verformt (Lider, Mund,
  * Kinn, Kopf, Schultern), siehe `LivingFigure.tsx`. Für eine weitere Figur
- * braucht es nur einen Eintrag hier.
+ * braucht es nur einen Eintrag hier. Freigestellte Figuren (Philippe, Mira)
+ * bekommen ihren Rig über `NpcSprite.rig` in der Szene.
  */
 type Point = readonly [x: number, y: number];
 
@@ -24,11 +26,22 @@ export interface FigureRig {
   speaker: string;
   /** Größe des Szenenbilds, auf das sich alle Angaben beziehen. */
   image: Point;
+  /** Größe des Gesichts im Bild, 1 = Sachbearbeiterin in Zimmer 5011. */
+  scale: number;
+  /** Weite von Atem und Kopfbewegung in Bildpixeln, 1 = wie in Zimmer 5011. */
+  move: number;
+  /** Die Brauen liegen dicht über den Augen: Lidhaut von unterhalb nehmen. */
+  deepEyes?: boolean;
+  /** Freigestelltes Bild mit durchsichtigem Rand. */
+  cutout?: boolean;
+  /** Nur zeigen, wenn die Figur gerade im Bild ist. */
+  visible?: (api: GameApi) => boolean;
   /** Bildausschnitt, der neu gezeichnet wird. */
   area: { x: number; y: number; w: number; h: number };
-  eyes: readonly [FigureEye, FigureEye];
+  /** Fehlt, wenn die Augen im Bild nicht zu sehen oder geschlossen sind. */
+  eyes?: readonly [FigureEye, FigureEye];
   /** Mundwinkel und wie tief die Lippenlinie dazwischen durchhängt. */
-  mouth: { left: Point; right: Point; sag: number };
+  mouth?: { left: Point; right: Point; sag: number };
   /** Unterkante des Kinns und Stelle am Hals, ab der nichts mehr mitgeht. */
   chin: number;
   throat: number;
@@ -39,9 +52,92 @@ export interface FigureRig {
   body: { center: Point; radius: Point; still: number };
 }
 
+/** Philippe als Freisteller (npc-philippe.png). */
+export const PHILIPPE_RIG: FigureRig = {
+  speaker: "PHILIPPE",
+  image: [404, 1280],
+  scale: 0.9,
+  move: 2,
+  deepEyes: true,
+  cutout: true,
+  area: { x: 0, y: 0, w: 404, h: 1280 },
+  eyes: [
+    { left: [156.5, 107.5], right: [178, 106], upper: 4.4, lower: 5.4 },
+    { left: [202.5, 104.5], right: [225, 106], upper: 6, lower: 6 },
+  ],
+  mouth: { left: [173, 163.5], right: [211, 161.5], sag: -1.6 },
+  chin: 195,
+  throat: 214,
+  head: { center: [215, 102], radius: [84, 108] },
+  neck: [232, 208],
+  body: { center: [205, 400], radius: [260, 330], still: 640 },
+};
+
+/** Mira als Freisteller (npc-mira.png). */
+export const MIRA_RIG: FigureRig = {
+  speaker: "MIRA",
+  image: [512, 896],
+  scale: 0.68,
+  move: 1.3,
+  cutout: true,
+  area: { x: 0, y: 0, w: 512, h: 896 },
+  eyes: [
+    { left: [221.5, 106], right: [238, 110], upper: 3.8, lower: 3.4 },
+    { left: [253, 111.5], right: [268.5, 114.5], upper: 3.8, lower: 3.6 },
+  ],
+  mouth: { left: [228.5, 141.5], right: [251, 145.5], sag: -1.2 },
+  chin: 163,
+  throat: 178,
+  head: { center: [233, 100], radius: [68, 76] },
+  neck: [230, 174],
+  body: { center: [235, 290], radius: [150, 190], still: 450 },
+};
+
+/** Derselbe Freisteller, verkleinert in ein Szenenbild gemalt. */
+function painted(
+  rig: FigureRig,
+  k: number,
+  [dx, dy]: Point,
+  image: Point,
+  area: FigureRig["area"],
+): FigureRig {
+  const at = ([x, y]: Point): Point => [dx + k * x, dy + k * y];
+  const eye = (e: FigureEye): FigureEye => ({
+    left: at(e.left),
+    right: at(e.right),
+    upper: k * e.upper,
+    lower: k * e.lower,
+  });
+  return {
+    ...rig,
+    cutout: false,
+    image,
+    area,
+    scale: k * rig.scale,
+    move: k * rig.scale,
+    eyes: rig.eyes && [eye(rig.eyes[0]), eye(rig.eyes[1])],
+    mouth: rig.mouth && {
+      left: at(rig.mouth.left),
+      right: at(rig.mouth.right),
+      sag: k * rig.mouth.sag,
+    },
+    chin: dy + k * rig.chin,
+    throat: dy + k * rig.throat,
+    head: { center: at(rig.head.center), radius: [k * rig.head.radius[0], k * rig.head.radius[1]] },
+    neck: at(rig.neck),
+    body: {
+      center: at(rig.body.center),
+      radius: [k * rig.body.radius[0], k * rig.body.radius[1]],
+      still: dy + k * rig.body.still,
+    },
+  };
+}
+
 export const FIGURE_RIGS: Partial<Record<SceneId, FigureRig>> = {
   zvsRoom5011: {
     speaker: "SASSE",
+    scale: 1,
+    move: 1,
     image: [1536, 864],
     area: { x: 610, y: 165, w: 390, h: 395 },
     eyes: [
@@ -54,5 +150,41 @@ export const FIGURE_RIGS: Partial<Record<SceneId, FigureRig>> = {
     head: { center: [818, 274], radius: [80, 98] },
     neck: [813, 374],
     body: { center: [805, 465], radius: [185, 150], still: 540 },
+  },
+  apt2613: {
+    ...painted(PHILIPPE_RIG, 0.7, [897, 168], [1376, 768], { x: 900, y: 150, w: 280, h: 480 }),
+    move: 1.1,
+  },
+  corridor36: {
+    speaker: "PHILIPPE",
+    visible: philippeWaitsInCorridor36,
+    image: [1584, 672],
+    scale: 0.28,
+    move: 0.75,
+    deepEyes: true,
+    area: { x: 1040, y: 226, w: 130, h: 200 },
+    eyes: [
+      { left: [1091.5, 268.2], right: [1098.5, 268], upper: 1.5, lower: 1.5 },
+      { left: [1106.5, 268], right: [1114, 268], upper: 1.6, lower: 1.6 },
+    ],
+    mouth: { left: [1097.5, 286.5], right: [1109.5, 286], sag: -0.4 },
+    chin: 293.5,
+    throat: 300,
+    head: { center: [1107, 268], radius: [21, 28] },
+    neck: [1110, 298],
+    body: { center: [1107, 345], radius: [55, 75], still: 405 },
+  },
+  // Mira liest: Augen gesenkt, Gesicht im Profil. Sie atmet und bewegt den Kopf.
+  aptMira4601: {
+    speaker: "MIRA",
+    image: [1376, 768],
+    scale: 0.7,
+    move: 1,
+    area: { x: 215, y: 285, w: 270, h: 330 },
+    chin: 418,
+    throat: 432,
+    head: { center: [390, 362], radius: [62, 68] },
+    neck: [368, 425],
+    body: { center: [330, 480], radius: [115, 110], still: 540 },
   },
 };
