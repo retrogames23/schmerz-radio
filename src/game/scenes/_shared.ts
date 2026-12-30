@@ -18,3 +18,11 @@ export function philippeWaitsInCorridor36(api: GameApi) {
     !api.hasFlag("metPhilippeBefore")
   );
 }
+
+/** Bodo ist unterwegs, um B3 zu holen; sein Sessel ist leer. */
+export function bodoIsAway(api: GameApi) {
+  return (
+    (api.hasFlag("bodoLeftForB3") && !api.hasFlag("bodoBackAfterB3")) ||
+    (api.hasFlag("bodoLeftForB3Twice") && !api.hasFlag("bodoBackAfterB3Twice"))
+  );
+}

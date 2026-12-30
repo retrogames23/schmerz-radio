@@ -10,6 +10,7 @@ import apt2612BgEmpty from "@/assets/scene-apt-2612.jpg";
 import apt2612BgBodo from "@/assets/scene-apt-2612-bodo.jpg";
 import pencilStubSprite from "@/assets/sprite-pencil-stub.png";
 import type { GameApi, Scene } from "../types";
+import { bodoIsAway } from "./_shared";
 
 /**
  * Kaputtes Telefon (Akt-I-Pflichträtsel): Solange Layards Apparat tot ist,
@@ -642,11 +643,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
     // Solange Bodo da ist: Bild mit Bodo. Sobald er für B3 unterwegs ist:
     // identisches Bild ohne Bodo.
     background: (api) =>
-      (api.hasFlag("bodoLeftForB3") && !api.hasFlag("bodoBackAfterB3")) ||
-      (api.hasFlag("bodoLeftForB3Twice") &&
-        !api.hasFlag("bodoBackAfterB3Twice"))
-        ? apt2612BgEmpty
-        : apt2612BgBodo,
+      bodoIsAway(api) ? apt2612BgEmpty : apt2612BgBodo,
     title: "Wohnung 2612 — Bodo Marschke",
     intro:
       "Warmes Lampenlicht. Es riecht nach altem Kraut, das jemand „Tee“ nennt. Bodo sitzt tief im Sessel, die Katze hat den vorderen Platz auf der Decke längst für sich beansprucht.",
