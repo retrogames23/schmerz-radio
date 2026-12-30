@@ -1,4 +1,5 @@
 import type { DialogChoice, GameApi, DialogLine, DialogTree } from "../types";
+import { searching } from "./suche";
 
 /**
  * Ralf am Fenster — E71-Bewohner hinter einem fast geschlossenen Rollo.
@@ -60,6 +61,12 @@ function deepTopics(api: GameApi): DialogChoice[] {
     out.push({ text: "Die Kartons an der Rampe. Können es hundertzwanzig gewesen sein?", next: "tCount", action: (a) => a.setFlag("ralfToldCount") });
   if (api.hasFlag("gotWarnbrief") && !api.hasFlag("ralfToldWarnbrief"))
     out.push({ text: "Jemand hat mir einen Brief zugesteckt. Hast du was gesehen?", next: "tWarnbrief", action: (a) => a.setFlag("ralfToldWarnbrief") });
+  if (searching(api) && api.hasFlag("ralfToldGang") && !api.hasFlag("ralfToldPaint"))
+    out.push({
+      text: "Die Frau, die nach Farbe riecht. War sie heute schon hier?",
+      next: "tPaint",
+      action: (a) => a.setFlag("ralfToldPaint"),
+    });
   return out;
 }
 
@@ -448,6 +455,13 @@ export const ralfDialogs: Record<string, DialogTree> = {
         speaker: "RALF",
         text: "Gezählt hat sie, nicht ich. Aber es hat drei Zigaretten lang gedauert, und ich rauche langsam. — Hundertzwanzig kommt hin.",
         subtext: "Er fragt nicht, woher Layard die Zahl hat. Er merkt sie sich.",
+        next: "hubB",
+      },
+      tPaint: {
+        id: "tPaint",
+        speaker: "RALF",
+        text: "Um sieben, nach E67. Um neun wieder zurück. Letzte Woche ist sie noch gerannt. Heute ist sie gegangen wie jemand, der auf etwas wartet.",
+        subtext: "Er fragt nicht, was Layard von ihr will.",
         next: "hubB",
       },
       tWarnbrief: {

@@ -22,6 +22,7 @@ export type Speaker =
   | "STEGMANN"
   | "PALLASCH"
   | "OKWU"
+  | "NACHBAR"
   | "TJARK"
   | "BREM"
   | "YELVA"
@@ -159,6 +160,12 @@ export const PROFILES: Record<Speaker, VoiceProfile> = {
     voiceId: "EXAVITQu4vr4xnSDxMaL", // Sarah — warm, mittlere Frauenstimme, Anfang 50
     speed: 1.0,
     settings: { stability: 0.5, similarity_boost: 0.85, style: 0.2, use_speaker_boost: true },
+  },
+  // Nachbar aus 2615 (Akt III). Vorläufig wie Mikael, noch nicht gehört.
+  NACHBAR: {
+    voiceId: "nPczCjzI2devNBz1zQrb", // Brian — autoritär, ruhig
+    speed: 0.85,
+    settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
   },
   // DSA-Runde im Gemeinschaftsraum — drei Jugendliche.
   TJARK: {

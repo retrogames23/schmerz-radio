@@ -1,4 +1,5 @@
 import kellerBg from "@/assets/scene-keller-e67.jpg";
+import { searchHeating } from "../dialogs/suche";
 import type { Scene } from "../types";
 
 /**
@@ -25,6 +26,7 @@ export const kellerE67Scenes: Record<string, Scene> = {
         label: "Heizungssteuerung — Steigstränge",
         kind: "use",
         onUse: (api) => {
+          if (searchHeating(api)) return;
           if (api.hasFlag("heatingStrang46Raised")) {
             api.showText([
               "Strang 46 steht am Anschlag. Der Blechkasten knackt in unregelmäßigen",

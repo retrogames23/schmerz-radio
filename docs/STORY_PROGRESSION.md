@@ -54,8 +54,8 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 - **[UMGESETZT (Lore)]** Gerüchte: (1, wahr) Zulauf, weil Menschen wieder fühlen; (2, wahr) Sucht nach 104,6; (3, falsch) Verwaltung/fremde Macht sediert den Sektor.
 
 ### Setsukos Doppelrolle
-- **[FEHLT]** Setsuko gehört zum inneren Zirkel; ihre bisherige Aussage war gelogen.
-- **[FEHLT]** Konfrontiert mit den Zusammenbrüchen, deutet sie diese als Katharsis („Entzug von der Taubheit, das vergeht").
+- **[UMGESETZT]** Setsuko gehört zum inneren Zirkel; ihre bisherige Aussage war gelogen.
+- **[UMGESETZT]** Konfrontiert mit den Zusammenbrüchen, deutet sie diese als Katharsis („Entzug von der Taubheit, das vergeht").
 - **[FEHLT]** Sie ist nicht die Technikerin; der harte Kern würde eher die Leistung erhöhen als abschalten. Deshalb löst sich die Gruppe nicht vorzeitig auf.
 - **[FEHLT]** Erst im Unterschlupf brechen harte Beweise (z. B. Okwus Akten) ihre Überzeugung: Konstruktionsfehler, keine Befreiung.
 
@@ -78,8 +78,8 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 - **[UMGESETZT]** Leise Hinweise in Akt II (optional): „Zu verschenken“-Kiste im Gemeinschaftsraum 1530 mit Gerät und Zettel (Sigi/Ruven kommentieren); Fundsache-Meldung auf dem Laufband im Konbini E67 und Krolls Bemerkung („Schon das zweite diesen Monat“); Ralf erinnert sich an einen Lieferwagen ohne Aufschrift mit gleich großen Kartons an der Rampe (nach einem Gefallen).
 
 ### Hanne als ahnungslose Geldgeberin
-- **[FEHLT]** Hanne kam 1972 mit Ersparnissen aus den USA zurück, die sie im Mandatsalltag kaum ausgeben kann. Sie hat einem „Gemeinschaftsprojekt gegen die Entfremdung" aus Setsukos Kreis Geld gegeben, im Geist von Fuller und Whole Earth Catalog.
-- **[FEHLT]** Sie weiß nichts von Elsners Geräten, dem Verstärker oder den Zusammenbrüchen. Konfrontiert mit Elsners Großbestellung (Scheck) erkennt sie die Verbindung, ist erschüttert und liefert den entscheidenden Hinweis auf Setsuko und Tür 4603 in E67.
+- **[UMGESETZT]** Hanne kam 1972 mit Ersparnissen aus den USA zurück, die sie im Mandatsalltag kaum ausgeben kann. Sie hat einem „Gemeinschaftsprojekt gegen die Entfremdung" aus Setsukos Kreis Geld gegeben, im Geist von Fuller und Whole Earth Catalog.
+- **[UMGESETZT]** Sie weiß nichts von Elsners Geräten, dem Verstärker oder den Zusammenbrüchen. Konfrontiert mit Elsners Großbestellung (Scheck) erkennt sie die Verbindung, ist erschüttert und nennt Setsuko. Die Tür 4603 kennt sie nicht, die findet der Spieler selbst.
 
 ### Mitglieder von Zero is Infinity
 - **[FEHLT]** Harter Kern (will weitermachen, eher Leistung erhöhen):

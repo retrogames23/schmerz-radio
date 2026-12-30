@@ -494,13 +494,26 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
   E71 → **Richtung Nordwest, 300–500 m Entfernung, also Gebäude E67**. Er
   nennt es Messung, nicht Beweis (Betonreflexionen, zwei Geisterminima).
   Japanischer Herkunft, exzentrisch, arbeitet mit Punktmustern, Spiegeln und
-  Weichskulpturen über Scham, Körper und Essen. Sie kennt Leute aus dem
-  Kollektiv **„Zero is Infinity"**, gehört ihm aber nicht an. Bei hartnäckigem
-  Nachfragen fällt bei ihr **zum ersten Mal** dieser Name.
-- **„Zero is Infinity"** — loses Künstler- und Aktivisten-Kollektiv. Existiert
-  als Kanon; Layard weiß 1997 nichts darüber außer dem Namen. Struktur, Ziele
-  und Mitglieder werden erst später festgelegt und dürfen nicht frei erfunden
-  werden.
+  Weichskulpturen über Scham, Körper und Essen. Sie gehört
+  zum inneren Kreis von **„Zero is Infinity"**. In Akt II streitet sie das ab,
+  dort fällt bei hartnäckigem Nachfragen **zum ersten Mal** dieser Name; erst in
+  Akt III gibt sie es zu, wenn Layard Tür 4603 nennt. Die Zusammenbrüche deutet
+  sie als „Entzug von der Taubheit". Gebaut hat sie den Sender nicht.
+- **„Zero is Infinity"** — Künstler- und Aktivisten-Kollektiv. Sendet seit
+  September 1997 auf 104,6 aus Wohnung **4603 in E67** (Korridor 46), getarnt
+  durch ein Siegel „Hausschwammverdacht", das in keinem Bestand steht. Hat 120
+  alte Geräte von Konrad Elsner gekauft und verschenkt. Will die Menschen aus der
+  Taubheit wecken und weiß nicht, was die Sendung anrichtet. In Akt II kennt
+  Layard nur den Namen.
+  **Mitglieder:** Setsuko Arai; Gero Malchow (~48, früher Rundfunktechniker,
+  hat die Endstufe gebaut); Vera Kesten (~26, schreibt die Texte); Kora Lindt
+  (~34, früher Schulfunk, stellt die Tonfolgen zusammen); Torben Heise (~42,
+  Liegenschaften, hat das Siegel geklebt). Weitere werden nicht erfunden.
+  Hanne Brodersen hat den Kauf bezahlt, ohne zu wissen, wofür.
+- **Der Nachbar aus 2615** — Mitte fünfzig, bleibt ohne Namen. Liegt seit dem
+  6. November 1997 in E71, Zimmer 1536. Er hat auf den Atemtakt der Sendung
+  geantwortet; daher das Klopfen. Seither empfindet er nichts mehr. Es geht ihm
+  nicht schlecht, und das ist das Schlimme.
 
 ## 9. Tabu-Liste
 
@@ -541,3 +554,5 @@ vorgetragene Härte, Verwaltung als Tragödie und Geborgenheit zugleich.
   (Wirtschaftsordnungen, Bürokratie-Ethos). Ergänzt: TV-Programme, Blockfall,
   Bewohnerbibliothek 1101/Herbert, Setsuko Arai und „Zero is Infinity".
   Präzisiert: formelles Kriegsende 1948.
+- **2026-12-30** — Akt III, Etappe 2: Setsukos Zugehörigkeit, Sitz und
+  Mitglieder von „Zero is Infinity", Hannes Geld und der Nachbar aus 2615.

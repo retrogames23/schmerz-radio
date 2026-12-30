@@ -4,6 +4,8 @@ import corridor15Bg from "@/assets/scene-corridor-15.jpg";
 import elevatorE71Bg from "@/assets/scene-elevator-e71.jpg";
 import room1534Bg from "@/assets/scene-room-1534.jpg";
 import room1532Bg from "@/assets/scene-room-1532.jpg";
+import room1536Bg from "@/assets/scene-room-1536.jpg";
+import { neighborVisit, searching } from "../dialogs/suche";
 import type { Scene } from "../types";
 
 export const sectorAct1Scenes: Record<string, Scene> = {
@@ -366,7 +368,9 @@ export const sectorAct1Scenes: Record<string, Scene> = {
     background: corridor15Bg,
     title: "Korridor 15 — Gebäude E71",
     intro: (api) =>
-      api.hasFlag("act2Started")
+      api.hasFlag("act3Started")
+        ? "Spiegelblanker Linoleum, kein Mensch. Am Samstag hört man hier nur die Lüftung. Rechts die Tür mit dem gelben Siegelband, unverändert."
+        : api.hasFlag("act2Started")
         ? "Spiegelblanker Linoleum, frisch gewischt, es riecht nach Seife. Hinter der Tür 1532 hört man gedämpft Stimmen, Sprechstunde. Rechts die Tür mit dem gelben Siegelband, unverändert."
         : "Spiegelblanker Linoleum. Eine Neonröhre flackert. Rechts an der Wand: eine Tür, schräg überklebt mit gelbem Siegelband. Am Ende des Korridors, in der Fluchtachse: eine Tür mit einem matten roten Status-Licht. Zimmer 1534. Halbrechts, schmal eingelassen: Tür 1530, einen Spalt offen — von drinnen Stimmen, jung, durcheinander.",
     hotspots: [
@@ -420,6 +424,22 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         label: "Tür 1532 — Praxis Dr. Okwu",
         kind: "exit",
         onUse: (api) => api.goTo("room1532"),
+      },
+      {
+        id: "door1536",
+        // Zweite Tür links.
+        x: 32.4,
+        y: 32.4,
+        w: 3.6,
+        h: 38.6,
+        label: "Tür 1536",
+        kind: "exit",
+        onUse: (api) => {
+          if (api.hasFlag("act3OkwuList")) return api.goTo("room1536");
+          api.showText([
+            "Tür 1536. Ein Krankenzimmer. Am Rahmen steckt ein Kärtchen: „Besuch nur nach Rücksprache, Praxis 1532“.",
+          ]);
+        },
       },
       {
         id: "door1534",
@@ -560,6 +580,15 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         label: "Dr. Adaeze Okwu",
         kind: "talk",
         onUse: (api) => {
+          if (searching(api)) {
+            if (!api.hasFlag("act3OkwuList")) return api.startDialog("okwuSamstag");
+            return api.showText([
+              "Dr. Okwu schreibt. Sie sieht nicht auf.",
+              api.hasFlag("act3VisitedNeighbor")
+                ? "„Danke, dass Sie bei ihm waren“, sagt sie zu ihrem Blatt."
+                : "„1536“, sagt sie. „Links, die zweite Tür.“",
+            ]);
+          }
           // Progressive Schichten: jeder erneute Klick öffnet die nächste
           // Ebene. Ab dem zweiten Klick werden die Folge-Dialoge freigeschaltet.
           if (!api.hasFlag("metOkwu")) {
@@ -630,6 +659,79 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         y: 4,
         w: 10.5,
         h: 94,
+        label: "Zurück in den Korridor",
+        kind: "exit",
+        onUse: (api) => api.goTo("corridor15"),
+      },
+    ],
+  },
+  // Hintergrund ist ein Platzhalter, bis das gemalte Krankenzimmer da ist.
+  // Danach die Klickflächen anpassen.
+  room1536: {
+    id: "room1536",
+    background: room1536Bg,
+    title: "Zimmer 1536",
+    intro:
+      "Ein Bett, ein Stuhl, ein Fenster. Es ist sehr sauber. Der Mann auf der Bettkante sieht nicht krank aus. Er sieht aus, als warte er auf nichts.",
+    hotspots: [
+      {
+        id: "nachbar2615",
+        x: 38,
+        y: 25,
+        w: 20,
+        h: 60,
+        label: "Der Nachbar aus 2615",
+        kind: "talk",
+        onUse: neighborVisit,
+      },
+      {
+        id: "radio1536",
+        x: 62,
+        y: 45,
+        w: 10,
+        h: 14,
+        label: "Radio auf dem Nachttisch",
+        kind: "look",
+        onUse: (api) =>
+          api.showText([
+            "Dasselbe Gehäuse wie bei Layard, nur neuer. Ausgeschaltet. Der Regler steht auf Anschlag.",
+            "Am Griff hängt noch ein Rest Schnur, dort war der Zettel befestigt.",
+          ]),
+      },
+      {
+        id: "tray1536",
+        x: 74,
+        y: 52,
+        w: 16,
+        h: 14,
+        label: "Tablett",
+        kind: "look",
+        onUse: (api) =>
+          api.showText([
+            "Suppe, Brot, Löffel. Alles unberührt, die Suppe ist kalt.",
+            "Nicht abgelehnt. Nur nicht bemerkt.",
+          ]),
+      },
+      {
+        id: "window1536",
+        x: 72,
+        y: 8,
+        w: 20,
+        h: 38,
+        label: "Fenster",
+        kind: "look",
+        onUse: (api) =>
+          api.showText([
+            "Von hier sieht man E67. Irgendwo da drüben, dritte Fensterreihe von unten, wohnt Layard.",
+            "Der Stuhl steht so, dass man hinaussehen könnte. Er steht noch genau so, wie ihn jemand hingestellt hat.",
+          ]),
+      },
+      {
+        id: "leave1536",
+        x: 3,
+        y: 8,
+        w: 16,
+        h: 84,
         label: "Zurück in den Korridor",
         kind: "exit",
         onUse: (api) => api.goTo("corridor15"),

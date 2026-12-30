@@ -1,4 +1,5 @@
 import apt1102Bg from "@/assets/scene-apt-1102.jpg";
+import { canConfrontSetsuko } from "../dialogs/suche";
 import type { Scene } from "../types";
 
 /**
@@ -26,7 +27,11 @@ export const apt1102Scenes: Record<string, Scene> = {
         label: "Setsuko Arai",
         kind: "talk",
         onUse: (api) => {
-          if (api.hasFlag("metSetsuko")) {
+          if (api.hasFlag("act3SetsukoAdmitted")) {
+            api.startDialog("setsukoSamstagHub");
+          } else if (canConfrontSetsuko(api)) {
+            api.startDialog("setsukoSamstag");
+          } else if (api.hasFlag("metSetsuko")) {
             api.startDialog("setsukoHub");
           } else {
             api.startDialog("setsukoIntro");

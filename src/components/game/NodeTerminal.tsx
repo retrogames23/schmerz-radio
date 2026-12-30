@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useSettings } from "@/audio/SettingsContext";
+import { noteClue, searching } from "@/game/dialogs/suche";
 import { playBeep, playKeypress } from "@/audio/sfx";
 import {
   SECTOR_CHATTER,
@@ -62,6 +63,9 @@ export function NodeTerminal() {
         text: "  drucken    — Vorgangsstreifen ausgeben (Papier)",
         kind: "out",
       },
+      ...(searching(api)
+        ? [{ text: "  siegel     — Türsiegel des Hauses, laufender Bestand", kind: "out" as const }]
+        : []),
       {
         text: "  loeschlauf — Speicher löschen (irreversibel, ALARM)",
         kind: "warn",
@@ -70,7 +74,9 @@ export function NodeTerminal() {
       { text: "", kind: "out" },
     ]);
     setTimeout(() => inputRef.current?.focus(), 50);
-  }, [nodeOpen, flags]);
+    // Nur beim Öffnen: Ein neues Flag darf die Ausgabe nicht wegwischen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nodeOpen]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -207,7 +213,7 @@ export function NodeTerminal() {
       append([
         echo,
         {
-          text: "Befehle: vorgang | mitschnitt | drucken | loeschlauf | exit",
+          text: `Befehle: vorgang | mitschnitt | drucken | ${searching(api) ? "siegel | " : ""}loeschlauf | exit`,
           kind: "out",
         },
         { text: "", kind: "out" },
@@ -288,6 +294,31 @@ export function NodeTerminal() {
           api.setFlag("readVorgangsliste5610");
           api.setKnowledge("vorgangsspur5610");
         },
+      );
+      return;
+    }
+
+    if (raw === "siegel" && searching(api)) {
+      if (flags.has("burnedNode5610")) {
+        append([
+          echo,
+          { text: "siegel: Speicher gelöscht. Kein Bestand.", kind: "warn" },
+          { text: "", kind: "out" },
+        ]);
+        return;
+      }
+      append([echo]);
+      runScripted(
+        [
+          { text: ">> Bestand: Türsiegel E67, Stand 08.11.97", delayMs: 0, kind: "system", beep: true },
+          { text: "   Korridor 26   2615   Resonanz-Überlastung   Vorgang 5245", delayMs: 380 },
+          { text: "   Korridor 36   —", delayMs: 300 },
+          { text: "   Korridor 46   —", delayMs: 300, kind: "warn" },
+          { text: "   Korridor 56   —", delayMs: 300 },
+          { text: ">> Ende des Bestands. 1 Siegel.", delayMs: 380, kind: "system" },
+          { text: "Layard liest die Zeile mit Korridor 46 zweimal. An 4603 klebt ein Siegel. Hier nicht.", delayMs: 700 },
+        ],
+        () => append(noteClue(api, "act3ClueNode").map((text) => ({ text, kind: "system" as const }))),
       );
       return;
     }
@@ -473,7 +504,7 @@ export function NodeTerminal() {
                 ? "… Ausgabe läuft …"
                 : listening
                   ? "… Mitschnitt läuft. Enter beendet."
-                  : "vorgang | mitschnitt | drucken | loeschlauf | exit"
+                  : searching(api) ? "vorgang | drucken | siegel | exit" : "vorgang | mitschnitt | drucken | loeschlauf | exit"
             }
             spellCheck={false}
             autoComplete="off"

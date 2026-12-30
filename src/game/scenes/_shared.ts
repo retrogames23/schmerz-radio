@@ -21,6 +21,8 @@ export function philippeWaitsInCorridor36(api: GameApi) {
 
 /** Bodo ist unterwegs, um B3 zu holen; sein Sessel ist leer. */
 export function bodoIsAway(api: GameApi) {
+  // Am Samstag ist er da, egal was in Akt I offen blieb.
+  if (api.hasFlag("act3Started")) return false;
   return (
     (api.hasFlag("bodoLeftForB3") && !api.hasFlag("bodoBackAfterB3")) ||
     (api.hasFlag("bodoLeftForB3Twice") && !api.hasFlag("bodoBackAfterB3Twice"))
