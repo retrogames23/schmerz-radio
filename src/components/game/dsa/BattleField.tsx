@@ -338,6 +338,18 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
   const rounds = battle.round === 1 ? "einer Runde" : `${battle.round} Runden`;
   const notes = plans.angriff?.o.notes ?? [];
 
+  // ── Was der Spieler jetzt tun kann, in ganzen Sätzen ───────────
+  const canWalk = walks.length > 0;
+  const foeName = target ? <b>{plain(target)}</b> : null;
+  const prompt = !hero || !mine ? null
+    : hero.acted ? (canWalk ? "Du kannst noch auf ein gelbes Feld gehen. Sonst tippe auf „Zug beenden“." : "Tippe auf „Zug beenden“.")
+    : hero.noAttack ? "Angreifen geht gerade nicht. Geh auf ein gelbes Feld oder nimm Deckung."
+    : plans.angriff && target ? <>Mit „{shooting ? "Schießen" : "Angriff"}“ {go ? <>gehst du zu {foeName} und schlägst zu</> : shooting ? <>schießt du auf {foeName}</> : <>schlägst du auf {foeName} ein</>}{notes.length > 0 && ` (${notes.join(", ")})`}.{go?.risk ? " Vorsicht: Beim Weggehen schlägt ein Gegner nach." : ""}</>
+    : canWalk ? <>{foeName} ist nicht zu erreichen. Tippe auf ein gelbes Feld, um näher heranzugehen.</>
+    : <>{foeName} ist nicht zu erreichen. Nimm Deckung oder beende den Zug.</>;
+  const tip = hero?.acted ? "Danach ziehen die anderen."
+    : `Gegner antippen: anderes Ziel.${canWalk ? " Gelbes Feld: gehen." : ""}`;
+
   return (
     <div className={`bk ${place.dark ? "dark" : ""}`} role="dialog" aria-modal="true" aria-label="Kampf" data-battle={battle.phase} data-turn={mine ? "hero" : ""}>
       <div className="bk-back" style={{ backgroundImage: `url(${back || battleImage("hintergrund")})` }} aria-hidden="true" />
@@ -419,11 +431,15 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
         </div>
       </div>
 
-      <div className="bk-say" aria-live="polite">
-        {mine && target && hero && !hero.acted
-          ? <>Ziel: <b>{plain(target)}</b>{notes.length > 0 && ` (${notes.join(", ")})`}{go && ", du gehst dafür hin"}{go?.risk ? ". Vorsicht, ein Gegner schlägt nach" : ""}.</>
-          : line.text}
-        <small>{mine ? (hero?.acted ? "Du kannst noch gehen oder den Zug beenden." : hero?.moved ? "Gegner antippen, dann handeln." : "Gelbes Feld: gehen. Gegner oder Porträt: zielen.") : line.dice ?? "\u00a0"}</small>
+      <div className="bk-low">
+        <div className={`bk-say ${mine ? "mine" : ""}`} aria-live="polite">
+          {mine && hero ? <><b className="bk-turn">Du bist dran!</b> {prompt}</> : line.text}
+          <small>{mine ? tip : line.dice ?? (over ? "\u00a0" : "Die anderen ziehen, gleich bist du wieder dran.")}</small>
+        </div>
+        {!over && <div className="bk-tools">
+          <button type="button" aria-pressed={fast} onClick={() => setFast((f) => !f)}>{fast ? "Tempo: schnell" : "Tempo: normal"}</button>
+          <button type="button" disabled={!mine} onClick={rollOut}>Kampf auswürfeln</button>
+        </div>}
       </div>
 
       <div className="bk-bar">
@@ -437,27 +453,25 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
           </div>
         )}
         <div className="bk-acts">
-          <button type="button" className="bk-main" disabled={!plans.angriff} onClick={() => strikeNow("angriff")}>{shooting ? "Schießen" : "Angriff"}<small>{strikeHint("angriff")}</small></button>
+          <div className="bk-strikes">
+          <button type="button" className={`bk-main ${mine && battle.round <= 2 ? "lure" : ""}`} disabled={!plans.angriff} onClick={() => strikeNow("angriff")}>{shooting ? "Schießen" : "Angriff"}<small>{strikeHint("angriff")}</small></button>
           <button type="button" disabled={!plans.wucht} onClick={() => strikeNow("wucht")}>{shooting ? "Genau zielen" : "Wuchtschlag"}<small>{strikeHint("wucht")}{plans.wucht && !shooting ? ", danach offen" : ""}</small></button>
           <button type="button" disabled={!plans.finte} onClick={() => strikeNow("finte")}>Finte<small>{strikeHint("finte")}</small></button>
+          </div>
+          <div className="bk-more">
           <button type="button" disabled={!mine || !!hero?.acted} onClick={() => after(heroGuard(battle))}>Deckung<small>Abwehr +{GUARD_PA}</small></button>
-          {known.length > 0
-            ? <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={spells} onClick={() => setSpells((x) => !x)}>Zauber<small>{vMap.get("hero")?.ae ?? hero?.ae ?? 0} AsP übrig</small></button>
-            : <button type="button" disabled={!mine} onClick={endTurn}>Zug beenden<small>{hero?.acted ? "fertig" : "abwarten"}</small></button>}
+          {known.length > 0 && <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={spells} onClick={() => setSpells((x) => !x)}>Zauber<small>{vMap.get("hero")?.ae ?? hero?.ae ?? 0} AsP</small></button>}
           <button type="button" disabled={!mine || !!hero?.acted || !hero?.potions || hero.le >= hero.leMax} onClick={() => after(heroPotion(battle))}>Heiltrank<small>{hero?.potions ? `${hero.potions} dabei` : "leer"}</small></button>
-        </div>
-        <div className="bk-row">
-          {mates.length > 0 && <div className="bk-orders" role="group">
-            <span>{mates.map(plain).join(" und ")} {mates.length > 1 ? "sollen" : "soll"} …</span>
-            {ORDERS.map((o) => <button key={o.id} type="button" aria-pressed={order === o.id} onClick={() => command(o.id)}>{o.title}</button>)}
-          </div>}
-          <div className="bk-ctrl">
-            {known.length > 0 && <button type="button" disabled={!mine} onClick={endTurn}>Zug beenden</button>}
-            <button type="button" disabled={!canFlee} title="Ihr zieht euch zurück" onClick={() => after(heroFlee(battle))}>Flucht{canFlee && hero ? ` ${Math.round(fleeChance(battle, hero) * 100)} %` : ""}</button>
-            <button type="button" aria-pressed={fast} onClick={() => setFast((f) => !f)}>Schneller</button>
-            <button type="button" disabled={!mine} onClick={rollOut}>Automatisch zu Ende</button>
+          <button type="button" disabled={!canFlee} title="Ihr zieht euch zurück" onClick={() => after(heroFlee(battle))}>Flucht<small>{canFlee && hero ? `Chance ${Math.round(fleeChance(battle, hero) * 100)} %` : "nur am Zuganfang"}</small></button>
+          <button type="button" className={mine && hero?.acted ? "bk-main" : ""} disabled={!mine} onClick={endTurn}>Zug beenden<small>{hero?.acted ? "fertig" : "abwarten"}</small></button>
           </div>
         </div>
+        {mates.length > 0 && (
+          <div className="bk-orders" role="group" aria-label="Anweisung an die Gefährten">
+            <span>{mates.map(plain).join(" und ")} {mates.length > 1 ? "sollen" : "soll"} …</span>
+            {ORDERS.map((o) => <button key={o.id} type="button" aria-pressed={order === o.id} onClick={() => command(o.id)}>{o.title}</button>)}
+          </div>
+        )}
       </div>
 
       {over && hero && (

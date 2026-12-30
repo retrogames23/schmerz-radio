@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { createTrial, TRIAL_FIGURES, TRIAL_HEROES, type TrialHeroId, type TrialLevel } from "@/game/dsa/battleTrial";
 import { BattleField } from "./BattleField";
+import { BattleHowTo } from "./BattleHowTo";
 import { battleImage, lookOf } from "./battleFigures";
 import "./battle.css";
 
@@ -40,7 +41,8 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
           <div className="bk-pick three">
             {LEVELS.map((l) => <button key={l.id} type="button" aria-pressed={level === l.id} onClick={() => setLevel(l.id)}>{l.title}<small>{l.hint}</small></button>)}
           </div>
-          <h2>Gut zu wissen</h2>
+          <h2>So geht es</h2>
+          <BattleHowTo />
           <p>Von hinten triffst du leichter. Felsen schützen vor Schüssen. Wer neben einem Gegner steht und weggeht, kassiert einen Hieb.</p>
           <button type="button" className="bk-main" onClick={() => setRun((n) => n + 1)}>Kampf beginnen</button>
           {onLeave && <button type="button" style={{ width: "100%", marginTop: 8 }} onClick={onLeave}>Zurück zur Tafelrunde</button>}
