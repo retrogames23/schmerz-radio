@@ -1,5 +1,5 @@
 import commonRoomE71Bg from "@/assets/scene-common-room-e71-redesign.jpg";
-import commonRoomE71Act2Bg from "@/assets/scene-common-room-e71-redesign-radio.png";
+import commonRoomE71Act2Bg from "@/assets/scene-common-room-e71-redesign-radio.jpg";
 import type { Scene } from "../types";
 
 /**

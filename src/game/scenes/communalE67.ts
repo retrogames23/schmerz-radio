@@ -21,17 +21,17 @@ export const communalE67Scenes: Record<string, Scene> = {
     hotspots: [
       {
         id: "aushangCommonRoom",
-        // Aushang „Resonanz-Hygiene“ rechts an der Holzwand.
-        x: 89.5,
-        y: 4.5,
-        w: 10.5,
-        h: 33.5,
+        // Aushang „Resonanz-Hygiene“ rechts an der Betonwand.
+        x: 86,
+        y: 6,
+        w: 12,
+        h: 32.5,
         label: "Aushang „Resonanz-Hygiene“",
         kind: "look",
         onUse: (api) => {
           if (api.hasFlag("belegAushangGemeinschaftsraum")) {
             api.showText([
-              "Helleres Rechteck auf der Holzwand, zwei Papierecken unter den Nadeln.",
+              "Helleres Rechteck auf der Betonwand, zwei Papierecken unter dem Klebeband.",
               api.hasFlag("miraEvidenceDelivered")
                 ? "Das Blatt liegt jetzt bei Mira."
                 : "Das Blatt steckt zusammengefaltet in Layards Tasche.",
