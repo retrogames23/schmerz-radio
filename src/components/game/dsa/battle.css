@@ -6,7 +6,7 @@
 .bk-chip{position:relative;width:40px;aspect-ratio:1;min-width:0;border-radius:50%;overflow:hidden;border:2px solid #6d9a5b;flex:0 1 40px;opacity:.75}
 .bk-chip.foe{border-color:#b04530}.bk-chip.on{opacity:1;border-color:#ffe08a;box-shadow:0 0 10px #ffd86a;transform:scale(1.12)}.bk-chip.done{opacity:.35}
 .bk-chip.foe{padding:0;background:none}.bk-chip.foe:enabled{opacity:1}.bk-chip.aimed{border-color:#ff8a66;box-shadow:0 0 0 3px #a8200c}
-.bk-chip img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.bk-chip img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .bk-stage{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden}
 .bk-cam{position:absolute;inset:0;transition:transform .35s ease-out}
 .bk-ground{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;box-shadow:inset 0 0 90px #000}
@@ -21,19 +21,20 @@
 .bk-fig{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;transition:transform .2s linear}
 .bk-fig.tap .bk-body{pointer-events:auto;cursor:pointer}
 .bk-body{position:absolute;padding:0;border:0;background:none;display:block;transform-origin:50% 96%}
-.bk-base{position:absolute;left:-2%;right:-2%;bottom:-9%;height:29%;border-radius:50%;background:radial-gradient(ellipse at 40% 30%,#7da565,#355f2c 60%,#1d3717);box-shadow:0 5px 0 #14100a,8px 10px 10px rgba(0,0,0,.6)}
+/* Getroffen wird nur die schmale Fläche des Knopfs, sonst wären Felder dahinter nicht antippbar. */
+.bk-body>*{pointer-events:none}
+.bk-base{position:absolute;left:-26%;right:-26%;bottom:-8%;aspect-ratio:1/.5;border-radius:50%;background:radial-gradient(ellipse at 40% 30%,#6f9558,#345c2b 60%,#1d3717);box-shadow:0 4px 0 #14100a,7px 9px 9px rgba(0,0,0,.6)}
 .foe .bk-base{background:radial-gradient(ellipse at 40% 30%,#c4604a,#7b2417 60%,#46120a)}
 .bk-fig.on .bk-base{outline:3px solid #ffe08a}
 .bk-look{position:absolute;left:50%;top:50%;width:0;height:0}
 .bk-look::after{content:"";position:absolute;left:-6px;top:-7px;border:7px solid transparent;border-left:12px solid #ffeebb;transform:translateX(var(--r,20px))}
-.bk-card{position:absolute;inset:0;border-radius:50% 50% 6px 6px/40% 40% 4px 4px;overflow:hidden;border:2px solid #e8d9b2;box-shadow:3px 0 0 #6f5f41,4px 1px 6px rgba(0,0,0,.6);background:#e8dcc0}
-.foe .bk-card{border-color:#d9a893}.bk-fig.on .bk-card{border-color:#ffe08a;box-shadow:0 0 16px #ffd86a}
-.bk-card img{width:100%;height:100%;object-fit:cover;display:block}.bk-card::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,240,200,.25),transparent 40%,rgba(30,15,0,.38))}
-.bk-card.white::after{background:rgba(255,235,215,.85)}
+.bk-img{position:absolute;left:50%;bottom:-6%;max-width:none;filter:drop-shadow(1px 1px 1px rgba(0,0,0,.55))}
+.bk-img{transition:opacity .25s}.bk-fig.veil .bk-img,.bk-fig.veil .bk-base{opacity:.42}
+.bk-img.white{filter:brightness(2.4) saturate(.4)}.bk-fig.on .bk-img{filter:drop-shadow(0 0 5px #ffdf85)}
 .bk-tag{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 3px);width:max-content;text-align:center;font-size:12px;font-weight:bold;line-height:1.15;color:#fff3d2;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
 .bk-hp{height:7px;background:#1a120a;border:1px solid #000;margin:2px auto 0}.bk-hp i{display:block;height:100%;background:#6cb04c;transition:width .3s}.foe .bk-hp i{background:#cf4630}
 .bk-fx{color:#ffd98a;font-size:11px}
-.bk-shield{position:absolute;right:-14%;bottom:12%;width:44%;fill:#c9b07a;stroke:#2a1a0a;stroke-width:2}
+.bk-shield{position:absolute;right:-42%;bottom:8%;width:72%;fill:#c9b07a;stroke:#2a1a0a;stroke-width:2}
 .bk-fig.out{opacity:0;transition:transform .2s linear,opacity .9s .7s}
 .bk-num{position:absolute;z-index:900;pointer-events:none;font-weight:bold;font-size:30px;color:#ff6a48;text-shadow:0 0 4px #000,0 0 4px #000,0 2px 3px #000;animation:bk-up 1.1s ease-out forwards;white-space:nowrap;transform:translate(-50%,0)}
 .bk-num.big{font-size:44px;color:#ffd24a}.bk-num.good{color:#a8e07c}.bk-num.soft{font-size:18px;color:#f3e6c6}
@@ -55,7 +56,7 @@
 .bk-start h1{font-size:28px;line-height:1.1;margin:0 0 6px;font-weight:bold}.bk-start h2{font-size:17px;margin:14px 0 6px;font-weight:bold}.bk-start p{font-size:16px;line-height:1.4;margin:0 0 6px}
 .bk-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bk-pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bk-pick button{display:flex;flex-direction:column;align-items:center}.bk-pick.three button{justify-content:center}
-.bk-pick button[aria-pressed=true]{background:#2f5527;color:#fff}.bk-pick img{width:100%;aspect-ratio:29/30;object-fit:cover;object-position:50% 10%;margin-bottom:4px;border-radius:2px}
+.bk-pick button[aria-pressed=true]{background:#2f5527;color:#fff}.bk-pick img{width:100%;aspect-ratio:29/30;object-fit:cover;object-position:50% 45%;margin-bottom:4px;border-radius:2px}
 .bk-start .bk-main{width:100%;margin-top:14px;font-size:18px}
 @media(min-width:900px){.bk-acts{grid-template-columns:repeat(6,minmax(0,1fr))}.bk-tag{font-size:14px}.bk-num{font-size:40px}.bk-num.big{font-size:58px}.bk-say{font-size:17px;margin-left:24px}.bk-top{padding-left:24px}}
 /* Rechts unten sitzt ab dieser Breite der Musikknopf der Seite. */

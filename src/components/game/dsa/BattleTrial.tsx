@@ -22,6 +22,16 @@ import imgAnfuehrer from "@/assets/dsa/kampf/anfuehrer.webp";
 import imgSchlaeger from "@/assets/dsa/kampf/schlaeger.webp";
 import imgSchlaeger2 from "@/assets/dsa/kampf/schlaeger2.webp";
 import imgSchuetze from "@/assets/dsa/kampf/schuetze.webp";
+import kopfKrieger from "@/assets/dsa/kampf/kopf-krieger.webp";
+import kopfStreuner from "@/assets/dsa/kampf/kopf-streuner.webp";
+import kopfElf from "@/assets/dsa/kampf/kopf-elf.webp";
+import kopfMagier from "@/assets/dsa/kampf/kopf-magier.webp";
+import kopfYelva from "@/assets/dsa/kampf/kopf-yelva.webp";
+import kopfBrem from "@/assets/dsa/kampf/kopf-brem.webp";
+import kopfAnfuehrer from "@/assets/dsa/kampf/kopf-anfuehrer.webp";
+import kopfSchlaeger from "@/assets/dsa/kampf/kopf-schlaeger.webp";
+import kopfSchlaeger2 from "@/assets/dsa/kampf/kopf-schlaeger2.webp";
+import kopfSchuetze from "@/assets/dsa/kampf/kopf-schuetze.webp";
 import "./battle.css";
 
 /**
@@ -30,9 +40,16 @@ import "./battle.css";
  * Entscheidungen des Spielers entgegengenommen.
  */
 
-const HEROES: Record<TrialHeroId, string> = { krieger: imgKrieger, streuner: imgStreuner, elf: imgElf, magier: imgMagier };
-const FIGURES: Record<string, string> = {
-  yelva: imgYelva, brem: imgBrem, anfuehrer: imgAnfuehrer, schlaeger: imgSchlaeger, schlaeger2: imgSchlaeger2, schuetze: imgSchuetze,
+/** Bild der ganzen Figur (blickt nach rechts) und ihr Porträt. */
+type Look = { body: string; head: string };
+const HEROES: Record<TrialHeroId, Look> = {
+  krieger: { body: imgKrieger, head: kopfKrieger }, streuner: { body: imgStreuner, head: kopfStreuner },
+  elf: { body: imgElf, head: kopfElf }, magier: { body: imgMagier, head: kopfMagier },
+};
+const FIGURES: Record<string, Look> = {
+  yelva: { body: imgYelva, head: kopfYelva }, brem: { body: imgBrem, head: kopfBrem },
+  anfuehrer: { body: imgAnfuehrer, head: kopfAnfuehrer }, schuetze: { body: imgSchuetze, head: kopfSchuetze },
+  schlaeger: { body: imgSchlaeger, head: kopfSchlaeger }, schlaeger2: { body: imgSchlaeger2, head: kopfSchlaeger2 },
 };
 const LEVELS: { id: TrialLevel; title: string; hint: string }[] = [
   { id: "leicht", title: "Leicht", hint: "zwei Gegner" },
@@ -89,6 +106,7 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
   const stage = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const bodies = useRef(new Map<string, HTMLButtonElement>());
+  const flips = useRef(new Map<string, boolean>());
   const run = useRef(0);
   const speed = useRef(1);
   speed.current = auto ? 5 : fast ? 2.2 : 1;
@@ -114,10 +132,10 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
     const span = (FIELD_W + FIELD_H) / 2;
     const ratio = box.w > box.h * 1.15 ? 0.52 : 0.64;
     // Oben braucht die hinterste Figur Platz, unten der Rand des Bretts.
-    const tw = Math.max(20, Math.min((box.w - 12) / span, (box.h - 34) / (span * ratio + 1.0), 150));
+    const tw = Math.max(20, Math.min((box.w - 12) / span, (box.h - 34) / (span * ratio + 1.2), 150));
     const th = tw * ratio;
     const ox = box.w / 2 + ((FIELD_H - FIELD_W) * tw) / 4;
-    const oy = (box.h - (span * th + tw * 0.95 + 24)) / 2 + tw * 0.8 + 24;
+    const oy = (box.h - (span * th + tw * 1.1 + 24)) / 2 + tw * 0.92 + 24;
     const at = (x: number, y: number) => ({ x: ox + ((x - y) * tw) / 2, y: oy + ((x + y) * th) / 2 });
     return { tw, th, ox, oy, at, mid: (c: Cell) => at(c.x + 0.5, c.y + 0.5) };
   }, [box]);
@@ -310,9 +328,12 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
   const m = geo.tw / 2 / TEXTURE, n = geo.th / 2 / TEXTURE;
   const zoomed = zoom ? vMap.get(zoom) : null;
   const cam = zoomed ? (() => { const p = geo.mid(zoomed); return { transformOrigin: `${p.x}px ${p.y}px`, transform: "scale(1.45)" }; })() : { transform: "none" };
-  const figW = geo.tw * 0.62, figH = figW * 1.24;
+  const figH = geo.tw * 1.12, figW = figH * 0.78;
   const face = (u: { id: string; figure: string }) => (u.id === "hero" ? HEROES[heroId] : FIGURES[u.figure]);
   const queue = battle ? battle.order.map((id) => unit(battle, id)).filter((u): u is BattleUnit => !!u) : [];
+  // Wer genau vor dem Helden oder vor dem Ziel steht, wird durchscheinend.
+  const seen = mine ? [vMap.get("hero"), targetId ? vMap.get(targetId) : undefined] : [];
+  const veiled = (v: UnitView) => seen.some((o) => o && !o.out && o.x + 1 === v.x && o.y + 1 === v.y);
   const over = !!battle && !busy && battle.phase !== "ongoing";
   const notes = plans.angriff?.o.notes ?? [];
 
@@ -325,8 +346,8 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
           const cls = `bk-chip ${foe ? "foe" : ""} ${mine && u.id === "hero" ? "on" : ""} ${foe && mine && u.id === targetId ? "aimed" : ""} ${out ? "done" : ""}`;
           // Auch hier wählbar: Auf dem Feld kann eine Figur eine andere verdecken.
           return foe
-            ? <button key={u.id} type="button" className={cls} disabled={!mine || out} aria-label={`Ziel: ${plain(u)}`} onClick={() => aim(u.id)}><img src={face(u)} alt="" /></button>
-            : <span key={u.id} className={cls}><img src={face(u)} alt={plain(u)} /></span>;
+            ? <button key={u.id} type="button" className={cls} disabled={!mine || out} aria-label={`Ziel: ${plain(u)}`} onClick={() => aim(u.id)}><img src={face(u).head} alt="" /></button>
+            : <span key={u.id} className={cls}><img src={face(u).head} alt={plain(u)} /></span>;
         })}
       </div>
 
@@ -358,20 +379,25 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
             if (!v) return null;
             const p = geo.mid(v);
             const foe = u.side === "foe";
+            // Die Bilder blicken nach rechts; für links wird gespiegelt. Bei genau
+            // vorn oder hinten bleibt die letzte Seite.
+            const sideways = v.fx - v.fy;
+            if (sideways) flips.current.set(u.id, sideways < 0);
+            const flip = flips.current.get(u.id) ?? foe;
             const turn = Math.atan2((v.fx + v.fy) * geo.th, (v.fx - v.fy) * geo.tw);
             return (
-              <div key={u.id} className={`bk-fig ${foe ? "foe" : ""} ${mine && u.id === "hero" ? "on" : ""} ${v.out ? "out" : ""} ${foe && mine && !v.out ? "tap" : ""}`}
+              <div key={u.id} className={`bk-fig ${foe ? "foe" : ""} ${mine && u.id === "hero" ? "on" : ""} ${v.out ? "out" : ""} ${foe && mine && !v.out ? "tap" : ""} ${!v.out && veiled(v) ? "veil" : ""}`}
                 style={{ transform: `translate(${p.x}px,${p.y}px)`, zIndex: (v.x + v.y) * 10 + 5 }}>
                 <button type="button" className="bk-body" ref={(el) => { if (el) bodies.current.set(u.id, el); else bodies.current.delete(u.id); }}
                   disabled={!foe || !mine || v.out} tabIndex={foe && mine && !v.out ? 0 : -1}
                   aria-label={foe ? `${plain(u)} als Ziel wählen, ${v.le} von ${u.leMax} Leben` : `${plain(u)}, ${v.le} von ${u.leMax} Leben`}
-                  onClick={() => aim(u.id)} style={{ width: figW, height: figH, left: -figW / 2, top: -figH }}>
-                  <span className="bk-base"><span className="bk-look" style={{ transform: `scaleY(${geo.th / geo.tw}) rotate(${Math.atan2(Math.sin(turn) * (geo.tw / geo.th), Math.cos(turn))}rad)`, ["--r" as string]: `${figW * 0.62}px` }} /></span>
-                  <span className={`bk-card ${flash === u.id ? "white" : ""}`}><img src={face(u)} alt="" draggable={false} /></span>
+                  onClick={() => aim(u.id)} style={{ width: geo.tw * 0.4, height: figH * 0.86, left: -geo.tw * 0.2, top: -figH * 0.86 }}>
+                  <span className="bk-base"><span className="bk-look" style={{ transform: `scaleY(${geo.th / geo.tw}) rotate(${Math.atan2(Math.sin(turn) * (geo.tw / geo.th), Math.cos(turn))}rad)`, ["--r" as string]: `${geo.tw * 0.36}px` }} /></span>
+                  <img className={`bk-img ${flash === u.id ? "white" : ""}`} src={face(u).body} alt="" draggable={false} style={{ width: figW, height: figH, marginLeft: -figW / 2, transform: flip ? "scaleX(-1)" : undefined }} />
                   {v.guard && <svg className="bk-shield" viewBox="0 0 24 28"><path d="M2 3 L12 1 L22 3 V14 Q21 22 12 27 Q3 22 2 14Z" /></svg>}
                   <span className="bk-tag">{plain(u)}
                     {v.effect && <span className="bk-fx"> · {v.effect}</span>}
-                    <span className="bk-hp" style={{ display: "block", width: figW }}><i style={{ width: `${Math.round((v.le / u.leMax) * 100)}%` }} /></span>
+                    <span className="bk-hp" style={{ display: "block", width: geo.tw * 0.56 }}><i style={{ width: `${Math.round((v.le / u.leMax) * 100)}%` }} /></span>
                   </span>
                 </button>
               </div>
@@ -381,7 +407,7 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
             const v = vMap.get(x.id);
             if (!v) return null;
             const p = geo.mid(v);
-            return <span key={x.key} className={`bk-num ${x.tone}`} style={{ left: p.x, top: p.y - figH * 0.95 }} onAnimationEnd={() => setNums((l) => l.filter((y) => y.key !== x.key))}>{x.text}</span>;
+            return <span key={x.key} className={`bk-num ${x.tone}`} style={{ left: p.x, top: p.y - figH * 0.92 }} onAnimationEnd={() => setNums((l) => l.filter((y) => y.key !== x.key))}>{x.text}</span>;
           })}
         </div>
       </div>
@@ -390,7 +416,7 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
         {mine && target && hero && !hero.acted
           ? <>Ziel: <b>{plain(target)}</b>{notes.length > 0 && ` (${notes.join(", ")})`}{go && ", du gehst dafür hin"}{go?.risk ? ". Vorsicht, ein Gegner schlägt nach" : ""}.</>
           : line.text}
-        <small>{mine ? (hero?.acted ? "Du kannst noch gehen oder den Zug beenden." : hero?.moved ? "Gegner antippen, dann handeln." : "Gelbes Feld: gehen. Gegner antippen, auf dem Feld oder oben: zielen.") : line.dice ?? "\u00a0"}</small>
+        <small>{mine ? (hero?.acted ? "Du kannst noch gehen oder den Zug beenden." : hero?.moved ? "Gegner antippen, dann handeln." : "Gelbes Feld: gehen. Gegner oder Porträt: zielen.") : line.dice ?? "\u00a0"}</small>
       </div>
 
       <div className="bk-bar">
@@ -444,7 +470,7 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
             <div className="bk-pick">
               {(Object.keys(TRIAL_HEROES) as TrialHeroId[]).map((id) => (
                 <button key={id} type="button" aria-pressed={heroId === id} onClick={() => setHeroId(id)}>
-                  <img src={HEROES[id]} alt="" />{TRIAL_HEROES[id].name}, {TRIAL_HEROES[id].title}<small>{TRIAL_HEROES[id].hint}</small>
+                  <img src={HEROES[id].head} alt="" />{TRIAL_HEROES[id].name}, {TRIAL_HEROES[id].title}<small>{TRIAL_HEROES[id].hint}</small>
                 </button>
               ))}
             </div>
