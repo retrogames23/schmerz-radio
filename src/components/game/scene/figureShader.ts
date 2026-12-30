@@ -28,6 +28,7 @@ uniform vec4 uPose;        // Atem (px), Drehung, Kopf x, Kopf y
 uniform float uBrow;
 uniform float uK;          // Größe des Gesichts, 1 = Zimmer 5011
 uniform float uPx;         // Bildpixel je gezeichnetem Pixel
+uniform float uSmile;      // 1: Mund ist offen gemalt, die Zahnreihe bleibt stehen
 uniform float uDeep;       // 1: tief liegende Augen, Lid aus der Haut darunter
 uniform float uSoft;       // weicher Rand des Ausschnitts, 0 bei Freistellern
 
@@ -107,13 +108,13 @@ void main() {
     float arc = max(0.0, 1.0 - u * u);
     float line = mix(uMouth.y, uMouth.w, 0.5 * (u + 1.0)) + uJaw.x * arc;
     float gap = open * pow(max(0.0, 1.0 - 2.1 * u * u), 0.8);
-    float up = 0.18 * gap;
-    float low = 0.82 * gap;
+    float up = 0.18 * gap * (1.0 - uSmile);
+    float low = gap - 0.18 * gap;
     float y = q.y;
     inner = smoothstep(line - up - soft, line - up + soft, y) *
             (1.0 - smoothstep(line + low - soft, line + low + soft, y)) *
             smoothstep(0.3 * uK, 1.2 * uK, gap);
-    teeth = smoothstep(1.8 * uK, 3.6 * uK, gap) * (1.0 - smoothstep(0.25, 0.55, abs(u))) *
+    teeth = (1.0 - uSmile) * smoothstep(1.8 * uK, 3.6 * uK, gap) * (1.0 - smoothstep(0.25, 0.55, abs(u))) *
             (1.0 - smoothstep(0.2 * gap, 0.2 * gap + uK, y - (line - up)));
     if (y >= line) {
       float chinWide = 0.75 * open * exp(-u * u * 0.55);

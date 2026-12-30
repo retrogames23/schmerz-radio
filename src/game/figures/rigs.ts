@@ -41,7 +41,13 @@ export interface FigureRig {
   /** Fehlt, wenn die Augen im Bild nicht zu sehen oder geschlossen sind. */
   eyes?: readonly [FigureEye, FigureEye];
   /** Mundwinkel und wie tief die Lippenlinie dazwischen durchhängt. */
-  mouth?: { left: Point; right: Point; sag: number };
+  mouth?: {
+    left: Point;
+    right: Point;
+    sag: number;
+    /** Mund ist offen gemalt: Die Linie ist die Unterkante der Zahnreihe. */
+    teeth?: boolean;
+  };
   /** Unterkante des Kinns und Stelle am Hals, ab der nichts mehr mitgeht. */
   chin: number;
   throat: number;
@@ -186,5 +192,56 @@ export const FIGURE_RIGS: Partial<Record<SceneId, FigureRig>> = {
     head: { center: [390, 362], radius: [62, 68] },
     neck: [368, 425],
     body: { center: [330, 480], radius: [115, 110], still: 540 },
+  },
+  libraryE71: {
+    speaker: "HERBERT",
+    image: [1376, 768],
+    scale: 0.5,
+    move: 0.9,
+    area: { x: 725, y: 60, w: 320, h: 480 },
+    eyes: [
+      { left: [831.5, 167.5], right: [844.5, 167.5], upper: 2.2, lower: 2.4 },
+      { left: [868, 165.5], right: [880.5, 165], upper: 2.4, lower: 2.2 },
+    ],
+    mouth: { left: [842, 204.7], right: [880.4, 201.8], sag: 1.5 },
+    chin: 229,
+    throat: 240,
+    head: { center: [868, 157], radius: [57, 78] },
+    neck: [875, 235],
+    body: { center: [885, 370], radius: [135, 150], still: 430 },
+  },
+  room1532: {
+    speaker: "OKWU",
+    image: [1376, 768],
+    scale: 0.55,
+    move: 0.9,
+    area: { x: 515, y: 125, w: 285, h: 440 },
+    eyes: [
+      { left: [627.5, 221], right: [641.5, 221], upper: 2.8, lower: 2.8 },
+      { left: [663.5, 222], right: [676.5, 224], upper: 2.6, lower: 2.6 },
+    ],
+    mouth: { left: [633.5, 251], right: [668.6, 251.6], sag: 7, teeth: true },
+    chin: 282,
+    throat: 294,
+    head: { center: [640, 215], radius: [62, 72] },
+    neck: [650, 288],
+    body: { center: [660, 400], radius: [120, 140], still: 510 },
+  },
+  apt1104: {
+    speaker: "HANNE",
+    image: [1920, 1088],
+    scale: 0.62,
+    move: 1.25,
+    area: { x: 1040, y: 95, w: 350, h: 520 },
+    eyes: [
+      { left: [1192, 191.5], right: [1206.5, 195.5], upper: 3.2, lower: 3 },
+      { left: [1230.5, 199], right: [1246, 203.5], upper: 3.2, lower: 3 },
+    ],
+    mouth: { left: [1195.7, 237.5], right: [1224.7, 245], sag: 2, teeth: true },
+    chin: 271,
+    throat: 284,
+    head: { center: [1224, 195], radius: [64, 80] },
+    neck: [1228, 278],
+    body: { center: [1215, 420], radius: [155, 165], still: 500 },
   },
 };

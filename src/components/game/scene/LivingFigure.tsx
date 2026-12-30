@@ -100,6 +100,7 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement, rig:
   gl.uniform4f(at("uBody"), ...body.center, ...body.radius);
   gl.uniform1f(at("uStill"), body.still);
   gl.uniform1f(at("uK"), scale);
+  gl.uniform1f(at("uSmile"), mouth.teeth ? 1 : 0);
   gl.uniform1f(at("uDeep"), rig.deepEyes ? 1 : 0);
   const uPx = at("uPx");
   gl.uniform1f(at("uSoft"), rig.cutout ? 0 : 14 * Math.min(1, scale * 1.5));

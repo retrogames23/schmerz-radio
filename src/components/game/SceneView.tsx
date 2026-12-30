@@ -35,6 +35,7 @@ export function SceneView() {
     flags,
     api,
     markEssentialAssetsLoaded,
+    dialogId,
   } = useGame();
   const current = scenes[scene];
   const backgroundSrc =
@@ -451,8 +452,8 @@ export function SceneView() {
           </div>
         )}
 
-        {/* Scene title intro */}
-        {showIntro && (
+        {/* Scene title intro — im Gespräch weg, sie läge über den Gesichtern */}
+        {showIntro && (editing || !dialogId) && (
           // Outer wrapper is pointer-events-none so the intro never blocks
           // clicks on hotspots underneath (e.g. elevator buttons). Only the
           // title/intro panels themselves are clickable to dismiss.
