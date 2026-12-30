@@ -20,7 +20,7 @@ export interface Look {
   own: boolean;
 }
 
-const SCALE: Record<string, number> = { "zwerg-m": 0.82, "zwerg-w": 0.8, goblin: 0.78, ork: 1.08, wolf: 0.9, sumpfwurm: 1.2, spiegelhueter: 1.12 };
+const SCALE: Record<string, number> = { "krieger-w": 1.05, "zwerg-m": 0.82, "zwerg-w": 0.9, goblin: 0.92, ork: 1.2, sumpfwurm: 1.15, spiegelhueter: 1.18 };
 
 export function lookOf(figure: string): Look {
   const own = BY_NAME.has(figure);

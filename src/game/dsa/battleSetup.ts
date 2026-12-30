@@ -136,11 +136,7 @@ export function heroFigure(classId: string | undefined, geschlecht: string | nul
   return `${classId || "krieger"}-${String(geschlecht ?? "").toLowerCase().startsWith("w") ? "w" : "m"}`;
 }
 /** Bis eine Figur gemalt ist, steht eine ähnliche auf dem Feld. */
-export const STAND_IN: Record<string, string> = {
-  "krieger-w": "streuner-w", "zwerg-w": "streuner-w", "gaukler-w": "streuner-w", "thorwaler-w": "streuner-w", "elf-w": "streuner-w",
-  "magier-w": "streuner-w", "druide-w": "streuner-w", "druide-m": "magier-m", "zwerg-m": "krieger-m", "thorwaler-m": "krieger-m",
-  "streuner-m": "schlaeger2", "gaukler-m": "schlaeger2", goblin: "schlaeger2", ork: "schlaeger", soeldner: "anfuehrer", stadtwache: "anfuehrer",
-};
+export const STAND_IN: Record<string, string> = { "elf-w": "streuner-w", "gaukler-w": "streuner-w", "druide-m": "magier-m" };
 
 const POTION = /heil(trank|tr(ä|ae)nke|elixier)/i;
 export const potionsIn = (gear: HeroGear | null | undefined) =>
