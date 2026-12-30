@@ -184,7 +184,8 @@ export function withAct2Greetings(
             text: g.text,
             subtext: g.subtext,
             requires: ["act2Started", g.known, ...(g.requires ?? [])],
-            hiddenWhen: [g.flag, ...(g.hiddenWhen ?? [])],
+            // Die Morgenzeilen gehören zum Freitag.
+            hiddenWhen: [g.flag, "act3Started", ...(g.hiddenWhen ?? [])],
             next: tree.start,
           },
         },

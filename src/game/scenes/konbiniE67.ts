@@ -1,4 +1,5 @@
 import konbiniBg from "@/assets/scene-konbini-e67.jpg";
+import { isSaturday } from "../dialogs/samstag";
 import type { Scene } from "../types";
 
 /**
@@ -36,7 +37,10 @@ export const konbiniE67Scenes: Record<string, Scene> = {
         h: 33,
         label: "Uwe Kroll (Versorgungswart)",
         kind: "talk",
-        onUse: (api) => api.startDialog("krollKonbini"),
+        onUse: (api) =>
+          api.startDialog(
+            isSaturday(api) && !api.hasFlag("act3Shopped") ? "krollSamstag" : "krollKonbini",
+          ),
       },
       {
         id: "konbiniTickerSpot",

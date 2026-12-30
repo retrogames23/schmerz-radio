@@ -1,5 +1,6 @@
 import { elsnerCallId } from "../dialogs/elsner";
 import { evening, folderWaiting, takeFolder } from "../dialogs/bericht";
+import { isSaturday, saturdayBed, saturdayDone, saturdayDoor } from "../dialogs/samstag";
 import { warnbriefWaiting } from "../dialogs/warnbrief";
 import apartmentBg from "@/assets/scene-apartment.jpg";
 import apartmentNoRadioBg from "@/assets/scene-apartment-no-radio.jpg";
@@ -45,6 +46,13 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
       api.hasFlag("tookPainRadio") ? apartmentNoRadioBg : apartmentBg,
     title: "Wohnung 2611 — Gebäude E67",
     intro: (api) => {
+      if (isSaturday(api)) {
+        return saturdayDone(api)
+          ? "Layards Wohnung, Samstagabend. Der Regen läuft am Fenster herunter. Auf dem Tisch liegt ein halbes Graubrot, und sonst steht heute nichts mehr an."
+          : api.hasFlag("act3Shopped")
+            ? "Layards Wohnung, Samstag. Brot und Milch stehen auf dem Tisch. Miras Tüte ist noch in seiner Hand."
+            : "Layards Wohnung, Samstag, 8. November. Kein Auftrag, keine Frist. Das Brotfach ist leer.";
+      }
       // Akt II — am Morgen danach. Der Auftrag kommt
       // per Dienstmail; das Schreiben liegt bei Vossbeck (3603).
       if (api.hasFlag("act2Started")) {
@@ -88,7 +96,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         h: 4.6,
         skewY: -7,
         requires: ["act2Started", "elsnerOrderTold"],
-        hiddenWhen: ["gotWarnbrief"],
+        hiddenWhen: ["gotWarnbrief", "act3Started"],
       },
       {
         id: "letterFloorLate",
@@ -99,7 +107,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         h: 4.6,
         skewY: -7,
         requires: ["act2Started", "zvsIntakeDone", "walterBearing", "heardZeroIsInfinity"],
-        hiddenWhen: ["gotWarnbrief", "elsnerOrderTold"],
+        hiddenWhen: ["gotWarnbrief", "elsnerOrderTold", "act3Started"],
       },
       {
         id: "letterDesk",
@@ -253,6 +261,14 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         kind: "use",
         requires: ["act2Started"],
         onUse: (api) => {
+          // Wer nicht sucht, ruft am Samstag auch niemanden mehr an.
+          if (isSaturday(api) && !api.hasFlag("searchPursued") && !api.hasFlag("elsnerCalled")) {
+            api.showText([
+              "Layard hebt ab, hört das Freizeichen und legt wieder auf.",
+              "Er hat niemandem etwas zu melden. Das war der Sinn der Sache.",
+            ]);
+            return;
+          }
           if (!api.hasFlag("hanneInventor")) {
             api.showText([
               "Layard hebt ab. Das Freizeichen ist da, sauber und gleichgültig.",
@@ -279,7 +295,8 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         label: "Bett",
         kind: "look",
         onUse: (api) => {
-          // Feierabend: Ausklang von Akt II, sobald der Bericht abgegeben ist.
+          if (isSaturday(api)) return saturdayBed(api);
+          // Feierabend: Übergang zu Akt III, sobald der Bericht abgegeben ist.
           if (api.hasFlag("reportFiled")) return evening(api);
           api.showText([
             "Ungemacht. Wie immer.",
@@ -352,6 +369,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         label: "Wohnungstür",
         kind: "exit",
         onUse: (api) => {
+          if (saturdayDoor(api)) return;
           // Resonanz-Überlastung wurde ausgelöst (Radio @104,6),
           // Philippe steht beim ersten Heimkommen vor der Tür.
           if (api.hasFlag("doorbellRang") && !api.hasFlag("metPhilippe")) {
@@ -427,6 +445,10 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
               // ersten "Warten"-Klick vorübergehend nicht ansprechbar.
               api.hasFlag("knockingHeard") && !api.hasFlag("wait2613Step1"),
         onUse: (api) => {
+          if (isSaturday(api) && !api.hasFlag("act3TalkedPhilippe")) {
+            api.startDialog("philippeSamstag");
+            return;
+          }
           if (!api.hasFlag("paramedicsArrived")) {
           if (
             api.hasFlag("calledLeitstelle") &&

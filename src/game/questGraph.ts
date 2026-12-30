@@ -375,6 +375,7 @@ export const atmosphereWhitelist: string[] = [
   "zvs",
   "sasse",
   "act2",
+  "act3",
   "insa",
   "duel",
   "brust",

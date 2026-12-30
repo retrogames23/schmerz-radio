@@ -1,9 +1,10 @@
 # Akt III — Bauplan
 
-Stand: 30.12.2026. Vorbereitung, noch nichts gebaut. Die Handlung steht in
+Stand: 30.12.2026. Etappe 1 ist gebaut, die übrigen noch nicht. Die Handlung steht in
 `STORY_PROGRESSION.md`; hier steht, wie daraus ein spielbarer Akt wird, was
 dafür noch fehlt und in welcher Reihenfolge gebaut wird.
-**Vorschlag** heißt: noch nicht entschieden.
+Stephan hat am 30.12.2026 alle vier Fragen aus Abschnitt 11 wie empfohlen
+entschieden; was im Text noch „Vorschlag" heißt, gilt damit als beschlossen.
 
 ## 1. Was Akt II übergibt
 
@@ -41,7 +42,7 @@ dafür noch fehlt und in welcher Reihenfolge gebaut wird.
 8. November 1997**. Ämter und Zimmer 5011 sind geschlossen, nachreichen geht
 nicht mehr. Im Haus sind mehr Leute daheim, die Flure sind leiser.
 
-- Auslöser: Schlafen in 2611 (`sawContentEnd` nach `reportFiled`).
+- Auslöser: Schlafen in 2611 nach dem Bericht (`act3Started`, `dialogs/samstag.ts`).
 - Am Bett liegt der Brief noch einmal bereit. Bis Layard die Wohnung verlässt,
   kann er seine Entscheidung ändern, danach nicht mehr.
 - **Nicht gesucht:** Ein stiller Samstag. Einkauf, Philippe, Mira schläft
@@ -164,12 +165,19 @@ der Akt noch nicht weitergeht, steht wie bisher ein klarer Hinweis.
    Ende 1 und 3 vollständig.
 5. **Die sechs Verfahren.** Rund 390 Zeilen, Saal für Saal nachrüstbar.
 
+Stand nach Etappe 1: Wer sucht, kann bis Etappe 2 am Brief noch umentscheiden
+(`searchLocked`), weil sein Weg noch nicht spielbar ist. Mit Etappe 2 gilt die
+Sperre für alle. Neue Spuren, die Etappe 2 aufgreifen soll: Ein Mann im grauen
+Kittel hat bei Kroll fünf Brote gekauft (Torben), Mira misst nichts und liegt
+trotzdem wach, das Siegel an 4603 trägt keine Vorgangsnummer.
+Ende 1 endet bei `act3SummonsReceived`; dort setzt Etappe 4 an.
+
 In jeder Etappe: Tipps in `hints.ts`, Prüfung mit alten Spielständen, Tests,
 dass jedes Ende aus jeder Lage von Akt II erreichbar ist.
 
-## 11. Offene Entscheidungen
+## 11. Entscheidungen (30.12.2026, alle wie empfohlen)
 
-| | Frage | Empfehlung |
+| | Frage | Entschieden |
 |---|---|---|
 | 1 | Findet der Spieler Tür 4603 selbst oder nennt sie ihm jemand? | selbst, zwei von vier Spuren |
 | 2 | Kann Layard in 4603 noch die Behörde rufen, wenn er die Beweise behalten hat? | ja, per Telefon |

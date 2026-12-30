@@ -269,6 +269,128 @@ export const ACT2_ASSIGNMENT_UI_TEXT = {
   skipHint: "Esc / Enter überspringt · Klick · weiter",
 } as const;
 
+// ─── Akt III · Samstag, 8. November 1997 ────────────────────────────
+
+/** Was die Tafeln über den Spielstand wissen müssen. */
+export interface Act3Context {
+  evidence: boolean;
+  pursued: boolean;
+  dropped: boolean;
+}
+
+/** Freitagnacht und Samstagmorgen (früher das vorläufige Ende von Akt II). */
+export const act3MorningFrames = (c: Act3Context): string[][] => [
+  [
+    c.evidence
+      ? "Es wird Abend. Auf dem Tisch liegt der Durchschlag, blass, aber gut lesbar. Irgendwo in Sektor 28 liegt jetzt dasselbe Blatt auf einem anderen Schreibtisch, und dort brennt noch Licht."
+      : "Es wird Abend. Der Bericht ist abgegeben, geklärt hat er nichts. Am Montag heftet ihn jemand ab, der ihn nicht liest.",
+  ],
+  [
+    c.pursued
+      ? "Layard liegt da und hört ins Haus. Etwas brummt, sehr tief, vielleicht eine Leitung. Er zählt Stockwerke, bis er einschläft."
+      : c.dropped
+        ? "Layard schließt die Tür ab und prüft es noch einmal. Draußen geht jemand vorbei, bleibt stehen, geht weiter. Es betrifft ihn nicht. Er sagt es sich ordentlich auf."
+        : "Suchen oder nicht: Danach fragt ihn heute niemand mehr. Er fragt sich selbst auch nicht.",
+  ],
+  [
+    "Samstag, 8. November 1997.",
+    "Es regnet, wie angekündigt. Im Haus sind mehr Leute als sonst, und man hört weniger von ihnen.",
+    "Layard hat frei. Er weiß nicht genau, wovon.",
+  ],
+];
+
+/** Ende 4: weder abgegeben noch gesucht. */
+export const act3Ending4Frames = (c: Act3Context): string[][] => [
+  [
+    "Layard schließt die Wohnungstür ab.",
+    "Es gibt Graubrot. Er isst zwei Scheiben im Stehen.",
+    "Es schmeckt nach etwas. Er überlegt kurz, wonach, und lässt es.",
+  ],
+  ...(c.dropped
+    ? [
+        [
+          "Der Umschlag liegt noch auf dem Tisch. „Nicht weiterverfolgt.“",
+          "Er stellt den Becher darauf.",
+        ],
+      ]
+    : []),
+  [
+    "Auf 104,6 ist alles wie immer. Niemand spricht, und es tut weh.",
+    "Er dreht leiser. Nicht aus.",
+  ],
+  [
+    "Kurz nach elf klopft es. Nicht an der Tür. In der Wand.",
+    "Immer gleich schnell, ohne Pause.",
+    "Er kennt das Tempo.",
+  ],
+  [
+    "Dann klopft es doch an der Tür.",
+    "„Layard? Sind Sie da? Hören Sie das auch?“",
+    "Philippe wartet. Layard steht einen Schritt vor der Klinke und atmet leise.",
+  ],
+  [
+    "Später kommen Schritte, schwer und kontrolliert. Eine Trage stößt an einen Türrahmen.",
+    "Jemand sagt eine Wohnungsnummer. Layard hat sie verstanden.",
+    "Er schreibt sie nicht auf.",
+  ],
+  [
+    "Montag. Im Dienstpostfach liegt ein neuer Vorgang.",
+    "„Rechercheauftrag 28/1231 — Häufung Resonanz-Überlastungen, Sektor 28“",
+    "„Eine Auswertung von Akten- und Zeitungsbeständen ist ausreichend.“",
+  ],
+  [
+    "Er muss dafür nicht einmal aus dem Haus.",
+    "Layard kocht Wasser, setzt sich vor das Terminal und fängt an.",
+  ],
+];
+
+/** Ende 1, erster Teil: abgegeben, aber nicht gesucht. Bis zur Vorladung. */
+export const act3SummonsFrames = (_c: Act3Context): string[][] => [
+  [
+    "Layard schließt die Wohnungstür ab.",
+    "Es gibt Graubrot. Er isst zwei Scheiben im Stehen.",
+  ],
+  [
+    "Kurz nach acht sind Schritte im Treppenhaus. Zwei Paar, gleich schnell.",
+    "Layard steht hinter der Tür. Die Schritte erreichen seine Etage und gehen weiter nach oben.",
+    "Er zählt mit. Eine Etage. Zwei.",
+  ],
+  [
+    "Ein Klopfen, höflich. Eine Tür geht auf. Es wird nicht laut.",
+    "Eine halbe Stunde später gehen mehr Füße hinunter, als hinaufgegangen sind.",
+  ],
+  [
+    "Auf 104,6 ist nur noch Rauschen.",
+    "Layard hört eine Weile zu. Dann schaltet er aus.",
+  ],
+  [
+    "Zwei Monate lang fragt ihn niemand etwas.",
+    "Im Januar liegt ein Brief im Postfach. Diesmal mit Absender.",
+  ],
+  [
+    "„Mandatsgericht Sektor 28. Sie werden als Zeuge geladen.“",
+    "„Dienstag, 13. Januar 1998. Diese Ladung und Ihr Bewohnerausweis sind mitzuführen.“",
+    "Das Wort „Zeuge“ ist unterstrichen. Mit Lineal.",
+  ],
+];
+
+export const ACT3_UI_TEXT = {
+  ending4Title: "ENDE — NICHT WEITERVERFOLGT",
+  ending4Note: "Es gibt noch andere Ausgänge.",
+  summonsTitle: "FORTSETZUNG FOLGT",
+  summonsNote: "Der Prozess ist noch nicht spielbar. Dein Spielstand bleibt gültig.",
+  backToFriday: "▸ Zurück zum Freitagabend",
+  /** Abgegebene Beweise bleiben abgegeben, und den Brief hat nicht jeder. */
+  backHint: (evidence: boolean, letter: boolean) =>
+    `Dort kannst du anders entscheiden: ${[
+      ...(letter ? ["am Brief auf dem Tisch"] : []),
+      ...(evidence ? [] : ["mit weiteren Belegen in Zimmer 5011"]),
+    ].join(" oder ")}.`,
+  stay: "Am Samstag bleiben",
+  skipHint: "Klick oder Enter · weiter",
+  skip: "Überspringen ⏵⏵",
+} as const;
+
 // ─── Sektor-Schwelle-Cutscene (Klick auf entriegelte Schleuse) ───────
 
 /**
