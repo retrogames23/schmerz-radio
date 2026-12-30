@@ -55,7 +55,7 @@ export const commonRoomE71Scenes: Record<string, Scene> = {
       },
       {
         id: "amigaCrt",
-        // Separater CRT links über dem Amiga 1200.
+        // Separater CRT links über dem Amiga 500.
         x: 2.8,
         y: 37,
         w: 15,
