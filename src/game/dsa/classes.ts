@@ -27,12 +27,13 @@ export interface DsaClass {
   blurbW?: string;
 }
 
+/** Mindestwerte nach den DSA3-Grundregeln; Gaukler und Druide stehen dort nicht. */
 export const DSA_CLASSES: ReadonlyArray<DsaClass> = [
   {
     id: "krieger",
     name: "Krieger",
     nameW: "Kriegerin",
-    min: { MU: 12, KK: 12 },
+    min: { MU: 12, GE: 11, KK: 12 },
     magic: false,
     blurb:
       "Schwert, Schild, gerade Linie. Kann etwas einstecken und ziemlich viel austeilen.",
@@ -43,8 +44,7 @@ export const DSA_CLASSES: ReadonlyArray<DsaClass> = [
     id: "streuner",
     name: "Streuner",
     nameW: "Streunerin",
-    min: { MU: 11, GE: 11 },
-    max: { CH: 13 },
+    min: { MU: 13, GE: 11, FF: 12 },
     magic: false,
     blurb:
       "Schloss, Beutel, schneller Rückzug. Lebt davon, dass keiner so genau weiß, was er gerade tut.",
@@ -55,8 +55,7 @@ export const DSA_CLASSES: ReadonlyArray<DsaClass> = [
     id: "magier",
     name: "Magier",
     nameW: "Magierin",
-    min: { MU: 12, KL: 13 },
-    max: { KK: 14 },
+    min: { KL: 13, CH: 12 },
     magic: true,
     blurb:
       "Studierter Akademist. Kennt die Formeln, hasst Schmutz, vergisst nie eine Schuld.",
@@ -67,8 +66,7 @@ export const DSA_CLASSES: ReadonlyArray<DsaClass> = [
     id: "elf",
     name: "Elf",
     nameW: "Elfe",
-    min: { MU: 12, IN: 13, GE: 13 },
-    max: { KK: 13 },
+    min: { KL: 12, GE: 12, CH: 11 },
     magic: true,
     blurb:
       "Bogen, Lieder, ein wenig Magie. Versteht die Welt anders — und meistens besser, sagt sie selbst.",
@@ -79,8 +77,7 @@ export const DSA_CLASSES: ReadonlyArray<DsaClass> = [
     id: "zwerg",
     name: "Zwerg",
     nameW: "Zwergin",
-    min: { MU: 12, KK: 12 },
-    max: { CH: 13 },
+    min: { IN: 11, GE: 12, KK: 12 },
     magic: false,
     blurb:
       "Axt, Bart, Sturheit. Geht nicht zurück, nur tiefer. Nimmt jede Beleidigung persönlich.",
@@ -102,8 +99,7 @@ export const DSA_CLASSES: ReadonlyArray<DsaClass> = [
     id: "thorwaler",
     name: "Thorwaler",
     nameW: "Thorwalerin",
-    // Ein Eigenschaftswurf (1W6+7) reicht nur bis 13.
-    min: { MU: 13, KK: 13 },
+    min: { MU: 11, GE: 11, KK: 12 },
     magic: false,
     blurb:
       "Salzwasser im Bart, Axt im Gürtel, Met im Bauch. Verhandelt selten zweimal über denselben Preis.",

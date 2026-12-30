@@ -32,7 +32,7 @@ const DSA_BREM_E67_FRAME = `
 
 const DSA_BREM_CORE_BACKSTORY = `
   CHARAKTER — Voller Name: Brendan „Brem" Halbgroschen. Streuner, ~28, geboren in FESTUM
-  (Nordmarken-Hafenviertel). Sohn der Beutelschneiderin Mira Halbgroschen
+  (Bornland), Hafenviertel. Sohn der Beutelschneiderin Mira Halbgroschen
   und eines unbekannten thorwalschen Seefahrers. Wuchs in einer
   Schmugglerschenke am Hafenmauer-Viertel auf — würfeln vor lesen.
 

@@ -33,8 +33,8 @@ export const DSA_GODS: Record<DsaGodId, GodBrief> = {
     symbol: "goldenes Sonnenrad mit zwölf Strahlen", colors: "Gold und Weiß",
     festtag: "Sommersonnenwende (Praios 1), kleinere Sonnenfeste jeden Monatsersten",
     liturgie: "Streng, formell, lateinisch-anmutendes Garethi. Geweihte tragen weiße Roben mit Goldborte, Tonsur, oft ein Sonnenmedaillon. Tempel sind hell, weiß, mit goldenen Sonnenrädern an der Decke.",
-    tabus: "Lüge, Magie ohne kirchliche Aufsicht, Anbetung der Namenlosen, Schattenwerk, Nachtkulte.",
-    schatten: "Die PRAIOS-INQUISITION verfolgt Schwarzmagier, Hexen, Dämonenpaktierer und Anhänger der Namenlosen — ohne Verhör, oft mit Scheiterhaufen. Auch Hesinde-Magier werden misstrauisch beäugt. Ein Inquisitor mit Sonnen-Hellebarde ist eine reale Bedrohung für jede Magierfigur.",
+    tabus: "Lüge, Magie ohne kirchliche Aufsicht, Anbetung des Namenlosen, Schattenwerk, Nachtkulte.",
+    schatten: "Die PRAIOS-INQUISITION verfolgt Schwarzmagier, Hexen, Dämonenpaktierer und Anhänger des Namenlosen — ohne Verhör, oft mit Scheiterhaufen. Auch Hesinde-Magier werden misstrauisch beäugt. Ein Inquisitor mit Sonnen-Hellebarde ist eine reale Bedrohung für jede Magierfigur.",
     greetingNote: "»Im Lichte des Herrn.« Anrede je nach Rang: einfacher Praios-Geweihter = Euer Gnaden, Tempelvorsteher = Euer Hochwürden, Erzpriester = Euer Ehrwürden, Hochgeweihter Bote = Eure Erhabene Weisheit.",
   },
   rondra: {

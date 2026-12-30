@@ -31,8 +31,9 @@ export const DSA_LORE_BRIEF = `
 - **Darstellung:** LE/AE NUR narrativ erwähnen ("atmend", "erschöpft"). KEINE Zahlen im Chat ausrufen.
 
 ### GEOGRAFIE-FIXPUNKTE (VERWECHSLUNGSGEFAHR)
-- **Trollzacken:** Hochgebirge im NORDOSTEN (Grenze Orkland). Goblins, Eiswölfe, Trolle. Hunderte Meilen vom Kernland entfernt.
-- **Greifenfurt:** Markgrafschaft im NORDWESTEN (Orkfront).
+- **Orkland:** im NORDWESTEN, Hauptstadt Khezzara. Von hier kommt der Orkensturm.
+- **Trollzacken:** Gebirge im OSTEN des Mittelreichs, neben der Schwarzen Sichel; dazwischen liegt die Trollpforte. KEINE Grenze zum Orkland.
+- **Greifenfurt:** Provinz mit gleichnamiger Hauptstadt im NORDWESTEN, südlich des Finsterkamms (Orkfront).
 - **VERBOTEN:** "Trollberge" existieren nicht. Greifenfurt und Trollzacken liegen extrem weit auseinander.
 
 ### MAGIE, ZEIT & WÄHRUNG

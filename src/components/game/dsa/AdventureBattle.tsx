@@ -36,7 +36,7 @@ export function AdventureBattle({ heroes, foes, intent, hero, sceneTag, askIdea,
   const [back] = useState(() => resolveSceneImage(sceneTag));
   const [potions] = useState(() => potionsIn(hero.gear));
   const create = useCallback(
-    () => createAdventureBattle({ heroes, foes, intent, geschlecht: hero.geschlecht, gear: hero.gear, level: hero.fightLevel, wounds: hero.wounds, talents: hero.talents, flaws: flawsOf(hero), sceneTag }),
+    () => createAdventureBattle({ heroes, foes, intent, geschlecht: hero.geschlecht, gear: hero.gear, level: hero.fightLevel, wounds: hero.wounds, talents: hero.talents, flaws: flawsOf(hero), flawValues: hero.flawValues, sceneTag }),
     // Der Aufbau gilt für den ganzen Kampf.
     [heroes, foes, intent, hero, sceneTag],
   );

@@ -32,7 +32,7 @@ export function CheckPrompt({
         <div className="min-w-0 flex-1 basis-60 font-serif leading-snug">
           <div className="font-bold">Deine Schwäche: {flaw.name}</div>
           <div className="text-sm">
-            Widerstehst du? Ab {FLAW_VALUE + 1} auf dem W20, Chance {chance.success} %.
+            Widerstehst du? Ab {(check.flawValue ?? FLAW_VALUE) + 1} auf dem W20, Chance {chance.success} %.
             {onGiveIn && " Gibst du freiwillig nach, bringt dir das auch etwas ein."}
           </div>
           {check.stake && <div className="text-sm italic">Sonst droht: {check.stake}</div>}

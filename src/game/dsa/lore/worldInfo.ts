@@ -50,14 +50,18 @@ const GEO_SANITY: WorldInfoEntry = {
   mode: "constant",
   priority: 1000,
   content: `### GEOGRAFIE-SANITY (immer beachten)
-- **Trollzacken:** Hochgebirge im NORDOSTEN Aventuriens, Grenze zum Orkland. Hunderte Meilen von Greifenfurt entfernt. Es gibt KEINE "Trollberge" — der Name ist falsch.
-- **Greifenfurt:** Markgrafschaft im NORDWESTEN, Orkfront, weit weg von den Trollzacken.
+- **Orkland:** NORDWESTEN, Hauptstadt Khezzara.
+- **Trollzacken:** Gebirge im OSTEN des Mittelreichs, neben der Schwarzen Sichel (dazwischen die Trollpforte). NICHT am Orkland, hunderte Meilen von Greifenfurt entfernt. Es gibt KEINE "Trollberge" — der Name ist falsch.
+- **Greifenfurt:** eigene Provinz im NORDWESTEN, südlich des Finsterkamms, Orkfront, weit weg von den Trollzacken.
 - **Gareth:** Zentrum des Mittelreichs, Hauptstadt.
-- **Punin:** SÜDWESTEN, Hesinde-Stadt, Magierakademie.
+- **Punin:** SÜDWESTEN, in Almada (Mittelreich), Hesinde-Stadt, Magierakademie.
+- **Havena:** WESTKÜSTE, Hafen in Albernia (Mittelreich).
+- **Kosch:** Zwergengebirge WESTLICH von Gareth, an der Reichsstraße nach Havena.
+- **Kuslik, Grangor, Belhanka:** Häfen im Lieblichen Feld, NICHT im Mittelreich.
 - **Festum:** NORDOSTEN, Bornland-Hauptstadt, Hafen an der Bornsee.
 - **Khunchom:** SÜDOSTEN, Tulamidenlande, Handelsstadt.
-- **Al'Anfa:** tiefer SÜDEN, Sklavenstadt am Meer der Sieben Winde.
-- **Thorwal:** NORDWESTEN, Hafen, Hetfrau Otta.
+- **Al'Anfa:** tiefer SÜDEN, Sklavenstadt an der OSTKÜSTE (Perlenmeer).
+- **Thorwal:** NORDWESTEN, Hafen, Hetmann Tronde Garheltsson. „Otta“ heißt das Drachenschiff.
 - **Vinsalt:** SÜDWESTEN, Hauptstadt Horasreich.
 - **Reisezeiten:** Zwischen zwei Großstädten WOCHEN, nicht Tage. Pferd ≈ 40 Meilen/Tag, Fußmarsch ≈ 20.
 - **VERBOTEN:** Bahnen, Magnetkompasse, Postkutschen-Linien, "schnelle Reise".`,
@@ -76,14 +80,14 @@ const CITY_ENTRIES: WorldInfoEntry[] = [
     keywords: ["gareth", "garether"],
     mode: "selective",
     priority: 500,
-    content: `**GARETH** — Hauptstadt des Mittelreichs, ca. 90.000 Einwohner. Größte Praios-Basilika Aventuriens. Kronprinz Brin regiert als Reichsbehüter (Kaiser Hal verschwunden). Stadtmauer, Garnisonen, Diebesviertel "Südquartier", Tempelviertel oben am Berg. Anrede streng nach Stand. Phex-Diebesgilde aktiv im Schatten.`,
+    content: `**GARETH** — Hauptstadt des Mittelreichs, ca. 120.000 Einwohner. Größte Praios-Basilika Aventuriens. Kronprinz Brin regiert als Reichsbehüter (Kaiser Hal verschwunden). Stadtmauer, Garnisonen, Diebesviertel "Südquartier", Tempelviertel oben am Berg. Anrede streng nach Stand. Phex-Diebesgilde aktiv im Schatten.`,
   },
   {
     id: "city.punin",
     keywords: ["punin", "puniner"],
     mode: "selective",
     priority: 500,
-    content: `**PUNIN** — Stadt der Hesinde im Südwesten, Almada-Grenze. Sitz der größten Hesinde-Akademie. Magier in offiziellen Roben mit Akademie-Siegel sind hier normal, nicht verdächtig. Bibliotheken, Schreibstuben, Schlangentempel. Praios-Inquisition zwar zugegen, aber zurückhaltend — Hesinde hat lokal mehr Gewicht. Wein aus Almada, Olivenhaine vor der Stadt.`,
+    content: `**PUNIN** — Stadt der Hesinde in Almada, im Südwesten des Mittelreichs. Sitz der größten Hesinde-Akademie. Magier in offiziellen Roben mit Akademie-Siegel sind hier normal, nicht verdächtig. Bibliotheken, Schreibstuben, Schlangentempel. Praios-Inquisition zwar zugegen, aber zurückhaltend — Hesinde hat lokal mehr Gewicht. Wein aus Almada, Olivenhaine vor der Stadt.`,
   },
   {
     id: "city.greifenfurt",
@@ -111,14 +115,14 @@ const CITY_ENTRIES: WorldInfoEntry[] = [
     keywords: ["al'anfa", "alanfa", "al anfa", "alanfaner"],
     mode: "selective",
     priority: 600,
-    content: `**AL'ANFA** — tiefer Süden, schwarzgraue Hafenstadt am Meer der Sieben Winde. Größter Sklavenmarkt Aventuriens. Boron-Patriarch herrscht mit eiserner Hand ("Euer Hochwürdigste Erhabenheit"). Schwarzgewandete Patrizierfamilien, vergiftete Becher, schwüle Hitze, Mangroven, krokodilbewohnte Lagunen. Magier sind hier weniger frei als in Punin — Boron-Klerus duldet keine Konkurrenz.`,
+    content: `**AL'ANFA** — tiefer Süden, schwarzgraue Hafenstadt an der Ostküste (Perlenmeer). Größter Sklavenmarkt Aventuriens. Boron-Patriarch herrscht mit eiserner Hand ("Euer Hochwürdigste Erhabenheit"). Schwarzgewandete Patrizierfamilien, vergiftete Becher, schwüle Hitze, Mangroven, krokodilbewohnte Lagunen. Magier sind hier weniger frei als in Punin — Boron-Klerus duldet keine Konkurrenz.`,
   },
   {
     id: "city.thorwal",
     keywords: ["thorwal", "thorwaler", "hjaldingsche"],
     mode: "selective",
     priority: 500,
-    content: `**THORWAL** — Nordwesten, Hafenstadt am Thorwaler Meer. Hetfrau Otta herrscht — keine Adelstitel, Anrede mit Name und Abstammung ("Alrik, Sohn des Alrik"). Drachenboote (Ottajasko), Met, Walfang. Verehrt SWAFNIR (Sohn des Efferd, in Walgestalt) — eigene Priesterschaft. Praios spielt hier KEINE Rolle, Travia ja.`,
+    content: `**THORWAL** — Nordwesten, Hafenstadt am Thorwaler Meer. Hetmann Tronde Garheltsson führt — keine Adelstitel, Anrede mit Name und Abstammung ("Alrik, Sohn des Alrik"). Drachenboote (Otta; ihre Mannschaft: Ottajasko), Met, Walfang. Verehrt SWAFNIR (Sohn des Efferd, in Walgestalt) — eigene Priesterschaft. Praios spielt hier KEINE Rolle, Travia ja.`,
   },
   {
     id: "city.vinsalt",

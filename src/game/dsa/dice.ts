@@ -41,10 +41,10 @@ export const ATTR_LABEL: Record<Attr, string> = {
 
 /**
  * Lebensenergie nach DSA 3 (vereinfachte Held-Variante):
- * KK + 1W6 + 15.
+ * KK + 1W6 + 15, im Mittel die 30 LE des Regelbuchs. Zwerge haben dort 40.
  */
-export function rollLE(kk: number): number {
-  return kk + roll1d6() + 15;
+export function rollLE(kk: number, classId?: string): number {
+  return kk + roll1d6() + (classId === "zwerg" ? 24 : 15);
 }
 
 /**

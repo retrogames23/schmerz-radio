@@ -14,7 +14,7 @@ export const FLAWS = [
 ] as const;
 
 export type FlawId = (typeof FLAWS)[number]["id"];
-/** Bis zu diesem Wurf auf dem W20 siegt die Schwäche. */
+/** Bis zu diesem Wurf auf dem W20 siegt die Schwäche; gilt für Helden ohne eigene Werte. */
 export const FLAW_VALUE = 7;
 export const FLAW_COUNT = 2;
 
@@ -28,6 +28,43 @@ const BY_CLASS: Record<string, [FlawId, FlawId]> = {
   druide: ["raumangst", "jaehzorn"],
   elf: ["raumangst", "neugier"],
 };
+
+/** Wert je Schwäche, nach DSA3 mit 1W6+1 gewürfelt (2 bis 7). */
+export type FlawValues = Partial<Record<FlawId, number>>;
+
+/** Grenzen der Heldentypen aus den DSA3-Grundregeln: [mindestens, höchstens]. */
+const BOUNDS: Record<string, Partial<Record<FlawId, [number, number]>>> = {
+  krieger: { jaehzorn: [2, 5] },
+  streuner: { goldgier: [7, 7] },
+  magier: { neugier: [6, 7], aberglaube: [2, 4] },
+  elf: { neugier: [5, 7], goldgier: [2, 2] },
+  zwerg: { goldgier: [7, 7], jaehzorn: [4, 7] },
+  thorwaler: { aberglaube: [6, 7], raumangst: [4, 7] },
+};
+
+/** Würfelt die Werte der gewählten Schwächen. */
+export function rollFlawValues(classId: string, ids: FlawId[], rng: () => number = Math.random): FlawValues {
+  const out: FlawValues = {};
+  for (const id of ids) {
+    const [min, max] = BOUNDS[classId]?.[id] ?? [2, 7];
+    out[id] = Math.max(min, Math.min(max, 2 + Math.floor(rng() * 6)));
+  }
+  return out;
+}
+
+/** Gültige Werte aus einem Spielstand. */
+export function readFlawValues(input: unknown): FlawValues | undefined {
+  if (!input || typeof input !== "object") return undefined;
+  const out: FlawValues = {};
+  for (const f of FLAWS) {
+    const v = (input as Record<string, unknown>)[f.id];
+    if (typeof v === "number" && Number.isFinite(v)) out[f.id] = Math.max(2, Math.min(8, Math.round(v)));
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+export const flawValue = (values: FlawValues | undefined, id: string | undefined): number =>
+  values?.[id as FlawId] ?? FLAW_VALUE;
 
 export const flawById = (id: string | undefined) => FLAWS.find((f) => f.id === id) ?? null;
 

@@ -29,7 +29,7 @@ import {
   requeueMasterNotes,
 } from "@/game/dsa/pendingMasterNotes";
 import { giveIn, rollCheck } from "@/game/dsa/checkLine";
-import { flawsOf } from "@/game/dsa/flaws";
+import { flawsOf, flawValue } from "@/game/dsa/flaws";
 import { readIdea, type IdeaAnswer } from "@/game/dsa/ideas";
 import { fairCheck } from "@/game/dsa/difficulty";
 import type { HeroMemory } from "@/game/dsa/heroMemory";
@@ -656,12 +656,17 @@ export function DsaLlmAdventureScene() {
     return typeof v === "number" ? v : 0;
   }
 
+  /** Eine gereizte Schwäche wird gegen den eigenen Wert des Helden gewürfelt. */
+  const heroCheck = pendingCheck?.flawId
+    ? { ...pendingCheck, flawValue: flawValue(dsaCharacter?.flawValues, pendingCheck.flawId) }
+    : pendingCheck;
+
   function handleRollCheck() {
-    if (!pendingCheck || !dsaCharacter) return;
+    if (!heroCheck || !pendingCheck || !dsaCharacter) return;
     if (sfxVolume > 0) playDiceRoll(0.6 * sfxVolume);
     const taw = pendingCheck.talentId ? heroTaw(pendingCheck.talentId) : 0;
     const line = rollCheck(
-      fairCheck(pendingCheck, taw),
+      fairCheck(heroCheck, taw),
       dsaCharacter.attrs as Record<string, number>,
       taw,
     );
@@ -1039,10 +1044,10 @@ export function DsaLlmAdventureScene() {
                     )}
                   </div>
                 )}
-                {pendingCheck && !pendingCombat && !busy && (
+                {pendingCheck && heroCheck && !pendingCombat && !busy && (
                   <div className="mb-3">
                     <CheckPrompt
-                      check={pendingCheck}
+                      check={heroCheck}
                       attrs={dsaCharacter.attrs as Record<string, number>}
                       taw={pendingCheck.talentId ? heroTaw(pendingCheck.talentId) : 0}
                       onRoll={handleRollCheck}
