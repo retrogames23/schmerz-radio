@@ -1,5 +1,6 @@
 import { applyMoneyDelta } from "@/game/dsa/money";
 import {
+  AI_MODEL_DSA_MASTER,
   AI_MODEL_LIGHT,
   OPENROUTER_CHAT_URL,
   getModelLimits,
@@ -51,7 +52,12 @@ const HARD_LIMIT = 50;
 const ANON_MAX_TURNS = 20;
 const MAX_USER_INPUT = 500;
 const MAX_MESSAGES = 90;
-const SUMMARY_TRIGGER = 72; // ab dieser Länge älteste Hälfte zusammenfassen
+/**
+ * Ab dieser Länge wird die älteste Hälfte zusammengefasst. Gleich dem
+ * Fenster des Meisters: Sonst fehlen ihm Nachrichten, die weder im
+ * Fenster noch in der Zusammenfassung stehen.
+ */
+const SUMMARY_TRIGGER = getModelLimits(AI_MODEL_DSA_MASTER).historyWindow;
 const MIN_END_ASSISTANT_TURNS = 38;
 const MAX_WISH_BRIEF = 600;
 const MIN_WISH_BRIEF = 10;

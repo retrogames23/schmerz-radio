@@ -74,6 +74,7 @@ export function resolveDsaMasterModel(_requested?: unknown, _donor?: boolean): s
  */
 export interface ModelLimits {
   maxTokens: number;
+  /** So viele Nachrichten sieht der Meister wörtlich; Älteres wird zusammengefasst. */
   historyWindow: number;
   maxToolRounds: number;
   useTools: boolean;
@@ -81,7 +82,7 @@ export interface ModelLimits {
 
 const DEFAULT_LIMITS: ModelLimits = {
   maxTokens: 800,
-  historyWindow: 6,
+  historyWindow: 40,
   maxToolRounds: 4,
   useTools: true,
 };
