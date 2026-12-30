@@ -681,7 +681,7 @@ function ending(s: AdvState, stay: boolean): AdvResult {
         "Auf dem Tisch liegt immer noch nichts. Du legst das Brot darauf.",
         "[Ich hatte hier zuerst einen Bescheid liegen lassen. Aus Gewohnheit. Es ist besser so.]",
       ];
-  const row = (k: string, n: number | string) => `  ${k.padEnd(28, ".")} ${n}`;
+  const row = (k: string, n: number | string) => `${k.padEnd(28, ".")} ${n}`;
   return {
     out: [
       ...print(...story),
@@ -691,7 +691,7 @@ function ending(s: AdvState, stay: boolean): AdvResult {
       row("Gespräche", s.talks),
       row("Erlaubnis eingeholt", 0),
       row("Ausweis vorgezeigt", s.shown),
-      row("  davon erforderlich", 0),
+      row("– davon erforderlich", 0),
       row("Stille gehört", s.flags.has("stille") ? "ja" : "nein"),
       "",
       "ENDE. Der Mittwoch ist nicht programmiert.",
@@ -739,7 +739,7 @@ function perform(s: AdvState, v: string, words: string[], raw: string): AdvResul
       return look(s, words);
     case "inventar":
       return s.inventory.size
-        ? { out: ["Du hast bei dir:", ...[...s.inventory].map((id) => `  - ${ITEMS[id].name}`)] }
+        ? { out: ["Du hast bei dir:", ...[...s.inventory].map((id) => `– ${ITEMS[id].name}`)] }
         : say("Du hast nichts bei dir. Du bist gerade erst aufgestanden.");
     case "verworfen": {
       const [idea, why] = ROOMS[s.room].cut;
