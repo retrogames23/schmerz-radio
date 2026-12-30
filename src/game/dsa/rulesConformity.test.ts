@@ -89,14 +89,27 @@ describe("DSA3-Kampfzauber", () => {
   it("Fulminictus durchdringt die Rüstung und kostet AsP = Schaden", () => {
     const st = createCombatState([mage({ fulminictus: 15 })], [foe()]);
     st.intent = { ...(st.intent ?? {}), layardSpellId: "fulminictus" } as never;
-    resolveRound(st, "magic-none", { KL: 20, CH: 20 }, { intent: { layardSpellId: "fulminictus", yelvaSpellId: null, yelva: {}, brem: {}, notes: [] } as never });
+    // Feste Würfel, wie unten beim Armatrutz: Ein Patzer ließe den Test ab und zu fehlschlagen.
+    const random = Math.random;
+    Math.random = () => 0.5;
+    try {
+      resolveRound(st, "magic-none", { KL: 20, CH: 20 }, { intent: { layardSpellId: "fulminictus", yelvaSpellId: null, yelva: {}, brem: {}, notes: [] } as never });
+    } finally {
+      Math.random = random;
+    }
     const lost = 40 - st.foes[0].le;
     assert.ok(lost >= 4, `Schaden ${lost}`);
     assert.equal(30 - (st.heroes[0].ae ?? 0), lost);
   });
   it("Blitz dich find blendet statt Schaden zu machen", () => {
     const st = createCombatState([mage({ blitz_dich_find: 15 })], [foe()]);
-    resolveRound(st, "magic-none", { KL: 20, CH: 20 }, { intent: { layardSpellId: "blitz_dich_find", yelvaSpellId: null, yelva: {}, brem: {}, notes: [] } as never });
+    const random = Math.random;
+    Math.random = () => 0.5;
+    try {
+      resolveRound(st, "magic-none", { KL: 20, CH: 20 }, { intent: { layardSpellId: "blitz_dich_find", yelvaSpellId: null, yelva: {}, brem: {}, notes: [] } as never });
+    } finally {
+      Math.random = random;
+    }
     assert.equal(st.foes[0].effectLabel, "geblendet");
     assert.equal(st.foes[0].atMod, -5);
   });

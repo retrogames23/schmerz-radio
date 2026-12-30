@@ -10,6 +10,8 @@ import type { DsaHero } from "@/game/types";
 import { flawsOf } from "@/game/dsa/flaws";
 import { BattleField } from "./BattleField";
 import type { AskIdea } from "./IdeaPanel";
+import { InkRule } from "./InkDrawing";
+import { battleImage } from "./battleFigures";
 import { BattleHowTo } from "./BattleHowTo";
 import { lookOf } from "./battleFigures";
 import "./battle.css";
@@ -48,9 +50,11 @@ export function AdventureBattle({ heroes, foes, intent, hero, sceneTag, askIdea,
   if (!explained) {
     return (
       <div className="bk" role="dialog" aria-modal="true" aria-label="So kämpfst du">
+        <div className="bk-back" style={{ backgroundImage: `url(${back || battleImage("hintergrund")})` }} aria-hidden="true" />
         <div className="bk-over">
           <div className="bk-start">
             <h1>So kämpfst du</h1>
+            <InkRule />
             <BattleHowTo />
             <button type="button" className="bk-main" autoFocus onClick={() => {
               try { localStorage.setItem(SEEN_KEY, "1"); } catch { /* ohne Speicher erscheint die Erklärung wieder */ }
