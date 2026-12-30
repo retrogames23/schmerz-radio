@@ -43,6 +43,13 @@
       "when": 1798659560324,
       "tag": "0005_voice_studio",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798660960628,
+      "tag": "0006_apply_pending_voice_studio",
+      "breakpoints": true
     }
   ]
 }

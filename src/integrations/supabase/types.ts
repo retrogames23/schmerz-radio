@@ -938,6 +938,50 @@ export type Database = {
           },
         ]
       }
+      voice_admins: {
+        Row: {
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          user_id: string
+        }
+        Update: {
+          user_id?: string
+        }
+        Relationships: []
+      }
+      voice_lines: {
+        Row: {
+          claimed_at: string
+          history_id: string | null
+          key: string
+          note: string | null
+          speaker: string
+          spoken: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          history_id?: string | null
+          key: string
+          note?: string | null
+          speaker: string
+          spoken: string
+          status: string
+        }
+        Update: {
+          claimed_at?: string
+          history_id?: string | null
+          key?: string
+          note?: string | null
+          speaker?: string
+          spoken?: string
+          status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
