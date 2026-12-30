@@ -1,4 +1,5 @@
 import type { DialogChoice, DialogTree, GameApi } from "../types";
+import { deliverBag } from "./samstag";
 
 /**
  * Mira wird nicht durch einen einzigen Satz abgeschaltet, sondern kühlt in
@@ -120,6 +121,7 @@ export function startMiraEncounter(
   api: GameApi,
   opts?: { atHome?: boolean },
 ): void {
+  if (deliverBag(api)) return;
   const atHome = opts?.atHome ?? false;
   // Der Ort steuert nur noch die Regieanweisung der ersten Zeile.
   if (atHome) {

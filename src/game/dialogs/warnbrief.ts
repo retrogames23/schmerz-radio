@@ -1,4 +1,5 @@
 import type { DialogChoice, DialogLine, DialogTree, GameApi, StoryFlag } from "../types";
+import { searchLocked } from "./samstag";
 
 /**
  * Der Warnbrief (Akt II) und Layards Entscheidung, ob er weitersucht.
@@ -18,6 +19,8 @@ import type { DialogChoice, DialogLine, DialogTree, GameApi, StoryFlag } from ".
  */
 export function warnbriefWaiting(api: GameApi): boolean {
   if (!api.hasFlag("act2Started") || api.hasFlag("gotWarnbrief")) return false;
+  // Der Brief kommt am Freitag oder gar nicht.
+  if (api.hasFlag("act3Started")) return false;
   return (
     api.hasFlag("elsnerOrderTold") ||
     (api.hasFlag("zvsIntakeDone") &&
@@ -26,7 +29,7 @@ export function warnbriefWaiting(api: GameApi): boolean {
   );
 }
 
-/** Hat Layard sich entschieden? (Vor Akt III beliebig änderbar.) */
+/** Hat Layard sich entschieden? (Änderbar bis zum Samstag, siehe `searchLocked`.) */
 export function searchDecided(api: GameApi): boolean {
   return api.hasFlag("searchPursued") || api.hasFlag("searchDropped");
 }
@@ -145,7 +148,10 @@ export const warnbriefDialogs: Record<string, DialogTree> = {
         id: "a2",
         speaker: "LAYARD",
         text: "Suchen oder nicht. Es drängt niemand. Das macht es nicht leichter.",
-        choices: decisions,
+        choicesFn: (api) =>
+          searchLocked(api)
+            ? [{ text: "[ Es bleibt, wie es ist. Zurück auf den Tisch damit. ]", endsDialog: true }]
+            : decisions,
       },
       ...outcome,
     },

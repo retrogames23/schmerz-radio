@@ -1,6 +1,7 @@
 import zvsExteriorBg from "@/assets/scene-zvs-exterior.jpg";
 import zvsForumBg from "@/assets/scene-zvs-forum.jpg";
 import zvs5011Bg from "@/assets/scene-zvs-5011-final.png";
+import { isSaturday } from "../dialogs/samstag";
 import type { Scene } from "../types";
 
 /**
@@ -13,8 +14,12 @@ export const zentralverwaltungScenes: Record<string, Scene> = {
     id: "zvsExterior",
     background: zvsExteriorBg,
     title: "Vorplatz — Zentralverwaltungsstelle Sektor 28",
-    intro:
-      "Der Bau zieht sich über den ganzen Horizont, drei Stockwerke, eine Kolonnade aus Betonpfeilern und drei Portale. Zwei davon sind mit Brettern gekreuzt und verkettet. Der Vorplatz ist so groß, dass jeder Schritt darauf wie ein Antrag wirkt. Der Fahnenmast trägt keine Fahne. Hinter dem mittleren Portal brennt Licht.",
+    intro: (api) =>
+      `Der Bau zieht sich über den ganzen Horizont, drei Stockwerke, eine Kolonnade aus Betonpfeilern und drei Portale. Zwei davon sind mit Brettern gekreuzt und verkettet. Der Vorplatz ist so groß, dass jeder Schritt darauf wie ein Antrag wirkt. Der Fahnenmast trägt keine Fahne. ${
+        isSaturday(api)
+          ? "Es ist Samstag, auch das mittlere Portal ist zu."
+          : "Hinter dem mittleren Portal brennt Licht."
+      }`,
     hotspots: [
       {
         id: "zvsPortal",
@@ -26,6 +31,13 @@ export const zentralverwaltungScenes: Record<string, Scene> = {
         kind: "exit",
         exitDir: "up",
         onUse: (api) => {
+          if (isSaturday(api)) {
+            api.showText([
+              "Zu. Hinter dem Glas ist die Halle dunkel bis auf eine Lampe am Empfang.",
+              "Ein Schild: „Eingaben, Hinweise und Vorsprachen Montag bis Freitag.“",
+            ]);
+            return;
+          }
           if (!api.hasFlag("enteredZvs")) {
             api.setFlag("enteredZvs");
             api.showText(

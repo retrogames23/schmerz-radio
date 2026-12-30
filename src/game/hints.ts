@@ -607,21 +607,52 @@ export const HINT_QUESTS: HintQuest[] = [
     title: "Akt II — Feierabend",
     priority: 23.8,
     isActive: (a) => a.hasFlag("reportFiled"),
-    // Alte Spielstände kennen `sawContentEnd` schon vor dem Bericht.
-    isResolved: (a) => a.hasFlag("reportFiled") && a.hasFlag("sawContentEnd"),
+    isResolved: (a) => a.hasFlag("act3Started"),
     hints: [
       "Der Bericht ist abgegeben. Der Tag war lang.",
       "Geh nach Hause in Wohnung 2611 und leg dich ins Bett.",
+      "Bevor du schläfst, kannst du noch Belege in 5011 nachreichen. Am Samstag ist dort geschlossen.",
+    ],
+  },
+  // ── Akt III ──────────────────────────────────────────────────────
+  {
+    id: "act3.shopping",
+    title: "Akt III — Samstag",
+    priority: 30,
+    isActive: (a) => a.hasFlag("act3Started"),
+    isResolved: (a) => a.hasFlag("act3Shopped"),
+    hints: [
+      "Das Brotfach ist leer. Irgendwo im Haus gibt es Brot.",
+      "Fahr mit dem Aufzug in die Lobby und geh in den Konbini neben dem Aufzug. Sprich mit Herrn Kroll an der Kasse.",
     ],
   },
   {
-    id: "act2.contentEnd",
-    title: "Akt II — Fortsetzung folgt",
-    priority: 24,
-    isActive: (a) => a.hasFlag("reportFiled") && a.hasFlag("sawContentEnd"),
+    id: "act3.bag",
+    title: "Akt III — Eine vergessene Tüte",
+    priority: 31,
+    isActive: (a) => a.hasFlag("act3Shopped"),
+    isResolved: (a) => a.hasFlag("act3BagDelivered"),
+    hints: [
+      "Mira hat ihren Einkauf an der Kasse stehen lassen. Du hast versprochen, ihn hochzubringen.",
+      "Mira wohnt in Tür 4601, Korridor 46. Klopf dort an.",
+    ],
+  },
+  {
+    id: "act3.evening",
+    title: "Akt III — Samstagabend",
+    priority: 32,
+    isActive: (a) => a.hasFlag("act3BagDelivered") && !a.hasFlag("searchPursued"),
+    isResolved: () => false,
+    hints: ["Mehr steht heute nicht an. Geh nach Hause in Wohnung 2611 und leg dich ins Bett."],
+  },
+  {
+    id: "act3.searchSoon",
+    title: "Akt III — Fortsetzung folgt",
+    priority: 33,
+    isActive: (a) => a.hasFlag("act3BagDelivered") && a.hasFlag("searchPursued"),
     isResolved: () => false,
     hints: [
-      "Hier endet der bisher spielbare Teil der Geschichte. Du kannst dich weiter umsehen; eine offene Hauptaufgabe gibt es im Moment nicht.",
+      "Layard will den Sender suchen. Dieser Teil der Geschichte ist noch nicht spielbar. Am Brief auf dem Tisch in 2611 kannst du dich noch umentscheiden und das Ende ohne Suche sehen.",
     ],
   },
 
@@ -673,9 +704,12 @@ export function getActiveHints(api: GameApi): HintQuest[] {
   // In Akt II sind die Aufgaben aus Akt I vorbei — sie verdecken sonst
   // die aktuelle.
   const act2 = api.hasFlag("act2Started");
+  const act3 = api.hasFlag("act3Started");
   return HINT_QUESTS.filter(
     (q) =>
       !(act2 && q.id.startsWith("act1.")) &&
+      // Am Samstag sind Bericht und Rechercheauftrag erledigt.
+      !(act3 && q.id.startsWith("act2.")) &&
       open(q.isActive(api), q.isResolved(api)),
   ).sort(
     (a, b) => a.priority - b.priority,

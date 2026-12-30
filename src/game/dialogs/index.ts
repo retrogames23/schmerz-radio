@@ -18,6 +18,7 @@ import { setsukoDialogs } from "./setsuko";
 import { walterDialogs } from "./walter";
 import { hanneDialogs } from "./hanne";
 import { warnbriefDialogs } from "./warnbrief";
+import { samstagDialogs } from "./samstag";
 import { elsnerDialogs } from "./elsner";
 import { zentralverwaltungDialogs } from "./zentralverwaltung";
 import { aushangDialogs } from "./aushaenge";
@@ -48,6 +49,7 @@ export const dialogs: Record<string, DialogTree> = withAct2Greetings({
   ...hanneDialogs,
   ...elsnerDialogs,
   ...warnbriefDialogs,
+  ...samstagDialogs,
   ...zentralverwaltungDialogs,
   ...aushangDialogs,
   ...krollDialogs,

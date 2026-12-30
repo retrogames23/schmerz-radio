@@ -441,6 +441,7 @@ const ICON_MAP: Record<InventoryItemId, () => React.ReactElement> = {
   wartungsnotiz5610: WartungsnotizIcon,
   vorgangsstreifen5610: VorgangsstreifenIcon,
   erhebungsmappe: ErhebungsmappeIcon,
+  miraEinkauf: EinkaufstueteIcon,
   residentId: ResidentIdIcon,
   e67Handbook: E67HandbookIcon,
   b3Authorization: B3AuthorizationIcon,
@@ -498,6 +499,19 @@ const ICON_MAP: Record<InventoryItemId, () => React.ReactElement> = {
 };
 
 /* ─── Akt-I-Pflichträtsel: Zusatz-Icons ─────────────────── */
+
+/** Papiertüte aus dem Konbini, oben umgeschlagen. */
+function EinkaufstueteIcon() {
+  return (
+    <>
+      <rect x="6" y="7" width="12" height="14" fill={ICON_FG} />
+      <rect x="6" y="5" width="12" height="3" fill={ICON_HI} />
+      <rect x="6" y="8" width="12" height="1" fill={ICON_DK} />
+      <rect x="15" y="9" width="1" height="12" fill={ICON_DK} />
+      <rect x="8" y="13" width="5" height="3" fill={ICON_BG} />
+    </>
+  );
+}
 
 /** Bleistiftstummel — kurzer, abgenutzter Bleistift. */
 function PencilStubIcon() {

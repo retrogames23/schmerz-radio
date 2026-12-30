@@ -26,6 +26,9 @@ const cutscenes: { id: CutsceneId; title: string }[] = [
   { id: "sectorThreshold", title: "Cutscene · Schleuse E67 → Passage" },
   { id: "miraRepair", title: "Cutscene · Mira repariert das Telefon" },
   { id: "act2Assignment", title: "Cutscene · Akt II — Rechercheauftrag" },
+  { id: "act3Morning", title: "Cutscene · Akt III — Samstagmorgen" },
+  { id: "act3Ending4", title: "Cutscene · Akt III — Ende 4" },
+  { id: "act3Summons", title: "Cutscene · Akt III — Vorladung (Ende 1)" },
 ];
 
 /**

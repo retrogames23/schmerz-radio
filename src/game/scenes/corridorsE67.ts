@@ -6,6 +6,7 @@ import corridor56Bg from "@/assets/scene-corridor-56.jpg";
 import serverRoom5610Bg from "@/assets/scene-server-room-5610.jpg";
 import miraSprite from "@/assets/npc-mira.png";
 import { startMiraEncounter } from "../dialogs/mira";
+import { deliverBag, isSaturday } from "../dialogs/samstag";
 import philippeSprite from "@/assets/npc-philippe.png";
 import oilCanSprite from "@/assets/item-oil-can-scene.png";
 import bodoThermosSprite from "@/assets/sprite-bodo-thermos.png";
@@ -61,7 +62,15 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         h: 45.7,
         label: "Tür 3603 — Kantinenverwaltung",
         kind: "exit",
-        onUse: (api) => api.goTo("kantinenverwaltung3603"),
+        onUse: (api) => {
+          if (isSaturday(api)) {
+            api.showText([
+              "Abgeschlossen. Am Rahmen steckt eine Karte: „Samstag keine Vorgänge.“",
+            ]);
+            return;
+          }
+          api.goTo("kantinenverwaltung3603");
+        },
       },
       {
         id: "officeBell",
@@ -249,11 +258,13 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         label: "Tür 4601",
         kind: "look",
         hiddenWhen: ["miraTrustEarned", "phoneBroken"],
-        onUse: (api) =>
+        onUse: (api) => {
+          if (deliverBag(api)) return;
           api.showText([
             "Tür 4601. Kein Schild. Verkratzter Lack.",
             "Auf Brusthöhe ein winziger Aufkleber: ein durchgestrichenes Ohr.",
-          ]),
+          ]);
+        },
       },
       {
         id: "door4601Enter",
@@ -264,6 +275,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         label: "Tür 4601 — Mira",
         kind: "exit",
         onUse: (api) => {
+          if (deliverBag(api)) return;
           if (
             api.hasFlag("miraTrustEarned") ||
             // Belege abgeliefert: Mira hat ihr Terminal freigegeben.
@@ -301,7 +313,15 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         onUse: (api) =>
           api.showText([
             "Tür 4603. Am Rahmen klebt ein kleines Siegel der Abteilung Liegenschaften: „Hausschwammverdacht. Betreten untersagt.“",
-            "Auf dem Boden davor: ein vertrocknetes Stück Brot.",
+            ...(isSaturday(api)
+              ? [
+                  "Auf dem Boden davor: ein Graubrot in der Tüte, frisch von heute. Jemand hat es ordentlich an den Rahmen gerückt.",
+                  // Wer sucht, bekommt den nächsten Schritt mit Etappe 2.
+                  api.hasFlag("searchPursued")
+                    ? "Layard sieht das Brot an, dann das Siegel. Eine Vorgangsnummer steht nicht darauf."
+                    : "Layard sieht es an. Dann geht er weiter. Es ist nicht seine Tür.",
+                ]
+              : ["Auf dem Boden davor: ein vertrocknetes Stück Brot."]),
           ]),
       },
       {

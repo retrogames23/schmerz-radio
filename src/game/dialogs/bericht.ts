@@ -266,23 +266,5 @@ export function evening(api: GameApi) {
     api.showText(["Nicht, solange da ein Umschlag auf dem Boden liegt."]);
     return;
   }
-  api.setFlag("sawContentEnd");
-  api.showText([
-    evidenceGiven(api)
-      ? "Es wird Abend. Auf dem Tisch liegt der Durchschlag, blass, aber gut lesbar. Irgendwo in Sektor 28 liegt jetzt dasselbe Blatt auf einem anderen Schreibtisch, und dort brennt noch Licht."
-      : "Es wird Abend. Der Bericht ist abgegeben, geklärt hat er nichts. Morgen heftet ihn jemand ab, der ihn nicht liest.",
-    api.hasFlag("searchPursued")
-      ? "Layard liegt da und hört ins Haus. Etwas brummt, sehr tief, vielleicht eine Leitung. Er zählt Stockwerke, bis er einschläft."
-      : api.hasFlag("searchDropped")
-        ? "Layard schließt die Tür ab und prüft es noch einmal. Draußen geht jemand vorbei, bleibt stehen, geht weiter. Es betrifft ihn nicht. Er sagt es sich ordentlich auf."
-        : "Suchen oder nicht: Danach fragt ihn heute niemand mehr. Er fragt sich selbst auch nicht.",
-    "[ Hier endet der bisher spielbare Teil von Akt II. Die Geschichte wird fortgesetzt. ]",
-    `[ ${[
-      "Du kannst dich weiter frei bewegen.",
-      ...(evidenceGiven(api) ? [] : ["Belege lassen sich in 5011 noch nachreichen."]),
-      ...(api.hasFlag("gotWarnbrief")
-        ? ["Ob Layard weitersucht, kannst du am Brief noch ändern."]
-        : []),
-    ].join(" ")} ]`,
-  ]);
+  api.startDialog("act3Sleep");
 }

@@ -53,6 +53,8 @@ export type InventoryItemId =
   | "vorgangsstreifen5610"
   // Mappe zum Rechercheauftrag 28/1194 (Entscheidung A, Akt II)
   | "erhebungsmappe"
+  // Vergessene Einkaufstüte aus dem Konbini (Akt III)
+  | "miraEinkauf"
   | "residentId"
   | "e67Handbook"
   | "b3Authorization"
@@ -152,6 +154,9 @@ export type CutsceneId =
   | "paramedics"
   | "sectorThreshold"
   | "act2Assignment"
+  | "act3Morning"
+  | "act3Ending4"
+  | "act3Summons"
   | "miraRepair";
 
 export type StoryFlag =
@@ -640,8 +645,18 @@ export type StoryFlag =
   | "metSasse"
   /** Die Befragung in 5011 ist einmal vollständig durchlaufen. */
   | "zvsIntakeDone"
-  /** Hinweis auf das vorläufige Ende des spielbaren Inhalts gezeigt. */
-  | "sawContentEnd";
+  // ── Akt III (dialogs/samstag.ts) ──
+  /** Der Freitag ist vorbei, es ist Samstag, der 8. November 1997. */
+  | "act3Started"
+  /** Layard hat am Samstag die Wohnung verlassen, Entscheidung B steht. */
+  | "act3LeftHome"
+  | "act3Shopped"
+  | "act3BagDelivered"
+  | "act3TalkedPhilippe"
+  /** Ende 4 gesehen. */
+  | "act3Ending4Seen"
+  /** Ende 1: Die Vorladung zum 13. Januar 1998 ist da. */
+  | "act3SummonsReceived";
 
 export interface InventoryItem {
   id: InventoryItemId;

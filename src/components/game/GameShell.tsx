@@ -23,6 +23,7 @@ import { BurnSequence } from "./BurnSequence";
 import { ParamedicsCutscene } from "./ParamedicsCutscene";
 import { SectorThresholdCutscene } from "./SectorThresholdCutscene";
 import { Act2AssignmentCutscene } from "./Act2AssignmentCutscene";
+import { Act3Cutscene } from "./Act3Cutscene";
 import { MiraRepairCutscene } from "./MiraRepairCutscene";
 import { Ending } from "./Ending";
 import { PauseMenu } from "./PauseMenu";
@@ -301,6 +302,7 @@ function GameStage({
             <Ending />
             <SectorThresholdCutscene />
             <Act2AssignmentCutscene />
+            <Act3Cutscene />
             <MiraRepairCutscene />
             <PauseMenu open={pauseOpen} onClose={handleClosePause} />
             <OverlayErrorBoundary onClose={closeBook}>

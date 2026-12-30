@@ -40,7 +40,7 @@ describe("Warnbrief", () => {
 
   it("hält immer nur eine Entscheidung", () => {
     const a = api();
-    const [go, stop] = warnbriefDialogs.warnbriefAgain.lines.a2.choices!;
+    const [go, stop] = warnbriefDialogs.warnbriefAgain.lines.a2.choicesFn!(a);
     go.action!(a);
     stop.action!(a);
     assert.ok(searchDecided(a) && a.hasFlag("searchDropped") && !a.hasFlag("searchPursued"));

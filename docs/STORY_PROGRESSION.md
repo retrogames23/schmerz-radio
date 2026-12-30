@@ -47,6 +47,8 @@
 
 ## Akt III / Finale: Zero is Infinity
 
+Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
+
 ### Wahrheit hinter 104,6
 - **[UMGESETZT (Lore)] / [FEHLT (Spiel)]** Zero is Infinity erzeugt 104,6 mit einem Emotions-Verstärker, um den Sektor aus der Lethargie zu wecken. Die Zusammenbrüche sind eine unbeabsichtigte Nebenwirkung, von der die Gruppe nichts weiß.
 - **[UMGESETZT (Lore)]** Gerüchte: (1, wahr) Zulauf, weil Menschen wieder fühlen; (2, wahr) Sucht nach 104,6; (3, falsch) Verwaltung/fremde Macht sediert den Sektor.

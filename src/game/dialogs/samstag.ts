@@ -1,0 +1,312 @@
+import type { DialogTree, GameApi, StoryFlag } from "../types";
+import { evidenceGiven } from "./bericht";
+
+/**
+ * Akt III, Etappe 1: Samstag, 8. November 1997 (docs/AKT_III_PLAN.md).
+ *
+ * Wer nicht sucht, erlebt einen stillen Tag: einkaufen, Mira ihre Tüte
+ * bringen, schlafen gehen. Danach Ende 4 oder, nach abgegebenen Beweisen,
+ * Ende 1 bis zur Vorladung. Die fünf Brote bei Kroll und das frische Brot
+ * vor 4603 sind Spuren; Layard zieht an diesem Tag keinen Schluss daraus.
+ */
+
+/** Alles, was der Samstag setzt. „Zurück zum Freitagabend“ räumt es ab. */
+export const ACT3_FLAGS: StoryFlag[] = [
+  "act3Started",
+  "act3LeftHome",
+  "act3Shopped",
+  "act3BagDelivered",
+  "act3TalkedPhilippe",
+];
+
+export const isSaturday = (api: GameApi): boolean => api.hasFlag("act3Started");
+
+/** Der Tag ist gelaufen, das Bett führt zum Ende. */
+export const saturdayDone = (api: GameApi): boolean =>
+  isSaturday(api) && api.hasFlag("act3BagDelivered");
+
+/**
+ * Steht Entscheidung B fest? Ab dem ersten Verlassen der Wohnung. Wer sucht,
+ * darf umentscheiden, solange die Suche (Etappe 2) noch nicht gebaut ist.
+ */
+export const searchLocked = (api: GameApi): boolean =>
+  api.hasFlag("act3LeftHome") && !api.hasFlag("searchPursued");
+
+export function backToFriday(api: GameApi) {
+  ACT3_FLAGS.forEach((f) => api.clearFlag(f));
+  api.removeItem("miraEinkauf");
+  api.goTo("apartment");
+}
+
+/** Bett am Samstag. */
+export function saturdayBed(api: GameApi) {
+  if (!saturdayDone(api)) {
+    api.showText([
+      "Er ist eben erst aufgestanden. Im Brotfach liegt nur noch die Tüte.",
+      "Der Konbini unten in der Lobby hat samstags bis mittags offen.",
+    ]);
+    return;
+  }
+  if (api.hasFlag("searchPursued")) {
+    api.showText([
+      "Er hat laut gesagt, dass er der Sache nachgeht. Im Liegen geht man keiner Sache nach.",
+      "[ Die Suche nach dem Sender ist noch nicht spielbar, sie folgt als Nächstes. Dein Spielstand bleibt gültig. ]",
+      "[ Wenn du schon jetzt sehen willst, wie es ohne Suche ausgeht: Am Brief auf dem Tisch kannst du dich noch umentscheiden. ]",
+    ]);
+    return;
+  }
+  api.startCutscene(evidenceGiven(api) ? "act3Summons" : "act3Ending4");
+}
+
+/** Wohnungstür am Samstag, vor dem ersten Hinausgehen. `true`: abgefangen. */
+export function saturdayDoor(api: GameApi): boolean {
+  if (!isSaturday(api) || api.hasFlag("act3LeftHome")) return false;
+  api.startDialog("act3Leave");
+  return true;
+}
+
+/** Mira bekommt ihre Tüte, egal wo Layard sie antrifft. `true`: abgefangen. */
+export function deliverBag(api: GameApi): boolean {
+  if (!api.hasItem("miraEinkauf")) return false;
+  api.startDialog("miraSamstag");
+  return true;
+}
+
+export const samstagDialogs: Record<string, DialogTree> = {
+  // Das Bett am Freitagabend. Ab hier geht nichts mehr nachzureichen.
+  act3Sleep: {
+    id: "act3Sleep",
+    start: "s1",
+    lines: {
+      s1: {
+        id: "s1",
+        speaker: "SYSTEM",
+        text: "Der Bericht ist abgegeben. Wenn Layard jetzt schläft, ist der Freitag vorbei. Morgen ist Samstag, dann nimmt in 5011 niemand mehr etwas an.",
+        choices: [
+          {
+            text: "[ Schlafen. ]",
+            endsDialog: true,
+            action: (a) => {
+              a.setFlag("act3Started");
+              a.startCutscene("act3Morning");
+            },
+          },
+          { text: "[ Noch nicht. ]", endsDialog: true },
+        ],
+      },
+    },
+  },
+  act3Leave: {
+    id: "act3Leave",
+    start: "l0",
+    lines: {
+      l0: {
+        id: "l0",
+        speaker: "SYSTEM",
+        text: "Das Brotfach ist leer. Unten im Konbini gibt es bis mittags Graubrot.",
+        next: "l1",
+      },
+      l1: {
+        id: "l1",
+        speaker: "SYSTEM",
+        text: "Auf dem Tisch liegt der Umschlag, die Rückseite nach oben.",
+        requires: ["gotWarnbrief"],
+        next: "l2",
+      },
+      l2: {
+        id: "l2",
+        speaker: "SYSTEM",
+        text: "Was darauf steht, gilt, sobald die Tür hinter ihm zu ist. Steht nichts darauf, sucht er nicht.",
+        requires: ["gotWarnbrief"],
+        hiddenWhen: ["searchPursued"],
+        next: "l3",
+      },
+      l3: {
+        id: "l3",
+        speaker: "LAYARD",
+        text: "Mantel, Ausweis, Bezugskarte.",
+        choices: [
+          {
+            text: "[ Hinausgehen. ]",
+            endsDialog: true,
+            action: (a) => {
+              a.setFlag("act3LeftHome");
+              a.goTo("hallway");
+            },
+          },
+          { text: "[ Noch einen Moment bleiben. ]", endsDialog: true },
+        ],
+      },
+    },
+  },
+  krollSamstag: {
+    id: "krollSamstag",
+    start: "k1",
+    lines: {
+      k1: {
+        id: "k1",
+        speaker: "KROLL",
+        text: "Morgen. Samstags mach ich bis mittags durch. Was darf's sein?",
+        next: "k2",
+      },
+      k2: {
+        id: "k2",
+        speaker: "LAYARD",
+        text: "Ein Graubrot. Und Milch.",
+        next: "k3",
+      },
+      k3: {
+        id: "k3",
+        speaker: "KROLL",
+        text: "Eins kann ich Ihnen geben, das ist das letzte. Vorhin hat einer fünf auf einmal genommen. Fünf. Und keine Butter dazu.",
+        subtext: "Er sagt es wie eine Meldung ohne Empfänger.",
+        choices: [
+          { text: "Wer braucht fünf Brote?", next: "k4" },
+          { text: "Vielleicht eine große Familie.", next: "k5" },
+        ],
+      },
+      k4: {
+        id: "k4",
+        speaker: "KROLL",
+        text: "Frage ich nicht. Grauer Kittel, Kugelschreiber in der Brusttasche. Hat sich dreimal bedankt. Einmal hätte gereicht.",
+        next: "k6",
+      },
+      k5: {
+        id: "k5",
+        speaker: "KROLL",
+        text: "Im Bestand steht keine mit fünfen. Aber ich tippe nur ein, was auf dem Tresen liegt.",
+        next: "k6",
+      },
+      k6: {
+        id: "k6",
+        speaker: "KROLL",
+        text: "Gehen Sie heute noch in den 46er? Die Kleine mit dem Werkzeuggürtel hat bezahlt, eingepackt und die Tüte stehen lassen. So müde war die. Das macht die sonst nie.",
+        next: "k7",
+      },
+      k7: { id: "k7", speaker: "LAYARD", text: "Ich bringe sie ihr hoch.", next: "k8" },
+      k8: {
+        id: "k8",
+        speaker: "SYSTEM",
+        text: "[ Miras Einkaufstüte mitgenommen. Tür 4601, Korridor 46. ]",
+        end: true,
+      },
+    },
+    onEnd: (api) => {
+      if (api.hasFlag("act3Shopped")) return;
+      api.setFlag("act3Shopped");
+      api.addItem({
+        id: "miraEinkauf",
+        name: "Miras Einkaufstüte",
+        description:
+          "Eine Papiertüte aus dem Konbini, oben zweimal umgeschlagen. Haltbarmilch, eine Dose mit blauem Stempel, Batterien. Mira hat sie an der Kasse vergessen.",
+      });
+    },
+  },
+  miraSamstag: {
+    id: "miraSamstag",
+    npcId: "mira",
+    start: "m1",
+    lines: {
+      m1: {
+        id: "m1",
+        speaker: "MIRA",
+        text: "Das ist meine Tüte.",
+        subtext: "Sie hat Ränder unter den Augen und die Stiefel an verschiedenen Tagen gebunden.",
+        next: "m2",
+      },
+      m2: { id: "m2", speaker: "LAYARD", text: "Du hast sie stehen lassen.", next: "m3" },
+      // Wer ihr Misstrauen verdient hat, bekommt es auch samstags.
+      m3: {
+        id: "m3",
+        speaker: "MIRA",
+        text: "Und du trägst sie mir hinterher. Steht das jetzt in deiner Akte oder in meiner?",
+        requires: ["miraEndSkeptical"],
+        next: "m4",
+      },
+      m4: {
+        id: "m4",
+        speaker: "MIRA",
+        text: "Ich schlafe nicht. Seit Wochen. Es ist nicht laut, es ist gar nichts. Ich habe gemessen, da ist nichts, und ich liege trotzdem wach.",
+        choices: [
+          { text: "Hast du es gemeldet?", next: "m5" },
+          { text: "Ich schlafe auch schlecht.", next: "m6" },
+        ],
+      },
+      m5: {
+        id: "m5",
+        speaker: "MIRA",
+        text: "Wem? Zuständig für den Korridor bin ich.",
+        next: "m7",
+      },
+      m6: {
+        id: "m6",
+        speaker: "MIRA",
+        text: "Du siehst aus, als wäre das bei dir schon immer so. Bei mir ist es neu.",
+        next: "m7",
+      },
+      m7: {
+        id: "m7",
+        speaker: "MIRA",
+        text: "Und vor 4603 liegt ein frisches Brot. Da wohnt der Hausschwamm. Seit wann kriegt der Brot?",
+        subtext: "Sie wartet kurz, ob er etwas dazu sagt.",
+        choices: [
+          { text: "Das wird jemand verloren haben.", next: "m8" },
+          { text: "[ Nichts sagen. ]", next: "m8" },
+        ],
+      },
+      m8: {
+        id: "m8",
+        speaker: "MIRA",
+        text: "Klar. — Danke für die Tüte.",
+        subtext:
+          "Sie nimmt sie ihm ab. Es ist erst Mittag. Der Rest vom Samstag vergeht von allein.",
+        end: true,
+      },
+    },
+    onEnd: (api) => {
+      api.removeItem("miraEinkauf");
+      api.setFlag("act3BagDelivered");
+    },
+  },
+  philippeSamstag: {
+    id: "philippeSamstag",
+    start: "p1",
+    onEnd: (api) => api.setFlag("act3TalkedPhilippe"),
+    lines: {
+      p1: {
+        id: "p1",
+        speaker: "PHILIPPE",
+        text: "Ich bin um vier aufgewacht, weil es still war. Können Sie sich das vorstellen? Ich habe gewartet, dass es klopft.",
+        subtext: "Er sieht nicht zur Wand. Man merkt, dass er es lässt.",
+        next: "p2",
+      },
+      p2: {
+        id: "p2",
+        speaker: "PHILIPPE",
+        text: "Haben Sie eigentlich herausgefunden, was es war?",
+        choices: [
+          { text: "Ich habe einen Bericht abgegeben.", next: "p3" },
+          { text: "Nein.", next: "p4" },
+        ],
+      },
+      p3: {
+        id: "p3",
+        speaker: "PHILIPPE",
+        text: "Das war nicht die Frage. Aber gut. — Kaffee ist noch da.",
+        next: "p5",
+      },
+      p4: {
+        id: "p4",
+        speaker: "PHILIPPE",
+        text: "Danke. Das hat mir seitdem niemand so gesagt. — Kaffee ist noch da.",
+        next: "p5",
+      },
+      p5: {
+        id: "p5",
+        speaker: "PHILIPPE",
+        text: "Wenn es wieder losgeht, klopfe ich bei Ihnen. Sie machen ja auf.",
+        end: true,
+      },
+    },
+  },
+};
