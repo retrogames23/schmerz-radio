@@ -1,10 +1,11 @@
 .bk{position:fixed;inset:0;z-index:55;overflow:hidden;display:flex;flex-direction:column;background:#0d0a06 center/cover;color:#f3e6c6;font-family:Georgia,"Times New Roman",serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .bk button{font-family:inherit;color:inherit;cursor:pointer}
 .bk button:focus-visible,.bk polygon:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
-.bk-top{display:flex;gap:6px;align-items:center;padding:10px 64px 6px 10px;min-height:58px;z-index:5}
+.bk-top{display:flex;gap:4px;align-items:center;padding:10px 64px 6px 10px;min-height:58px;z-index:5}
 .bk-round{font-size:15px;font-weight:bold;white-space:nowrap;margin-right:4px}
-.bk-chip{position:relative;width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid #6d9a5b;flex:none;opacity:.75}
+.bk-chip{position:relative;width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid #6d9a5b;flex:none;opacity:.75}
 .bk-chip.foe{border-color:#b04530}.bk-chip.on{opacity:1;border-color:#ffe08a;box-shadow:0 0 10px #ffd86a;transform:scale(1.12)}.bk-chip.done{opacity:.35}
+.bk-chip.foe{padding:0;background:none}.bk-chip.foe:enabled{opacity:1}.bk-chip.aimed{border-color:#ff8a66;box-shadow:0 0 0 3px #a8200c}
 .bk-chip img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 .bk-stage{position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden}
 .bk-cam{position:absolute;inset:0;transition:transform .35s ease-out}

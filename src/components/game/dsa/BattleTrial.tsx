@@ -304,11 +304,14 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
     <div className="bk" style={{ backgroundImage: `url(${imgBack})` }} data-battle={battle?.phase ?? "start"} data-turn={mine ? "hero" : ""}>
       <div className="bk-top">
         <span className="bk-round">{battle?.round ? `Runde ${battle.round}` : "Waldlichtung"}</span>
-        {queue.map((u) => (
-          <span key={u.id} title={plain(u)} className={`bk-chip ${u.side === "foe" ? "foe" : ""} ${mine && u.id === "hero" ? "on" : ""} ${vMap.get(u.id)?.out ? "done" : ""}`}>
-            <img src={face(u)} alt={plain(u)} />
-          </span>
-        ))}
+        {queue.map((u) => {
+          const foe = u.side === "foe", out = !!vMap.get(u.id)?.out;
+          const cls = `bk-chip ${foe ? "foe" : ""} ${mine && u.id === "hero" ? "on" : ""} ${foe && mine && u.id === targetId ? "aimed" : ""} ${out ? "done" : ""}`;
+          // Auch hier wählbar: Auf dem Feld kann eine Figur eine andere verdecken.
+          return foe
+            ? <button key={u.id} type="button" className={cls} disabled={!mine || out} aria-label={`Ziel: ${plain(u)}`} onClick={() => aim(u.id)}><img src={face(u)} alt="" /></button>
+            : <span key={u.id} className={cls}><img src={face(u)} alt={plain(u)} /></span>;
+        })}
       </div>
 
       <div className="bk-stage" ref={stage}>
@@ -371,7 +374,7 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
         {mine && target && hero && !hero.acted
           ? <>Ziel: <b>{plain(target)}</b>{notes.length > 0 && ` (${notes.join(", ")})`}{go && ", du gehst dafür hin"}{go?.risk ? ". Vorsicht, ein Gegner schlägt nach" : ""}.</>
           : line.text}
-        <small>{mine ? (hero?.acted ? "Du kannst noch gehen oder den Zug beenden." : hero?.moved ? "Gegner antippen, dann handeln." : "Gelbes Feld antippen zum Gehen, Gegner antippen zum Zielen.") : line.dice ?? "\u00a0"}</small>
+        <small>{mine ? (hero?.acted ? "Du kannst noch gehen oder den Zug beenden." : hero?.moved ? "Gegner antippen, dann handeln." : "Gelbes Feld: gehen. Gegner antippen, auf dem Feld oder oben: zielen.") : line.dice ?? "\u00a0"}</small>
       </div>
 
       <div className="bk-bar">
