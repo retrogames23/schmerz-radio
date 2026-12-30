@@ -21,7 +21,6 @@ import {
 } from "@/game/dsa/classes";
 import {
   CLASS_FLAVOR,
-  NEGATIVE_ATTRS,
   SNIPPY_COMMENTS,
   balancedAttrsFor,
   emptyAttrs,
@@ -30,6 +29,8 @@ import {
   type Geschlecht,
 } from "@/game/dsa/creator/data";
 import { AttrBox, Field } from "./dsa/AttrBox";
+import { FlawPicker } from "./dsa/FlawPicker";
+import { defaultFlaws, type FlawId } from "@/game/dsa/flaws";
 
 type Phase = "class" | "rolling" | "review" | "done";
 
@@ -55,6 +56,8 @@ export function DsaCharacterCreator() {
   const [rollCount, setRollCount] = useState<number>(0);
   const [snippy, setSnippy] = useState<{ speaker: string; text: string } | null>(null);
   const [chosenName, setChosenName] = useState<string>("");
+  /** null = noch der Vorschlag der Klasse. */
+  const [flaws, setFlaws] = useState<FlawId[] | null>(null);
   const [chosenGender, setChosenGender] = useState<Geschlecht>("männlich");
   const [nameTouched, setNameTouched] = useState<boolean>(false);
   const topRef = useRef<HTMLDivElement | null>(null);
@@ -74,6 +77,7 @@ export function DsaCharacterCreator() {
     setRollCount(0);
     setSnippy(null);
     setChosenName("");
+    setFlaws(null);
     setChosenGender("männlich");
     setNameTouched(false);
   }, [dsaCreatorOpen, flagsToken]);
@@ -236,6 +240,7 @@ export function DsaCharacterCreator() {
       aeMax: ae ?? undefined,
       rerolled: rollCount > 1,
       geschlecht: chosenGender,
+      flaws: flaws ?? defaultFlaws(chosenClass.id),
     });
     setFlag("dsaCharacterRolled");
     setFlag("dsaSeatedAtTable");
@@ -439,23 +444,16 @@ export function DsaCharacterCreator() {
           </div>
           )}
 
-          {/* Negative Eigenschaften (Deko) + Talente-Andeutung */}
+          {/* Schwächen und Talente */}
           {phase === "review" && (
-          <div className="hidden sm:grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+          <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr] gap-5 mb-5">
             <div>
               <div className="dsa-typed text-[10px] uppercase tracking-[0.3em] dsa-ink-faded mb-2 border-b border-[rgba(30,18,8,0.55)] pb-1">
-                Negative Eigenschaften
+                Schwächen (wähle zwei)
               </div>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1 dsa-typed text-[11px] dsa-ink">
-                {NEGATIVE_ATTRS.map((n) => (
-                  <div key={n} className="flex items-center justify-between border-b border-[rgba(40,25,5,0.35)]">
-                    <span>{n}</span>
-                    <span className="dsa-ink-faded">3W+4</span>
-                  </div>
-                ))}
-              </div>
+              <FlawPicker chosen={flaws ?? defaultFlaws(chosenClass?.id)} onChange={setFlaws} />
             </div>
-            <div>
+            <div className="hidden sm:block">
               <div className="dsa-typed text-[10px] uppercase tracking-[0.3em] dsa-ink-faded mb-2 border-b border-[rgba(30,18,8,0.55)] pb-1">
                 Talente · Auswahl
               </div>

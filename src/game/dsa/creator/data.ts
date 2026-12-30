@@ -177,13 +177,3 @@ export function talentsFor(classId: DsaClassId | undefined): string[] {
     .slice(0, 6)
     .map(([id, v]) => `${TALENTS.find((x) => x.id === id)?.name ?? id} +${v}`);
 }
-
-export const NEGATIVE_ATTRS = [
-  "Aberglaube",
-  "Höhenangst",
-  "Goldgier",
-  "Jähzorn",
-  "Neugier",
-  "Raumangst",
-  "Totenangst",
-] as const;

@@ -91,7 +91,7 @@ test("Bogen aus dem Client: Unsinn fliegt raus", () => {
   assert.deepEqual(r.talents, { klettern: 20 });
   assert.equal(r.spells, null);
   assert.deepEqual(r.gear, { weaponId: null, armorId: "kettenhemd", shieldId: null, items: [{ id: "x", name: "END Seil", count: 2 }] });
-  assert.deepEqual(readHeroSheet(null, clean), { talents: null, spells: null, gear: null });
+  assert.deepEqual(readHeroSheet(null, clean), { talents: null, spells: null, gear: null, flaws: undefined });
 });
 
 test("jede Klasse lässt sich mit 1W6+7 erwürfeln", () => {

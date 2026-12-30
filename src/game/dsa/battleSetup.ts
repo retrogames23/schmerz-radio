@@ -5,6 +5,7 @@
 import { createBattle, FIELD_H, inPlay, placeUnit, type BattleState, type BattleUnit, type Cell } from "./battle";
 import { pickConsequence, type Combatant, type ConsequenceKind } from "./combat";
 import type { CombatIntent } from "./combatIntent";
+import { fightFear, type FlawId } from "./flaws";
 import type { HeroGear } from "./gear";
 import { removeItem } from "./gear";
 import { WEAPONS } from "./rules/weapons";
@@ -160,6 +161,11 @@ export interface AdventureFight {
   intent?: CombatIntent | null;
   geschlecht?: string | null;
   gear?: HeroGear | null;
+  /** Offene Wunden aus früheren Kämpfen. */
+  wounds?: number;
+  talents?: Record<string, number>;
+  flaws?: FlawId[];
+  sceneTag?: string | null;
 }
 
 export function createAdventureBattle(f: AdventureFight, rng: () => number = Math.random): BattleState {
@@ -172,7 +178,10 @@ export function createAdventureBattle(f: AdventureFight, rng: () => number = Mat
   if (base) {
     const ranged = shoots(f.gear?.weaponId, base.weapon);
     const behind = ranged || base.classId === "magier" || base.classId === "druide";
-    units.push(placeUnit(base, { x: behind ? 0 : 1, y: 2 }, { figure: heroFigure(base.classId, f.geschlecht), ranged, potions: potionsIn(f.gear) }));
+    units.push(placeUnit(base, { x: behind ? 0 : 1, y: 2 }, { figure: heroFigure(base.classId, f.geschlecht), ranged, potions: potionsIn(f.gear),
+      wounds: f.wounds ?? 0, talents: f.talents,
+      fear: fightFear(f.flaws ?? [], f.foes.map((x) => x.id), f.sceneTag) ?? undefined, hotHead: f.flaws?.includes("jaehzorn"),
+    }));
   }
   if (!betrayal) {
     const yelva = f.heroes.find((h) => h.id === "yelva");
@@ -229,6 +238,10 @@ export interface BattleOutcome {
   escaped: string[];
   rounds: number;
   potionsUsed: number;
+  /** Offene Wunden des Helden nach dem Kampf. */
+  wounds: number;
+  /** Geglückte eigene Ideen, in Worten. */
+  deeds: string[];
 }
 
 export function outcomeOf(s: BattleState, potionsBefore: number, rng: () => number = Math.random): BattleOutcome {
@@ -252,6 +265,9 @@ export function outcomeOf(s: BattleState, potionsBefore: number, rng: () => numb
     escaped: names("foe", (u) => u.le > 0 && !inPlay(u)),
     rounds: s.round,
     potionsUsed: Math.max(0, potionsBefore - (hero?.potions ?? 0)),
+    // Drei Tage bei der Heilerin schließen alles; sonst bleibt nach einer Niederlage etwas zurück.
+    wounds: kind === "timeloss" ? 0 : Math.max(outcome === "defeat_consequence" ? 1 : 0, hero?.wounds ?? 0),
+    deeds: s.deeds.slice(-3),
   };
 }
 

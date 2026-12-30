@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { playDiceRoll, playSpellChime, playSwordClash, playThud } from "@/audio/sfx";
 import {
-  active, advance, approach, canSee, enemiesOf, FIELD_H, FIELD_W, GUARD_PA, fleeChance, heroCast, heroFlee, heroGuard, heroMove, heroPotion,
+  active, advance, approach, canSee, enemiesOf, FIELD_H, FIELD_W, GUARD_PA, fleeChance, heroCast, heroFlee, heroGuard, heroIdea, heroMove, heroPotion,
   heroStrike, inPlay, odds, reachable, unit,
   type BattleEvent, type BattleState, type BattleUnit, type Cell, type GroupOrder, type Odds, type Reach, type Strike, type UnitView,
 } from "@/game/dsa/battle";
 import { spellCost, spellUsable } from "@/game/dsa/combat";
 import { SPELLS } from "@/game/dsa/rules/spells";
 import type { BattlePlace } from "@/game/dsa/battleSetup";
+import { ideaHints } from "@/game/dsa/ideas";
 import { battleImage, lookOf } from "./battleFigures";
+import { IdeaPanel, type AskIdea } from "./IdeaPanel";
 import "./battle.css";
 
 /**
@@ -25,6 +27,7 @@ const ORDERS: { id: GroupOrder; title: string }[] = [
 /** Dauer je Ereignis in Millisekunden bei normalem Tempo. */
 const PACE: Partial<Record<BattleEvent["kind"], number>> = {
   round: 500, strike: 430, shot: 460, miss: 650, parry: 700, hit: 850, fall: 900, flee: 1100, guard: 600, potion: 900, spell: 1300, "spell-fail": 1100, effect: 0, end: 500,
+  wound: 1400, mood: 1700, idea: 1300, "idea-win": 1500, "idea-fail": 1300,
 };
 const TEXTURE = 150;
 
@@ -59,7 +62,7 @@ function aftermath(s: BattleState): string[] {
 }
 
 const viewsOf = (s: BattleState): UnitView[] =>
-  s.units.map((u) => ({ id: u.id, x: u.x, y: u.y, fx: u.fx, fy: u.fy, le: u.le, ae: u.ae, rs: u.rs, out: false, guard: false }));
+  s.units.map((u) => ({ id: u.id, x: u.x, y: u.y, fx: u.fx, fy: u.fy, le: u.le, ae: u.ae, rs: u.rs, wounds: u.wounds, out: false, guard: false }));
 
 export interface BattleFieldProps {
   /** Baut den Kampf auf; wird genau einmal je Einblendung aufgerufen. */
@@ -72,10 +75,12 @@ export interface BattleFieldProps {
   /** Porträt des eigenen Helden, falls es von der Figur abweicht. */
   heroHead?: string | null;
   volume?: number;
+  /** Fragt Tjark, wie eine eigene Idee ausgehen kann. */
+  askIdea?: AskIdea;
   onDone: (s: BattleState) => void;
 }
 
-export function BattleField({ create, place, back, where = "Kampf", heroHead, volume = 0, onDone }: BattleFieldProps) {
+export function BattleField({ create, place, back, where = "Kampf", heroHead, volume = 0, askIdea, onDone }: BattleFieldProps) {
   // Aufbau und erste Züge gehören zusammen: So bleibt der Stand auch dann
   // richtig, wenn React die Komponente zweimal aufbaut.
   const [{ battle, first, opening }] = useState(() => {
@@ -88,7 +93,7 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
   const [busy, setBusy] = useState(true);
   const [auto, setAuto] = useState(false);
   const [targetId, setTargetId] = useState<string | null>(null);
-  const [spells, setSpells] = useState(false);
+  const [open, setOpen] = useState<"spells" | "idea" | null>(null);
   const [order, setOrder] = useState<GroupOrder>(battle.groupOrder);
   const [fast, setFast] = useState(false);
   const [zoom, setZoom] = useState<string | null>(null);
@@ -228,6 +233,10 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
       if (e.kind === "fall" && t) animate(t.id, [{ transform: "none" }, { transform: "rotate(94deg) translateY(4%)", offset: 0.7 }, { transform: "rotate(86deg)" }], 620, true);
       if (e.kind === "flee" && a) animate(a.id, [{ transform: "none" }, { transform: "translate(60%,-40%)" }, { transform: "translate(320%,-150%)" }], 1200, true);
       if (e.kind === "potion" && a) float(a.id, `+${e.amount}`, "good");
+      if (e.kind === "wound" && t) float(t.id, "Wunde!", "big");
+      if (e.kind === "idea" && a) animate(a.id, [{ transform: "none" }, { transform: "translateY(-12%)" }, { transform: "none" }], 420);
+      if (e.kind === "idea-win" && a) float(a.id, "gelungen", "good");
+      if (e.kind === "idea-fail" && a) float(a.id, "misslungen", "soft");
       await wait((PACE[e.kind] ?? 0) + (e.crit ? 550 : 0));
       setZoom(null);
     }
@@ -261,14 +270,14 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
   /** Nach der Handlung: weiter, sobald nichts mehr zu tun ist. */
   const after = (events: BattleEvent[]) => {
     if (!hero || events.length === 0) return;
-    setSpells(false);
+    setOpen(null);
     const canWalk = battle.phase === "ongoing" && inPlay(hero) && reachable(battle, hero).length > 0;
     const more = battle.phase === "ongoing" && (!hero.acted || canWalk) ? [] : advance(battle);
     void play(battle, [...events, ...more]);
   };
-  const endTurn = () => { setSpells(false); void play(battle, advance(battle)); };
+  const endTurn = () => { setOpen(null); void play(battle, advance(battle)); };
   const rollOut = () => {
-    setAuto(true); setSpells(false);
+    setAuto(true); setOpen(null);
     speed.current = 5;
     void play(battle, advance(battle, true));
   };
@@ -347,6 +356,8 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
     : plans.angriff && target ? <>Mit „{shooting ? "Schießen" : "Angriff"}“ {go ? <>gehst du zu {foeName} und schlägst zu</> : shooting ? <>schießt du auf {foeName}</> : <>schlägst du auf {foeName} ein</>}{notes.length > 0 && ` (${notes.join(", ")})`}.{go?.risk ? " Vorsicht: Beim Weggehen schlägt ein Gegner nach." : ""}</>
     : canWalk ? <>{foeName} ist nicht zu erreichen. Tippe auf ein gelbes Feld, um näher heranzugehen.</>
     : <>{foeName} ist nicht zu erreichen. Nimm Deckung oder beende den Zug.</>;
+  const hurt = hero ? battle.units.find((u) => u.side === "hero" && u.id !== "hero" && inPlay(u) && u.le < u.leMax * 0.7) : undefined;
+  const hints = ideaHints(place, hurt ? plain(hurt) : null);
   const tip = hero?.acted ? "Danach ziehen die anderen."
     : `Gegner antippen: anderes Ziel.${canWalk ? " Gelbes Feld: gehen." : ""}`;
 
@@ -415,6 +426,7 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
                     : <span className={`bk-img bk-piece ${flash === u.id ? "white" : ""}`} style={{ width: geo.tw * 0.56, marginLeft: -geo.tw * 0.28 }}><Token name={plain(u)} /></span>}
                   {v.guard && <svg className="bk-shield" viewBox="0 0 24 28"><path d="M2 3 L12 1 L22 3 V14 Q21 22 12 27 Q3 22 2 14Z" /></svg>}
                   <span className="bk-tag">{named(u) && plain(u)}
+                    {v.wounds > 0 && !v.out && <span className="bk-wounds" role="img" aria-label={`${v.wounds} ${v.wounds === 1 ? "Wunde" : "Wunden"}`}> {"✚".repeat(v.wounds)}</span>}
                     {v.effect && <span className="bk-fx"> · {v.effect}</span>}
                     <span className="bk-hp" style={{ display: "block", width: geo.tw * 0.56 }}><i style={{ width: `${Math.round((v.le / u.leMax) * 100)}%` }} /></span>
                   </span>
@@ -443,7 +455,10 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
       </div>
 
       <div className="bk-bar">
-        {spells && mine && hero && !hero.acted && (
+        {open === "idea" && mine && hero && !hero.acted && (
+          <IdeaPanel battle={battle} targetId={targetId} ask={askIdea} hints={hints} onClose={() => setOpen(null)} onDare={(i) => after(heroIdea(battle, i, targetId))} />
+        )}
+        {open === "spells" && mine && hero && !hero.acted && (
           <div className="bk-pop">
             {known.map((s) => (
               <button key={s.id} type="button" disabled={!spellOpen(s)} onClick={() => after(heroCast(battle, s.id, targetId))}>
@@ -457,11 +472,12 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
           <button type="button" className={`bk-main ${mine && battle.round <= 2 ? "lure" : ""}`} disabled={!plans.angriff} onClick={() => strikeNow("angriff")}>{shooting ? "Schießen" : "Angriff"}<small>{strikeHint("angriff")}</small></button>
           <button type="button" disabled={!plans.wucht} onClick={() => strikeNow("wucht")}>{shooting ? "Genau zielen" : "Wuchtschlag"}<small>{strikeHint("wucht")}{plans.wucht && !shooting ? ", danach offen" : ""}</small></button>
           <button type="button" disabled={!plans.finte} onClick={() => strikeNow("finte")}>Finte<small>{strikeHint("finte")}</small></button>
+          <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={open === "idea"} onClick={() => setOpen((x) => (x === "idea" ? null : "idea"))}>Eigene Idee<small>frei beschreiben</small></button>
           </div>
           <div className="bk-more">
           <button type="button" disabled={!mine || !!hero?.acted} onClick={() => after(heroGuard(battle))}>Deckung<small>Abwehr +{GUARD_PA}</small></button>
-          {known.length > 0 && <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={spells} onClick={() => setSpells((x) => !x)}>Zauber<small>{vMap.get("hero")?.ae ?? hero?.ae ?? 0} AsP</small></button>}
-          <button type="button" disabled={!mine || !!hero?.acted || !hero?.potions || hero.le >= hero.leMax} onClick={() => after(heroPotion(battle))}>Heiltrank<small>{hero?.potions ? `${hero.potions} dabei` : "leer"}</small></button>
+          {known.length > 0 && <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={open === "spells"} onClick={() => setOpen((x) => (x === "spells" ? null : "spells"))}>Zauber<small>{vMap.get("hero")?.ae ?? hero?.ae ?? 0} AsP</small></button>}
+          <button type="button" disabled={!mine || !!hero?.acted || !hero?.potions || (hero.le >= hero.leMax && !hero.wounds)} onClick={() => after(heroPotion(battle))}>Heiltrank<small>{hero?.potions ? `${hero.potions} dabei` : "leer"}</small></button>
           <button type="button" disabled={!canFlee} title="Ihr zieht euch zurück" onClick={() => after(heroFlee(battle))}>Flucht<small>{canFlee && hero ? `Chance ${Math.round(fleeChance(battle, hero) * 100)} %` : "nur am Zuganfang"}</small></button>
           <button type="button" className={mine && hero?.acted ? "bk-main" : ""} disabled={!mine} onClick={endTurn}>Zug beenden<small>{hero?.acted ? "fertig" : "abwarten"}</small></button>
           </div>
@@ -482,6 +498,7 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
               ? `Nach ${rounds} ist es vorbei. ${hero.name} hat noch ${hero.le} von ${hero.leMax} Leben.`
               : battle.phase === "aborted" ? `Nach ${rounds} lasst ihr den Kampf hinter euch. ${hero.name} hat noch ${hero.le} von ${hero.leMax} Leben.`
               : `In Runde ${battle.round} geht ${hero.name} zu Boden.`}</p>
+            {hero.wounds > 0 && battle.phase !== "defeat" && <p>{hero.wounds === 1 ? "Eine Wunde bleibt" : `${hero.wounds} Wunden bleiben`}: Angriff und Abwehr −{hero.wounds}, bis {hero.wounds === 1 ? "sie" : "alle"} versorgt {hero.wounds === 1 ? "ist" : "sind"}. Rast, Heilkunde, Heiltrank oder Heilzauber helfen.</p>}
             {aftermath(battle).map((t) => <p key={t}>{t}</p>)}
             <button type="button" className="bk-main" autoFocus onClick={() => onDone(battle)}>Weiter</button>
           </div>
