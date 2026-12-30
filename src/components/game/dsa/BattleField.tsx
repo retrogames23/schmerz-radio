@@ -10,6 +10,7 @@ import { SPELLS } from "@/game/dsa/rules/spells";
 import type { BattlePlace } from "@/game/dsa/battleSetup";
 import { ideaHints } from "@/game/dsa/ideas";
 import { battleImage, lookOf } from "./battleFigures";
+import { Ink, InkRule } from "./InkDrawing";
 import { IdeaPanel, type AskIdea } from "./IdeaPanel";
 import "./battle.css";
 
@@ -353,7 +354,7 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
   const prompt = !hero || !mine ? null
     : hero.acted ? (canWalk ? "Du kannst noch auf ein gelbes Feld gehen. Sonst tippe auf „Zug beenden“." : "Tippe auf „Zug beenden“.")
     : hero.noAttack ? "Angreifen geht gerade nicht. Geh auf ein gelbes Feld oder nimm Deckung."
-    : plans.angriff && target ? <>Mit „{shooting ? "Schießen" : "Angriff"}“ {go ? <>gehst du zu {foeName} und schlägst zu</> : shooting ? <>schießt du auf {foeName}</> : <>schlägst du auf {foeName} ein</>}{notes.length > 0 && ` (${notes.join(", ")})`}.{go?.risk ? " Vorsicht: Beim Weggehen schlägt ein Gegner nach." : ""}</>
+    : plans.angriff && target ? <>Mit „{shooting ? "Schießen" : "Angriff"}“ {go && shooting ? <>gehst du ein Stück und schießt auf {foeName}</> : go ? <>gehst du zu {foeName} und schlägst zu</> : shooting ? <>schießt du auf {foeName}</> : <>schlägst du auf {foeName} ein</>}{notes.length > 0 && ` (${notes.join(", ")})`}.{go?.risk ? " Vorsicht: Beim Weggehen schlägt ein Gegner nach." : ""}</>
     : canWalk ? <>{foeName} ist nicht zu erreichen. Tippe auf ein gelbes Feld, um näher heranzugehen.</>
     : <>{foeName} ist nicht zu erreichen. Nimm Deckung oder beende den Zug.</>;
   const hurt = hero ? battle.units.find((u) => u.side === "hero" && u.id !== "hero" && inPlay(u) && u.le < u.leMax * 0.7) : undefined;
@@ -469,17 +470,17 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
         )}
         <div className="bk-acts">
           <div className="bk-strikes">
-          <button type="button" className={`bk-main ${mine && battle.round <= 2 ? "lure" : ""}`} disabled={!plans.angriff} onClick={() => strikeNow("angriff")}>{shooting ? "Schießen" : "Angriff"}<small>{strikeHint("angriff")}</small></button>
-          <button type="button" disabled={!plans.wucht} onClick={() => strikeNow("wucht")}>{shooting ? "Genau zielen" : "Wuchtschlag"}<small>{strikeHint("wucht")}{plans.wucht && !shooting ? ", danach offen" : ""}</small></button>
-          <button type="button" disabled={!plans.finte} onClick={() => strikeNow("finte")}>Finte<small>{strikeHint("finte")}</small></button>
-          <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={open === "idea"} onClick={() => setOpen((x) => (x === "idea" ? null : "idea"))}>Eigene Idee<small>frei beschreiben</small></button>
+          <button type="button" className={`bk-main ${mine && battle.round <= 2 ? "lure" : ""}`} disabled={!plans.angriff} onClick={() => strikeNow("angriff")}><Ink name={shooting ? "bogen" : "schwert"} />{shooting ? "Schießen" : "Angriff"}<small>{strikeHint("angriff")}</small></button>
+          <button type="button" disabled={!plans.wucht} onClick={() => strikeNow("wucht")}><Ink name={shooting ? "bogen" : "axt"} />{shooting ? "Genau zielen" : "Wuchtschlag"}<small>{strikeHint("wucht")}{plans.wucht && !shooting ? ", danach offen" : ""}</small></button>
+          <button type="button" disabled={!plans.finte} onClick={() => strikeNow("finte")}><Ink name="finte" />Finte<small>{strikeHint("finte")}</small></button>
+          <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={open === "idea"} onClick={() => setOpen((x) => (x === "idea" ? null : "idea"))}><Ink name="gedanke" />Eigene Idee<small>frei beschreiben</small></button>
           </div>
           <div className="bk-more">
-          <button type="button" disabled={!mine || !!hero?.acted} onClick={() => after(heroGuard(battle))}>Deckung<small>Abwehr +{GUARD_PA}</small></button>
-          {known.length > 0 && <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={open === "spells"} onClick={() => setOpen((x) => (x === "spells" ? null : "spells"))}>Zauber<small>{vMap.get("hero")?.ae ?? hero?.ae ?? 0} AsP</small></button>}
-          <button type="button" disabled={!mine || !!hero?.acted || !hero?.potions || (hero.le >= hero.leMax && !hero.wounds)} onClick={() => after(heroPotion(battle))}>Heiltrank<small>{hero?.potions ? `${hero.potions} dabei` : "leer"}</small></button>
-          <button type="button" disabled={!canFlee} title="Ihr zieht euch zurück" onClick={() => after(heroFlee(battle))}>Flucht<small>{canFlee && hero ? `Chance ${Math.round(fleeChance(battle, hero) * 100)} %` : "nur am Zuganfang"}</small></button>
-          <button type="button" className={mine && hero?.acted ? "bk-main" : ""} disabled={!mine} onClick={endTurn}>Zug beenden<small>{hero?.acted ? "fertig" : "abwarten"}</small></button>
+          <button type="button" disabled={!mine || !!hero?.acted} onClick={() => after(heroGuard(battle))}><Ink name="schild" />Deckung<small>Abwehr +{GUARD_PA}</small></button>
+          {known.length > 0 && <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={open === "spells"} onClick={() => setOpen((x) => (x === "spells" ? null : "spells"))}><Ink name="stern" />Zauber<small>{vMap.get("hero")?.ae ?? hero?.ae ?? 0} AsP</small></button>}
+          <button type="button" disabled={!mine || !!hero?.acted || !hero?.potions || (hero.le >= hero.leMax && !hero.wounds)} onClick={() => after(heroPotion(battle))}><Ink name="trank" />Heiltrank<small>{hero?.potions ? `${hero.potions} dabei` : "leer"}</small></button>
+          <button type="button" disabled={!canFlee} title="Ihr zieht euch zurück" onClick={() => after(heroFlee(battle))}><Ink name="flucht" />Flucht<small>{canFlee && hero ? `Chance ${Math.round(fleeChance(battle, hero) * 100)}\u00a0%` : "nur am Zuganfang"}</small></button>
+          <button type="button" className={mine && hero?.acted ? "bk-main" : ""} disabled={!mine} onClick={endTurn}><Ink name="sanduhr" />Zug beenden<small>{hero?.acted ? "fertig" : "abwarten"}</small></button>
           </div>
         </div>
         {mates.length > 0 && (
@@ -494,6 +495,7 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
         <div className="bk-over">
           <div className="bk-start">
             <h1>{battle.phase === "victory" ? "Ihr habt gewonnen" : battle.phase === "aborted" ? "Ihr seid entkommen" : "Ihr seid geschlagen"}</h1>
+            <InkRule />
             <p>{battle.phase === "victory"
               ? `Nach ${rounds} ist es vorbei. ${hero.name} hat noch ${hero.le} von ${hero.leMax} Leben.`
               : battle.phase === "aborted" ? `Nach ${rounds} lasst ihr den Kampf hinter euch. ${hero.name} hat noch ${hero.le} von ${hero.leMax} Leben.`

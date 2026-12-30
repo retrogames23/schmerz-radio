@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { createTrial, type TrialLevel } from "@/game/dsa/battleTrial";
 import { BattleField } from "./BattleField";
+import { InkRule } from "./InkDrawing";
 import { BattleHowTo } from "./BattleHowTo";
 import { battleImage } from "./battleFigures";
 import "./battle.css";
@@ -27,6 +28,7 @@ export function BattleTrial({ volume = 0, onLeave }: { volume?: number; onLeave?
       <div className="bk-over">
         <div className="bk-start">
           <h1>Überfall im Wald</h1>
+          <InkRule />
           <p>Wegelagerer versperren euch den Weg. Du führst den Krieger Alrik, Yelva und Brem kämpfen an deiner Seite. Das ist ein Probekampf, nichts davon wirkt sich auf deine Helden aus.</p>
           <h2>Wie schwer?</h2>
           <div className="bk-pick three">

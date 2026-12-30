@@ -1,10 +1,16 @@
-.bk{position:fixed;inset:0;z-index:55;overflow:hidden;display:flex;flex-direction:column;background:#0d0a06;color:#f3e6c6;font-family:Georgia,"Times New Roman",serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@font-face{font-family:"Grenze Gotisch";src:url("https://fonts.gstatic.com/s/grenzegotisch/v20/Fh4hPjjqNDz1osh_jX9YfjudpBJBNV5y5wf_k1i58Thkd4qc.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Almendra;src:url("https://fonts.gstatic.com/s/almendra/v28/H4cjBXKAlMnTn0Cskx6G7au_oqM.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+/* Die Bögen und Knöpfe sind Bilder mit gerissenem bzw. getuschtem Rand, die sich als Rahmen auf jede Größe legen. */
+.bk{--gotisch:"Grenze Gotisch",Georgia,serif;--feder:Almendra,Georgia,serif;
+position:fixed;inset:0;z-index:55;overflow:hidden;display:flex;flex-direction:column;background:#0d0a06;color:#f3e6c6;font-family:Georgia,"Times New Roman",serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+/* Lädt die farbigen Knöpfe vorab, sonst fehlt beim ersten Umschalten kurz der Rahmen. */
+.bk::before{content:url("../../../assets/dsa/pergament/knopf-rot.webp") url("../../../assets/dsa/pergament/knopf-dunkel.webp");position:absolute;width:0;height:0;overflow:hidden;visibility:hidden}
 .bk button{font-family:inherit;color:inherit;cursor:pointer}
 .bk button:focus-visible,.bk polygon:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
 .bk-back{position:absolute;inset:-24px;background:center/cover;filter:blur(8px) brightness(.5) saturate(.9);pointer-events:none}.bk.dark .bk-back{filter:blur(8px) brightness(.34)}
 .bk.dark .bk-ground,.bk.dark .bk-rock{filter:brightness(.66) saturate(.85)}
 .bk-top{position:relative;display:flex;gap:4px;align-items:center;padding:10px 64px 6px 10px;min-height:58px;z-index:5}
-.bk-round{font-size:15px;font-weight:bold;white-space:nowrap;margin-right:4px}
+.bk-round{font:600 19px/1 var(--gotisch);white-space:nowrap;margin-right:6px;color:#2a1a0a;padding:6px 10px 7px;border:0 solid;border-image:url("../../../assets/dsa/pergament/bogen.webp") 64 fill/26px/7px round;border-image-width:14px;border-image-outset:3px}
 .bk-chip{position:relative;width:40px;aspect-ratio:1;min-width:0;border-radius:50%;overflow:hidden;border:2px solid #6d9a5b;flex:0 1 40px;opacity:.75}
 .bk-chip.foe{border-color:#b04530}.bk-chip.on{opacity:1;border-color:#ffe08a;box-shadow:0 0 10px #ffd86a;transform:scale(1.12)}.bk-chip.done{opacity:.35}
 .bk-chip.foe{padding:0;background:none}.bk-chip.foe:enabled{opacity:1}.bk-chip.aimed{border-color:#ff8a66;box-shadow:0 0 0 3px #a8200c}
@@ -45,38 +51,45 @@
 @keyframes bk-up{0%{opacity:0;margin-top:14px}15%{opacity:1;margin-top:0}70%{opacity:1}100%{opacity:0;margin-top:-38px}}
 .bk-bolt{position:absolute;z-index:850;pointer-events:none;height:3px;width:30px;background:linear-gradient(90deg,transparent,#3b2a18 30%,#e9d9b0);left:0;top:0}
 .bk-bolt.magic{height:16px;width:16px;border-radius:50%;background:radial-gradient(#fff,#ffb340 40%,rgba(255,80,0,0) 72%);box-shadow:0 0 26px 10px rgba(255,140,30,.65)}
-.bk-say{position:relative;flex:1 1 auto;padding:8px 12px;background:rgba(16,10,5,.86);border-radius:4px;font-size:15px;line-height:1.35;min-height:62px;z-index:4;max-width:720px}
-.bk-say small{display:block;color:#cdb98c;font-size:13px;margin-top:2px}
-.bk-bar{background:#e4d3a8;color:#2a1a0a;border-top:3px solid #2a1a0a;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:6;position:relative}
+.bk-say{position:relative;flex:1 1 auto;padding:7px 10px;color:#2a1a0a;border:0 solid;border-image:url("../../../assets/dsa/pergament/bogen.webp") 64 fill/26px/7px round;font-size:15px;line-height:1.35;min-height:62px;z-index:4;max-width:720px}
+.bk-say small{display:block;color:#6a4c26;font-size:13px;margin-top:2px}
+.bk-bar{color:#2a1a0a;border:0 solid;border-image:url("../../../assets/dsa/pergament/bogen.webp") 64 fill/26px/7px round;border-image-outset:6px 22px 22px;padding:10px 10px calc(8px + env(safe-area-inset-bottom));z-index:6;position:relative}
 .bk-acts{display:flex;flex-direction:column;gap:6px}.bk-strikes,.bk-more{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;flex:1 1 0}
-.bk-more button{font-size:14px;padding:4px 2px}
+.bk-more button{padding:4px 2px}
 @keyframes bk-lure{50%{box-shadow:0 0 0 4px #ffd86a}}.bk-main.lure:enabled{animation:bk-lure 1.5s ease-in-out infinite}
-.bk-acts button,.bk-orders button,.bk-pop button,.bk-start button{min-height:52px;background:#f8edcd;border:2px solid #2a1a0a;border-radius:4px;padding:4px 6px;font-size:15px;font-weight:bold;line-height:1.15;color:#2a1a0a}
-.bk-acts small,.bk-pop small,.bk-start small{display:block;font-weight:normal;font-size:13px;margin-top:2px}
+.bk-acts button,.bk-orders button,.bk-pop button,.bk-start button{position:relative;min-height:52px;background:none;border:2px solid transparent;border-image:url("../../../assets/dsa/pergament/knopf.webp") 28 fill/14px/2px round;padding:4px 6px;font:700 17px/1.05 var(--feder);color:#2a1a0a}
+.bk-acts small,.bk-pop small,.bk-start small{display:block;font:normal 13px/1.15 Georgia,"Times New Roman",serif;letter-spacing:0;margin-top:3px}
+.bk-acts button:enabled:hover,.bk-orders button:hover,.bk-pop button:enabled:hover,.bk-start button:hover{filter:brightness(1.06) sepia(.12)}.bk-acts button:enabled:active,.bk-orders button:active,.bk-pop button:enabled:active,.bk-start button:active{transform:translateY(1px)}
 .bk-acts button:disabled,.bk-pop button:disabled,.bk-tools button:disabled{opacity:.42;cursor:default}
-.bk .bk-main{background:#6b1a0e;color:#fff1d0}
-.bk-orders{display:flex;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid rgba(42,26,10,.35)}.bk-orders button{min-height:44px;font-size:14px;padding:4px 10px}.bk-orders button[aria-pressed=true]{background:#2f5527;color:#fff}.bk-orders span{font-size:14px}
+.bk .bk-main{border-image:url("../../../assets/dsa/pergament/knopf-rot.webp") 28 fill/14px/2px round;color:#fbe9c0}
+.bk-orders{display:flex;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(42,26,10,.4)}.bk-orders button{min-height:44px;font-size:16px;padding:4px 10px}.bk-orders button[aria-pressed=true]{border-image:url("../../../assets/dsa/pergament/knopf-dunkel.webp") 28 fill/14px/2px round;color:#fbe9c0}.bk-orders span{font-size:14px;font-style:italic}
 .bk-low{position:relative;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 10px 8px}
-.bk-turn{color:#ffd86a}.bk-say.mine{box-shadow:inset 4px 0 0 #ffd86a}
-.bk-tools{display:flex;gap:8px;flex:none}.bk-tools button{min-height:44px;padding:4px 12px;font-size:14px;color:#f3e6c6;background:rgba(16,10,5,.8);border:1px solid rgba(243,230,198,.5);border-radius:22px}.bk-tools button[aria-pressed=true]{border-color:#ffd86a;color:#ffd86a}
-.bk-how{margin:0 0 8px;padding-left:22px;list-style:decimal;font-size:16px;line-height:1.4}.bk-how li{margin-bottom:5px}
-.bk-pop{position:absolute;left:10px;right:10px;bottom:calc(100% + 6px);background:#e4d3a8;border:2px solid #2a1a0a;border-radius:4px;padding:8px;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));box-shadow:0 6px 24px #000}
-.bk-over{position:absolute;inset:0;z-index:20;background:rgba(8,5,2,.72);overflow-y:auto;display:flex}
-.bk-start{margin:auto;width:min(640px,calc(100% - 20px));background:#e4d3a8;color:#2a1a0a;border:3px solid #2a1a0a;border-radius:4px;padding:18px;box-shadow:0 10px 50px #000}
-.bk-start h1{font-size:28px;line-height:1.1;margin:0 0 6px;font-weight:bold}.bk-start h2{font-size:17px;margin:14px 0 6px;font-weight:bold}.bk-start p{font-size:16px;line-height:1.4;margin:0 0 6px}
+.bk-turn{color:#7c2012;font:600 19px/1 var(--gotisch)}
+.bk-tools{display:flex;gap:8px;flex:none}.bk-tools button{min-height:44px;padding:4px 12px;font:700 16px/1 var(--feder);color:#2a1a0a;background:none;border:2px solid transparent;border-image:url("../../../assets/dsa/pergament/knopf.webp") 28 fill/14px/2px round}.bk-tools button[aria-pressed=true]{border-image:url("../../../assets/dsa/pergament/knopf-dunkel.webp") 28 fill/14px/2px round;color:#fbe9c0}
+.bk-how{margin:0 0 8px;padding-left:28px;list-style:decimal;font-size:16px;line-height:1.4}.bk-how li{margin-bottom:5px;padding-left:2px}.bk-how li::marker{font:600 21px/1 var(--gotisch);color:#7c2012}
+.bk-pop{position:absolute;left:10px;right:10px;bottom:calc(100% + 6px);border:0 solid;border-image:url("../../../assets/dsa/pergament/bogen.webp") 64 fill/26px/7px round;padding:10px;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.bk-over{position:absolute;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 42%,rgba(120,66,18,.34),rgba(14,8,3,.86) 72%);overflow-y:auto;display:flex}
+.bk-start{margin:auto;width:min(640px,calc(100% - 28px));color:#2a1a0a;border:14px solid transparent;border-image:url("../../../assets/dsa/pergament/bogen.webp") 64 fill/26px/7px round;border-image-width:32px;padding:8px}
+.bk-start h1{font:600 38px/1 var(--gotisch);margin:0;text-align:center;color:#6b1a0e}.bk-start h2{font:600 23px/1 var(--gotisch);margin:16px 0 7px;color:#6b1a0e}.bk-start p{font-size:16px;line-height:1.4;margin:0 0 6px}
 .bk-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bk-pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bk-pick button{display:flex;flex-direction:column;align-items:center}.bk-pick.three button{justify-content:center}
-.bk-pick button[aria-pressed=true]{background:#2f5527;color:#fff}.bk-pick img{width:100%;aspect-ratio:29/30;object-fit:cover;object-position:50% 45%;margin-bottom:4px;border-radius:2px}
-.bk-start .bk-main{width:100%;margin-top:14px;font-size:18px}
-@media(min-width:900px){.bk-acts{flex-direction:row}.bk-strikes{flex-grow:4}.bk-more{flex-grow:4}.bk-more button{font-size:15px}.bk-tag{font-size:14px}.bk-num{font-size:40px}.bk-num.big{font-size:58px}.bk-say{font-size:17px}.bk-low{margin-left:24px;margin-right:24px}.bk-top{padding-left:24px}}
+.bk-pick button[aria-pressed=true]{border-image:url("../../../assets/dsa/pergament/knopf-dunkel.webp") 28 fill/14px/2px round;color:#fbe9c0}.bk-pick img{width:100%;aspect-ratio:29/30;object-fit:cover;object-position:50% 45%;margin-bottom:4px;border-radius:2px}
+.bk-start .bk-main{width:100%;margin-top:14px;font-size:22px}
+@media(min-width:900px){.bk-acts{flex-direction:row}.bk-strikes{flex-grow:4}.bk-more{flex-grow:4}.bk-tag{font-size:14px}.bk-num{font-size:40px}.bk-num.big{font-size:58px}.bk-say{font-size:17px}.bk-low{margin-left:24px;margin-right:24px}.bk-top{padding-left:24px}}
 /* Rechts unten sitzt ab dieser Breite der Musikknopf der Seite. */
 @media(min-width:640px){.bk-orders{padding-right:130px}}
-@media(max-width:699px){.bk-tools{position:absolute;left:0;right:0;bottom:calc(100% + 4px);justify-content:space-between;pointer-events:none}.bk-tools button{pointer-events:auto;font-size:13px;padding:4px 10px}}
-@media(max-width:560px){.bk-strikes button{font-size:13px;padding:4px 2px}.bk-strikes small{font-size:12px}.bk-more button{font-size:13px}.bk-more small{font-size:11.5px}.bk-orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 5px}.bk-orders span{grid-column:1/-1;font-size:13px}.bk-orders button{font-size:13px;padding:4px 7px}.bk-pick{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-pick img{aspect-ratio:29/17}}
+@media(max-width:699px){.bk-tools{position:absolute;left:0;right:0;bottom:calc(100% + 4px);justify-content:space-between;pointer-events:none}.bk-tools button{pointer-events:auto;font-size:15px;padding:4px 10px}}
+@media(max-width:560px){.bk-strikes button{font-size:15.5px;padding:4px 2px}.bk-strikes small{font-size:12px}.bk-more button{font-size:13.5px;padding:4px 0}.bk-more small{font-size:11.5px}.bk-orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 5px}.bk-orders span{grid-column:1/-1;font-size:13px}.bk-orders button{font-size:14.5px;padding:4px 5px}.bk-pick{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-pick img{aspect-ratio:29/17}}
 @media(prefers-reduced-motion:reduce){.bk-cam,.bk-fig{transition:none}.bk-num,.bk-main.lure:enabled{animation-name:none}}
-.bk-idea{display:block;padding:10px 12px;color:#2a1a0a;font-size:15px;line-height:1.35;max-width:640px;max-height:62vh;overflow-y:auto}
+.bk-idea{display:block;padding:12px 14px;color:#2a1a0a;font-size:15px;line-height:1.35;max-width:640px;max-height:54vh;overflow-y:auto}
 .bk-idea p{margin:0 0 6px}.bk-idea label{display:block;margin-bottom:6px}
-.bk-idea textarea{width:100%;resize:none;font:inherit;font-size:16px;padding:8px;border:2px solid #2a1a0a;border-radius:4px;background:#fbf4de;color:#2a1a0a}
-.bk-hints{display:grid;gap:5px;margin:4px 0 8px}.bk-pop .bk-hints button{min-height:44px;font-size:14px;font-weight:normal;text-align:left;padding:4px 10px;background:#efe0b8}
+.bk-idea textarea{width:100%;resize:none;font:inherit;font-size:16px;padding:8px;border:0;border-bottom:2px solid #2a1a0a;border-radius:0;background:rgba(255,250,228,.55);color:#2a1a0a}
+.bk-hints{display:grid;gap:5px;margin:4px 0 8px}.bk-pop .bk-hints button{min-height:44px;font:italic 15px/1.2 Georgia,"Times New Roman",serif;text-align:left;padding:4px 12px}
 .bk-row{display:grid;grid-template-columns:2fr 1fr;gap:6px}.bk-row button:only-child{grid-column:1/-1}
 .bk-wounds{color:#ff7a5c;letter-spacing:1px}
+.bk-ink{position:absolute;right:3px;bottom:2px;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;opacity:.13;pointer-events:none}
+.bk-rule{display:block;width:min(240px,80%);margin:5px auto 12px;fill:none;stroke:#6b1a0e;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:1100px){.bk-acts button{padding-left:34px}.bk-ink{right:auto;left:8px;bottom:calc(50% - 13px);width:26px;height:26px;opacity:.75}}
+@media(max-width:350px){.bk-strikes button{font-size:11.5px}.bk-strikes small{font-size:11.5px}.bk-more button{font-size:13px}.bk-start h1{font-size:32px}}
+/* Auf sehr niedrigen Bildschirmen reicht der Platz nur für zwei Vorschläge. */
+@media(max-height:600px) and (max-width:560px){.bk-hints button:last-child{display:none}}
