@@ -35,7 +35,7 @@ import type { DsaHero } from "@/game/types";
  * lesend. Lässt sich per Knopf (TopBar) oder Taste „C" öffnen/schließen.
  */
 export function DsaCharacterSheet() {
-  const { dsaSheetOpen, closeDsaSheet, dsaCharacter, updateHero, notifyMaster } =
+  const { dsaSheetOpen, closeDsaSheet, dsaCharacter, updateHero, notifyMaster, dsaRuntimeMode } =
     useDsaHost();
   const [advanceOpen, setAdvanceOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -69,6 +69,8 @@ export function DsaCharacterSheet() {
   const combatant = heroCombatantFromCharacter(dsaCharacter, hero);
   const ap = availableAp(hero);
   const canAdvance = !!updateHero;
+  // Bilder würden jeden Spielstand des Hauptspiels stark vergrößern.
+  const canUploadPortrait = canAdvance && dsaRuntimeMode === "standalone";
   const canEditGear = !!updateHero && !!hero.gear;
   const geschlecht =
     (dsaCharacter as unknown as { geschlecht?: string }).geschlecht ?? "m";
@@ -190,7 +192,7 @@ export function DsaCharacterSheet() {
               <div className="dsa-portrait-frame h-40 w-32 sm:h-44 sm:w-36 overflow-hidden">
                 <img src={portraitUrl} alt={`Porträt von ${dsaCharacter.name}`} />
               </div>
-              {canAdvance && (
+              {canUploadPortrait && (
                 <div className="flex flex-col items-center gap-1">
                   <input
                     ref={fileInputRef}
@@ -269,7 +271,7 @@ export function DsaCharacterSheet() {
             <Stat
               label="Status"
               value={
-                dsaCharacter.le <= Math.max(5, Math.floor((dsaCharacter.le ?? 30) * 0.3))
+                dsaCharacter.le <= Math.max(5, Math.floor((dsaCharacter.leMax ?? 30) * 0.3))
                   ? "angeschlagen"
                   : "kampftauglich"
               }

@@ -19,6 +19,8 @@ import { applyMoneyDelta, parseMoney } from "@/game/dsa/money";
 import { callChatWithLoreTool } from "@/game/dsa/lore/tool";
 import { selectActiveWorldInfo } from "@/game/dsa/lore/worldInfo";
 import { getModelLimits, resolveDsaMasterModel } from "@/lib/aiModel";
+import { readGroupSummary, stripEndMarker, writeGroupSummary } from "@/game/dsa/adventureLog";
+import { summarizeOlderHalf } from "@/game/dsa/summarize.server";
 import { sanitizeReply } from "@/game/dsa/replyCleanup";
 import { DSA_FEW_SHOT_EXAMPLES } from "@/game/dsa/lore/fewShot";
 import {
@@ -48,6 +50,7 @@ const EXTEND_MS = 20_000;
 const MAX_EXTENSIONS = 5;
 const EXTEND_PREFIX = "⏳";
 const ABSENCE_MS = 60_000;
+/** So viele der neuesten, noch nicht zusammengefassten Nachrichten lädt eine Runde. */
 const MAX_MESSAGES = 120;
 const MIN_END_TURNS = 30;
 const DONOR_ONLY = new Set<string>(["sandbox", "wish"]);
@@ -530,23 +533,32 @@ async function appendMessageSafe(
   throw new Error("appendMessageSafe: konnte nach 6 Versuchen keinen freien idx finden");
 }
 
+/** Neueste Nachrichten nach `afterIdx`, älteste zuerst. */
 async function loadHistoryForLLM(
   admin: AnyClient,
   roomId: string,
-): Promise<StoredTurn[]> {
+  afterIdx: number,
+): Promise<Array<StoredTurn & { idx: number }>> {
   const { data } = await admin
     .from("dsa_group_messages")
-    .select("role,content,author_hero_name")
+    .select("idx,role,content,author_hero_name")
     .eq("room_id", roomId)
-    .order("idx", { ascending: true })
+    .gt("idx", afterIdx)
+    .order("idx", { ascending: false })
     .limit(MAX_MESSAGES);
-  const rows = (data ?? []) as { role: string; content: string; author_hero_name: string | null }[];
-  const turns: StoredTurn[] = [];
+  const rows = ((data ?? []) as {
+    idx: number;
+    role: string;
+    content: string;
+    author_hero_name: string | null;
+  }[]).reverse();
+  const turns: Array<StoredTurn & { idx: number }> = [];
   for (const r of rows) {
-    if (r.role === "master") turns.push({ role: "assistant", content: r.content });
+    if (r.role === "master") turns.push({ idx: r.idx, role: "assistant", content: r.content });
     else if (r.role === "player")
-      turns.push({ role: "user", content: `${r.author_hero_name ?? "Spieler"}: ${r.content}` });
-    else if (!r.content.startsWith(EXTEND_PREFIX)) turns.push({ role: "system", content: r.content });
+      turns.push({ idx: r.idx, role: "user", content: `${r.author_hero_name ?? "Spieler"}: ${r.content}` });
+    else if (!r.content.startsWith(EXTEND_PREFIX))
+      turns.push({ idx: r.idx, role: "system", content: r.content });
   }
   return turns;
 }
@@ -566,15 +578,28 @@ async function runMasterAndStore(
     room.setting as DsaSettingId,
     room.include_npc_companions,
   );
+  // Älteres wandert in die Zusammenfassung, der Rest geht wörtlich mit.
+  const prior = readGroupSummary(room.summary);
+  const loaded = await loadHistoryForLLM(admin, room.id, prior.upTo);
+  const sum = await summarizeOlderHalf(
+    apiKey,
+    prior.text,
+    loaded,
+    getModelLimits(model).historyWindow,
+  );
+  const storedSummary =
+    sum.folded > 0 ? writeGroupSummary(sum.summary, loaded[sum.folded - 1].idx) : room.summary;
+  const history: StoredTurn[] = loaded
+    .slice(sum.folded)
+    .map(({ role, content }) => ({ role, content }));
   const dynamicState = `${buildDynamicGroupMasterState({
     setting: room.setting as DsaSettingId,
     heroes,
     includeCompanions: room.include_npc_companions,
-    summary: room.summary,
+    summary: sum.summary,
     wishBrief: room.wish_brief,
     assistantTurns,
   })}\n\n${npcTrackerBlock(room.npc_states ?? undefined)}`;
-  const history = await loadHistoryForLLM(admin, room.id);
   if (userTurn) {
     // Die Aktionen dieser Runde stehen bereits einzeln als Spieler-Zeilen
     // im Transkript (submitAction) — die abschließenden User-Zeilen aus
@@ -586,7 +611,7 @@ async function runMasterAndStore(
   const minEnd = isOpen ? 0 : MIN_END_TURNS;
   const wiGroup = selectActiveWorldInfo({
     recentMessages: history,
-    extraScanText: [room.summary, room.wish_brief ?? ""].filter(Boolean).join("\n"),
+    extraScanText: [sum.summary, room.wish_brief ?? ""].filter(Boolean).join("\n"),
   });
   // Auto-RAG bei Schauplatzwechsel (wie im Solo-Modus).
   let ragBlock = "";
@@ -623,7 +648,7 @@ async function runMasterAndStore(
   else if (parsed.end === "aborted") nextStatus = "aborted";
   if (parsed.end && !isOpen && assistantTurns + 1 < MIN_END_TURNS) {
     // zu früh — END verwerfen
-    reply = reply.replace(/^\s*\[END:[^\]]*\]\s*$/gim, "").trim();
+    reply = stripEndMarker(reply);
     if (!reply) reply = "[TJARK] Noch ist das nicht vorbei — eine neue Spur tut sich auf.";
     nextStatus = "active";
   }
@@ -637,6 +662,7 @@ async function runMasterAndStore(
       status: nextStatus === "active" ? "active" : "done",
       collect_started_at: null,
       npc_states: npcStates,
+      summary: storedSummary,
     })
     .eq("id", room.id);
   // Bei Spielende AP an alle anwesenden Helden vergeben.
