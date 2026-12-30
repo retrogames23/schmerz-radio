@@ -79,13 +79,12 @@ REGENERATION:
 
 /** Erleichterungs-/Erschwernis-Konventionen für den Meister. */
 export const MODIFIER_GUIDE = `
-TYPISCHE MODIFIKATOREN (Meister-Richtwerte):
-  -3 sehr leicht        (Routine unter idealen Bedingungen)
-   0 normal              (Standardbedingungen)
-  +3 fordernd            (Zeitdruck, schlechte Sicht, leichte Ablenkung)
-  +7 schwer              (akute Gefahr, fremde Sprache, Dunkelheit)
-  +12 extrem             (Sturm, Verletzung, gegnerischer Widerstand)
-  +15+ kaum machbar      (nur mit Spezialisierung sinnvoll)
+SCHWIERIGKEITSSTUFEN (die Zahl rechnet das Spiel, nenne nur die Stufe):
+  leicht       (-4)  Zeit, gutes Licht, passendes Werkzeug oder eine kluge Idee
+  normal       ( 0)  übliche Lage mit etwas Druck
+  schwer       (+3)  akute Gefahr, Dunkelheit, Gegenwehr
+  meisterlich  (+6)  eine Heldentat, höchstens einmal pro Abenteuer
+  Fehlen höchstens 3 Punkte, ist die Probe KNAPP misslungen: Sie gelingt mit einem Preis.
 `.trim();
 
 /** Aggregierter Block für den System-Prompt. */

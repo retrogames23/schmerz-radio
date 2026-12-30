@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { DsaHero } from "@/game/types";
 import { upgradeToHero } from "@/game/dsa/advancement";
+import { memoryFromRow } from "@/game/dsa/heroMemory";
 import type { SlotIndex } from "./slotStorage";
 
 /**
@@ -17,6 +18,8 @@ interface DsaHeroRow {
   ap_spent: number | null;
   adventures_played: number | null;
   adventures_won: number | null;
+  chronicle?: unknown;
+  npcs?: unknown;
 }
 
 function rowToHero(row: DsaHeroRow): DsaHero | null {
@@ -32,6 +35,7 @@ function rowToHero(row: DsaHeroRow): DsaHero | null {
     apSpent: row.ap_spent ?? upgraded.apSpent ?? 0,
     adventuresPlayed: row.adventures_played ?? upgraded.adventuresPlayed ?? 0,
     adventuresWon: row.adventures_won ?? upgraded.adventuresWon ?? 0,
+    memory: memoryFromRow(row) ?? undefined,
   };
 }
 
@@ -43,7 +47,7 @@ export async function cloudFetchAllHeroes(): Promise<
   };
   const { data, error } = await supabase
     .from("dsa_heroes")
-    .select("slot, hero, ap_total, ap_spent, adventures_played, adventures_won");
+    .select("slot, hero, ap_total, ap_spent, adventures_played, adventures_won, chronicle, npcs");
   if (error || !data) return out;
   for (const row of data as DsaHeroRow[]) {
     if (row.slot >= 1 && row.slot <= 6) {
@@ -56,7 +60,7 @@ export async function cloudFetchAllHeroes(): Promise<
 export async function cloudFetchHero(slot: SlotIndex): Promise<DsaHero | null> {
   const { data, error } = await supabase
     .from("dsa_heroes")
-    .select("slot, hero, ap_total, ap_spent, adventures_played, adventures_won")
+    .select("slot, hero, ap_total, ap_spent, adventures_played, adventures_won, chronicle, npcs")
     .eq("slot", slot)
     .maybeSingle();
   if (error || !data) return null;

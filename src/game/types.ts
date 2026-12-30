@@ -1053,4 +1053,6 @@ export interface DsaHero extends DsaCharacterSummary {
    * füllt Standardausrüstung beim Laden nach.
    */
   gear?: import("@/game/dsa/gear").HeroGear;
+  /** Chronik, bekannte Leute, offene Versprechen und Orte. */
+  memory?: import("@/game/dsa/heroMemory").HeroMemory;
 }

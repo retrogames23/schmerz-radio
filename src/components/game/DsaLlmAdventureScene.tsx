@@ -26,9 +26,10 @@ import { fallbackEnemyStat, type MasterCheck } from "@/game/dsa/llmAdventure";
 import {
   drainMasterNotes,
   requeueMasterNotes,
-  rollAttributeCheck,
-  rollTalentCheck,
 } from "@/game/dsa/pendingMasterNotes";
+import { rollCheck } from "@/game/dsa/checkLine";
+import { fairCheck } from "@/game/dsa/difficulty";
+import type { HeroMemory } from "@/game/dsa/heroMemory";
 import {
   resolveSceneImage,
   sceneCaption,
@@ -76,6 +77,7 @@ interface ServerReply {
   apAwarded?: number;
   apReason?: string;
   gear?: HeroGear | null;
+  memory?: HeroMemory | null;
   heroLe?: number;
   heroAe?: number | null;
   heroAeMax?: number | null;
@@ -203,7 +205,7 @@ async function authedPost(
 /** Talente, Zauber und Ausrüstung für den Meister (ohne Porträt). */
 function sheetOf(c: import("@/game/types").DsaCharacterSummary | null) {
   const h = upgradeToHero(c);
-  return h ? { talents: h.talents, spells: h.spells, gear: h.gear } : null;
+  return h ? { talents: h.talents, spells: h.spells, gear: h.gear, memory: h.memory } : null;
 }
 
 function normalizeHeroSlot(value: number | undefined): 1 | 2 | 3 | 4 | 5 | 6 {
@@ -495,9 +497,15 @@ export function DsaLlmAdventureScene() {
         }
       }
       setPendingCheck(data.status === "active" && !data.parsed.combat ? data.parsed.check ?? null : null);
-      if (data.gear && updateHero && dsaCharacterRef.current) {
+      if ((data.gear || data.memory) && updateHero && dsaCharacterRef.current) {
         const cur = upgradeToHero(dsaCharacterRef.current as DsaHero);
-        if (cur) updateHero({ ...cur, gear: data.gear });
+        if (cur) {
+          updateHero({
+            ...cur,
+            gear: data.gear ?? cur.gear,
+            memory: data.memory ?? cur.memory,
+          });
+        }
       }
       if (data.parsed.combat && dsaCharacterRef.current) {
         const next = buildCombat(
@@ -641,22 +649,12 @@ export function DsaLlmAdventureScene() {
   function handleRollCheck() {
     if (!pendingCheck || !dsaCharacter) return;
     if (sfxVolume > 0) playDiceRoll(0.6 * sfxVolume);
-    if (pendingCheck.talentId) {
-      const r = rollTalentCheck(
-        pendingCheck.talentId,
-        dsaCharacter.attrs as Record<string, number>,
-        heroTaw(pendingCheck.talentId),
-        pendingCheck.modifier,
-      );
-      setPendingCheck(null);
-      void handleSend({ override: r.line });
-      return;
-    }
-    if (!pendingCheck.attr) return;
-    const value = dsaCharacter.attrs[pendingCheck.attr] ?? 10;
-    const r = rollAttributeCheck(value, pendingCheck.modifier);
-    const mod = pendingCheck.modifier === 0 ? "±0" : pendingCheck.modifier > 0 ? `+${pendingCheck.modifier}` : `${pendingCheck.modifier}`;
-    const line = `[PROBE] ${pendingCheck.attr} ${mod}: 1W20=${r.roll} gegen ${r.target} — ${r.success ? "gelungen" : "misslungen"}`;
+    const taw = pendingCheck.talentId ? heroTaw(pendingCheck.talentId) : 0;
+    const line = rollCheck(
+      fairCheck(pendingCheck, taw),
+      dsaCharacter.attrs as Record<string, number>,
+      taw,
+    );
     setPendingCheck(null);
     void handleSend({ override: line });
   }

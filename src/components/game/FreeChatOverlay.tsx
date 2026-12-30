@@ -21,10 +21,9 @@ import { CloseButton } from "./CloseButton";
 import { Loader2, Bug } from "lucide-react";
 import { useDevMode, useLlmModeOverride } from "@/dev/devMode";
 import { supabase } from "@/integrations/supabase/client";
-import type {
-  HeroChronicleEntry,
-  HeroKnownNpc,
-} from "@/game/dsa/llmMasterPrompt";
+import { openThreads } from "@/game/dsa/heroMemory";
+import { getSetting } from "@/game/dsa/llmAdventure";
+import { upgradeToHero } from "@/game/dsa/advancement";
 
 interface UiMsg {
   role: "user" | "assistant";
@@ -167,42 +166,16 @@ function FreeChatInner({
 
   // === Tjark-spezifische Helden-Memory (Chronik + bekannte NSCs) ===
   // Tjark ist im Hauptspiel KEIN Meister, sondern Tischnachbar. Hier
-  // bekommt sein Free-Chat Zugriff auf die DSA-Heldenakte (Slot 1, der
-  // im Hauptspiel als Default verwendet wird), damit er sich an
-  // gemeinsame Abenteuer und namentliche NSCs erinnern kann.
+  // erinnert er sich an die Abenteuer des Helden aus diesem Spielstand
+  // (nicht an die Helden der Heldenverwaltung).
   const isTjark = npcId === "tjark";
   const heroName = game.dsaCharacter?.name ?? null;
   const heroClass = game.dsaCharacter?.className ?? null;
-  const [heroMemory, setHeroMemory] = useState<{
-    chronicle: HeroChronicleEntry[];
-    npcs: HeroKnownNpc[];
-  } | null>(null);
+  const heroMemory = useMemo(
+    () => (isTjark ? (upgradeToHero(game.dsaCharacter)?.memory ?? null) : null),
+    [isTjark, game.dsaCharacter],
+  );
   const openerInsertedRef = useRef(false);
-
-  useEffect(() => {
-    if (!isTjark || !userId) return;
-    let cancelled = false;
-    (async () => {
-      const { data } = await supabase
-        .from("dsa_heroes")
-        .select("chronicle, npcs")
-        .eq("user_id", userId)
-        .eq("slot", 1)
-        .maybeSingle();
-      if (cancelled || !data) return;
-      const raw = data as unknown as { chronicle?: unknown; npcs?: unknown };
-      const chronicle = Array.isArray(raw.chronicle)
-        ? (raw.chronicle as HeroChronicleEntry[])
-        : [];
-      const npcs = Array.isArray(raw.npcs)
-        ? (raw.npcs as HeroKnownNpc[])
-        : [];
-      setHeroMemory({ chronicle, npcs });
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isTjark, userId]);
 
   useEffect(() => {
     if (!isMarv) return;
@@ -289,11 +262,11 @@ function FreeChatInner({
     if (!isTjark) return base;
     // Tjark-Zusatzblock: Heldenakte aus den DSA-Abenteuern.
     const chron = (heroMemory?.chronicle ?? []).slice(-6);
-    const npcs = (heroMemory?.npcs ?? []).slice(0, 12);
+    const npcs = (heroMemory?.npcs ?? []).slice(-12);
     if (chron.length === 0 && npcs.length === 0 && !heroName) return base;
     const chronLines = chron
       .map(
-        (c, i) => `  ${i + 1}. (${c.setting}, ${c.status}) ${c.summary}`,
+        (c, i) => `  ${i + 1}. (${getSetting(c.setting)?.title ?? c.setting}, ${c.status}) ${c.summary}`,
       )
       .join("\n");
     const npcLines = npcs
@@ -309,6 +282,7 @@ Du bist JETZT NICHT Meister — du sitzt mit Layard im Gemeinschaftsraum/in der 
 ${heroLine}
 ${chron.length > 0 ? `LETZTE ABENTEUER (chronologisch, ältestes oben):\n${chronLines}` : "Noch keine Abenteuer gespielt."}
 ${npcs.length > 0 ? `\nNAMENTLICH BEKANNTE NSCs aus früheren Sitzungen:\n${npcLines}` : ""}
+${openThreads(heroMemory).length > 0 ? `\nNOCH OFFEN:\n${openThreads(heroMemory).map((t) => `  - ${t}`).join("\n")}` : ""}
 
 Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Meister-Rollenspiel ("Du betrittst …"), sondern erzähl wie ein Mitspieler/Freund ("Weißt du noch, wie …"). Wenn Layard nichts dazu fragt, brauchst du es auch nicht von dir aus zu erwähnen — außer in der ersten Begrüßung passt es.`;
     return base + block;
@@ -341,7 +315,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
           ? "— bitterer Ausgang."
           : "— wir hatten ja abgebrochen.";
     const hero = heroName ?? "dein Held";
-    const opener = `Hey Layard! Schön dass du wieder vorbeischaust. Ich denke noch an unsere letzte Runde in ${last.setting}: ${last.summary} ${statusTail} Hat ${hero} sich erholt — magst du nochmal ran?`;
+    const opener = `Hey Layard! Schön dass du wieder vorbeischaust. Ich denke noch an unsere letzte Runde${last.title ? ` »${last.title}«` : ""}: ${last.summary} ${statusTail} Hat ${hero} sich erholt — magst du nochmal ran?`;
     openerInsertedRef.current = true;
     setMessages([{ role: "assistant", content: opener }]);
   }, [isTjark, heroMemory, heroName, messages.length, sending]);

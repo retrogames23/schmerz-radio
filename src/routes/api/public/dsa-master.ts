@@ -16,9 +16,6 @@ import { createClient } from "@supabase/supabase-js";
 import {
   buildStaticMasterLore,
   buildDynamicMasterState,
-  type HeroMemory,
-  type HeroKnownNpc,
-  type HeroChronicleEntry,
 } from "@/game/dsa/llmMasterPrompt";
 import {
   DSA_SETTINGS,
@@ -40,6 +37,15 @@ import {
   stripEndMarker,
 } from "@/game/dsa/adventureLog";
 import { readHeroSheet, type HeroSheet } from "@/game/dsa/heroSheet";
+import { checkOutcomeNote } from "@/game/dsa/difficulty";
+import {
+  knownPlaces,
+  memoryFromRow,
+  openThreads,
+  readHeroMemory,
+  rememberAdventure,
+  type HeroMemory,
+} from "@/game/dsa/heroMemory";
 import { summarizeOlderHalf } from "@/game/dsa/summarize.server";
 import { sanitizeReply } from "@/game/dsa/replyCleanup";
 import { DSA_FEW_SHOT_EXAMPLES } from "@/game/dsa/lore/fewShot";
@@ -70,9 +76,6 @@ const MAX_WISH_BRIEF = 600;
 const MIN_WISH_BRIEF = 10;
 const DONOR_ONLY_SETTINGS = new Set<string>(["sandbox", "wish"]);
 
-const MAX_CHRONICLE_ENTRIES = 8;
-const MAX_NPCS = 16;
-
 interface HeroFile extends HeroSheet {
   memory: HeroMemory | null;
   /** Rohes JSON aus `dsa_heroes`; null = kein gespeicherter Held. */
@@ -94,7 +97,10 @@ async function loadHeroFile(
 ): Promise<HeroFile> {
   const fallback = (): HeroFile => ({
     ...readHeroSheet(clientSheet, sanitizePromptField),
-    memory: null,
+    memory: readHeroMemory(
+      (clientSheet as { memory?: unknown } | null)?.memory,
+      sanitizePromptField,
+    ),
     rawHero: null,
   });
   if (!heroUid) return fallback();
@@ -108,10 +114,7 @@ async function loadHeroFile(
   if (!row) return fallback();
   return {
     ...readHeroSheet(row.hero, sanitizePromptField),
-    memory: {
-      chronicle: Array.isArray(row.chronicle) ? (row.chronicle as HeroChronicleEntry[]) : [],
-      npcs: Array.isArray(row.npcs) ? (row.npcs as HeroKnownNpc[]) : [],
-    },
+    memory: memoryFromRow(row, sanitizePromptField),
     rawHero:
       row.hero && typeof row.hero === "object" ? (row.hero as Record<string, unknown>) : null,
   };
@@ -133,41 +136,58 @@ async function persistHeroGear(
 }
 
 /**
- * Lässt ein zweites LLM aus dem Abenteuer-Transkript eine Chronik-Zeile
- * (2–3 Sätze) und ein NSC-Update extrahieren. Liefert Fallback bei Fehler.
+ * Ein zweites LLM liest das Abenteuer und trägt in das Gedächtnis des
+ * Helden ein, was bleibt. Fällt es aus, bleibt nur eine schlichte Zeile.
  */
 async function runChronicler(
   apiKey: string,
   heroName: string,
   settingId: string,
   status: "victory" | "defeat" | "aborted",
-  transcript: string,
-  prior: HeroMemory,
-): Promise<{ entry: HeroChronicleEntry; npcs: HeroKnownNpc[] }> {
-  const fallback: HeroChronicleEntry = {
-    setting: settingId,
-    status,
-    summary:
-      status === "victory"
-        ? `${heroName} brachte das Abenteuer in ${settingId} zu einem guten Ende.`
-        : status === "defeat"
-          ? `${heroName} scheiterte im Abenteuer in ${settingId}.`
-          : `${heroName} brach das Abenteuer in ${settingId} ab.`,
-  };
-  const knownNpcLines = prior.npcs
-    .map((n) => `- ${n.name} (${n.role}): ${n.note}`)
-    .join("\n");
-  const sys = `Du bist Chronist einer DSA3-Runde. Aus dem folgenden Transkript erstellst du:
-1) Eine "summary": 2–3 ganze Sätze in der dritten Person über ${heroName}: Was geschah, welche Spuren der Held hinterließ, mit wem er sich anlegte oder verbündete. Keine Spielmechanik, keine Sprecherkürzel.
-2) Eine NSCs-Liste: bis zu 6 namentliche NSCs, mit denen ${heroName} relevant interagiert hat. Aktualisiere bekannte NSCs (Beziehung kann sich ändern), nimm neue hinzu. Pro NSC: name, role (1–4 Wörter, z. B. "Praios-Geweihter in Punin"), note (1 Satz Beziehung/Eindruck, z. B. "misstraut Layard wegen der Tempelaffäre").
+  story: string,
+  prior: HeroMemory | null,
+): Promise<HeroMemory> {
+  const place = getSetting(settingId)?.title ?? settingId;
+  const finish = (report: unknown) =>
+    rememberAdventure(
+      prior,
+      report,
+      {
+        setting: settingId,
+        status,
+        fallback:
+          status === "victory"
+            ? `${heroName} brachte ein Abenteuer (${place}) zu einem guten Ende.`
+            : status === "defeat"
+              ? `${heroName} scheiterte in einem Abenteuer (${place}).`
+              : `${heroName} brach ein Abenteuer ab (${place}).`,
+      },
+      sanitizePromptField,
+    );
+  const npcLines = (prior?.npcs ?? []).map((n) => `- ${n.name} (${n.role}): ${n.note}`).join("\n");
+  const openLines = openThreads(prior).map((t, i) => `${i + 1}. ${t}`).join("\n");
+  const placeLines = knownPlaces(prior).map((p) => `- ${p.name}: ${p.note}`).join("\n");
+  const sys = `Du bist Chronist einer DSA3-Runde. Aus dem Abenteuer hältst du fest, was für ${heroName} bleibt. Schreibe schlichtes Deutsch, dritte Person, keine Spielmechanik, keine Sprecherkürzel. Halte nur fest, was wirklich vorkam. Brem und Yelva sind Gefährten, keine NSCs.
+- "title": Titel des Abenteuers, 2–5 Wörter.
+- "summary": 2–3 ganze Sätze: Was geschah, welche Spuren hinterließ ${heroName}?
+- "npcs": bis zu 6 namentliche NSCs, mit denen ${heroName} wirklich zu tun hatte. Bekannte unter GENAU demselben Namen aktualisieren. name, role (1–4 Wörter), note (1 Satz zur Beziehung), stance: "freund", "feind" oder "neutral".
+- "open": bis zu 4 NEUE offene Punkte: Versprechen, Schulden, Rachepläne, ungelöste Fragen. Je ein kurzer Satz mit Namen. Was schon unter BISHER OFFEN steht, NICHT noch einmal nennen, auch nicht umformuliert. Leere Liste, wenn nichts Neues offen ist.
+- "done": Nummern der bisher offenen Punkte, die in diesem Abenteuer erledigt wurden.
+- "places": bis zu 4 wichtige Orte: name, note (1 kurzer Satz, was dort war).
 
 Antworte AUSSCHLIESSLICH als gültiges JSON, ohne Markdown:
-{"summary":"…","npcs":[{"name":"…","role":"…","note":"…"}]}`;
-  const user = `BEKANNTE NSCs (vor diesem Abenteuer):
-${knownNpcLines || "(keine)"}
+{"title":"…","summary":"…","npcs":[{"name":"…","role":"…","note":"…","stance":"neutral"}],"open":["…"],"done":[1],"places":[{"name":"…","note":"…"}]}`;
+  const user = `BEKANNTE NSCs:
+${npcLines || "(keine)"}
 
-TRANSKRIPT (gekürzt):
-${transcript.slice(-6000)}`;
+BISHER OFFEN:
+${openLines || "(nichts)"}
+
+BEKANNTE ORTE:
+${placeLines || "(keine)"}
+
+ABENTEUER:
+${story}`;
   try {
     const resp = await fetch(OPENROUTER_CHAT_URL, {
       method: "POST",
@@ -180,42 +200,17 @@ ${transcript.slice(-6000)}`;
           { role: "user", content: user },
         ],
         temperature: 0.3,
-        max_tokens: 600,
+        max_tokens: 1200,
         stream: false,
       }),
     });
-    if (!resp.ok) return { entry: fallback, npcs: prior.npcs };
+    if (!resp.ok) return finish(null);
     const data = (await resp.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    const raw = data.choices?.[0]?.message?.content?.trim() ?? "";
-    const jsonStr = raw.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
-    const parsed = JSON.parse(jsonStr) as { summary?: unknown; npcs?: unknown };
-    const summary = typeof parsed.summary === "string" ? parsed.summary.trim().slice(0, 500) : "";
-    const npcsIn = Array.isArray(parsed.npcs) ? parsed.npcs : [];
-    const npcsClean: HeroKnownNpc[] = [];
-    for (const item of npcsIn) {
-      if (!item || typeof item !== "object") continue;
-      const o = item as Record<string, unknown>;
-      const name = typeof o.name === "string" ? o.name.trim().slice(0, 60) : "";
-      const role = typeof o.role === "string" ? o.role.trim().slice(0, 80) : "";
-      const note = typeof o.note === "string" ? o.note.trim().slice(0, 200) : "";
-      if (name && role) npcsClean.push({ name, role, note });
-      if (npcsClean.length >= 6) break;
-    }
-    // Merge: chronicler liefert das aktuelle Bild — überschreibt Notizen
-    // mit gleichem Namen, fügt neue an, behält ältere bekannte NSCs.
-    const merged = new Map<string, HeroKnownNpc>();
-    for (const n of prior.npcs) merged.set(n.name.toLowerCase(), n);
-    for (const n of npcsClean) merged.set(n.name.toLowerCase(), n);
-    const mergedArr = Array.from(merged.values()).slice(-MAX_NPCS);
-    const entry: HeroChronicleEntry = {
-      setting: settingId,
-      status,
-      summary: summary || fallback.summary,
-    };
-    return { entry, npcs: mergedArr };
+    const raw = data.choices?.[0]?.message?.content ?? "";
+    return finish(JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)));
   } catch (e) {
     console.error("dsa-master chronicler failed", e);
-    return { entry: fallback, npcs: prior.npcs };
+    return finish(null);
   }
 }
 
@@ -1069,7 +1064,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             history,
             minEnd,
             chosenModel,
-            [wiTurn.block, ragBlock].filter(Boolean).join("\n\n"),
+            [wiTurn.block, ragBlock, checkOutcomeNote(newTurn.content)].filter(Boolean).join("\n\n"),
           );
           if (!result.ok) return json(result.status, { error: result.error });
           const npcParsed = extractNpcMarkers(sanitizeReply(result.reply));
@@ -1188,48 +1183,45 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             return json(500, { error: "Speichern fehlgeschlagen." });
           }
 
-          // Hero-Mirror in dsa_heroes hochzählen (nur eingeloggt).
-          if (heroUid && parsed.end) {
+          // Abenteuer vorbei: Gedächtnis fortschreiben. Der Client legt es
+          // zum Helden (Hauptspiel, Gast), die Heldenverwaltung in die Akte.
+          let memory: HeroMemory | null = null;
+          if (parsed.end) {
+            const transcript = stored.messages
+              .filter((m) => m.role !== "system" && !m.content.startsWith("(SPIELLEITER-CUE"))
+              .map((m) => `${m.role === "assistant" ? "MEISTER" : "SPIELER"}: ${m.content}`)
+              .join("\n");
+            memory = await runChronicler(
+              apiKey,
+              characterSnap.name,
+              settingId,
+              parsed.end,
+              `ZUSAMMENFASSUNG DES ANFANGS:\n${summary || "(keine)"}\n\nVERLAUF (gekürzt):\n${transcript.slice(-12000)}`,
+              heroFile.memory,
+            );
+          }
+          if (heroUid && memory) {
             try {
               const { data: heroRow } = await admin
                 .from("dsa_heroes")
-                .select("ap_total, adventures_played, adventures_won, chronicle, npcs")
+                .select("ap_total, adventures_played, adventures_won")
                 .eq("user_id", heroUid)
                 .eq("slot", heroSlot)
                 .maybeSingle();
               if (heroRow) {
-                // Chronicler: 2–3 Sätze Chronik + NSC-Update aus dem
-                // Transkript ziehen, in den Helden-Akten persistieren.
-                const prior: HeroMemory = {
-                  chronicle: Array.isArray((heroRow as any).chronicle)
-                    ? ((heroRow as any).chronicle as HeroChronicleEntry[])
-                    : [],
-                  npcs: Array.isArray((heroRow as any).npcs)
-                    ? ((heroRow as any).npcs as HeroKnownNpc[])
-                    : [],
+                const counts = heroRow as {
+                  ap_total?: number;
+                  adventures_played?: number;
+                  adventures_won?: number;
                 };
-                const transcript = stored.messages
-                  .filter((m) => m.role === "assistant" || m.role === "user")
-                  .map((m) => `${m.role === "assistant" ? "MEISTER" : "SPIELER"}: ${m.content}`)
-                  .join("\n");
-                const chron = await runChronicler(
-                  apiKey,
-                  characterSnap.name,
-                  settingId,
-                  parsed.end,
-                  transcript,
-                  prior,
-                );
-                const nextChronicle = [...prior.chronicle, chron.entry].slice(-MAX_CHRONICLE_ENTRIES);
                 await admin
                   .from("dsa_heroes")
                   .update({
-                    ap_total: ((heroRow as any).ap_total ?? 0) + apAwarded,
-                    adventures_played: ((heroRow as any).adventures_played ?? 0) + 1,
-                    adventures_won:
-                      ((heroRow as any).adventures_won ?? 0) + (nextStatus === "victory" ? 1 : 0),
-                    chronicle: nextChronicle,
-                    npcs: chron.npcs,
+                    ap_total: (counts.ap_total ?? 0) + apAwarded,
+                    adventures_played: (counts.adventures_played ?? 0) + 1,
+                    adventures_won: (counts.adventures_won ?? 0) + (nextStatus === "victory" ? 1 : 0),
+                    chronicle: memory.chronicle,
+                    npcs: memory.npcs,
                   })
                   .eq("user_id", heroUid)
                   .eq("slot", heroSlot);
@@ -1247,6 +1239,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             apAwarded,
             apReason,
             gear: appliedGear,
+            memory,
             heroLe: characterSnap.le,
             heroAe: characterSnap.ae,
             heroAeMax: characterSnap.aeMax ?? null,

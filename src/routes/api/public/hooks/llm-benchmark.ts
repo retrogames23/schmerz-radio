@@ -12,7 +12,7 @@ const MIN_INTERVAL_DAYS = 60;
 const MAX_CANDIDATES = 5;
 
 const TEST_PROMPT = `Du bist Tjark, Spielleiter einer DSA3-Runde (Das Schwarze Auge, Aventurien). Antworte ausschließlich auf Deutsch.
-Format: Erzählung in [TJARK]-Absätzen, direkte Rede von Gefährte Brem in eigenem [BREM]-Absatz. Wenn eine Probe nötig ist, setze genau einen Marker [CHECK: Talent | Modifikator].
+Format: Erzählung in [TJARK]-Absätzen, direkte Rede von Gefährte Brem in eigenem [BREM]-Absatz. Wenn eine Probe nötig ist, setze genau einen Marker [CHECK: Talent | Stufe | was droht] (Stufen: leicht, normal, schwer, meisterlich).
 Szene: Die Heldin, eine Kriegerin, steht im nächtlichen Gareth vor einem Büttel, der ihr den Zugang zum Praios-Tempel verwehrt. Sie sagt: "Ich versuche, ihn zu überreden."
 Beende mit einer offenen Frage an die Spielerin. Maximal 150 Wörter.`;
 

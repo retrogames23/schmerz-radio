@@ -8,6 +8,7 @@
  *   und beginnt bei ZfW 0.
  * - Neues Talent lernen kostet 30 AP und beginnt bei TaW 0.
  */
+import { readHeroMemory } from "./heroMemory";
 import { ATTR_ORDER, type Attr } from "@/game/dsa/dice";
 import { TALENTS } from "@/game/dsa/rules/talents";
 import { SPELLS } from "@/game/dsa/rules/spells";
@@ -92,6 +93,7 @@ export function upgradeToHero(c: DsaCharacterSummary | DsaHero | null): DsaHero 
         ? h.createdAt
         : new Date().toISOString(),
     gear: normalizeGear(h.gear, c.classId as DsaClassId),
+    memory: readHeroMemory(h.memory) ?? undefined,
   };
 }
 

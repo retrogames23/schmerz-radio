@@ -16,7 +16,7 @@ describe("Probenzeile", () => {
           const p = parseCheckLine(r.line);
           assert.ok(p, r.line);
           assert.equal(p.label, t.name);
-          assert.equal(p.success, r.success);
+          assert.equal(p.outcome === "success", r.success);
           assert.deepEqual(p.dice.map((d) => d.roll), rolls);
         }
       }
@@ -26,17 +26,17 @@ describe("Probenzeile", () => {
   test("Eigenschaftsprobe und Unbekanntes", () => {
     const p = parseCheckLine("[PROBE] MU +3: 1W20=12 gegen 10 — misslungen");
     assert.deepEqual(p?.dice, [{ label: "MU", roll: 12, target: 10 }]);
-    assert.equal(p?.success, false);
+    assert.equal(p?.outcome, "fail");
     assert.equal(parseCheckLine("Ich mache eine [PROBE]"), null);
     assert.equal(parseCheckLine("[PROBE] irgendwas"), null);
   });
 
   test("Erfolgschance folgt den Würfelregeln", () => {
-    assert.equal(checkChance({ attr: "MU", label: "Mut", modifier: 0 }, attrs, 0), 65);
-    assert.equal(checkChance({ attr: "MU", label: "Mut", modifier: 30 }, attrs, 0), 5);
-    assert.equal(checkChance({ attr: "MU", label: "Mut", modifier: -30 }, attrs, 0), 95);
+    assert.equal(checkChance({ attr: "MU", label: "Mut", modifier: 0 }, attrs, 0).success, 65);
+    assert.equal(checkChance({ attr: "MU", label: "Mut", modifier: 30 }, attrs, 0).success, 5);
+    assert.equal(checkChance({ attr: "MU", label: "Mut", modifier: -30 }, attrs, 0).success, 95);
     const id = TALENTS[0].id;
-    const c = (m: number, taw: number) => checkChance({ talentId: id, label: "", modifier: m }, attrs, taw);
+    const c = (m: number, taw: number) => checkChance({ talentId: id, label: "", modifier: m }, attrs, taw).success;
     assert.ok(c(0, 0) > c(3, 0) && c(3, 0) > c(7, 0));
     assert.ok(c(0, 7) > c(0, 0));
     assert.ok(rollThreeD20Probe([13, 13, 13], 0, 0, [13, 13, 13]).success);

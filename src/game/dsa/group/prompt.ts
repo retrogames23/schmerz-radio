@@ -106,7 +106,11 @@ ${includeCompanions ? "  GEFÄHRTENREDE — PFLICHT: Jede direkte Rede von Brem 
                               Sehr sparsam einsetzen, nur bei echten Schauplatzwechseln.
                               Verfügbare Tags (Tag — wann nutzen):
 ${formatSceneCatalogForPrompt()}
-    [CHECK: <ATTR> [+/-N]]    Eigenschafts- oder Talentprobe für die Gruppe.
+    [CHECK: <Talent oder ATTR> | <Stufe> | <was droht>]
+                              Probe für die Gruppe. Stufen: leicht, normal, schwer, meisterlich (Heldentat, höchstens
+                              einmal pro Abenteuer); KEINE Zahlen. Die meisten Proben sind leicht oder normal. Das
+                              Drohende steht in höchstens acht Wörtern. Nie eine Probe auf die einzige Spur.
+                              „knapp misslungen“ = es gelingt, aber mit einem Preis.
     [LE: <Heldname>: +/-N]    LE-Verlust/Heilung EINES Helden (Name ist PFLICHT, z. B. [LE: Answin: -3]).
     [AE: <Heldname>: +/-N]    AsP-Verbrauch/Regeneration EINES Helden (Name ist PFLICHT).
     [ITEM+: <Heldname>: <Gegenstand> | <Beschreibung>]  Gegenstand für EINEN Helden (Name PFLICHT, auch ×N).

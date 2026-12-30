@@ -20,7 +20,7 @@ export function buildDsa3RulesBlock(): string {
     DSA3_RULES_BLOCK,
     "",
     "### NUTZUNG IM SPIEL (STRIKTE REGELN)",
-    "- **Proben:** Fordere ausschließlich `[CHECK: <ATTR> [+/-N]]` mit passendem Modifikator aus der Tabelle.",
+    "- **Proben:** Fordere Proben ausschließlich mit `[CHECK: <Talent oder ATTR> | <Stufe> | <was droht>]`, Stufen aus der Tabelle.",
     "- **Lookup-Zwang:** Talente, Zauber, Waffen und Rüstungen sind NICHT geladen. Nutze bei Bedarf zwingend `dsaLore({topic:'liste.talente'|'liste.zauber'|'liste.waffen'|'liste.ruestungen'})`.",
     "- **Details abrufen:** Nach der Liste das konkrete Detail via `talent.<id>`, `zauber.<id>`, `waffe.<id>` oder `ruestung.<id>` laden.",
     "- **VERBOT:** Erfinde NIEMALS eigene Zauber oder Talente. Nutze Lookup oder beschreibe die Aktion rein erzählerisch.",

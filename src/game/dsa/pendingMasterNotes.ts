@@ -1,3 +1,4 @@
+import { NEAR_MISS } from "./difficulty";
 import { TALENTS } from "./rules/talents";
 import { rollThreeD20Probe } from "./rules/probe";
 /**
@@ -61,7 +62,9 @@ export function rollTalentCheck(
   const mod = modifier === 0 ? "±0" : modifier > 0 ? `+${modifier}` : `${modifier}`;
   const detail = r.rolls.map((v, i) => `${def.probe[i]} ${v}/${r.targets[i]}`).join(", ");
   const special = r.special === "double1" ? " · Doppel-1" : r.special === "double20" ? " · Doppel-20" : "";
-  const result = r.success ? `gelungen (TaP* ${Math.max(0, r.pointsLeft)})` : "misslungen";
+  const result = r.success ? `gelungen (TaP* ${Math.max(0, r.pointsLeft)})` : r.special !== "double20" && r.pointsLeft >= -NEAR_MISS
+      ? "knapp misslungen"
+      : "misslungen";
   return {
     line: `[PROBE] ${def.name} ${mod}: 3W20=${r.rolls.join("/")} (${detail}), TaW ${taw}${special} — ${result}`,
     success: r.success,

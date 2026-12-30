@@ -1,3 +1,4 @@
+import { checkOutcomeNote } from "@/game/dsa/difficulty";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { createHash, pbkdf2Sync, timingSafeEqual } from "crypto";
@@ -634,7 +635,7 @@ async function runMasterAndStore(
     history,
     minEnd,
     model,
-    [wiGroup.block, ragBlock].filter(Boolean).join("\n\n"),
+    [wiGroup.block, ragBlock, checkOutcomeNote(userTurn?.content)].filter(Boolean).join("\n\n"),
   );
   if (!result.ok) return result;
   const npcParsed = extractNpcMarkers(sanitizeReply(result.reply));
