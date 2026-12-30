@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from "react";
+import { startSceneLoop } from "./sceneLoop";
 
 /** Outdoor rain in the same local image box as the walkers and foreground. */
 export const PlazaRain = memo(function PlazaRain() {
@@ -11,7 +12,6 @@ export const PlazaRain = memo(function PlazaRain() {
     let width = 1;
     let height = 1;
     let previous = 0;
-    let raf = 0;
     let color = getComputedStyle(canvas).getPropertyValue("--plaza-rain-ink").trim();
     let drops: { x: number; y: number; depth: number; floor: number }[] = [];
     const resize = () => {
@@ -54,10 +54,9 @@ export const PlazaRain = memo(function PlazaRain() {
         }
         context.globalAlpha = 1;
       }
-      raf = requestAnimationFrame(draw);
     };
-    raf = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf); observer.disconnect(); };
+    const stopLoop = startSceneLoop(draw);
+    return () => { stopLoop(); observer.disconnect(); };
   }, []);
   return <canvas ref={ref} aria-hidden="true" className="plaza-rain pointer-events-none absolute inset-0 h-full w-full" />;
 });

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
 import { scenes, useGame } from "@/game/GameContext";
 import { FloatingChatter } from "./FloatingChatter";
 import { useDevMode } from "@/dev/devMode";
@@ -13,6 +13,7 @@ import { FIGURE_RIGS, PET_RIGS } from "@/game/figures/rigs";
 import { E71LobbyLife } from "./scene/E71LobbyLife";
 import { PlazaWalker } from "./scene/PlazaWalker";
 import { PlazaRain } from "./scene/PlazaRain";
+import { setScenePaused } from "./scene/sceneLoop";
 import { useRainEnabled } from "./useRainEnabled";
 import plazaForegroundMask from "@/assets/sprites/zvs-walker-foreground-v3.png.asset.json";
 import { DecalLayer } from "./scene/DecalLayer";
@@ -37,7 +38,27 @@ export function SceneView() {
     api,
     markEssentialAssetsLoaded,
     dialogId,
+    terminalOpen,
+    nodeOpen,
+    amigaWorkbenchOpen,
+    dsaCreatorOpen,
+    dsaAdventureOpen,
+    handbookOpen,
+    bookOpen,
   } = useGame();
+  // Unter einem Vollbild-Fenster ist die Szene kaum zu sehen: anhalten.
+  const paused =
+    terminalOpen ||
+    nodeOpen ||
+    amigaWorkbenchOpen ||
+    dsaCreatorOpen ||
+    dsaAdventureOpen ||
+    handbookOpen ||
+    bookOpen;
+  useLayoutEffect(() => {
+    setScenePaused(paused);
+    return () => setScenePaused(false);
+  }, [paused]);
   const current = scenes[scene];
   const backgroundSrc =
     typeof current.background === "function"
@@ -292,7 +313,7 @@ export function SceneView() {
       ref={stageRef}
       className={`relative mx-auto h-full max-h-full w-full max-w-full overflow-hidden border border-border bg-black scanlines ${
         shakeActive ? "resonance-shake" : ""
-      }`}
+      } ${paused ? "scene-paused" : ""}`}
     >
       {/*
         Bild-Layer: Hintergrund + Hotspot-/NPC-/Decal-Layer teilen sich

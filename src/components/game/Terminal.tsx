@@ -3,25 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useSettings } from "@/audio/SettingsContext";
 import { playBeep, playKeypress, playUnlock } from "@/audio/sfx";
-import {
-  FILESYSTEM_WORAG,
-  HOME_PATH_WORAG,
-  resolveWorag,
-  pathStringWorag,
-  type FsNode,
-} from "@/game/filesystemWorag";
-import {
-  FILESYSTEM_BODO,
-  HOME_PATH_BODO,
-  resolveBodo,
-  pathStringBodo,
-} from "@/game/filesystemBodo";
-import {
-  FILESYSTEM_MIRA,
-  HOME_PATH_MIRA,
-  resolveMira,
-  pathStringMira,
-} from "@/game/filesystemMira";
 import { NET_HOSTS, type NetHost } from "@/game/netHosts";
 import type { StoryFlag } from "@/game/types";
 import { applyVossbeckWeakCheat, applyEndeAkt1Cheat, applyPhoneBrokenCheat } from "@/game/cheats";
@@ -44,169 +25,26 @@ import { CloseButton } from "./CloseButton";
 import { TerminalScreen } from "./TerminalScreen";
 import { BlockfallOverlay } from "./BlockfallOverlay";
 import { FastWebChatRoom } from "./fastweb/ChatRoom";
+import { complete, completeTelnet, type CompleteResult } from "@/game/terminal/completion";
+import {
+  canonicalCommand,
+  completableCommands,
+  helpLines,
+  machineByTelnetHost,
+  MACHINES,
+  missingCommand,
+  type MachineId,
+} from "@/game/terminal/machines";
+import { inboxLines, mailLines } from "@/game/terminal/mail";
 import {
   applyOsVersion,
   buildTree,
-  commonPrefix,
   formatLs,
-  osVersion,
+  pathString,
+  resolvePath,
   visibleChildren,
   type Line,
 } from "@/game/terminal/terminalHelpers";
-
-const COMMANDS = [
-  "help",
-  "inbox",
-  "read",
-  "status",
-  "report",
-  "clear",
-  "exit",
-  "pwd",
-  "ls",
-  "cd",
-  "cat",
-  "tree",
-  "adventure",
-  "./adventure.bin",
-  "lotti",
-  "./lotti",
-  "blockfall",
-  "./blockfall.bin",
-  "blockfall.bin",
-  "auskunft",
-  "./auskunft.bin",
-  "auskunft.bin",
-  "net",
-  "telnet",
-  "sysupdate",
-  "trouble",
-  "maint",
-  "forge",
-];
-
-interface CompleteResult {
-  newInput: string;
-  matches: string[];
-}
-
-/**
- * Compute tab-completion for the current input.
- * - First token → command names.
- * - cd → directories only.
- * - cat → files only.
- * - Otherwise → both.
- */
-function complete(
-  input: string,
-  cwd: string[],
-  hasFlag: (f: StoryFlag) => boolean,
-  resolveFn: (parts: string[]) => FsNode | null,
-  hostNames: string[],
-): CompleteResult {
-  const tokens = input.split(/\s+/);
-  const lastToken = tokens[tokens.length - 1] ?? "";
-
-  // Completing the command itself.
-  if (tokens.length === 1) {
-    const matches = COMMANDS.filter((c) => c.startsWith(lastToken.toLowerCase()));
-    if (!matches.length) return { newInput: input, matches: [] };
-    const completed = commonPrefix(matches);
-    const newLast = matches.length === 1 ? matches[0] + " " : completed;
-    return { newInput: newLast, matches };
-  }
-
-  // Completing a path argument.
-  const cmd = tokens[0].toLowerCase();
-
-  // telnet <host|ip> — Hostnamen UND IP-Adressen vervollständigen.
-  // Gilt nur für das zweite Token (telnet kennt keine weiteren Argumente).
-  if (cmd === "telnet" && tokens.length === 2) {
-    const frag = lastToken.toLowerCase();
-    const matches = hostNames.filter((n) => n.toLowerCase().startsWith(frag));
-    if (!matches.length) return { newInput: input, matches: [] };
-    const prefix = commonPrefix(matches);
-    const completed =
-      matches.length === 1 ? matches[0] + " " : prefix;
-    const newInput = [tokens[0], completed].join(" ");
-    return { newInput, matches };
-  }
-
-  const wantDirs = cmd === "cd";
-  const wantFiles = cmd === "cat";
-
-  // Split last token into "directory part" + "name fragment".
-  const isAbsolute = lastToken.startsWith("/");
-  const segments = lastToken.split("/");
-  const fragment = segments.pop() ?? "";
-  const baseSegments = segments.filter(Boolean);
-  const dirParts = isAbsolute ? baseSegments : [...cwd, ...baseSegments];
-  const dir = resolveFn(dirParts);
-  if (!dir || dir.type !== "dir") return { newInput: input, matches: [] };
-
-  // Always show all entries (-a equivalent) so users can complete .hidden_log etc.
-  const candidates = visibleChildren(dir, true, hasFlag).filter((c) => {
-    if (wantDirs && c.type !== "dir") return false;
-    if (wantFiles && c.type !== "file") return false;
-    return c.name.startsWith(fragment);
-  });
-  if (!candidates.length) return { newInput: input, matches: [] };
-
-  const names = candidates.map((c) => c.name);
-  const prefix = commonPrefix(names);
-  let completedName = prefix;
-  if (candidates.length === 1) {
-    const only = candidates[0];
-    completedName = only.type === "dir" ? only.name + "/" : only.name + " ";
-  }
-
-  const dirPrefix = lastToken.slice(0, lastToken.length - fragment.length);
-  const newLastToken = dirPrefix + completedName;
-  const newInput = [...tokens.slice(0, -1), newLastToken].join(" ");
-
-  // For display when ambiguous, append "/" to dir names.
-  const display = candidates.map((c) => (c.type === "dir" ? c.name + "/" : c.name));
-  return { newInput, matches: display };
-}
-
-const TELNET_COMMANDS = ["ls", "cat", "pwd", "whoami", "help", "exit", "logout", "quit"];
-
-/**
- * Tab-completion innerhalb einer aktiven Telnet-Sitzung.
- * Erstes Token → Telnet-Befehle. `cat <fragment>` → Dateinamen des Hosts.
- */
-function completeTelnet(
-  input: string,
-  hostFiles: Record<string, string[]>,
-): CompleteResult {
-  const tokens = input.split(/\s+/);
-  const lastToken = tokens[tokens.length - 1] ?? "";
-
-  if (tokens.length === 1) {
-    const matches = TELNET_COMMANDS.filter((c) =>
-      c.startsWith(lastToken.toLowerCase()),
-    );
-    if (!matches.length) return { newInput: input, matches: [] };
-    const completed = commonPrefix(matches);
-    const newLast = matches.length === 1 ? matches[0] + " " : completed;
-    return { newInput: newLast, matches };
-  }
-
-  const cmd = tokens[0].toLowerCase();
-  if (cmd !== "cat" && cmd !== "more" && cmd !== "type") {
-    return { newInput: input, matches: [] };
-  }
-
-  const names = Object.keys(hostFiles)
-    .filter((n) => n.startsWith(lastToken))
-    .sort();
-  if (!names.length) return { newInput: input, matches: [] };
-
-  const prefix = commonPrefix(names);
-  const completedName = names.length === 1 ? names[0] + " " : prefix;
-  const newInput = [...tokens.slice(0, -1), completedName].join(" ");
-  return { newInput, matches: names };
-}
 
 function findHost(query: string): NetHost | null {
   const q = query.toLowerCase().trim();
@@ -215,68 +53,26 @@ function findHost(query: string): NetHost | null {
   );
 }
 
-/**
- * Hilfetext, kontextabhängig.
- * Layards Terminal (Worag-Modus) erwähnt Bodos Maschine an keiner Stelle —
- * weder das Lotti-Programm noch die Hausmeister-Wartungsbefehle, noch
- * Hinweise wie „nur 2611". Auf Bodos Konsole bleibt alles sichtbar.
- */
-function buildHelpLines(bodoMode: boolean, miraMode = false): Line[] {
-  const lines: Line[] = [
-    { text: "VERFÜGBARE BEFEHLE:", kind: "system" },
-    { text: "  help          — Diese Liste anzeigen", kind: "out" },
-    { text: "  inbox         — Posteingang anzeigen", kind: "out" },
-    { text: "  read <id>     — Nachricht öffnen", kind: "out" },
-    { text: "  status        — Systemstatus", kind: "out" },
-    { text: "", kind: "out" },
-    { text: "DATEISYSTEM:", kind: "system" },
-    { text: "  pwd           — Aktuelles Verzeichnis", kind: "out" },
-    { text: "  ls [-a]       — Inhalt auflisten (-a: versteckte Dateien)", kind: "out" },
-    { text: "  cd <pfad>     — Verzeichnis wechseln (.. = aufwärts, / = root)", kind: "out" },
-    { text: "  cat <datei>   — Datei lesen", kind: "out" },
-    { text: "  tree          — Baumansicht ab aktuellem Pfad", kind: "out" },
-    { text: "", kind: "out" },
-    { text: "NETZWERK:", kind: "system" },
-    { text: "  net           — Bekannte Hosts im Sektornetz auflisten", kind: "out" },
-    { text: "  telnet <host> — Verbindungsversuch zu einem Host", kind: "out" },
-    { text: "", kind: "out" },
-    { text: "PROGRAMME:", kind: "system" },
-  ];
-  if (bodoMode) {
-    lines.push(
-      { text: "  lotti         — Fütterungskalender (Eigenbau, für Lotti)", kind: "out" },
-      { text: "", kind: "out" },
-      { text: "WARTUNG (nur Hausmeister):", kind: "system" },
-      { text: "  maint list                — offene Wartungsanfragen anzeigen", kind: "out" },
-      { text: "  maint cancel <id>         — Anfrage stornieren", kind: "out" },
-      { text: "", kind: "out" },
-    );
-  } else if (miraMode) {
-    lines.push(
-      { text: "", kind: "out" },
-    );
-  } else {
-    lines.push(
-      { text: "  adventure     — »Ein Tag draußen« (Textadventure)", kind: "out" },
-      { text: "  blockfall     — ASCII-BLOCKFALL, 99 Stufen", kind: "out" },
-      { text: "", kind: "out" },
-    );
-  }
-  lines.push(
-    { text: "  auskunft      — Amtliches Auskunftssystem (Verwaltung)", kind: "out" },
-    { text: "", kind: "out" },
-    { text: "TAB-VERVOLLSTÄNDIGUNG:", kind: "system" },
-    { text: "  <Tab>         — Aktuelles Wort vervollständigen", kind: "out" },
-    { text: "                  (Befehle, Verzeichnisse, Dateinamen)", kind: "out" },
-    { text: "  <Tab><Tab>    — Bei mehreren Treffern: Liste anzeigen", kind: "out" },
-    { text: "  Funktioniert auch im Adventure und in Telnet-Sitzungen.", kind: "out" },
-    { text: "  ↑ / ↓         — Im Befehlsverlauf navigieren", kind: "out" },
-    { text: "", kind: "out" },
-    { text: "  clear         — Bildschirm leeren", kind: "out" },
-    { text: "  exit          — Terminal schließen", kind: "out" },
-  );
-  return lines;
-}
+const TONES = {
+  phosphor: {
+    frame: "border-phosphor/50",
+    rule: "border-phosphor/30",
+    text: "text-phosphor phosphor-glow",
+    input: "text-phosphor caret-phosphor placeholder:text-phosphor-dim/60",
+  },
+  sepia: {
+    frame: "border-sepia/50",
+    rule: "border-sepia/30",
+    text: "text-sepia sepia-glow",
+    input: "text-sepia caret-sepia placeholder:text-sepia-dim/60",
+  },
+  destructive: {
+    frame: "border-destructive/60",
+    rule: "border-destructive/40",
+    text: "text-destructive",
+    input: "text-destructive caret-destructive placeholder:text-destructive/40",
+  },
+} as const;
 
 export function Terminal() {
   const {
@@ -290,9 +86,12 @@ export function Terminal() {
     terminalMiraMode,
   } = useGame();
   const { sfxVolume } = useSettings();
+  // Der Rechner, vor dem Layard sitzt. Alles, was sich je Rechner
+  // unterscheidet, steht im Profil (machines.ts).
+  const local = MACHINES[terminalMiraMode ? "mira" : terminalBodoMode ? "bodo" : "layard"];
   const [lines, setLines] = useState<Line[]>([]);
   const [input, setInput] = useState("");
-  const [cwd, setCwd] = useState<string[]>([...HOME_PATH_WORAG]);
+  const [cwd, setCwd] = useState<string[]>([...local.homePath]);
   const [advState, setAdvState] = useState<AdvState | null>(null);
   const [lottiState, setLottiState] = useState<LottiState | null>(null);
   // ./blockfall.bin — ASCII-Blockfall, läuft als Vollbild-Sub-Modus im Terminal.
@@ -313,12 +112,12 @@ export function Terminal() {
   const [telnetHost, setTelnetHost] = useState<string | null>(null);
   // Telnet wartet auf Passworteingabe für diesen Host.
   const [telnetAwaitPass, setTelnetAwaitPass] = useState<string | null>(null);
-  // Wenn die Telnet-Sitzung auf bodo.e67 oder worag.e67 läuft, schalten
+  // Führt Telnet auf einen Rechner mit eigenem Profil (bodo.e67), schalten
   // wir bis `exit` in den vollen Terminalmodus des Zielhosts um — gleiche
   // Befehle (`ls -a`, `cd`, `cat`, `tree`, …) wie am eigenen Rechner,
   // aber mit dem fremden Filesystem. `null` = keine vollwertige Remote-
   // Sitzung aktiv (Mini-Modus für alle anderen Hosts).
-  const [remoteMode, setRemoteMode] = useState<"worag" | "bodo" | null>(null);
+  const [remoteId, setRemoteId] = useState<MachineId | null>(null);
   // Cwd-Stack: pro Remote-Sitzung sichern wir den lokalen cwd, damit
   // `exit` ihn wiederherstellen kann.
   const savedCwdRef = useRef<string[] | null>(null);
@@ -328,66 +127,22 @@ export function Terminal() {
   const [superuser, setSuperuser] = useState(false);
   // True während eine scriptgesteuerte Ausgabesequenz läuft (sysupdate, trouble net).
   const [scriptedRunning, setScriptedRunning] = useState(false);
-  // Wenn Bodo gerade B3 für Lotti holt, sitzen wir an seinem Terminal —
-  // ohne Login, mit seinem Hostnamen, mit altem CentralOS v2.0.
-  // Wird explizit über openTerminal(true) am Hotspot in Bodos Wohnung gesetzt.
-  // Layards eigenes Terminal (TopBar, Wohnung 2611, Quadrantenschleusen-Terminal)
-  // läuft immer im normalen Phosphor-Grün-Modus.
-  // „Lokaler" Modus = an welchem physischen Terminal sitzt man tatsächlich.
-  const localBodoMode = terminalBodoMode;
-  // „Effektiver" Modus = welche Maschine wir gerade bedienen. Während
-  // einer vollwertigen Telnet-Sitzung kann das ein anderer Host sein.
-  // Mira-Modus: Layard sitzt an Miras gehackter Maschine (FuckTheSystemOS).
-  // Hat Vorrang vor jedem anderen Modus, solange keine Remote-Sitzung läuft.
-  const miraMode = terminalMiraMode && !remoteMode;
-  const bodoMode = remoteMode
-    ? remoteMode === "bodo"
-    : !miraMode && localBodoMode;
-  const userName = miraMode ? "root" : bodoMode ? "bodo" : "layard";
-  // Beide Maschinen hängen am Sektor-Netz E67 — der Hostname ist
-  // konsistent „e67“, nur der Benutzer wechselt. In einer Remote-Sitzung
-  // zeigt der Prompt zusätzlich den Zielhost (z. B. `worag@bodo:~$`).
-  const hostName = remoteMode
-    ? remoteMode === "bodo"
-      ? "bodo"
-      : "worag"
-    : miraMode
-      ? "miranet"
-      : "e67";
-  const homePath = miraMode
-    ? HOME_PATH_MIRA
-    : bodoMode
-      ? HOME_PATH_BODO
-      : HOME_PATH_WORAG;
-  const homeLabel = miraMode
-    ? "/home/mira"
-    : bodoMode
-      ? "/home/bodo"
-      : "/home/layard";
-  // ── Filesystem-Adapter: leiten je nach Modus auf den jeweiligen Baum.
-  // Damit bleibt der Rest der Komponente unverändert lesbar; alle
-  // resolvePath/pathString-Aufrufe greifen automatisch auf den richtigen
-  // Baum (Worag oder Bodo). Mono-`FILESYSTEM` gibt es nicht mehr.
-  const resolvePath = miraMode
-    ? resolveMira
-    : bodoMode
-      ? resolveBodo
-      : resolveWorag;
-  const pathString = miraMode
-    ? pathStringMira
-    : bodoMode
-      ? pathStringBodo
-      : pathStringWorag;
-  const FILESYSTEM = miraMode
-    ? FILESYSTEM_MIRA
-    : bodoMode
-      ? FILESYSTEM_BODO
-      : FILESYSTEM_WORAG;
+  // Der Rechner, den Layard gerade bedient: In einer vollwertigen
+  // Telnet-Sitzung ist das ein anderer als der, vor dem er sitzt.
+  const machine = remoteId ? MACHINES[remoteId] : local;
+  const remote = remoteId !== null;
+  const tone = TONES[machine.tone];
+  const hasFlag = (f: StoryFlag) => flags.has(f);
+  const isUpdated = machine.updateFlag ? flags.has(machine.updateFlag) : false;
+  const homeLabel = pathString(machine.homePath);
+  const prompt = `${machine.user}@${
+    remote ? (machine.telnet?.prompt ?? machine.host) : machine.host
+  }:${pathString(cwd).replace(homeLabel, "~") || "/"}$`;
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastTabRef = useRef<{ input: string; matches: string[] } | null>(null);
-  // Befehlsverlauf — getrennt für Hauptterminal und Adventure.
-  const termHistoryRef = useRef<string[]>([]);
+  // Befehlsverlauf — je Rechner getrennt, dazu einer für Adventure und Lotti.
+  const termHistoryRef = useRef<Record<MachineId, string[]>>({ layard: [], bodo: [], mira: [] });
   const advHistoryRef = useRef<string[]>([]);
   // Aktueller Verlaufs-Cursor (-1 = nicht im Verlauf, sonst Index von hinten).
   const historyCursorRef = useRef<number>(-1);
@@ -398,14 +153,9 @@ export function Terminal() {
     if (terminalOpen) {
       // Beim Öffnen immer im lokalen Heimatverzeichnis starten — eine
       // evtl. noch hängende Remote-Sitzung wird hart zurückgesetzt.
-      setRemoteMode(null);
+      setRemoteId(null);
       savedCwdRef.current = null;
-      const startHome = terminalMiraMode
-        ? HOME_PATH_MIRA
-        : localBodoMode
-          ? HOME_PATH_BODO
-          : HOME_PATH_WORAG;
-      setCwd([...startHome]);
+      setCwd([...local.homePath]);
       setTelnetHost(null);
       setTelnetAwaitPass(null);
       // Cheat-Status gilt nur innerhalb einer Sitzung.
@@ -414,90 +164,12 @@ export function Terminal() {
       setAuskunftOn(false);
       setAuskunftBusy(false);
       auskunftHistoryRef.current = [];
-      // Banner explizit vom lokalen Modus aus aufbauen — eine zuvor
-      // aktive Remote-Sitzung wurde gerade zurückgesetzt, der nächste
-      // Render hat aber noch das alte (effektive) bodoMode-Flag.
-      if (terminalMiraMode) {
-        const banner: Line[] = [
-          {
-            text: ">> FuckTheSystemOS 0.2 — root tunnel via 5601",
-            kind: "system",
-          },
-          { text: ">> Benutzer: root  (kein Login. kein Logfile.)", kind: "system" },
-          { text: ">> Letzter Boot: gestern 23:11. Uptime: zu lang.", kind: "system" },
-          { text: "", kind: "out" },
-          {
-            text: "  »wenn du das hier liest, bist du in meinem zimmer.",
-            kind: "out",
-          },
-          { text: "   sei freundlich. — m.«", kind: "out" },
-          { text: "", kind: "out" },
-          {
-            text: ">> NETZWERK: telnet umgeht alle Auth (root tunnel).",
-            kind: "system",
-          },
-          { text: ">> Tippe 'help' oder 'cat manifest.txt'.", kind: "system" },
-          { text: "", kind: "out" },
-        ];
-        setLines(banner);
-      } else if (localBodoMode) {
-        const updated = flags.has("centralOsUpdatedBodo");
-        const banner: Line[] = [
-          {
-            text: `>> CENTRALOS v${osVersion(updated, true)} — Terminal 2612`,
-            kind: "system",
-          },
-          { text: ">> Benutzer: BODO (eingeloggt — keine Sperre aktiv)", kind: "system" },
-          { text: ">> Letzte Anmeldung: 06.11.1997 09:11", kind: "system" },
-          { text: "", kind: "out" },
-        ];
-        if (!updated) {
-          banner.push(
-            {
-              text: "╔════════════════════════════════════════════════╗",
-              kind: "system",
-            },
-            {
-              text: "║  AKTUALISIERUNG VERFÜGBAR — DRINGEND EMPFOHLEN ║",
-              kind: "system",
-            },
-            {
-              text: "║  Ihr System: CentralOS v2.0  →  v2.3.1         ║",
-              kind: "system",
-            },
-            {
-              text: "║  Tippen Sie:  sysupdate                        ║",
-              kind: "system",
-            },
-            {
-              text: "║  (Sie wurden 1.247 Mal daran erinnert.)        ║",
-              kind: "system",
-            },
-            {
-              text: "╚════════════════════════════════════════════════╝",
-              kind: "system",
-            },
-            { text: "", kind: "out" },
-          );
-        }
-        banner.push({ text: ">> Tippe 'help' für Befehle.", kind: "system" });
-        banner.push({ text: "", kind: "out" });
-        setLines(banner);
-      } else {
-        setLines([
-          {
-            text: `>> CENTRALOS v${osVersion(flags.has("centralOsUpdated"))} — Terminal Gebäude E67`,
-            kind: "system",
-          },
-          { text: ">> Benutzer: WORAG, L. (Zimmer 2611)", kind: "system" },
-          { text: ">> Persönliches Verzeichnis bereit (siehe 'help' › DATEISYSTEM)", kind: "system" },
-          { text: ">> Tippe 'help' für Befehle.", kind: "system" },
-          { text: "", kind: "out" },
-        ]);
-      }
+      // Eine evtl. aktive Remote-Sitzung ist gerade beendet: Banner des
+      // Rechners, vor dem man sitzt.
+      setLines(local.banner(hasFlag));
       setTimeout(() => inputRef.current?.focus(), 50);
     }
-    // bodoMode-Wechsel beim Öffnen ist statisch; banner einmal pro Open setzen.
+    // Der Rechner wechselt nie bei offenem Terminal; Banner einmal je Öffnen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [terminalOpen]);
 
@@ -541,6 +213,31 @@ export function Terminal() {
     }, acc + 60);
   };
 
+  // Eingabe erledigt: in den Verlauf dieses Rechners, Eingabefeld leeren.
+  const remember = (raw: string) => {
+    const h = termHistoryRef.current[machine.id];
+    if (h[h.length - 1] !== raw) h.push(raw);
+    historyCursorRef.current = -1;
+    draftRef.current = "";
+    setInput("");
+  };
+
+  // Anmeldung gelungen: Chatraum, vollwertiger Rechner oder einfacher Host.
+  const openSession = (host: NetHost, out: Line[]) => {
+    out.push(...(host.motd ?? []).map((t): Line => ({ text: t, kind: "out" })));
+    const target = machineByTelnetHost(host.host);
+    if (host.chatRoom) {
+      out.push({ text: ">> Mit /quit (oben rechts) verlässt du den Kanal.", kind: "system" });
+      setIrcOn(true);
+    } else if (target && target.id !== local.id) {
+      savedCwdRef.current = cwd;
+      setRemoteId(target.id);
+      setCwd([...target.homePath]);
+    } else {
+      setTelnetHost(host.host);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (scriptedRunning) return;
@@ -569,7 +266,7 @@ export function Terminal() {
     // einer aktiven Remote-Sitzung). Aktiviert einen Modus, in dem
     // `telnet <host>` jede Passwortabfrage überspringt.
     if (raw.toLowerCase() === "cheat superuser") {
-      if (!localBodoMode && !remoteMode) {
+      if (machine.id === "layard") {
         playBeep(0.5 * sfxVolume);
         setSuperuser(true);
         setLines((prev) => [
@@ -590,7 +287,7 @@ export function Terminal() {
     // Endduell: alle Pflicht-Flags gesetzt, optionale offen, Layard
     // steht danach an der Quadrantenschleuse.
     if (raw.toLowerCase() === "vossbeckweak") {
-      if (!localBodoMode && !remoteMode) {
+      if (machine.id === "layard") {
         playBeep(0.5 * sfxVolume);
         setLines((prev) => [
           ...prev,
@@ -611,7 +308,7 @@ export function Terminal() {
     // ── Undokumentierter Cheat »broken« ───────────────────
     // Springt direkt an die Stelle, an der Layards Apparat tot ist.
     if (raw.toLowerCase() === "broken") {
-      if (!localBodoMode && !remoteMode) {
+      if (machine.id === "layard") {
         playBeep(0.5 * sfxVolume);
         setLines((prev) => [
           ...prev,
@@ -634,7 +331,7 @@ export function Terminal() {
     // Protokoll nicht entgegengenommen. Pflicht-Flags gesetzt, optionale
     // offen. Layard steht auf Korridor 15 vor Zimmer 1534.
     if (raw.toLowerCase() === "endeakt1") {
-      if (!localBodoMode && !remoteMode) {
+      if (machine.id === "layard") {
         playBeep(0.5 * sfxVolume);
         setLines((prev) => [
           ...prev,
@@ -825,36 +522,8 @@ export function Terminal() {
       if (passOk && host) {
         playUnlock(0.5 * sfxVolume);
         out.push({ text: ">> Authentifizierung erfolgreich.", kind: "system" });
-        if (host.motd) {
-          out.push(...host.motd.map((t) => ({ text: t, kind: "out" } as Line)));
-        }
-        // bodo.e67 / worag.e67 sind keine flachen Mini-Hosts, sondern
-        // vollständige Maschinen mit eigenem Filesystem. Hier wechseln wir
-        // bis `exit` in den vollwertigen Terminalmodus des Zielhosts.
-        const targetUser =
-          host.host === "bodo.e67"
-            ? "bodo"
-            : host.host === "worag.e67"
-              ? "worag"
-              : null;
-        const sameAsLocal =
-          (targetUser === "bodo" && localBodoMode) ||
-          (targetUser === "worag" && !localBodoMode);
-        if (host.chatRoom) {
-          out.push({ text: ">> Mit /quit (oben rechts) verlässt du den Kanal.", kind: "system" });
-          setIrcOn(true);
-        } else if (targetUser && !sameAsLocal) {
-          savedCwdRef.current = cwd;
-          setRemoteMode(targetUser);
-          // Im Remote-Modus starten wir im Home des Zielhosts.
-          setCwd(targetUser === "bodo" ? [...HOME_PATH_BODO] : [...HOME_PATH_WORAG]);
-        } else {
-          setTelnetHost(telnetAwaitPass);
-        }
+        openSession(host, out);
         setTelnetAwaitPass(null);
-        // Easter-Egg: Philippe-Login als Flag merken (für späteren Story-Hook).
-        if (host.host === "philippe.e67") {
-        }
       } else {
         playBeep(0.3 * sfxVolume);
         out.push({ text: ">> FEHLER: Passwort abgelehnt. Verbindung getrennt.", kind: "out" });
@@ -922,138 +591,32 @@ export function Terminal() {
         out.push({ text: `${tHead}: Befehl in Sitzung nicht verfügbar.`, kind: "out" });
       }
       setLines((prev) => [...prev, echo, ...out, { text: "", kind: "out" }]);
-      const h = termHistoryRef.current;
-      if (h[h.length - 1] !== raw) h.push(raw);
-      historyCursorRef.current = -1;
-      draftRef.current = "";
-      setInput("");
+      remember(raw);
       return;
     }
 
-    const cmd = raw.toLowerCase();
-    const argsRaw = raw.split(/\s+/);
-    const head = argsRaw[0]?.toLowerCase() ?? "";
-    const args = argsRaw.slice(1);
+    const [first, ...args] = raw.split(/\s+/);
+    const head = canonicalCommand(first);
     playBeep(0.4 * sfxVolume);
-    const promptPath = pathString(cwd).replace(homeLabel, "~") || "/";
-    const newLines: Line[] = [
-      { text: `${userName}@${hostName}:${promptPath}$ ${input}`, kind: "in" },
-    ];
+    const newLines: Line[] = [{ text: `${prompt} ${input}`, kind: "in" }];
 
-    // ── Remote-Sitzung: nur dateisystem- und info-bezogene Befehle.
-    // Story-Werkzeuge (Inbox, Wartung, sysupdate, Adventure, …) gehören
-    // zur eigenen Maschine und sind hier gesperrt — analog zu echtem
-    // Telnet, wo Sub-Programme der Quellmaschine nicht durchgreifen.
-    if (remoteMode) {
-      const REMOTE_ALLOWED = new Set([
-        "help", "?", "clear", "exit", "logout", "quit",
-        "pwd", "ls", "dir", "cd", "cat", "more", "type",
-        "tree", "whoami", "id", "date", "uptime", "history",
-        "echo", "man", "uname", "ps",
-      ]);
-      if (!REMOTE_ALLOWED.has(head)) {
-        newLines.push({
-          text: `${head}: Befehl in Sitzung nicht verfügbar.`,
-          kind: "out",
-        });
-        setLines((prev) => [...prev, ...newLines, { text: "", kind: "out" }]);
-        const h = termHistoryRef.current;
-        if (h[h.length - 1] !== raw) h.push(raw);
-        historyCursorRef.current = -1;
-        draftRef.current = "";
-        setInput("");
-        return;
-      }
-    }
-
-    if (cmd === "help") {
-      newLines.push(...buildHelpLines(bodoMode, miraMode));
-      // Hausmeister-Werkstatt: Macro »forge« taucht nur dann in der Hilfe
-      // auf, wenn Layard wirklich anfangen kann, eine Quittung zu bauen
-      // (Aushang 7.1 herausgelöst).
-      if (bodoMode && flags.has("extractedAushang71") && !flags.has("forgedQuittung4317")) {
-        newLines.push(
-          { text: "", kind: "out" },
-          { text: "WERKSTATT (intern):", kind: "system" },
-          { text: "  forge         — Quittungsmacher (.forge.macro / Schicht-B-Vorlage)", kind: "out" },
-        );
-      }
-      if (!bodoMode && flags.has("calledInsa2") && !flags.has("calledStegmann")) {
-        newLines.push(
-          { text: "", kind: "out" },
-          {
-            text: "  report exit  — Ausgangsmeldung an Leitstelle übermitteln",
-            kind: "out",
-          },
-        );
-      }
-      if (
-        !bodoMode &&
-        flags.has("calledStegmann") &&
-        !(flags.has("centralOsUpdated") && flags.has("troubleReported"))
-      ) {
-        newLines.push(
-          { text: "", kind: "out" },
-          { text: "WARTUNG (Anweisung Stegmann):", kind: "system" },
-          {
-            text: `  sysupdate     — CentralOS-Aktualisierung (E67-Netz)        ${flags.has("centralOsUpdated") ? "" : "✶ERFORDERLICH"}`.trimEnd(),
-            kind: "out",
-          },
-          {
-            text: `  trouble net   — Netzwerkproblem an Leitstelle E67 melden  ${flags.has("troubleReported") ? "" : flags.has("centralOsUpdated") ? "✶ERFORDERLICH" : ""}`.trimEnd(),
-            kind: "out",
-          },
-        );
-      }
-    } else if (cmd === "blockfall" || cmd === "./blockfall.bin" || cmd === "blockfall.bin") {
-      if (bodoMode || miraMode) {
-        newLines.push(
-          { text: "bash: blockfall: Befehl nicht gefunden.", kind: "out" },
-          { text: "(»blockfall.bin« liegt im /home/layard — andere Maschine.)", kind: "out" },
-        );
-      } else {
-        setBlockfallOn(true);
-        newLines.push(
-          { text: "blockfall.bin — 99 Stufen. Viel Erfolg.", kind: "system" },
-        );
-      }
-    } else if (cmd === "adventure" || cmd === "./adventure.bin" || cmd === "adventure.bin") {
-      if (bodoMode || miraMode) {
-        // Layards Textadventure liegt in /home/layard — nicht auf Bodos Maschine.
-        newLines.push(
-          {
-            text: "bash: adventure: Befehl nicht gefunden.",
-            kind: "out",
-          },
-          {
-            text: "(»adventure.bin« liegt im /home/layard — andere Maschine.)",
-            kind: "out",
-          },
-        );
-      } else {
-        const fresh = newAdventureState();
-        setAdvState(fresh);
-        newLines.push(
-          ...adventureStart(fresh).map((t) => ({ text: t, kind: "out" } as Line)),
-        );
-      }
-    } else if (cmd === "lotti" || cmd === "./lotti" || cmd === "lotti.bin") {
-      if (!bodoMode) {
-        newLines.push(
-          { text: "bash: lotti: Befehl nicht gefunden.", kind: "out" },
-        );
-      } else {
-        const fresh = newLottiState();
-        setLottiState(fresh);
-        newLines.push(
-          ...lottiStart(fresh).map((t) => ({ text: t, kind: "out" } as Line)),
-        );
-      }
-    } else if (
-      cmd === "auskunft" ||
-      cmd === "./auskunft.bin" ||
-      cmd === "auskunft.bin"
-    ) {
+    const missing = missingCommand(machine, head, hasFlag, remote);
+    if (missing) {
+      newLines.push({ text: missing, kind: "out" });
+    } else if (head === "help") {
+      newLines.push(...helpLines(machine, hasFlag, remote));
+    } else if (head === "blockfall") {
+      setBlockfallOn(true);
+      newLines.push({ text: "blockfall.bin — 99 Stufen. Viel Erfolg.", kind: "system" });
+    } else if (head === "adventure") {
+      const fresh = newAdventureState();
+      setAdvState(fresh);
+      newLines.push(...adventureStart(fresh).map((t): Line => ({ text: t, kind: "out" })));
+    } else if (head === "lotti") {
+      const fresh = newLottiState();
+      setLottiState(fresh);
+      newLines.push(...lottiStart(fresh).map((t): Line => ({ text: t, kind: "out" })));
+    } else if (head === "auskunft") {
       setAuskunftOn(true);
       auskunftHistoryRef.current = [];
       newLines.push(
@@ -1067,305 +630,37 @@ export function Terminal() {
         { text: "Stellen Sie Ihre Anfrage. 'exit' beendet den Vorgang.", kind: "system" },
         { text: "", kind: "out" },
       );
-    } else if (cmd === "clear") {
+    } else if (head === "clear") {
       setLines([]);
       setInput("");
       return;
-    } else if (cmd === "exit") {
-      if (remoteMode) {
-        // Remote-Sitzung beenden: zurück an die eigene Maschine.
-        const target = remoteMode === "bodo" ? "bodo.e67" : "worag.e67";
+    } else if (head === "exit") {
+      if (remote) {
+        // Remote-Sitzung beenden: zurück an den eigenen Rechner.
         setLines((prev) => [
           ...prev,
-          {
-            text: `${userName}@${hostName}:${pathString(cwd).replace(homeLabel, "~") || "/"}$ ${input}`,
-            kind: "in",
-          },
-          { text: `>> Verbindung zu ${target} geschlossen.`, kind: "system" },
+          ...newLines,
+          { text: `>> Verbindung zu ${machine.telnet?.host} geschlossen.`, kind: "system" },
           { text: "", kind: "out" },
         ]);
-        setRemoteMode(null);
-        setCwd(savedCwdRef.current ?? [...(localBodoMode ? HOME_PATH_BODO : HOME_PATH_WORAG)]);
+        setRemoteId(null);
+        setCwd(savedCwdRef.current ?? [...local.homePath]);
         savedCwdRef.current = null;
+        historyCursorRef.current = -1;
         setInput("");
         return;
       }
       closeTerminal();
       setInput("");
       return;
-    } else if (cmd === "status") {
-      newLines.push(
-        { text: "SYSTEMSTATUS:", kind: "system" },
-        {
-          text: `  CENTRALOS         [ v${osVersion(flags.has(bodoMode ? "centralOsUpdatedBodo" : "centralOsUpdated"), bodoMode)} ]`,
-          kind: "out",
-        },
-        { text: "  E67.NETZ          [ STABIL ]", kind: "out" },
-        {
-          text: `  ZENTRAL.NETZ      [ ${flags.has("centralOsUpdated") || flags.has("calledForCode") ? "WARTUNG" : "STÖRUNG: ERROR 4567"} ]`,
-          kind: "out",
-        },
-        { text: "  GATEWAY E67/E71   [ MANUELLER CODE ERFORDERLICH ]", kind: "out" },
-      );
-      if (!bodoMode && !miraMode && !remoteMode && flags.has("port2611Locked")) {
-        newLines.push({
-          text: "  POSTFACH 2611     [ UMGEMELDET → leitstelle.e67 ]",
-          kind: "out",
-        });
-      }
-
-    } else if (
-      (cmd === "inbox" || head === "read") &&
-      !bodoMode &&
-      !miraMode &&
-      !remoteMode &&
-      flags.has("port2611Locked")
-    ) {
-      newLines.push(
-        { text: ">> POSTFACH NICHT VERFÜGBAR", kind: "system" },
-        {
-          text: "  Datenport 2611 auf Leitstellen-Knoten umgemeldet",
-          kind: "out",
-        },
-        { text: "  (Wartung Korridor 46).", kind: "out" },
-        { text: "  Zustellung erfolgt an: leitstelle.e67", kind: "out" },
-        { text: "  Lokaler Abruf: nicht moeglich.", kind: "out" },
-        {
-          text: "  Abruf nur ueber Anschluss im Wartungsnetz (10.67.56.x).",
-          kind: "out",
-        },
-      );
-    } else if (cmd === "inbox") {
-      const showExitMail =
-        flags.has("calledInsa2") &&
-        !flags.has("reportedExit") &&
-        !flags.has("calledStegmann");
-      const showStegmannMail = flags.has("calledStegmann");
-      const showTicketMail = flags.has("troubleReported");
-      const showAct2Mail = flags.has("act2MailReceived");
-      const count =
-        7 +
-        (flags.has("calledForCode") ? 1 : 0) +
-        (showExitMail ? 1 : 0) +
-        (showStegmannMail ? 1 : 0) +
-        (showTicketMail ? 1 : 0) +
-        (showAct2Mail ? 1 : 0);
-      newLines.push(
-        { text: `POSTEINGANG (${count}):`, kind: "system" },
-        { text: "  [001] 06.11.1997  Insa Bauerfeind — Wartungsfenster Gateway", kind: "out" },
-        { text: "  [002] 04.11.1997  Stegmann (IT)    — Bitte: Störungsmeldung einreichen", kind: "out" },
-      );
-      newLines.push(
-        { text: "  [010] 29.10.1997  Abt. Informationsbeschaffung — Auftrag 28/1102 (erledigt)", kind: "out" },
-        { text: "  [011] 21.10.1997  Abt. Informationsbeschaffung — Auftrag 28/1091 (erledigt)", kind: "out" },
-        { text: "  [012] 14.10.1997  Abt. Informationsbeschaffung — Auftrag 28/1077 (erledigt)", kind: "out" },
-        { text: "  [013] 07.10.1997  Abt. Informationsbeschaffung — Auftrag 28/1063 (erledigt)", kind: "out" },
-        { text: "  [014] 30.09.1997  Sachgebietsleitung — Hinweis: Zitierweise Zeitungsbestände", kind: "out" },
-      );
-      if (showAct2Mail) {
-        newLines.push({
-          text: "  [020] 07.11.1997  Abt. Informationsbeschaffung — Rechercheauftrag 28/1194  ✶NEU",
-          kind: "system",
-        });
-      }
-      if (showExitMail) {
-        newLines.push({
-          text: "  [004] 06.11.1997  Leitstelle E67   — Ausgangsmeldung: Standardprotokoll  ✶NEU",
-          kind: "system",
-        });
-      }
-      if (flags.has("calledForCode")) {
-        newLines.push({
-          text: "  [003] 06.11.1997  Insa Bauerfeind — Quadrantenschleuse: Manueller Code  ✶NEU",
-          kind: "system",
-        });
-      }
-      if (showStegmannMail) {
-        newLines.push({
-          text: `  [005] 06.11.1997  Stegmann (IT)    — Anweisung: sysupdate + trouble net  ${flags.has("centralOsUpdated") && flags.has("troubleReported") ? "" : "✶NEU"}`.trimEnd(),
-          kind: "system",
-        });
-      }
-      if (showTicketMail) {
-        newLines.push({
-          text: "  [006] 06.11.1997  ZENTRAL.NETZ     — Ticket #E67-19971106-0042 angenommen",
-          kind: "out",
-        });
-      }
-    } else if (cmd === "read 001") {
-      newLines.push(
-        { text: "── Nachricht 001 ─────────────────────", kind: "system" },
-        { text: "Von:    Bauerfeind, I. (Leitstelle E67)", kind: "out" },
-        { text: "Datum:  06.11.1997 14:23", kind: "out" },
-        { text: "Betreff: Wartungsfenster Gateway", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Sehr geehrter Bewohner Worag,", kind: "out" },
-        { text: "im Zeitraum vom 06.11. bis 12.11. werden am", kind: "out" },
-        { text: "Sektor-Gateway E67/E71 Wartungsarbeiten durchgeführt.", kind: "out" },
-        { text: "Bitte beachten Sie, dass Authentifizierungsfehler", kind: "out" },
-        { text: "(ERROR 4567) auftreten können. Im Zweifel: 001.", kind: "out" },
-        { text: "── Ende ──────────────────────────────", kind: "system" },
-      );
-    } else if (cmd === "read 002") {
-      newLines.push(
-        { text: "── Nachricht 002 ─────────────────────", kind: "system" },
-        { text: "Von:    Stegmann (Zentral-IT)", kind: "out" },
-        { text: "Datum:  04.11.1997 09:12", kind: "out" },
-        { text: "Betreff: Störungsmeldungen", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Bitte melden Sie Netzstörungen umgehend.", kind: "out" },
-        { text: "Jede Meldung beschleunigt das Ticket-System.", kind: "out" },
-        { text: "── Ende ──────────────────────────────", kind: "system" },
-      );
-    } else if (cmd === "read 010") {
-      newLines.push(
-        { text: "── Nachricht 010 ─────────────────────", kind: "system" },
-        { text: "Von:    Abt. Informationsbeschaffung", kind: "out" },
-        { text: "Datum:  29.10.1997 08:04", kind: "out" },
-        { text: "Betreff: Rechercheauftrag 28/1102 — Umlegung Sperrmüllplatz Q67", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Zur Vorbereitung der Entscheidung über den Antrag", kind: "out" },
-        { text: "Q67/4412 werden die Bestände der Sektorpresse", kind: "out" },
-        { text: "1974–1981 auf Erwähnungen des Sperrmüllplatzes", kind: "out" },
-        { text: "hinter Block C ausgewertet.", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Ergebnis: 3 Fundstellen, keine mit Entscheidungs-", kind: "out" },
-        { text: "relevanz. Vermerk beigefügt. Vorgang abgeschlossen.", kind: "out" },
-        { text: "── Ende ──────────────────────────────", kind: "system" },
-      );
-    } else if (cmd === "read 011") {
-      newLines.push(
-        { text: "── Nachricht 011 ─────────────────────", kind: "system" },
-        { text: "Von:    Abt. Informationsbeschaffung", kind: "out" },
-        { text: "Datum:  21.10.1997 08:11", kind: "out" },
-        { text: "Betreff: Rechercheauftrag 28/1091 — Nutzungsdauer Aufzugsanlagen", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Auszuwerten: Wartungsakten E60–E74, Baujahre", kind: "out" },
-        { text: "1951–1963, hinsichtlich durchschnittlicher", kind: "out" },
-        { text: "Nutzungsdauer der Aufzugsanlagen.", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Ergebnis: Mittelwert 31,4 Jahre. Zwei Akten nicht", kind: "out" },
-        { text: "auffindbar (E62, E68). Vermerk beigefügt.", kind: "out" },
-        { text: "Vorgang abgeschlossen.", kind: "out" },
-        { text: "── Ende ──────────────────────────────", kind: "system" },
-      );
-    } else if (cmd === "read 012") {
-      newLines.push(
-        { text: "── Nachricht 012 ─────────────────────", kind: "system" },
-        { text: "Von:    Abt. Informationsbeschaffung", kind: "out" },
-        { text: "Datum:  14.10.1997 07:58", kind: "out" },
-        { text: "Betreff: Rechercheauftrag 28/1077 — Begriff „Belegungsdichte“", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Es ist zu klären, seit wann der Begriff", kind: "out" },
-        { text: "„Belegungsdichte“ in Aushängen des Mandatsrats", kind: "out" },
-        { text: "verwendet wird.", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Ergebnis: erstmals nachweisbar 1958, Aushang", kind: "out" },
-        { text: "Nr. 214. Vermerk beigefügt. Vorgang abgeschlossen.", kind: "out" },
-        { text: "── Ende ──────────────────────────────", kind: "system" },
-      );
-    } else if (cmd === "read 013") {
-      newLines.push(
-        { text: "── Nachricht 013 ─────────────────────", kind: "system" },
-        { text: "Von:    Abt. Informationsbeschaffung", kind: "out" },
-        { text: "Datum:  07.10.1997 08:20", kind: "out" },
-        { text: "Betreff: Rechercheauftrag 28/1063 — Zählweise Korridore Etage 3", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Zu prüfen: ob die Korridornummerierung der Etage 3", kind: "out" },
-        { text: "in E67 der Verordnung von 1955 entspricht.", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Ergebnis: entspricht ihr nicht; die Abweichung", kind: "out" },
-        { text: "besteht seit 1961 und ist seither Praxis.", kind: "out" },
-        { text: "Keine Maßnahme veranlasst. Vorgang abgeschlossen.", kind: "out" },
-        { text: "── Ende ──────────────────────────────", kind: "system" },
-      );
-    } else if (cmd === "read 014") {
-      newLines.push(
-        { text: "── Nachricht 014 ─────────────────────", kind: "system" },
-        { text: "Von:    Sachgebietsleitung 28/IB", kind: "out" },
-        { text: "Datum:  30.09.1997 16:40", kind: "out" },
-        { text: "Betreff: Hinweis: Zitierweise Zeitungsbestände", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Sehr geehrter Herr Worag,", kind: "out" },
-        { text: "bei Auswertungen der Sektorpresse ist künftig", kind: "out" },
-        { text: "die Blattnummer VOR dem Datum anzugeben.", kind: "out" },
-        { text: "Ihre bisherigen Vermerke sind nicht zu berichtigen.", kind: "out" },
-        { text: "", kind: "out" },
-        { text: "Mit vorzüglicher Hochachtung", kind: "out" },
-        { text: "Sachgebietsleitung 28/IB", kind: "out" },
-        { text: "── Ende ──────────────────────────────", kind: "system" },
-      );
-    } else if (cmd === "read 020") {
-      if (!flags.has("act2MailReceived")) {
-        newLines.push({ text: "FEHLER: Nachricht existiert nicht.", kind: "out" });
-      } else {
-        newLines.push(
-          { text: "── Nachricht 020 ─────────────────────", kind: "system" },
-          { text: "Von:    Abt. Informationsbeschaffung, Sektor 28", kind: "out" },
-          { text: "Datum:  07.11.1997 07:02", kind: "out" },
-          { text: "Betreff: Rechercheauftrag 28/1194", kind: "out" },
-          { text: "", kind: "out" },
-          { text: "Fuer den Sektor 28 liegt eine statistisch", kind: "out" },
-          { text: "auffaellige Haeufung aerztlich festgestellter", kind: "out" },
-          { text: "Resonanz-Ueberlastungen vor. Sie werden mit der", kind: "out" },
-          { text: "Aufklaerung der Ursachen beauftragt.", kind: "out" },
-          { text: "", kind: "out" },
-          { text: "Abweichend von der ueblichen Verfahrensweise ist", kind: "out" },
-          { text: "eine Auswertung von Akten- und Zeitungsbestaenden", kind: "out" },
-          { text: "nicht ausreichend. Die Erhebung ist vor Ort", kind: "out" },
-          { text: "durchzufuehren. Befragen Sie Anwohner, aerztliches", kind: "out" },
-          { text: "Personal und sonstige sachkundige Personen.", kind: "out" },
-          { text: "", kind: "out" },
-          { text: "Erster Erhebungsort: Gebaeude E71.", kind: "out" },
-          { text: "Legitimationsschreiben zur Abholung:", kind: "out" },
-          { text: "Kantinenverwaltung, Zimmer 3603.", kind: "out" },
-          { text: "Ohne dieses Schreiben ist keine Befragung zulaessig.", kind: "out" },
-          { text: "", kind: "out" },
-          { text: "Frist: unverzueglich.", kind: "out" },
-          { text: "── Ende ──────────────────────────────", kind: "system" },
-        );
-      }
-    } else if (cmd === "read 003") {
-      // (Arbeitsmails 010–014 und Auftragsmail 020 siehe unten.)
-      if (!flags.has("calledForCode")) {
-        newLines.push({ text: "FEHLER: Nachricht existiert nicht.", kind: "out" });
-      } else {
-        newLines.push(
-          { text: "── Nachricht 003 ─────────────────────", kind: "system" },
-          { text: "Von:    Bauerfeind, I.", kind: "out" },
-          { text: "Datum:  06.11.1997 16:48", kind: "out" },
-          { text: "Betreff: Quadrantenschleuse — Manueller Code", kind: "out" },
-          { text: "", kind: "out" },
-          { text: "Wie besprochen. Ich habe den Code extra für Sie geändert.", kind: "out" },
-          { text: "Sie kennen das Datum. Tippen Sie es am Keypad ein —", kind: "out" },
-          { text: "ohne Punkte. Acht Ziffern.", kind: "out" },
-          { text: "(Es steht auf dem Bogen, den Sie heute bekommen haben.)", kind: "out" },
-          { text: "I. B.", kind: "out" },
-          { text: "── Ende ──────────────────────────────", kind: "system" },
-        );
-      }
-    } else if (cmd === "read 004") {
-      if (
-        !flags.has("calledInsa2") ||
-        flags.has("reportedExit") ||
-        flags.has("calledStegmann")
-      ) {
-        newLines.push({ text: "FEHLER: Nachricht existiert nicht.", kind: "out" });
-      } else {
-        newLines.push(
-          { text: "── Nachricht 004 ─────────────────────", kind: "system" },
-          { text: "Von:    Bauerfeind, I. (Leitstelle E67)", kind: "out" },
-          { text: "Datum:  06.11.1997 15:55", kind: "out" },
-          { text: "Betreff: Ausgangsmeldung — Standardprotokoll", kind: "out" },
-          { text: "", kind: "out" },
-          { text: "Bitte melden Sie Ihren Ausgang aus E67 elektronisch:", kind: "out" },
-          { text: "  > report exit", kind: "system" },
-          { text: "Adressat: LEITSTELLE25@ZENTRAL.NETZ.", kind: "out" },
-          { text: "── Ende ──────────────────────────────", kind: "system" },
-        );
-      }
-    } else if (cmd === "report exit" || cmd === "report") {
-      if (cmd === "report") {
+    } else if (head === "status") {
+      newLines.push(...machine.status(hasFlag));
+    } else if (head === "inbox" && machine.mailbox) {
+      newLines.push(...inboxLines(machine.mailbox, hasFlag));
+    } else if (head === "read" && machine.mailbox) {
+      newLines.push(...mailLines(machine.mailbox, args[0] ?? "", hasFlag));
+    } else if (head === "report") {
+      if (args[0]?.toLowerCase() !== "exit") {
         newLines.push({
           text: "report: Argument fehlt. Versuchen Sie: report exit",
           kind: "out",
@@ -1408,50 +703,8 @@ export function Terminal() {
         );
         api.setFlag("reportedExit");
       }
-    } else if (cmd === "read 005") {
-      if (!flags.has("calledStegmann")) {
-        newLines.push({ text: "FEHLER: Nachricht existiert nicht.", kind: "out" });
-      } else {
-        newLines.push(
-          { text: "── Nachricht 005 ─────────────────────", kind: "system" },
-          { text: "Von:    Stegmann (Zentral-IT)", kind: "out" },
-          { text: "Datum:  06.11.1997 16:02", kind: "out" },
-          { text: "Betreff: Anweisung — CentralOS aktualisieren & Störung melden", kind: "out" },
-          { text: "", kind: "out" },
-          { text: "Sehr geehrter Bewohner Worag,", kind: "out" },
-          { text: "wie telefonisch besprochen, führen Sie bitte aus:", kind: "out" },
-          { text: "", kind: "out" },
-          { text: "  1.  sysupdate        — CentralOS-Aktualisierung (E67-Netz)", kind: "system" },
-          { text: "  2.  trouble net      — Netzwerkproblem an Leitstelle E67", kind: "system" },
-          { text: "", kind: "out" },
-          { text: "Bitte in dieser Reihenfolge. Erst nach beiden Schritten", kind: "out" },
-          { text: "wird die Ausgangsmeldung (»report exit«) zugestellt.", kind: "out" },
-          { text: "", kind: "out" },
-          { text: "Hinweis (intern): Die Aktualisierung kann mit dem Schalter", kind: "out" },
-          { text: "»--fast« beschleunigt werden, wenn Sie sie wiederholen müssen.", kind: "out" },
-          { text: "Stegmann", kind: "out" },
-          { text: "── Ende ──────────────────────────────", kind: "system" },
-        );
-      }
-    } else if (cmd === "read 006") {
-      if (!flags.has("troubleReported")) {
-        newLines.push({ text: "FEHLER: Nachricht existiert nicht.", kind: "out" });
-      } else {
-        newLines.push(
-          { text: "── Nachricht 006 ─────────────────────", kind: "system" },
-          { text: "Von:    ZENTRAL.NETZ — Ticket-System", kind: "out" },
-          { text: "Datum:  06.11.1997 16:31", kind: "out" },
-          { text: "Betreff: Ticket #E67-19971106-0042 angenommen", kind: "out" },
-          { text: "", kind: "out" },
-          { text: "Ihr Ticket wurde aufgenommen.", kind: "out" },
-          { text: "Klassifizierung: ROUTING (Code 4567).", kind: "out" },
-          { text: "Bearbeitungszeit: unbestimmt.", kind: "out" },
-          { text: "Vielen Dank für Ihre Mitarbeit.", kind: "out" },
-          { text: "── Ende ──────────────────────────────", kind: "system" },
-        );
-      }
     } else if (head === "sysupdate") {
-      if (bodoMode) {
+      if (machine.id === "bodo") {
         if (flags.has("centralOsUpdatedBodo")) {
           newLines.push({ text: "sysupdate: System ist bereits aktuell.", kind: "out" });
         } else {
@@ -1471,11 +724,7 @@ export function Terminal() {
             ],
             () => api.setFlag("centralOsUpdatedBodo"),
           );
-          const h = termHistoryRef.current;
-          if (h[h.length - 1] !== raw) h.push(raw);
-          historyCursorRef.current = -1;
-          draftRef.current = "";
-          setInput("");
+          remember(raw);
           return;
         }
       } else if (!flags.has("calledStegmann")) {
@@ -1515,11 +764,7 @@ export function Terminal() {
           () => api.setFlag("centralOsUpdated"),
         );
         // History pflegen, Eingabe leeren — Ausgabe läuft asynchron weiter.
-        const h = termHistoryRef.current;
-        if (h[h.length - 1] !== raw) h.push(raw);
-        historyCursorRef.current = -1;
-        draftRef.current = "";
-        setInput("");
+        remember(raw);
         return;
       }
     } else if (head === "trouble") {
@@ -1559,84 +804,41 @@ export function Terminal() {
           ],
           () => api.setFlag("troubleReported"),
         );
-        const h = termHistoryRef.current;
-        if (h[h.length - 1] !== raw) h.push(raw);
-        historyCursorRef.current = -1;
-        draftRef.current = "";
-        setInput("");
+        remember(raw);
         return;
       }
     } else if (head === "pwd") {
       newLines.push({ text: pathString(cwd), kind: "out" });
     } else if (head === "ls") {
-      const showAll = args.includes("-a") || args.includes("-la") || args.includes("-al");
-      const node = resolvePath(cwd);
-      if (!node || node.type !== "dir") {
-        newLines.push({ text: "ls: aktuelles Verzeichnis ungültig.", kind: "out" });
+      const showAll = args.some((x) => /^-\w*a/.test(x));
+      const target = args.find((x) => !x.startsWith("-")) ?? "";
+      const found = resolvePath(machine.root, target, cwd, machine.homePath);
+      if (!found) {
+        newLines.push({ text: `ls: ${target}: nicht gefunden.`, kind: "out" });
+      } else if (found.node.type === "file") {
+        const locked = found.node.requires && !flags.has(found.node.requires as StoryFlag);
+        newLines.push(
+          ...(locked
+            ? [{ text: `ls: ${target}: nicht gefunden.`, kind: "out" } as Line]
+            : formatLs([found.node])),
+        );
       } else {
-        const hideHomeName = miraMode ? null : bodoMode ? "layard" : "bodo";
-        newLines.push({ text: `Inhalt von ${pathString(cwd)}:`, kind: "system" });
-        let kids = visibleChildren(node, showAll, (f) => flags.has(f));
-        // /home zeigt jeweils nur das eigene Heimatverzeichnis — Sektor-
-        // Privatsphäre. Layard sieht bodo dort nicht, Bodo nicht layard.
-        if (pathString(cwd) === "/home" && hideHomeName) {
-          kids = kids.filter((c) => c.name !== hideHomeName);
-        }
-        newLines.push(...formatLs(kids));
+        newLines.push(
+          { text: `Inhalt von ${pathString(found.parts)}:`, kind: "system" },
+          ...formatLs(visibleChildren(found.node, showAll, hasFlag)),
+        );
       }
     } else if (head === "cd") {
-      const target = args[0] ?? "";
-      const hideHomeName = miraMode ? null : bodoMode ? "layard" : "bodo";
-      const isHiddenHome = (parts: string[]) =>
-        hideHomeName !== null &&
-        parts.length >= 2 &&
-        parts[0] === "home" &&
-        parts[1] === hideHomeName;
-      if (!target || target === "~") {
-        setCwd([...homePath]);
-      } else if (target === "/") {
-        setCwd([]);
-      } else if (target === "..") {
-        setCwd((p) => p.slice(0, -1));
-      } else {
-        // support multi-segment paths like tagebuch/1986-09-12.txt's parent
-        const segments = target.split("/").filter(Boolean);
-        const base = target.startsWith("/") ? [] : [...cwd];
-        let trial = base;
-        let ok = true;
-        for (const seg of segments) {
-          if (seg === "..") {
-            trial = trial.slice(0, -1);
-            continue;
-          }
-          const probe = resolvePath([...trial, seg]);
-          if (!probe || probe.type !== "dir" || isHiddenHome([...trial, seg])) {
-            ok = false;
-            break;
-          }
-          trial = [...trial, seg];
-        }
-        if (ok) {
-          setCwd(trial);
-        } else {
-          newLines.push({ text: `cd: ${target}: Verzeichnis nicht gefunden.`, kind: "out" });
-        }
-      }
+      const target = args[0] ?? "~";
+      const found = resolvePath(machine.root, target, cwd, machine.homePath);
+      if (found?.node.type === "dir") setCwd(found.parts);
+      else newLines.push({ text: `cd: ${target}: Verzeichnis nicht gefunden.`, kind: "out" });
     } else if (head === "cat") {
       const target = args[0];
       if (!target) {
         newLines.push({ text: "cat: Dateiname fehlt.", kind: "out" });
       } else {
-        const segments = target.split("/").filter(Boolean);
-        const base = target.startsWith("/") ? [] : [...cwd];
-        const fullParts = [...base, ...segments];
-        const hideHomeName = miraMode ? null : bodoMode ? "layard" : "bodo";
-        const isHiddenHome =
-          hideHomeName !== null &&
-          fullParts.length >= 2 &&
-          fullParts[0] === "home" &&
-          fullParts[1] === hideHomeName;
-        const node = isHiddenHome ? null : resolvePath(fullParts);
+        const node = resolvePath(machine.root, target, cwd, machine.homePath)?.node;
         if (!node) {
           newLines.push({ text: `cat: ${target}: Datei nicht gefunden.`, kind: "out" });
         } else if (node.type === "dir") {
@@ -1645,26 +847,23 @@ export function Terminal() {
           newLines.push({ text: `cat: ${target}: Zugriff verweigert.`, kind: "out" });
         } else {
           newLines.push({ text: `── ${node.name} ───────────────────────`, kind: "system" });
-          const updated = bodoMode
-            ? flags.has("centralOsUpdatedBodo")
-            : flags.has("centralOsUpdated");
           newLines.push(
             ...node.content.map(
-              (t) => ({ text: applyOsVersion(t, updated), kind: "out" } as Line),
+              (t) => ({ text: applyOsVersion(t, isUpdated), kind: "out" } as Line),
             ),
           );
           newLines.push({ text: "── EOF ──────────────────────────────", kind: "system" });
           // Mira-Manifest gelesen → Trust-Voraussetzung erfüllt.
-          if (miraMode && node.name === "manifest.txt") {
+          if (machine.id === "mira" && node.name === "manifest.txt") {
             api.setFlag("readMiraManifest");
           }
         }
       }
     } else if (head === "tree") {
-      const node = resolvePath(cwd) ?? FILESYSTEM;
+      const node = resolvePath(machine.root, "", cwd, machine.homePath)?.node ?? machine.root;
       newLines.push({ text: pathString(cwd), kind: "system" });
       newLines.push(
-        ...buildTree(node, (f) => flags.has(f)).map(
+        ...buildTree(node, hasFlag).map(
           (t) => ({ text: t, kind: "out" } as Line),
         ),
       );
@@ -1697,7 +896,7 @@ export function Terminal() {
             { text: `Versuche ${host.host} (${host.ip})…`, kind: "out" },
             { text: `>> Verbindung verweigert: kein telnet-daemon auf Port 23.`, kind: "out" },
           );
-        } else if (superuser || miraMode) {
+        } else if (superuser || local.id === "mira") {
           // Cheat aktiv: Auth-Schritt komplett überspringen, direkt in
           // die authentifizierte Sitzung wechseln. Im Mira-Modus kommt
           // dasselbe Verhalten vom »root tunnel« über Drucker 5601.
@@ -1706,43 +905,13 @@ export function Terminal() {
             { text: `Versuche ${host.host} (${host.ip})…`, kind: "out" },
             { text: ">> Verbunden.", kind: "system" },
             {
-              text: miraMode
+              text: local.id === "mira"
                 ? ">> [root tunnel] Authentifizierung übersprungen."
                 : ">> [superuser] Authentifizierung übersprungen.",
               kind: "system",
             },
           );
-          if (host.motd) {
-            newLines.push(
-              ...host.motd.map((t) => ({ text: t, kind: "out" } as Line)),
-            );
-          }
-          const targetUser =
-            host.host === "bodo.e67"
-              ? "bodo"
-              : host.host === "worag.e67"
-                ? "worag"
-                : null;
-          const sameAsLocal =
-            (targetUser === "bodo" && localBodoMode) ||
-            (targetUser === "worag" && !localBodoMode);
-          if (host.chatRoom) {
-            newLines.push({
-              text: ">> Mit /quit (oben rechts) verlässt du den Kanal.",
-              kind: "system",
-            });
-            setIrcOn(true);
-          } else if (targetUser && !sameAsLocal) {
-            savedCwdRef.current = cwd;
-            setRemoteMode(targetUser);
-            setCwd(
-              targetUser === "bodo" ? [...HOME_PATH_BODO] : [...HOME_PATH_WORAG],
-            );
-          } else {
-            setTelnetHost(host.host);
-          }
-          if (host.host === "philippe.e67") {
-          }
+          openSession(host, newLines);
           if (host.host === "leitstelle.e67" && flags.has("calledForCode")) {
             api.setFlag("readTagescodeViaMira");
           }
@@ -1762,71 +931,23 @@ export function Terminal() {
         { text: "   41 leitstelle  0.3  0.5  /opt/leitstelle-tools/trace --ping", kind: "out" },
         { text: "   88 root        0.1  0.2  /usr/bin/centralos --rotate-logs", kind: "out" },
       );
-      if (miraMode) {
-        newLines.push(
-          { text: "  142 root        0.0  0.1  -sh", kind: "out" },
-          { text: "  143 root        0.4  0.6  /opt/wartung/portscan --slow", kind: "out" },
-        );
-      } else if (bodoMode) {
-        newLines.push(
-          { text: "  142 bodo        0.0  0.1  -sh", kind: "out" },
-          { text: "  143 bodo        0.2  0.2  /usr/bin/pneumatik-log --tail", kind: "out" },
-        );
-      } else {
-        newLines.push(
-          { text: "  142 layard      0.0  0.1  -sh", kind: "out" },
-          { text: "  143 layard      0.5  0.3  /home/layard/adventure.bin (idle)", kind: "out" },
-        );
-      }
+      newLines.push(...machine.processes.map((t): Line => ({ text: t, kind: "out" })));
       newLines.push(
         { text: "  201 root        0.0  0.1  [resonance-feedback]", kind: "out" },
         { text: "  ???   ?           ?    ?  [???]", kind: "out" },
       );
     } else if (head === "uname") {
-      const showAll = args.includes("-a");
-      const updated = flags.has(
-        bodoMode ? "centralOsUpdatedBodo" : "centralOsUpdated",
-      );
-      const parts: Record<string, string> = {
-        s: "CentralOS",
-        n: bodoMode ? "e67-2612" : "e67-2611",
-        r: `${osVersion(updated, bodoMode)}-resonance`,
-        v: updated
-          ? "#15 Thu Nov 6 16:04:22 1997"
-          : "#14 Tue Nov 4 11:04:22 1997",
-        m: "syn33",
-        o: "CentralOS",
-      };
-      if (!args.length || args.includes("-s")) {
-        if (showAll) {
-          newLines.push({
-            text: `${parts.s} ${parts.n} ${parts.r} ${parts.v} ${parts.m} ${parts.o}`,
-            kind: "out",
-          });
-        } else {
-          newLines.push({ text: parts.s, kind: "out" });
-        }
-      } else if (showAll) {
-        newLines.push({
-          text: `${parts.s} ${parts.n} ${parts.r} ${parts.v} ${parts.m} ${parts.o}`,
-          kind: "out",
-        });
-      } else {
-        const out: string[] = [];
-        if (args.includes("-n")) out.push(parts.n);
-        if (args.includes("-r")) out.push(parts.r);
-        if (args.includes("-v")) out.push(parts.v);
-        if (args.includes("-m")) out.push(parts.m);
-        if (args.includes("-o")) out.push(parts.o);
-        newLines.push({ text: out.join(" "), kind: "out" });
-      }
-    } else if (head === "whoami") {
-      newLines.push({ text: "layard", kind: "out" });
-    } else if (head === "id") {
+      const info = machine.uname(hasFlag);
+      const keys = ["s", "n", "r", "v", "m", "o"] as const;
+      const asked = args.includes("-a") ? keys : keys.filter((k) => args.includes(`-${k}`));
       newLines.push({
-        text: "uid=2611(layard) gid=100(bewohner) groups=100(bewohner),104(radio-rx)",
+        text: (asked.length ? asked : (["s"] as const)).map((k) => info[k]).join(" "),
         kind: "out",
       });
+    } else if (head === "whoami") {
+      newLines.push({ text: machine.user, kind: "out" });
+    } else if (head === "id") {
+      newLines.push({ text: machine.identity, kind: "out" });
     } else if (head === "date") {
       newLines.push({ text: "Don 06 Nov 1997 09:14:42 MEZ", kind: "out" });
     } else if (head === "uptime") {
@@ -1835,7 +956,7 @@ export function Terminal() {
         kind: "out",
       });
     } else if (head === "history") {
-      const h = termHistoryRef.current;
+      const h = termHistoryRef.current[machine.id];
       if (!h.length) newLines.push({ text: "(leerer Verlauf)", kind: "out" });
       else {
         h.forEach((cmd, i) => {
@@ -1848,10 +969,7 @@ export function Terminal() {
     } else if (head === "echo") {
       newLines.push({ text: args.join(" "), kind: "out" });
     } else if (head === "sudo") {
-      newLines.push({
-        text: "sudo: layard ist nicht in der sudoers-Datei. Dieser Vorfall wird gemeldet.",
-        kind: "out",
-      });
+      newLines.push({ text: machine.sudo, kind: "out" });
     } else if (head === "man") {
       newLines.push({
         text: `man: kein Handbuch für "${args[0] ?? ""}" — Tippe 'help'.`,
@@ -1861,15 +979,8 @@ export function Terminal() {
       // Hausmeister-Werkzeug. Beide Accounts dürfen `list`, nur Bodo darf
       // `cancel`. Eingebaut für das Aufzug-Rätsel (Wartung 4711).
       const sub = (args[0] ?? "").toLowerCase();
-      // Worag (Layard) hat keinen Hausmeister-Account — das Tool gibt es
-      // dort gar nicht. Auf Bodos Terminal dagegen ist `maint` immer
-      // verfügbar; zeigt mindestens die Routine-Wartung des Blocks.
-      if (!bodoMode && !flags.has("elevatorMaintBlocked")) {
-        newLines.push({
-          text: "bash: maint: Befehl nicht gefunden.",
-          kind: "out",
-        });
-      } else if (sub === "" || sub === "list" || sub === "ls") {
+      const janitor = machine.id === "bodo";
+      if (sub === "" || sub === "list" || sub === "ls") {
         newLines.push(
           { text: "── offene Wartungsanfragen — Block 26 ────", kind: "system" },
           { text: "  ID    OBJEKT          STATUS    AUSGELÖST", kind: "out" },
@@ -1906,7 +1017,7 @@ export function Terminal() {
             kind: "out",
           },
           {
-            text: bodoMode
+            text: janitor
               ? "        Zugang: Wartungskarte · Letzte Wartung: B. Marschke"
               : "        Zugang: ████████████ · Letzte Wartung: ████████████",
             kind: "out",
@@ -1918,7 +1029,7 @@ export function Terminal() {
         // im Listing nur bestätigt, dass Bodos Auftrag echt ist.
         if (flags.has("elevatorMaintBlocked") && !flags.has("elevatorMaintCleared")) {
           newLines.push({
-            text: bodoMode
+            text: janitor
               ? "TIPP: 'maint cancel 4711' storniert die Anfrage."
               : "Stornierung erfordert Hausmeister-Konsole (gid=hausmeister).",
             kind: "system",
@@ -1931,7 +1042,7 @@ export function Terminal() {
             text: `maint: Anfrage »${id || "?"}« nicht gefunden.`,
             kind: "out",
           });
-        } else if (!bodoMode) {
+        } else if (!janitor) {
           newLines.push(
             {
               text: "maint: cancel: ZUGRIFF VERWEIGERT.",
@@ -1984,11 +1095,7 @@ export function Terminal() {
             ],
             () => api.setFlag("elevatorMaintCleared"),
           );
-          const h = termHistoryRef.current;
-          if (h[h.length - 1] !== raw) h.push(raw);
-          historyCursorRef.current = -1;
-          draftRef.current = "";
-          setInput("");
+          remember(raw);
           return;
         }
       } else {
@@ -2002,26 +1109,16 @@ export function Terminal() {
       // benutzt, um die Quittung zusammenzusetzen. Heute macht Frau Kowalk
       // das hinter der Theke — der Befehl bleibt nur als nostalgischer
       // Hinweis stehen.
-      if (!bodoMode) {
-        newLines.push({
-          text: "bash: forge: Befehl nicht gefunden.",
+      newLines.push(
+        { text: "forge: Frau Kowalk macht das selbst hinter der Theke.", kind: "out" },
+        {
+          text: "       (Bring ihr Bleistiftstummel, Quittungsblanko und den Siegelabdruck.)",
           kind: "out",
-        });
-      } else {
-        newLines.push(
-          {
-            text: "forge: Frau Kowalk macht das selbst hinter der Theke.",
-            kind: "out",
-          },
-          {
-            text: "       (Bring ihr Bleistiftstummel, Quittungsblanko und den Siegelabdruck.)",
-            kind: "out",
-          },
-        );
-      }
+        },
+      );
     } else {
       newLines.push({
-        text: `Unbekannter Befehl: ${cmd}. Tippe 'help'.`,
+        text: `Unbekannter Befehl: ${raw}. Tippe 'help'.`,
         kind: "out",
       });
     }
@@ -2029,7 +1126,7 @@ export function Terminal() {
     setLines((prev) => [...prev, ...newLines, { text: "", kind: "out" }]);
     // Bodo-Modus: solange nicht aktualisiert, drängelt das System bei jedem
     // Befehl mit einer kleinen Warnzeile. Verschwindet nach sysupdate.
-    if (bodoMode && !flags.has("centralOsUpdatedBodo") && head !== "sysupdate") {
+    if (!remote && machine.id === "bodo" && !isUpdated && head !== "sysupdate") {
       setTimeout(() => {
         setLines((prev) => [
           ...prev,
@@ -2042,11 +1139,7 @@ export function Terminal() {
       }, 80);
     }
     // History des Hauptterminals pflegen.
-    const h = termHistoryRef.current;
-    if (h[h.length - 1] !== raw) h.push(raw);
-    historyCursorRef.current = -1;
-    draftRef.current = "";
-    setInput("");
+    remember(raw);
   };
 
   // unused var hint suppression
@@ -2056,48 +1149,19 @@ export function Terminal() {
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-black/85 sm:items-center sm:px-4">
       <div
-        className={`fade-in relative flex h-full w-full flex-col overflow-hidden rounded-none border-0 bg-black shadow-[0_0_60px_rgba(0,0,0,0.85)] scanlines sm:h-auto sm:max-w-4xl sm:rounded-sm sm:border ${
-          miraMode
-            ? "border-destructive/60"
-            : bodoMode
-              ? "border-sepia/50"
-              : "border-phosphor/50"
-        }`}
+        className={`fade-in relative flex h-full w-full flex-col overflow-hidden rounded-none border-0 bg-black shadow-[0_0_60px_rgba(0,0,0,0.85)] scanlines sm:h-auto sm:max-w-4xl sm:rounded-sm sm:border ${tone.frame}`}
       >
         <div
-          className={`flex items-center justify-between border-b bg-black px-4 py-2 ${
-            miraMode
-              ? "border-destructive/40"
-              : bodoMode
-                ? "border-sepia/30"
-                : "border-phosphor/30"
-          }`}
+          className={`flex items-center justify-between border-b bg-black px-4 py-2 ${tone.rule}`}
         >
           <span
-            className={`font-mono-crt text-base uppercase tracking-[0.3em] ${
-              miraMode
-                ? "text-destructive"
-                : bodoMode
-                  ? "text-sepia sepia-glow"
-                  : "text-phosphor phosphor-glow"
-            }`}
+            className={`font-mono-crt text-base uppercase tracking-[0.3em] ${tone.text}`}
           >
-            {miraMode ? (
-              <>FuckTheSystemOS 0.2 — root@miranet</>
-            ) : (
-              <>
-                CentralOS v
-                {osVersion(
-                  flags.has(bodoMode ? "centralOsUpdatedBodo" : "centralOsUpdated"),
-                  bodoMode,
-                )}
-                {bodoMode ? " — 2612" : ""}
-              </>
-            )}
+            {machine.title(hasFlag)}
           </span>
           <CloseButton
             onClick={closeTerminal}
-            tone={miraMode ? "amber" : bodoMode ? "amber" : "phosphor"}
+            tone={machine.tone === "phosphor" ? "phosphor" : "amber"}
             label="Terminal schließen"
           />
         </div>
@@ -2123,7 +1187,7 @@ export function Terminal() {
           </div>
         ) : blockfallOn ? (
           <BlockfallOverlay
-            tone={miraMode ? "destructive" : bodoMode ? "sepia" : "phosphor"}
+            tone={machine.tone}
             onExit={() => {
               setBlockfallOn(false);
               setLines((prev) => [
@@ -2137,8 +1201,7 @@ export function Terminal() {
         ) : (
           <TerminalScreen
             lines={lines}
-            miraMode={miraMode}
-            bodoMode={bodoMode}
+            tone={machine.tone}
             scrollRef={scrollRef}
           />
         )}
@@ -2146,22 +1209,10 @@ export function Terminal() {
         {blockfallOn || ircOn ? null : (
         <form
           onSubmit={handleSubmit}
-          className={`flex items-center gap-2 border-t bg-black px-4 py-2 ${
-            miraMode
-              ? "border-destructive/40"
-              : bodoMode
-                ? "border-sepia/30"
-                : "border-phosphor/30"
-          }`}
+          className={`flex items-center gap-2 border-t bg-black px-4 py-2 ${tone.rule}`}
         >
           <span
-            className={`font-mono-crt text-[15px] sm:text-sm ${
-              miraMode
-                ? "text-destructive"
-                : bodoMode
-                  ? "text-sepia sepia-glow"
-                  : "text-phosphor phosphor-glow"
-            }`}
+            className={`font-mono-crt text-[15px] sm:text-sm ${tone.text}`}
           >
             {auskunftOn
               ? auskunftStation
@@ -2171,7 +1222,7 @@ export function Terminal() {
               ? "adventure>"
               : lottiState
                 ? "lotti>"
-                : `${userName}@${hostName}:${pathString(cwd).replace(homeLabel, "~") || "/"}$`}
+                : prompt}
           </span>
           <input
             ref={inputRef}
@@ -2190,7 +1241,7 @@ export function Terminal() {
                 const history =
                   advState || lottiState
                     ? advHistoryRef.current
-                    : termHistoryRef.current;
+                    : termHistoryRef.current[machine.id];
                 if (!history.length) return;
                 let cursor = historyCursorRef.current;
                 if (e.key === "ArrowUp") {
@@ -2238,13 +1289,14 @@ export function Terminal() {
                 };
                 result = completeTelnet(input, hostFiles);
               } else {
-                result = complete(
-                  input,
+                result = complete(input, {
+                  commands: completableCommands(machine, hasFlag, remote),
+                  root: machine.root,
                   cwd,
-                  (f) => flags.has(f),
-                  resolvePath,
-                  NET_HOSTS.flatMap((h) => [h.host, h.ip]),
-                );
+                  homePath: machine.homePath,
+                  hostNames: NET_HOSTS.flatMap((h) => [h.host, h.ip]),
+                  hasFlag,
+                });
               }
               if (!result.matches.length) {
                 playBeep(0.2 * sfxVolume);
@@ -2269,7 +1321,7 @@ export function Terminal() {
                   const host = findHost(telnetHost);
                   echoPrompt = `${host?.host ?? telnetHost}:~$`;
                 } else {
-                  echoPrompt = `${userName}@${hostName}:${pathString(cwd).replace(homeLabel, "~") || "/"}$`;
+                  echoPrompt = prompt;
                 }
                 setLines((p) => [
                   ...p,
@@ -2283,13 +1335,7 @@ export function Terminal() {
                 playBeep(0.2 * sfxVolume);
               }
             }}
-            className={`flex-1 bg-transparent font-mono-crt text-base outline-none disabled:opacity-40 ${
-              miraMode
-                ? "text-destructive caret-destructive placeholder:text-destructive/40"
-                : bodoMode
-                  ? "text-sepia caret-sepia placeholder:text-sepia-dim/60"
-                  : "text-phosphor caret-phosphor placeholder:text-phosphor-dim/60"
-            }`}
+            className={`flex-1 bg-transparent font-mono-crt text-base outline-none disabled:opacity-40 ${tone.input}`}
             placeholder={
               auskunftBusy
                 ? "… Anfrage wird bearbeitet …"

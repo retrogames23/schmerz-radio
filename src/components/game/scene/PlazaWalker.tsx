@@ -9,6 +9,7 @@ import { createWalkVisit, PLAZA_WALK, type PlazaCharacter } from "@/game/ambient
 import { useGame } from "@/game/GameContext";
 import { useInventoryDrag } from "@/game/InventoryDragContext";
 import { Hotspot } from "../Hotspot";
+import { startSceneLoop } from "./sceneLoop";
 
 const assets = { walker: walkerAsset, beamtin: beamtinAsset, bote: boteAsset,
   handwerker: handwerkerAsset, rentner: rentnerAsset, schirmfrau: schirmfrauAsset };
@@ -33,7 +34,8 @@ export const PlazaWalker = memo(function PlazaWalker({ reveal = false }: { revea
     const context = canvas?.getContext("2d");
     if (!canvas || !context || !target) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let raf = 0;
+    let stopLoop = () => {};
+    let last: number | undefined;
     let disposed = false;
     let visibleId: string | null = null;
     const images = new Map<string, HTMLImageElement>();
@@ -47,9 +49,11 @@ export const PlazaWalker = memo(function PlazaWalker({ reveal = false }: { revea
     observer.observe(canvas);
     resize();
     const render = (now: number) => {
-      if (disposed) return;
       context.clearRect(0, 0, canvas.width, canvas.height);
-      const paused = pauseRef.current || clickedRef.current || document.hidden || motion.matches;
+      // Nach einer angehaltenen Szene dort weitergehen, wo sie stehen blieb.
+      const resumed = last !== undefined && now - last > 500;
+      last = now;
+      const paused = resumed || pauseRef.current || clickedRef.current || document.hidden || motion.matches;
       const sample = visitRef.current?.sample(now, paused);
       const image = sample ? images.get(sample.character.id) : undefined;
       if (sample && image && !motion.matches) {
@@ -73,7 +77,7 @@ export const PlazaWalker = memo(function PlazaWalker({ reveal = false }: { revea
         target.style.visibility = "hidden";
         if (visibleId !== null) { visibleId = null; setCharacter(null); }
       }
-      if (!visitRef.current?.finished) raf = requestAnimationFrame(render);
+      return !visitRef.current?.finished;
     };
     // Start the visit only after the whole cast is ready; no invisible traversals on slow connections.
     Promise.all(Object.entries(assets).map(([id, asset]) => new Promise<void>((resolve) => {
@@ -81,10 +85,10 @@ export const PlazaWalker = memo(function PlazaWalker({ reveal = false }: { revea
       image.onload = () => { images.set(id, image); resolve(); };
       image.onerror = () => resolve();
       image.src = asset.url;
-    }))).then(() => { if (!disposed) raf = requestAnimationFrame(render); });
+    }))).then(() => { if (!disposed) stopLoop = startSceneLoop(render); });
     return () => {
       disposed = true;
-      cancelAnimationFrame(raf);
+      stopLoop();
       observer.disconnect();
     };
   }, []);

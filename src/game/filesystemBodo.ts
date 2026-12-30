@@ -831,19 +831,3 @@ export const FILESYSTEM_BODO: FsDir = {
     },
   ],
 };
-
-/** Resolve a path array (e.g. ['home','bodo']) starting from root. */
-export function resolveBodo(parts: string[]): FsNode | null {
-  let node: FsNode = FILESYSTEM_BODO;
-  for (const p of parts) {
-    if (node.type !== "dir") return null;
-    const child: FsNode | undefined = node.children.find((c) => c.name === p);
-    if (!child) return null;
-    node = child;
-  }
-  return node;
-}
-
-export function pathStringBodo(parts: string[]): string {
-  return "/" + parts.join("/");
-}
