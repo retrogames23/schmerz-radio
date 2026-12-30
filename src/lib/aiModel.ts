@@ -1,46 +1,55 @@
 /**
- * Zentrale Modell-Wahl. Haupt-Modell und DSA-Meister laufen über
- * OpenRouter (Anthropic), Hintergrund-Aufgaben über den Lovable AI
- * Gateway (Google), weil Anthropic-Modelle dort nicht verfügbar sind.
+ * Zentrale Modell-Wahl. Alles läuft über OpenRouter (OPENROUTER_API_KEY).
  *
- * Wenn ein neues, besseres Modell freigegeben wird, hier EINE Zeile
- * tauschen — Free Chat, DSA-Solo, DSA-Gruppe, NPC-Chat etc. ziehen
- * automatisch nach.
- *
- * Auswahlkriterien (Stand: Aug 2026):
- * - schnell genug für Live-Chat (Spieler tippen, Meister antwortet)
- * - günstig im Token-Verbrauch (viele Nachrichten pro Session)
- * - gutes, realistisches Rollenspiel-Gefühl (Aventurien-Flair,
- *   konsistente NSCs, saubere Regel-Marker)
+ * Stand Dez 2026, verglichen mit den echten Prompts des Spiels:
+ * - DeepSeek V4.1 Flash spielt Bewohner und Spielleiter. Es blieb in
+ *   allen Versuchen in der Rolle und kostet etwa so viel wie Luna.
+ * - GPT-6 Luna erledigt, was Spieler nicht als Figur erleben
+ *   (Gedächtnis, Zusammenfassungen, Auskunft, MARVs Bewertung), und
+ *   springt ein, wenn DeepSeek ausfällt.
  */
 
-/** Haupt-Modell für Meister/NSC-Antworten, Free Chat, DSA.
- *  Läuft über OpenRouter (OPENROUTER_API_KEY). */
-export const AI_MODEL_MAIN = "openai/gpt-6-luna";
+/** Figuren: Bewohner, FastWeb. */
+export const AI_MODEL_MAIN = "deepseek/deepseek-v4.1-flash-1214";
+
+/** Hintergrund-Aufgaben: zusammenfassen, bewerten, nachschlagen. */
+export const AI_MODEL_LIGHT = "openai/gpt-6-luna";
+
+/** Ersatz für genau einen Zug, wenn das Haupt-Modell ausfällt. */
+export const AI_MODEL_FALLBACK = AI_MODEL_LIGHT;
 
 /**
- * Leichteres Modell für Hintergrund-Aufgaben (z. B. MARV-Empathie-
- * Rater, Klassifikation, kurze Zusammenfassungen) — soll nur Credits
- * sparen, nie sichtbar mit Spielern reden. Läuft über Lovable AI
- * Gateway, weil Anthropic-Modelle dort nicht verfügbar sind.
+ * DSA-Meister, für alle Spieler*innen gleich. Gratis und Unterstützung
+ * unterscheiden sich nur über Runden-/Abenteuerlimits, nicht über das Modell.
  */
-export const AI_MODEL_LIGHT = "google/gemini-3.1-flash-lite";
+export const AI_MODEL_DSA_MASTER = AI_MODEL_MAIN;
+export const AI_MODEL_DSA_FALLBACK = AI_MODEL_FALLBACK;
 
-/**
- * DSA-Meister läuft für alle Spieler*innen über OpenRouter mit
- * OpenAI GPT-6 Luna. Gratis und Unterstützung unterscheiden sich nur
- * über Runden-/Abenteuerlimits, nicht über das Modell.
- * API-Key liegt in der Umgebungsvariable OPENROUTER_API_KEY.
- */
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 export const OPENROUTER_CHAT_URL = `${OPENROUTER_BASE_URL}/chat/completions`;
-export const AI_MODEL_DSA_MASTER = "openai/gpt-6-luna";
 
 /**
- * Unsichtbarer Notfall-Ersatz für genau einen Zug, falls Luna ausfällt
- * (502/Timeout). Wird nie regulär gewählt.
+ * Dasselbe Modell gibt es bei vielen Anbietern. Erlaubt sind nur solche,
+ * die Eingaben weder speichern noch fürs Training nutzen, keine stark
+ * verkleinerten Fassungen (fp4) und keine teuren Schnellspuren.
+ * Preise in $ je Million Tokens.
  */
-export const AI_MODEL_DSA_FALLBACK = "google/gemini-3.1-flash-lite";
+const PROVIDER_RULES = {
+  zdr: true,
+  data_collection: "deny",
+  quantizations: ["fp8", "unknown"],
+  max_price: { prompt: 0.2, completion: 0.8 },
+} as const;
+
+/** Felder, die zu jedem Aufruf eines Figuren-Modells gehören. */
+export function modelRequestFields(model: string) {
+  return {
+    model,
+    // Ohne "none" denken beide Modelle lange nach; Luna lehnt sonst Tools ab.
+    reasoning_effort: "none" as const,
+    provider: PROVIDER_RULES,
+  };
+}
 
 /** App-Identifikation für OpenRouter-Ranking-Header (optional aber empfohlen). */
 const OPENROUTER_APP_URL = "https://schmerz-radio.com";
@@ -65,22 +74,20 @@ export function resolveDsaMasterModel(_requested?: unknown, _donor?: boolean): s
  */
 export interface ModelLimits {
   maxTokens: number;
+  /** So viele Nachrichten sieht der Meister wörtlich; Älteres wird zusammengefasst. */
   historyWindow: number;
   maxToolRounds: number;
   useTools: boolean;
-  /** Luna-Modelle müssen mit Tools reasoning_effort "none" nutzen. */
-  reasoningEffort?: "none";
 }
 
 const DEFAULT_LIMITS: ModelLimits = {
   maxTokens: 800,
-  historyWindow: 6,
+  historyWindow: 40,
   maxToolRounds: 4,
   useTools: true,
 };
 
 const MODEL_LIMITS_MAP: Record<string, Partial<ModelLimits>> = {
-  [AI_MODEL_DSA_MASTER]: { reasoningEffort: "none" },
   [AI_MODEL_DSA_FALLBACK]: { maxTokens: 700, maxToolRounds: 2 },
 };
 

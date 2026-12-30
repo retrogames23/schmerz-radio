@@ -11,7 +11,7 @@ import {
   AI_MODEL_DSA_MASTER,
   AI_MODEL_DSA_FALLBACK,
   OPENROUTER_CHAT_URL,
-  getModelLimits,
+  modelRequestFields,
   openRouterHeaders,
 } from "@/lib/aiModel";
 import { recordModelTelemetry } from "./telemetry.server";
@@ -104,7 +104,7 @@ export async function callChatWithLoreTool(
   const model = options.model || AI_MODEL_DSA_MASTER;
   // Unsichtbarer Ausfallschutz: Bei Ausfall/Timeout des Hauptmodells
   // (nicht bei Kontingent-, Key- oder Rate-Limit-Fehlern) genau diesen
-  // einen Zug mit dem günstigen Modell erzählen statt Fehler anzuzeigen.
+  // einen Zug mit dem Ersatz-Modell erzählen statt Fehler anzuzeigen.
   if (!result.ok && result.status === 502 && model !== AI_MODEL_DSA_FALLBACK) {
     console.warn(`[dsa-fallback] ${model} failed (${result.error}) → ${AI_MODEL_DSA_FALLBACK}`);
     return callChatWithLoreToolOnce(apiKey, messages, {
@@ -139,10 +139,6 @@ async function callChatWithLoreToolOnce(
   const model = options.model || AI_MODEL_DSA_MASTER;
   const maxRounds = Math.max(1, options.maxToolRounds ?? DEFAULT_MAX_TOOL_ROUNDS);
   const useTools = options.useTools !== false;
-  // GPT-5.6-Modelle lehnen Tool-Requests ab, wenn reasoning_effort nicht
-  // explizit "none" ist.
-  const reasoningEffort = getModelLimits(model).reasoningEffort;
-  const reasoningField = reasoningEffort ? { reasoning_effort: reasoningEffort } : {};
   const label = options.callLabel ?? "dsa-master";
 
   for (let round = 0; round < maxRounds; round++) {
@@ -153,7 +149,7 @@ async function callChatWithLoreToolOnce(
         method: "POST",
         headers: openRouterHeaders(apiKey),
         body: JSON.stringify({
-          model,
+          ...modelRequestFields(model),
           messages: working,
           ...(useTools
             ? {
@@ -163,7 +159,6 @@ async function callChatWithLoreToolOnce(
             : {}),
           temperature: options.temperature,
           max_tokens: options.max_tokens,
-          ...reasoningField,
           stream: false,
         }),
       });
@@ -320,11 +315,10 @@ async function callChatWithLoreToolOnce(
       method: "POST",
       headers: openRouterHeaders(apiKey),
       body: JSON.stringify({
-        model,
+        ...modelRequestFields(model),
         messages: working,
         temperature: options.temperature,
         max_tokens: options.max_tokens,
-        ...reasoningField,
         stream: false,
       }),
     });

@@ -1,6 +1,7 @@
 import { applyMoneyDelta } from "@/game/dsa/money";
 import {
   AI_MODEL_DSA_MASTER,
+  AI_MODEL_LIGHT,
   OPENROUTER_CHAT_URL,
   getModelLimits,
   openRouterHeaders,
@@ -51,7 +52,12 @@ const HARD_LIMIT = 50;
 const ANON_MAX_TURNS = 20;
 const MAX_USER_INPUT = 500;
 const MAX_MESSAGES = 90;
-const SUMMARY_TRIGGER = 72; // ab dieser Länge älteste Hälfte zusammenfassen
+/**
+ * Ab dieser Länge wird die älteste Hälfte zusammengefasst. Gleich dem
+ * Fenster des Meisters: Sonst fehlen ihm Nachrichten, die weder im
+ * Fenster noch in der Zusammenfassung stehen.
+ */
+const SUMMARY_TRIGGER = getModelLimits(AI_MODEL_DSA_MASTER).historyWindow;
 const MIN_END_ASSISTANT_TURNS = 38;
 const MAX_WISH_BRIEF = 600;
 const MIN_WISH_BRIEF = 10;
@@ -218,15 +224,13 @@ ${transcript.slice(-6000)}`;
       method: "POST",
       headers: openRouterHeaders(apiKey),
       body: JSON.stringify({
-        model: AI_MODEL_DSA_MASTER,
+        model: AI_MODEL_LIGHT,
+        reasoning_effort: "none",
         messages: [
           { role: "system", content: sys },
           { role: "user", content: user },
         ],
         temperature: 0.3,
-        ...(getModelLimits(AI_MODEL_DSA_MASTER).reasoningEffort
-          ? { reasoning_effort: getModelLimits(AI_MODEL_DSA_MASTER).reasoningEffort }
-          : {}),
         max_tokens: 600,
         stream: false,
       }),
@@ -427,7 +431,8 @@ async function maybeSummarize(
       method: "POST",
       headers: openRouterHeaders(apiKey),
       body: JSON.stringify({
-        model: AI_MODEL_DSA_MASTER,
+        model: AI_MODEL_LIGHT,
+        reasoning_effort: "none",
         messages: [
           {
             role: "system",
@@ -440,9 +445,6 @@ async function maybeSummarize(
           },
         ],
         temperature: 0.3,
-        ...(getModelLimits(AI_MODEL_DSA_MASTER).reasoningEffort
-          ? { reasoning_effort: getModelLimits(AI_MODEL_DSA_MASTER).reasoningEffort }
-          : {}),
         max_tokens: 350,
         stream: false,
       }),

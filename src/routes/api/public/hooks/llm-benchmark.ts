@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AI_MODEL_DSA_MASTER } from "@/lib/aiModel";
 
 /**
- * Quartals-Check: Ist GPT-6 Luna noch das beste Modell für uns?
+ * Quartals-Check: Ist unser Meister-Modell noch das beste Modell für uns?
  * Wird per pg_cron alle drei Monate aufgerufen. Läuft höchstens einmal
  * in 60 Tagen (Kostenbremse, da der Bearer-Token öffentlich ist) und
  * speichert das Ergebnis in llm_quarterly_reports.
  */
-const CURRENT_MODEL = "openai/gpt-6-luna";
+const CURRENT_MODEL: string = AI_MODEL_DSA_MASTER;
 const MIN_INTERVAL_DAYS = 60;
 const MAX_CANDIDATES = 5;
 
@@ -63,7 +64,7 @@ export const Route = createFileRoute("/api/public/hooks/llm-benchmark")({
         const current = models.find((m) => m.id === CURRENT_MODEL);
         const maxIn = current ? price(current) * 3 : 0.5;
 
-        // Kandidaten: große Anbieter, kein Free-Tier, Preis bis 3× Luna, neueste zuerst.
+        // Kandidaten: große Anbieter, kein Free-Tier, Preis bis 3× aktuelles Modell, neueste zuerst.
         const candidates = models
           .filter((m) => /^(openai|google|anthropic|mistralai|deepseek|qwen|meta-llama|x-ai)\//.test(m.id))
           .filter((m) => m.id !== CURRENT_MODEL && !m.id.endsWith(":free"))
@@ -85,7 +86,7 @@ export const Route = createFileRoute("/api/public/hooks/llm-benchmark")({
                 "HTTP-Referer": "https://schmerz-radio.com",
                 "X-Title": "Schmerz-Radio LLM Quartals-Check",
               },
-              body: JSON.stringify({ model: id, messages: [{ role: "user", content: TEST_PROMPT }], max_tokens: 500 }),
+              body: JSON.stringify({ model: id, messages: [{ role: "user", content: TEST_PROMPT }], max_tokens: 500, ...(id === CURRENT_MODEL ? { reasoning_effort: "none" } : {}) }),
               signal: AbortSignal.timeout(45_000),
             });
             const body = (await r.json()) as { choices?: { message?: { content?: string } }[] };
@@ -109,8 +110,8 @@ export const Route = createFileRoute("/api/public/hooks/llm-benchmark")({
           .filter((r) => r.score > base.score || (r.score === base.score && (r.priceOut ?? 99) < (base.priceOut ?? 0) * 0.7))
           .sort((a, b) => b.score - a.score);
         const recommendation = better.length
-          ? `Prüfenswert: ${better[0].model} (Score ${better[0].score} vs. Luna ${base.score}). Bitte manuell im Abenteuer testen.`
-          : `GPT-6 Luna bleibt die beste Wahl (Score ${base.score}).`;
+          ? `Prüfenswert: ${better[0].model} (Score ${better[0].score} vs. ${CURRENT_MODEL} ${base.score}). Bitte manuell im Abenteuer testen.`
+          : `${CURRENT_MODEL} bleibt die beste Wahl (Score ${base.score}).`;
 
         await supabaseAdmin.from("llm_quarterly_reports").insert({ current_model: CURRENT_MODEL, recommendation, results: JSON.parse(JSON.stringify(results)) });
         return json(200, { ok: true, recommendation, tested: testIds.length });
