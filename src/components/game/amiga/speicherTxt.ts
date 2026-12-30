@@ -1,7 +1,7 @@
 // Info-Datei auf der Workbench-Diskette: Speicheraufbau des Amiga,
 // streng aus der Welt heraus erzählt (Reine Harvard-Bauweise ist Normalfall).
 export const SPEICHER_TXT = `SPEICHER.TXT — Wie Ihr Amiga denkt
-Beiblatt zur Workbench 3.0, Kapitel 2
+Beiblatt zur Workbench 1.3, Kapitel 2
 
 Ihr Amiga besitzt, wie jede ordentliche Rechenmaschine,
 zwei voneinander getrennte Speicher:

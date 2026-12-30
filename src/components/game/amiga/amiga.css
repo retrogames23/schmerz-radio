@@ -1,0 +1,203 @@
+/* Pixelschrift im Stil der Workbench 1.3, gebaut aus font8x8 (Public Domain). */
+@font-face {
+  font-family: "Werkbank";
+  src: url("../../../assets/fonts/werkbank.woff2") format("woff2");
+  font-display: block;
+}
+.amiga {
+  font-family: "Werkbank", "Courier New", monospace;
+  font-size: 16px;
+  line-height: 16px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.amiga *,
+.amiga {
+  box-sizing: border-box;
+}
+.amiga button,
+.amiga input,
+.amiga textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  border-radius: 0;
+}
+.amiga button {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: inherit;
+  touch-action: manipulation;
+}
+.amiga button:disabled {
+  opacity: 1;
+}
+.amiga button:focus-visible,
+.amiga input:focus-visible {
+  outline: 2px solid var(--c3);
+  outline-offset: 0;
+}
+.amiga ::selection {
+  background: var(--c3);
+  color: var(--c2);
+}
+.amiga input,
+.amiga textarea {
+  background: var(--c0);
+  color: var(--c1);
+  border: 2px solid var(--c1);
+  outline: none;
+  caret-color: var(--c3);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Balken: weiß, rechts vom Titel die feinen Linien zum Anfassen */
+.am-bar {
+  display: flex;
+  height: 20px;
+  flex: none;
+  background: var(--c1);
+  color: var(--c0);
+  touch-action: none;
+  position: relative;
+}
+.am-stripes {
+  flex: 1;
+  min-width: 8px;
+  margin: 4px 4px 4px 0;
+  background: repeating-linear-gradient(to bottom, var(--c0) 0 2px, var(--c1) 2px 10px);
+}
+/* Ruhendes Fenster: Titel mit Punktraster überzogen */
+.am-ghost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: conic-gradient(var(--c0) 25%, transparent 0 50%, var(--c0) 0 75%, transparent 0) 0 0 /
+    4px 4px;
+}
+.amiga .am-gad {
+  flex: none;
+  background: var(--c0);
+  border: 2px solid var(--c1);
+  color: var(--c1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.amiga .am-gad:active {
+  background: var(--c3);
+}
+.am-win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--c0);
+  color: var(--c1);
+  border: 2px solid var(--c1);
+}
+.am-scroll {
+  position: relative;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.am-scroll::-webkit-scrollbar {
+  display: none;
+}
+.amiga .am-btn {
+  background: var(--c0);
+  color: var(--c1);
+  border: 2px solid var(--c1);
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.amiga .am-btn:active,
+.amiga .am-btn[data-on="true"] {
+  background: var(--c3);
+  color: var(--c2);
+}
+.amiga .am-req {
+  background: var(--c1);
+  color: var(--c0);
+}
+.amiga .am-req .am-btn {
+  background: var(--c1);
+  color: var(--c0);
+  border-color: var(--c3);
+  outline: 2px solid var(--c0);
+  outline-offset: -4px;
+  padding: 6px 12px;
+}
+.amiga .am-req .am-btn:active {
+  background: var(--c0);
+  color: var(--c1);
+}
+.amiga .am-menu {
+  position: absolute;
+  top: 0;
+  height: 20px;
+  padding: 2px 8px;
+  background: var(--c1);
+  color: var(--c0);
+  white-space: pre;
+}
+.amiga .am-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 2px 8px;
+  white-space: pre;
+  color: var(--c0);
+  position: relative;
+}
+.amiga .am-menu[data-on="true"],
+.amiga .am-item[data-on="true"] {
+  background: var(--c2);
+  color: var(--c3);
+}
+.am-label {
+  white-space: pre;
+  text-align: center;
+  margin-top: 2px;
+}
+.am-knob {
+  position: absolute;
+  background: var(--c1);
+  touch-action: none;
+}
+.am-marquee {
+  display: inline-block;
+  animation: amigaMarquee 14s linear infinite;
+}
+@keyframes amigaMarquee {
+  from {
+    transform: translateX(60%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+.am-guru {
+  animation: am-guru 1.4s steps(1) infinite;
+}
+@keyframes am-guru {
+  0% {
+    border-color: #f00;
+  }
+  50% {
+    border-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .am-marquee,
+  .am-guru {
+    animation: none;
+  }
+}
+/* 1997er Webseiten: Links blau, Schrift aus dem Rechner */
+.am-web input:focus-visible {
+  outline: 1px solid #000;
+}
