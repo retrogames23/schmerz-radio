@@ -139,10 +139,23 @@
 
 **Aufwand (Schätzung)**
 - Bilder: außen, Halle mit Schleuse und Empfang, Flur mit Saaltüren, der eigene Saal, dazu zwei bis drei Säle für die übrigen Verfahren (mehrfach nutzbar) und die Beteiligten.
-- Text: Bei etwa sechs Sekunden je Zeile braucht ein Verfahren von acht Minuten rund 80 Zeilen, sechs Verfahren zusammen rund 480.
+- Text: Bei etwa sechs Sekunden je Zeile sind die sechs Verfahren (zusammen 39 Minuten) rund 390 Zeilen, dazu Layards eigener Prozess.
 
-**Offen, vor dem Bau zu klären**
-- Welche sechs Verfahren? Sie müssen öffentlich sein (Familien- und Jugendsachen sind es nicht) und zum Mandatsgebiet 1997 passen.
-- Wie lange dauern sie, und was zeigt ein Saal, wenn sein Verfahren vorbei ist (leerer Saal, Aushang, nächste Sache)?
-- Zeugen warten üblicherweise vor dem Saal, bis sie aufgerufen werden. Sieht Layard den Anfang seines eigenen Prozesses trotzdem, oder wird er hineingerufen?
-- Nach Ende 1 und 3 führt der Weg hierher. Ende 2 und 4 haben keinen Prozess und brauchen einen eigenen Schluss.
+**Entschieden am 30.12.2026** (alles **[FEHLT]**)
+- **Die sechs Verfahren**, alle öffentlich, alle gleichzeitig ab Betreten des Gebäudes:
+
+| Saal | Fall | Stimmung | Dauer |
+|---|---|---|---|
+| A | Wasserschaden: ausgelaufene Waschmaschine, zwei Nachbarn streiten um die Zimmerdecke darunter. Eigentlich geht es um etwas anderes. | komisch, dann bitter | 9 Min. |
+| B | Schlägerei in der Kneipe: vier Zeugen, keiner hat etwas gesehen. | trocken komisch | 8 Min. |
+| C | Auffahrunfall: Ein Gutachter erklärt sehr ausführlich Bremswege. | zäh, genau | 7 Min. |
+| D | Kündigung: Ein Bäcker kam elfmal zu spät. Vergleich, keiner ist zufrieden. | nüchtern | 6 Min. |
+| E | Ladendiebstahl: Eine ältere Frau hat Kaffee und Batterien gestohlen. Einstellung. | leise, traurig | 5 Min. |
+| F | Der Angeklagte kommt nicht: Alle warten, unterhalten sich, dann wird vertagt. | fast nichts passiert | 4 Min. |
+
+- **Nach einem Verfahren:** Die Leute packen zusammen und gehen. Danach ist der Saal leer bis auf jemanden, der die Akten einsammelt; an der Tür steht „Sitzung beendet". Einzelne Beteiligte sitzen noch kurz im Flur (z. B. die beiden Nachbarn, jeder auf einer anderen Bank).
+- **Layards eigener Prozess:** Er beginnt, wenn Layard den Saal betritt, mit Aufruf und Belehrung. Dann muss Layard hinaus, bis er als Zeuge gerufen wird; solange kann er in andere Säle gehen. Nach der Aussage darf er bleiben und hört das Urteil. Was die Gruppe gesagt hat, während er draußen war, erfährt er nie.
+- **Ende 2 und 4** führen nicht ins Gericht, sondern bekommen einen kurzen, stillen Schluss im Haus:
+  - Ende 2: Wochen später ist das Siegel an 4603 weg, es riecht nach frischer Farbe. Layard schaltet das Radio ein und hört auf 104,6 nur Rauschen. Er lässt es an.
+  - Ende 4: Wie am Anfang des Spiels ein Zusammenbruch, Schritte, Sanitäter im Flur. Diesmal bleibt Layard hinter seiner Tür. Am Terminal liegt ein neuer Rechercheauftrag, gleicher Betreff, höhere Nummer.
+- Bewusst in Kauf genommen: Die Gerichtsszene sieht nur, wer Ende 1 oder 3 erreicht.
