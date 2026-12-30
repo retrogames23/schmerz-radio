@@ -3,6 +3,7 @@ import floor1LobbyBg from "@/assets/scene-floor1-lobby-konbini.jpg";
 import floor1LobbyNoPosterBg from "@/assets/scene-floor1-lobby-noposter-konbini.jpg";
 import passageBg from "@/assets/scene-passage.jpg";
 import philippeSprite from "@/assets/npc-philippe.png";
+import { PHILIPPE_RIG } from "../figures/rigs";
 import type { Scene } from "../types";
 import { rideElevator } from "./_shared";
 
@@ -164,6 +165,7 @@ export const elevatorE67Scenes: Record<string, Scene> = {
       {
         id: "philippeLobby",
         src: philippeSprite,
+        rig: PHILIPPE_RIG,
         x: 36.5,
         y: 28,
         w: 10.5,

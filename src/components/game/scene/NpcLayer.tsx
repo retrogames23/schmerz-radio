@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { LivingFigure } from "./LivingFigure";
 import type { NpcSprite } from "@/game/types";
 import type { GameApi, StoryFlag } from "@/game/types";
 
@@ -32,13 +33,9 @@ export const NpcLayer = memo(function NpcLayer({
         if (npc.hiddenWhen?.some((f) => flags.has(f))) return null;
         if (npc.visible && !npc.visible(api)) return null;
         return (
-          <img
+          <div
             key={npc.id}
-            src={npc.src}
-            alt={npc.alt}
-            fetchPriority="high"
-            decoding="async"
-            className="pointer-events-none absolute z-10 select-none object-contain"
+            className="pointer-events-none absolute z-10 select-none"
             style={{
               left: `${npc.x}%`,
               top: `${npc.y}%`,
@@ -47,7 +44,16 @@ export const NpcLayer = memo(function NpcLayer({
               filter:
                 "drop-shadow(0 6px 12px rgba(0,0,0,0.55)) contrast(0.95) saturate(0.85)",
             }}
-          />
+          >
+            {npc.rig && <LivingFigure rig={npc.rig} src={npc.src} />}
+            <img
+              src={npc.src}
+              alt={npc.alt}
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-contain peer-data-[live=true]:opacity-0"
+            />
+          </div>
         );
       })}
     </>

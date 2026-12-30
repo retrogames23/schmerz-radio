@@ -41,6 +41,8 @@ export function SceneView() {
     typeof current.background === "function"
       ? current.background(api)
       : current.background;
+  const rig = FIGURE_RIGS[scene];
+  const figure = rig && (rig.visible?.(api) ?? true) ? rig : undefined;
   // Optionaler Bild-Zoom (siehe Scene.bgFocus). Wird gemeinsam auf
   // Hintergrund UND Hotspot-/NPC-/Decal-Layer angewendet, damit das
   // Bild-Koordinatensystem erhalten bleibt.
@@ -319,7 +321,7 @@ export function SceneView() {
           }`}
         />
         {scene === "elevator" && <div className="fluorescent-flicker" aria-hidden="true" />}
-        {FIGURE_RIGS[scene] && bgReady && <LivingFigure rig={FIGURE_RIGS[scene]} src={backgroundSrc} />}
+        {figure && bgReady && <LivingFigure rig={figure} src={backgroundSrc} />}
         {scene === "zvsRoom5011" && (
           <div className="r5011-ambience" aria-hidden="true">
             <div className="r5011-window" />

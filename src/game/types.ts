@@ -1,3 +1,5 @@
+import type { FigureRig } from "./figures/rigs";
+
 export type SceneId =
   | "apartment"
   | "hallway"
@@ -761,6 +763,8 @@ export interface NpcSprite {
   hiddenWhen?: StoryFlag[];
   /** custom visibility predicate (e.g. nur auf Miras Etage anzeigen) */
   visible?: (api: GameApi) => boolean;
+  /** Markierungen, mit denen die Figur atmet, blinzelt und spricht. */
+  rig?: FigureRig;
 }
 
 export interface DialogChoice {
