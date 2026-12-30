@@ -330,9 +330,9 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
   // Auf dem Handy stünden die Namen übereinander: Dort tragen nur Held und Ziel einen.
   const named = (u: BattleUnit) => geo.tw >= 70 || u.id === "hero" || u.id === targetId;
   const queue = [...new Set(battle.order)].map((id) => unit(battle, id)).filter((u): u is BattleUnit => !!u);
-  // Wer genau vor dem Helden oder vor dem Ziel steht, wird durchscheinend.
+  // Wer genau vor dem Helden oder vor dem Ziel steht, wird durchscheinend. Das Ziel selbst bleibt immer sichtbar.
   const seen = mine ? [vMap.get("hero"), targetId ? vMap.get(targetId) : undefined] : [];
-  const veiled = (v: UnitView) => seen.some((o) => o && !o.out && o.x + 1 === v.x && o.y + 1 === v.y);
+  const veiled = (v: UnitView) => v.id !== targetId && seen.some((o) => o && !o.out && o.x + 1 === v.x && o.y + 1 === v.y);
   const canFlee = mine && !!hero && !hero.acted && !hero.moved && !hero.noAttack;
   const over = !busy && battle.phase !== "ongoing";
   const rounds = battle.round === 1 ? "einer Runde" : `${battle.round} Runden`;
