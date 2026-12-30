@@ -1457,19 +1457,3 @@ export const FILESYSTEM_WORAG: FsDir = {
     },
   ],
 };
-
-/** Resolve a path array (e.g. ['home','worag','tagebuch']) starting from root. */
-export function resolveWorag(parts: string[]): FsNode | null {
-  let node: FsNode = FILESYSTEM_WORAG;
-  for (const p of parts) {
-    if (node.type !== "dir") return null;
-    const child: FsNode | undefined = node.children.find((c) => c.name === p);
-    if (!child) return null;
-    node = child;
-  }
-  return node;
-}
-
-export function pathStringWorag(parts: string[]): string {
-  return "/" + parts.join("/");
-}

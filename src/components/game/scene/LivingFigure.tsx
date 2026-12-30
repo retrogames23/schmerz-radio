@@ -7,6 +7,7 @@ import { createFigureMotion } from "@/game/figures/figureMotion";
 import type { FigureEye, FigureRig } from "@/game/figures/rigs";
 import { mouthTrack, type MouthTrack } from "@/game/figures/speechMouth";
 import { FIGURE_FRAGMENT, FIGURE_VERTEX } from "./figureShader";
+import { startSceneLoop } from "./sceneLoop";
 
 const FRAME_MS = 1000 / 30;
 /** Weiteste Mundöffnung in Bildpixeln, bezogen auf die Mundbreite. */
@@ -177,7 +178,7 @@ export const LivingFigure = memo(function LivingFigure({
     const canvas = document.createElement("canvas");
     canvas.className = `block h-full w-full ${rig.cutout ? "object-contain" : ""}`;
     host.append(canvas);
-    let raf = 0;
+    let stopLoop = () => {};
     let disposed = false;
     let renderer: ReturnType<typeof createRenderer> = null;
     const resize = () => {
@@ -196,7 +197,7 @@ export const LivingFigure = memo(function LivingFigure({
     observer.observe(canvas);
     resize();
     canvas.addEventListener("webglcontextlost", () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
       canvas.style.display = "none";
       delete host.dataset.live;
     });
@@ -217,8 +218,6 @@ export const LivingFigure = memo(function LivingFigure({
       return progress < 1 ? t.track.at(progress) : null;
     };
     const frame = (now: number) => {
-      if (disposed) return;
-      raf = requestAnimationFrame(frame);
       const dt = last === undefined ? 0 : now - last;
       if (last !== undefined && dt < FRAME_MS - 2) return;
       last = now;
@@ -232,12 +231,12 @@ export const LivingFigure = memo(function LivingFigure({
     image.onload = () => {
       if (disposed) return;
       renderer = createRenderer(canvas, image, rig);
-      if (renderer) raf = requestAnimationFrame(frame);
+      if (renderer) stopLoop = startSceneLoop(frame);
     };
     image.src = src;
     return () => {
       disposed = true;
-      cancelAnimationFrame(raf);
+      stopLoop();
       observer.disconnect();
       renderer?.dispose();
       canvas.remove();

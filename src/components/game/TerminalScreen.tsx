@@ -1,23 +1,28 @@
 import { memo } from "react";
+import type { Tone } from "@/game/terminal/machines";
 import type { Line } from "@/game/terminal/terminalHelpers";
 
 interface Props {
   lines: Line[];
-  miraMode: boolean;
-  bodoMode: boolean;
+  tone: Tone;
   scrollRef: React.RefObject<HTMLDivElement | null>;
 }
+
+const COLORS = {
+  phosphor: { system: "phosphor-glow", in: "text-phosphor", out: "text-phosphor-dim" },
+  sepia: { system: "sepia-glow", in: "text-sepia", out: "text-sepia-dim" },
+  destructive: { system: "text-destructive", in: "text-destructive", out: "text-destructive/80" },
+} as const;
 
 /**
  * Reine Render-Komponente für den Terminal-Output.
  * Unter `React.memo`, damit Tastendrücke im Eingabefeld (die nur
  * `input` aktualisieren) NICHT die gesamte Lines-Liste neu diffen.
- * Re-Rendert nur, wenn `lines` (Referenz) oder die Modus-Flags wechseln.
+ * Re-Rendert nur, wenn `lines` (Referenz) oder die Farbe wechseln.
  */
 export const TerminalScreen = memo(function TerminalScreen({
   lines,
-  miraMode,
-  bodoMode,
+  tone,
   scrollRef,
 }: Props) {
   return (
@@ -31,23 +36,7 @@ export const TerminalScreen = memo(function TerminalScreen({
           key={i}
           data-kind={l.kind}
           className={
-            l.kind === "system" || l.kind === "busy"
-              ? miraMode
-                ? "text-destructive"
-                : bodoMode
-                  ? "sepia-glow"
-                  : "phosphor-glow"
-              : l.kind === "in"
-                ? miraMode
-                  ? "text-destructive"
-                  : bodoMode
-                    ? "text-sepia"
-                    : "text-phosphor"
-                : miraMode
-                  ? "text-destructive/80"
-                  : bodoMode
-                    ? "text-sepia-dim"
-                    : "text-phosphor-dim"
+            COLORS[tone][l.kind === "in" ? "in" : l.kind === "system" || l.kind === "busy" ? "system" : "out"]
           }
         >
           {l.text || "\u00A0"}

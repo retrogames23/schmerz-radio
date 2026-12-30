@@ -1495,6 +1495,11 @@ body:has([data-dsa-page]) * {
 }
 
 /* ---- Belebte Räume (src/game/roomLife.ts) ---- */
+/* Szene unter einem Vollbild-Fenster (Terminal, Buch …): Bild steht still. */
+.scene-paused,
+.scene-paused *,
+.scene-paused *::before,
+.scene-paused *::after { animation-play-state: paused !important; }
 .life-glow { position: absolute; mix-blend-mode: soft-light; }
 .life-warm { background: radial-gradient(ellipse at center, rgba(255, 214, 140, 0.55) 0%, rgba(255, 196, 110, 0.2) 38%, transparent 70%); }
 .life-cool { background: radial-gradient(ellipse at center, rgba(215, 255, 235, 0.55) 0%, rgba(190, 235, 215, 0.2) 38%, transparent 70%); }

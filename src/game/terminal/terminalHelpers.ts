@@ -6,6 +6,39 @@ export interface Line {
   kind?: "in" | "out" | "system" | "busy";
 }
 
+/** Absoluter Pfad als Text: ["home", "bodo"] → "/home/bodo". */
+export function pathString(parts: string[]): string {
+  return "/" + parts.join("/");
+}
+
+/**
+ * Löst eine Pfadeingabe (`..`, `~`, relativ oder absolut) im Dateibaum
+ * eines Rechners auf. Gibt null zurück, wenn es den Pfad dort nicht gibt.
+ */
+export function resolvePath(
+  root: FsNode,
+  target: string,
+  cwd: string[],
+  homePath: string[],
+): { parts: string[]; node: FsNode } | null {
+  const segments = target.split("/").filter((s) => s && s !== ".");
+  let parts = target.startsWith("/") ? [] : [...cwd];
+  if (segments[0] === "~") {
+    parts = [...homePath];
+    segments.shift();
+  }
+  for (const s of segments) parts = s === ".." ? parts.slice(0, -1) : [...parts, s];
+
+  let node: FsNode = root;
+  for (const p of parts) {
+    if (node.type !== "dir") return null;
+    const child: FsNode | undefined = node.children.find((c) => c.name === p);
+    if (!child) return null;
+    node = child;
+  }
+  return { parts, node };
+}
+
 /** Aktuelle CentralOS-Versionsbezeichnung, abhängig vom Update-Flag.
  *  Bodos Rechner läuft vor dem Update auf altem v2.0; das sysupdate hebt
  *  beide Maschinen auf die gleiche Sektor-Version v2.3.1. */

@@ -259,19 +259,3 @@ export const FILESYSTEM_MIRA: FsDir = {
     },
   ],
 };
-
-/** Liefert den Knoten an einem absoluten Pfad (analog zu resolveBodo/Worag). */
-export function resolveMira(parts: string[]): FsNode | null {
-  let node: FsNode = FILESYSTEM_MIRA;
-  for (const p of parts) {
-    if (node.type !== "dir") return null;
-    const next: FsNode | undefined = node.children.find((c) => c.name === p);
-    if (!next) return null;
-    node = next;
-  }
-  return node;
-}
-
-export function pathStringMira(parts: string[]): string {
-  return "/" + parts.join("/");
-}
