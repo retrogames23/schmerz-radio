@@ -387,7 +387,7 @@ export function lottiCommand(state: LottiState, input: string): LottiResult {
   if (head === "lotti") {
     return {
       out: [
-        "lotti ist nicht im programm. lotti ist im sessel.",
+        "lotti ist nicht im programm. lotti ist auf dem hocker.",
         "(das programm weiß den unterschied.)",
         "",
       ],

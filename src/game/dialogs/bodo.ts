@@ -8,7 +8,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       b1: {
         id: "b1",
         speaker: "SYSTEM",
-        text: "[ Ein Mann Anfang sechzig, Hände wie Werkzeug, sitzt in einem zweiten Sessel — schmaler als der mit der Decke. Er hebt zur Begrüßung die Tasse, sagt aber nichts. ]",
+        text: "[ Ein Mann Anfang sechzig, Hände wie Werkzeug, sitzt tief im Sessel und liest. Er nickt zur Begrüßung, ohne aufzusehen, sagt aber nichts. ]",
         next: "b2",
       },
       b2: {
@@ -39,7 +39,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       b6: {
         id: "b6",
         speaker: "SYSTEM",
-        text: "[ Auf dem Sessel mit der Decke bewegt sich etwas. Eine Pfote streckt sich langsam aus den Falten. An der Garderobe hängt ein schwerer Schlüsselbund mit einem Holzanhänger: »HM 2/E67«. ]",
+        text: "[ Auf dem Hocker mit der Decke bewegt sich etwas. Eine Pfote streckt sich langsam aus einem schwarzen Knäuel. An der Garderobe hängt ein schwerer Schlüsselbund mit einem Holzanhänger: »HM 2/E67«. ]",
         choices: [
           { text: "Sie haben ein Tier?", next: "bodoLottiReveal" },
           { text: "Stadtwerke. Erzählen Sie.", next: "b7" },
@@ -51,7 +51,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
         speaker: "BODO",
         text: "Messgänge. Körperschall, Verstärker, Klemmen. Wenn die Stadt knirschte, war meistens eine Spule kalt — oder eine Wand, die weitergab, was sie nicht sollte. Resonanz-Hygiene hieß das schon damals. — Ich rede nicht gern darüber. Es war ein anderer Beruf, in einer anderen Stadt.",
         choices: [
-          { text: "Da bewegt sich etwas auf dem Sessel.", next: "bodoLottiReveal" },
+          { text: "Da bewegt sich etwas auf dem Hocker.", next: "bodoLottiReveal" },
           { text: "[ Beenden ]" },
         ],
       },
@@ -59,7 +59,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
         id: "bodoLottiReveal",
         speaker: "BODO",
         text: "Ja. Lotti. Vierzehn Jahre. Frisst nur noch B3, weil sie nichts anderes mehr mag. Deshalb der Aufstand bei Insa, damals.",
-        subtext: "Bodo schaut auf den Sessel. Etwas in seinem Gesicht öffnet sich, kurz.",
+        subtext: "Bodo schaut auf den Hocker. Etwas in seinem Gesicht öffnet sich, kurz.",
         next: "bodoLottiReveal2",
       },
       bodoLottiReveal2: {
@@ -144,7 +144,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
         subtext: "Er trinkt einen Schluck.",
         choices: [
           {
-            text: "Da bewegt sich etwas auf dem Sessel.",
+            text: "Da bewegt sich etwas auf dem Hocker.",
             next: "bodoLottiReveal",
           },
           {
@@ -245,7 +245,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
         id: "bodoLottiReveal",
         speaker: "BODO",
         text: "Ja. Lotti. Vierzehn Jahre. Frisst nur noch B3, weil sie nichts anderes mehr mag. Deshalb der Aufstand bei Insa, damals.",
-        subtext: "Bodo schaut auf den Sessel. Etwas in seinem Gesicht öffnet sich, kurz.",
+        subtext: "Bodo schaut auf den Hocker. Etwas in seinem Gesicht öffnet sich, kurz.",
         next: "bodoLottiReveal2",
       },
       bodoLottiReveal2: {
@@ -349,13 +349,13 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bc3: {
         id: "bc3",
         speaker: "LAYARD",
-        text: "Weil sie zuckt, wenn der Napf leer ist. Und Sie haben gerade dreimal in den Sessel geschaut, ohne es zu merken.",
+        text: "Weil sie zuckt, wenn der Napf leer ist. Und Sie haben gerade dreimal zum Hocker geschaut, ohne es zu merken.",
         next: "bc4",
       },
       bc4: {
         id: "bc4",
         speaker: "SYSTEM",
-        text: "Bodo schweigt. Schaut zum Sessel. Schaut zurück.",
+        text: "Bodo schweigt. Schaut zum Hocker. Schaut zurück.",
         next: "bc5",
       },
       bc5: {
