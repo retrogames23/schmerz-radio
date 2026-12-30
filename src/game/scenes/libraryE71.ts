@@ -20,9 +20,9 @@ export const libraryE71Scenes: Record<string, Scene> = {
       {
         id: "herbert",
         x: 52,
-        y: 28,
+        y: 11,
         w: 20,
-        h: 55,
+        h: 66,
         label: "Herbert (Bibliothekar)",
         kind: "talk",
         onUse: (api) => api.startDialog("herbertTalk"),

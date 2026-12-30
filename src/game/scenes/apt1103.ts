@@ -19,10 +19,10 @@ export const apt1103Scenes: Record<string, Scene> = {
     hotspots: [
       {
         id: "walter",
-        x: 59,
-        y: 18,
+        x: 21,
+        y: 4,
         w: 19,
-        h: 80,
+        h: 95,
         label: "Walter Grewe",
         kind: "talk",
         onUse: (api) => {
@@ -35,10 +35,10 @@ export const apt1103Scenes: Record<string, Scene> = {
       },
       {
         id: "loopAntenna",
-        x: 20,
-        y: 1,
+        x: 51,
+        y: 40,
         w: 20,
-        h: 72,
+        h: 57,
         label: "Peilrahmen",
         kind: "look",
         onUse: (api) =>
@@ -49,10 +49,10 @@ export const apt1103Scenes: Record<string, Scene> = {
       },
       {
         id: "sectorMap",
-        x: 37,
-        y: 4,
-        w: 21,
-        h: 42,
+        x: 48,
+        y: 3,
+        w: 25,
+        h: 15,
         label: "Wandplan mit Peillinien",
         kind: "look",
         onUse: (api) =>
@@ -63,10 +63,10 @@ export const apt1103Scenes: Record<string, Scene> = {
       },
       {
         id: "chartRecorder",
-        x: 38,
-        y: 57,
+        x: 1,
+        y: 39,
         w: 15,
-        h: 22,
+        h: 25,
         label: "Schreiber mit Papierrolle",
         kind: "look",
         onUse: (api) =>
@@ -78,9 +78,9 @@ export const apt1103Scenes: Record<string, Scene> = {
       {
         id: "tubeShelf",
         x: 0,
-        y: 12,
-        w: 19,
-        h: 40,
+        y: 3,
+        w: 20,
+        h: 35,
         label: "Regal mit Röhren und Messgeräten",
         kind: "look",
         onUse: (api) =>
@@ -91,10 +91,10 @@ export const apt1103Scenes: Record<string, Scene> = {
       },
       {
         id: "workbench",
-        x: 17,
-        y: 76,
-        w: 24,
-        h: 22,
+        x: 1,
+        y: 65,
+        w: 20,
+        h: 25,
         label: "Werkbank",
         kind: "look",
         onUse: (api) =>
@@ -106,9 +106,9 @@ export const apt1103Scenes: Record<string, Scene> = {
       {
         id: "posters1103",
         x: 47,
-        y: 12,
+        y: 19,
         w: 30,
-        h: 20,
+        h: 21,
         label: "Altes Plakat",
         kind: "look",
         onUse: (api) => {
@@ -122,9 +122,9 @@ export const apt1103Scenes: Record<string, Scene> = {
       },
       {
         id: "back1103",
-        x: 84,
+        x: 79,
         y: 6,
-        w: 14,
+        w: 19,
         h: 88,
         label: "Zurück in den Korridor",
         kind: "exit",

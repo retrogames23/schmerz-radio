@@ -250,9 +250,9 @@ export const zentralverwaltungScenes: Record<string, Scene> = {
       },
       {
         id: "sassePhone",
-        x: 67,
+        x: 60,
         y: 58,
-        w: 15,
+        w: 22,
         h: 20,
         label: "Telefon",
         kind: "look",
