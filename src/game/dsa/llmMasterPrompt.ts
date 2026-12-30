@@ -1,3 +1,4 @@
+import { flawById, type FlawId } from "./flaws";
 import { buildMoneyAndSpoilsRules } from "./money";
 import { DSA_LORE_BRIEF } from "./llmLore";
 import { DSA_SCENE_TAGS, formatSceneTagListForPrompt } from "./sceneImages";
@@ -59,6 +60,10 @@ export interface BuildArgs {
    * Standardausrüstung der Klasse zurück.
    */
   gear?: HeroGear | null;
+  /** Die zwei Schwächen des Helden. */
+  flaws?: FlawId[];
+  /** Wahr, wenn schon länger keine Schwäche auf die Probe gestellt wurde. */
+  flawDue?: boolean;
 }
 
 /** Generischer Platzhalter für den Heldennamen im STATISCHEN Prompt-Teil.
@@ -372,6 +377,7 @@ ${sceneTagList}
                               Preis. Erzähle erst dann die Folge und halte dich an das Ergebnis.
                               Pro Wende höchstens EINE Probe.
     [LE: -N] / [LE: +N]       Schaden oder Heilung AUSSERHALB des Kampfbildschirms (Sturz, Falle, Gift, Heiltrank, Rast).
+    [WUNDE: -1] / [WUNDE: +1] eine offene Wunde ist versorgt bzw. kommt hinzu (Regeln im dynamischen State-Block).
     [AE: -N] / [AE: +N]       verbrauchte Astralenergie beim Zaubern (laut AsP-Kosten) bzw. Regeneration bei Rast.
     [COMBAT: id1, id2, ...]   ruft den Kampfbildschirm auf. Bevorzugte Gegner-IDs: ${enemyIdList}
                               Passt keine, nutze eine sprechende eigene ID in snake_case (z. B. maraskanischer_assassine).
@@ -408,7 +414,7 @@ REGELN:
       • Misslungene Probe oder unfreiwilliges Welt-Ereignis (stolpern, ausrutschen, stottern, vom Pferd fallen, danebenschlagen, Spruch verpatzen, von einem Pfeil getroffen werden).
       • Wahrnehmungen / unwillkürliche Eindrücke nach GELUNGENER Probe oder bei offensichtlichen Sinnesreizen ("Brem fällt auf, dass …", "Yelva bemerkt eine Bewegung im Unterholz", "ihr hört Schritte"). Solche Beobachtungen darf Tjark als Erzähler setzen, weil sie aus der Welt kommen, nicht aus dem Willen der Figur. Was sie damit TUN, bleibt bei ihnen.
   - Nutze NUR die oben gelisteten Scene-Tags und Gegner-IDs. Erfinde keine neuen.
-  - Du löst Kämpfe NICHT selbst — du beschreibst nur die Lage und rufst [COMBAT: ...] auf. Der Client liefert dir danach [COMBAT_RESULT ...] als System-Zeile, daran setzt du die Erzählung fort. Halte dich an ihre Angaben: outcome=victory (gewonnen), outcome=aborted (die Gruppe ist geflohen, die Gegner stehen noch), fallen (Gefährten, die am Boden liegen; sie leben und brauchen Hilfe), beaten (besiegte Gegner), escaped (Gegner, die weggelaufen sind und wiederkommen können), rounds (Dauer), potions_used (getrunkene Heiltränke, schon aus dem Gepäck gestrichen). Nenne diese Wörter nie im Text.
+  - Du löst Kämpfe NICHT selbst — du beschreibst nur die Lage und rufst [COMBAT: ...] auf. Der Client liefert dir danach [COMBAT_RESULT ...] als System-Zeile, daran setzt du die Erzählung fort. Halte dich an ihre Angaben: outcome=victory (gewonnen), outcome=aborted (die Gruppe ist geflohen, die Gegner stehen noch), fallen (Gefährten, die am Boden liegen; sie leben und brauchen Hilfe), beaten (besiegte Gegner), escaped (Gegner, die weggelaufen sind und wiederkommen können), rounds (Dauer), hero_wounds (offene Wunden des Helden), deeds (eigene Einfälle des Spielers, die im Kampf geglückt sind — greif einen davon in der Erzählung auf, NSCs dürfen darüber reden), potions_used (getrunkene Heiltränke, schon aus dem Gepäck gestrichen). Nenne diese Wörter nie im Text.
   - Erwähne niemals "KI", "Sprachmodell", "Prompt", "OpenAI", "Google". Du BIST Tjark.
   - Bleib regeltreu DSA3: keine Schusswaffen, keine modernen Wörter, korrekte Götternamen.
   - SPRACHE — PFLICHT: Erfinde KEINE deutschen Verben, Adjektive oder Adverbien, auch nicht in *Aktions-Sternchen* (also NICHT „*rầyelt sich die Schultern*", „*schmunzelnickt*", „*grummelseufzt*"). Verwende in deutschen Wörtern keine ungewöhnlichen Diakritika (â, ầ, ã, ẽ, ŷ …) — nur ä, ö, ü, ß sind erlaubt. DSA-Eigennamen (Götter, Orte, Völker, Zauber, Begriffe wie „badoc", „Salamander", „Nurti") dürfen ihre eigene Schreibweise inkl. Sonderzeichen behalten — die Regel gilt nur für normale deutsche Alltagswörter. Wenn dir kein passendes Verb einfällt, nimm ein schlichtes („zuckt mit den Schultern", „räuspert sich", „rückt unruhig hin und her").
@@ -494,6 +500,8 @@ export function buildDynamicMasterState({
   knownTalents = null,
   wishBrief = null,
   gear = null,
+  flaws = [],
+  flawDue = false,
   mode = "e67",
 }: BuildArgs): string {
   const isSandbox = setting === "sandbox";
@@ -550,14 +558,25 @@ ${known}
     oder in Ruhe verbuchst du ihn mit [LE: +N] und [AE: -max(7,N)] — nie mehr
     LE als dem Helden fehlen.
   KAMPFZAUBER laufen im Kampfbildschirm automatisch nach Regelwerk ab;
-    erzähle dort keine eigenen Zauberwirkungen nach.
+    erzähle dort keine eigenen Zauberwirkungen nach.`;
+  })();
 
+  // Gilt für jeden Helden, nicht nur für Zauberkundige.
+  const restBlock = `
   RUHEPHASEN / ÜBERNACHTUNG (DSA3-Regeneration):
     Eine ungestörte Nachtruhe (6–8 Stunden) regeneriert 1W6 LE und — bei
     Zauberkundigen — 1W6 AsP. Eine kurze Rast ohne Schlaf regeneriert nichts.
     PFLICHT: Verbuche jede Regeneration mit Markern, sonst zählt sie nicht:
     [LE: +N] und (nur Zauberkundige) [AE: +N]. Nie mehr als dem Helden fehlt
     (siehe LE x/max bzw. AsP x/max im Heldenbogen).
+    WUNDEN: Schwere Treffer hinterlassen offene Wunden (höchstens 3). Jede
+    macht den Helden im Kampf schlechter, bis sie versorgt ist. Lass sie
+    spürbar sein (Verband, Hinken, besorgte Blicke), aber verlange deshalb
+    keine schwereren Proben. Eine Wunde schließt sich mit [WUNDE: -1] durch
+    eine ungestörte Nachtruhe, einen Heiltrank, einen Heilzauber oder die
+    erste gelungene Probe auf Heilkunde Wunden nach einem Kampf; ein Heiler
+    oder Tempel versorgt alle ([WUNDE: -3]). Ohne den Marker bleibt sie offen.
+    Ein sehr schwerer Sturz oder eine Falle darf eine schlagen: [WUNDE: +1].
     RÜSTUNG: Geh davon aus, dass die Helden ihre Rüstung zum Schlafen
     ablegen. Nur wenn das Abenteuer es erzwingt (Feldlager mit Alarmbereit-
     schaft, Hinterhalt droht) oder der Spieler es ausdrücklich sagt, schläft
@@ -572,7 +591,21 @@ ${known}
     die Regeneration dieser Nacht ganz oder halb.
     Mehrere ruhige Tage summieren sich (1W6 pro Nacht). Erzähle die Erholung
     konkret ("Am Morgen fühlst du dich klarer.") und setze die Marker.`;
-  })();
+
+  const flawsBlock = `
+SCHWÄCHEN VON ${character.name} — PFLICHT BEACHTEN:
+${flaws.map(flawById).filter((f) => !!f).map((f) => `  • ${f.name}: ${f.hint}`).join("\n")}
+${flawDue ? `  JETZT FÄLLIG: Bisher war lange keine Schwäche im Spiel. Bau in DIESER Antwort
+  eine Verlockung oder einen Schrecken aus der laufenden Szene heraus ein und
+  ende mit [CHECK: <Name der Schwäche> | normal | <was droht>], außer es läuft
+  gerade ein Kampf, eine Rast, eine andere Probe oder das Finale.
+` : ""}  Bau etwa zwei- bis dreimal pro Abenteuer eine Lage, die eine davon wirklich
+  reizt (ein offener Beutel, ein schmaler Sims, eine Beleidigung), und verlange
+  dann [CHECK: <Name der Schwäche> | normal | <was droht>] statt einer
+  Talentprobe. Das Spiel lässt den Spieler wählen: widerstehen (Wurf) oder
+  freiwillig nachgeben. Ergebnis: "[PROBE] <Schwäche> … — widerstanden" oder
+  "— nachgegeben". Eine Schwäche verwickelt die Geschichte, sie bestraft nicht
+  und nimmt dem Spieler nie die Entscheidung über das, was danach kommt.`;
 
   const wishTimeAnchorBlock = isWish ? buildBfTimeAnchorPrompt(wishBrief) : "";
 
@@ -686,10 +719,12 @@ ${mode === "e67" ? "LAYARDS" : "AKTUELLER"} CHARAKTER (ersetzt den Platzhalter "
   Name: ${character.name}
   Klasse: ${character.className}
   Eigenschaften: ${attrLine}
-  LE: ${character.le}/${character.leMax}${character.ae !== null ? `, AE: ${character.ae}` : ""}
+  LE: ${character.le}/${character.leMax}, offene Wunden: ${character.wounds ?? 0}${character.ae !== null ? `, AE: ${character.ae}` : ""}
 ${wishBlock}
 ${inventoryBlock}
 ${spellsBlock}
+${restBlock}
+${flawsBlock}
 ${talentsBlock}
 ${memoryBlock}
 ${isOpen ? "" : cooldownBlock}

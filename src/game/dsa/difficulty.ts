@@ -92,6 +92,18 @@ export function checkOutcomeNote(playerText: string | undefined): string {
       "- MISSLUNGEN: Es klappt nicht wie geplant, aber die Geschichte geht WEITER. Erzähle genau einen Nachteil, der die Lage verändert, und zeige sofort einen anderen gangbaren Weg. Nie „nichts passiert“, nie dieselbe Probe noch einmal, solange sich nichts geändert hat. Hängt eine nötige Spur daran, findet der Held sie später oder teurer, aber er findet sie.",
     );
   }
+  if (lines.some((l) => /— widerstanden/.test(l))) {
+    rules.push("- SCHWÄCHE WIDERSTANDEN: Der Held spürt den Drang, bleibt aber Herr seiner selbst. Reize dieselbe Schwäche in dieser Szene nicht noch einmal.");
+  }
+  if (lines.some((l) => /— nachgegeben/.test(l))) {
+    rules.push(
+      `- SCHWÄCHE NACHGEGEBEN: Erzähle den Drang und EINE kleine unbedachte Regung (ein Griff, ein Ausruf, ein Zurückweichen) mit einer Folge, die die Lage verwickelter macht, nie tödlich, nie eine große Entscheidung für den Helden.${
+        lines.some((l) => /freiwillig — nachgegeben/.test(l))
+          ? " Der Spieler hat das FREIWILLIG gewählt: Belohne ihn in derselben Antwort mit einem kleinen handfesten Vorteil (ein Hinweis, ein paar Münzen, Sympathie eines NSC)."
+          : ""
+      } Danach entscheidet wieder der Spieler.`,
+    );
+  }
   if (lines.some((l) => /Doppel-20/.test(l))) {
     rules.push("- DOPPEL-20: Der Nachteil fällt deutlich größer aus, bleibt aber überwindbar.");
   }

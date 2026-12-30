@@ -2,6 +2,7 @@
 import { companionCombatants, ENEMY_STATS, foeCombatantFromStat, heroCombatantFromCharacter } from "./combat";
 import { createBattle, placeUnit, type BattleState, type Cell } from "./battle";
 import type { DsaCharacterSummary } from "@/game/types";
+import { defaultTalents } from "./advancement";
 
 export type TrialHeroId = "krieger" | "streuner" | "elf" | "magier";
 export type TrialLevel = "leicht" | "normal" | "schwer";
@@ -41,7 +42,7 @@ export function createTrial(heroId: TrialHeroId, level: TrialLevel, rng?: () => 
   if (level === "schwer") foes.push(placeUnit(foe("wegelagerer_stab", 3, "der Halsabschneider"), { x: 6, y: 5 }, { figure: "schlaeger2", coward: true }));
   return createBattle(
     [
-      placeUnit(hero, { x: 1, y: 2 }, { figure: TRIAL_FIGURES[heroId], ranged: heroId === "elf", potions: 1 }),
+      placeUnit(hero, { x: 1, y: 2 }, { figure: TRIAL_FIGURES[heroId], ranged: heroId === "elf", potions: 1, talents: defaultTalents(heroId) }),
       placeUnit({ ...yelva, name: "Yelva" }, { x: 0, y: 1 }, { figure: "yelva", ranged: true }),
       placeUnit({ ...brem, name: "Brem" }, { x: 0, y: 4 }, { figure: "brem" }),
       ...foes,

@@ -28,6 +28,8 @@ import {
 import { portraitFor } from "@/game/dsa/portraits";
 import { DsaHeroAdvancement } from "./DsaHeroAdvancement";
 import { HeroChronicle } from "./dsa/HeroChronicle";
+import { FlawPicker } from "./dsa/FlawPicker";
+import { FLAW_VALUE, flawById, flawsOf, type FlawId } from "@/game/dsa/flaws";
 import type { DsaHero } from "@/game/types";
 
 /**
@@ -38,6 +40,7 @@ import type { DsaHero } from "@/game/types";
 export function DsaCharacterSheet() {
   const { dsaSheetOpen, closeDsaSheet, dsaCharacter, updateHero, notifyMaster, dsaRuntimeMode } =
     useDsaHost();
+  const [flawsDraft, setFlawsDraft] = useState<FlawId[] | null>(null);
   const [advanceOpen, setAdvanceOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -272,7 +275,9 @@ export function DsaCharacterSheet() {
             <Stat
               label="Status"
               value={
-                dsaCharacter.le <= Math.max(5, Math.floor((dsaCharacter.leMax ?? 30) * 0.3))
+                hero.wounds
+                  ? hero.wounds === 1 ? "1 Wunde" : `${hero.wounds} Wunden`
+                  : dsaCharacter.le <= Math.max(5, Math.floor((dsaCharacter.leMax ?? 30) * 0.3))
                   ? "angeschlagen"
                   : "kampftauglich"
               }
@@ -304,6 +309,30 @@ export function DsaCharacterSheet() {
             <div className="dsa-typed mt-2 text-sm dsa-ink font-semibold">
               Bewaffnung: <span className="dsa-ink font-extrabold">{combatant.weapon}</span>
             </div>
+          </section>
+
+          {/* Schwächen; wer nie gewählt hat, darf es hier nachholen. */}
+          <section>
+            <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold mb-2 border-b-2 border-[rgba(20,12,4,0.85)] pb-1">
+              Schwächen
+            </div>
+            <div className="space-y-1 dsa-typed text-sm dsa-ink">
+              {flawsOf(hero).map((id) => (
+                <div key={id}><span className="font-bold">{flawById(id)?.name}:</span> {flawById(id)?.hint}</div>
+              ))}
+              <p className="text-xs">
+                Reizt etwas eine Schwäche, würfelst du einen W20. Bis {FLAW_VALUE} gibt {dsaCharacter.name} ihr nach.
+              </p>
+            </div>
+            {!hero.flaws && updateHero && (
+              <details className="mt-2">
+                <summary className="dsa-typed min-h-11 cursor-pointer py-2 text-sm font-bold dsa-ink">Andere Schwächen wählen</summary>
+                <FlawPicker chosen={flawsDraft ?? flawsOf(hero)} onChange={setFlawsDraft} />
+                <button type="button" className="dsa-mini-btn mt-2 min-h-11" onClick={() => updateHero({ ...hero, flaws: flawsDraft ?? flawsOf(hero) })}>
+                  Endgültig übernehmen
+                </button>
+              </details>
+            )}
           </section>
 
           {/* Ausrüstung — vom Meister vergeben/gestrichen */}

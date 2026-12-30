@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Backpack, Coins, Heart, Sparkles, WandSparkles } from "lucide-react";
+import { Backpack, Coins, Droplet, Heart, Sparkles, WandSparkles } from "lucide-react";
 import { upgradeToHero } from "@/game/dsa/advancement";
 import { coinFor, formatKreuzer, purseKreuzer } from "@/game/dsa/money";
 import { SPELLS } from "@/game/dsa/rules/spells";
@@ -78,6 +78,12 @@ export function HeroBar({
             <Heart className="h-4 w-4" strokeWidth={2.5} />
             {hero.le}/{hero.leMax} LE
           </span>
+          {!!hero.wounds && (
+            <span className="inline-flex items-center gap-1" style={{ color: "#8a1a0e" }} title={`Offene Wunden: Angriff und Abwehr −${hero.wounds}, bis sie versorgt sind`}>
+              <Droplet className="h-4 w-4" strokeWidth={2.5} />
+              {hero.wounds} {hero.wounds === 1 ? "Wunde" : "Wunden"}
+            </span>
+          )}
           {hero.ae !== null && (
             <span className="inline-flex items-center gap-1" title="Astralenergie">
               <WandSparkles className="h-4 w-4" strokeWidth={2.5} />

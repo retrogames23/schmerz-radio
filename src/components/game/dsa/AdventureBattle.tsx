@@ -7,7 +7,9 @@ import type { CombatIntent } from "@/game/dsa/combatIntent";
 import { portraitFor } from "@/game/dsa/portraits";
 import { resolveSceneImage, sceneCaption } from "@/game/dsa/sceneImages";
 import type { DsaHero } from "@/game/types";
+import { flawsOf } from "@/game/dsa/flaws";
 import { BattleField } from "./BattleField";
+import type { AskIdea } from "./IdeaPanel";
 import { BattleHowTo } from "./BattleHowTo";
 import { lookOf } from "./battleFigures";
 import "./battle.css";
@@ -18,12 +20,13 @@ function wasExplained(): boolean {
 }
 
 /** Kampf aus dem laufenden Abenteuer: eigener Held, Gegner des Meisters, Ort der Szene. */
-export function AdventureBattle({ heroes, foes, intent, hero, sceneTag, onDone }: {
+export function AdventureBattle({ heroes, foes, intent, hero, sceneTag, askIdea, onDone }: {
   heroes: Combatant[];
   foes: Combatant[];
   intent: CombatIntent | null;
   hero: DsaHero;
   sceneTag: string;
+  askIdea?: AskIdea;
   onDone: (r: BattleOutcome) => void;
 }) {
   const { sfxVolume } = useSettings();
@@ -33,8 +36,9 @@ export function AdventureBattle({ heroes, foes, intent, hero, sceneTag, onDone }
   const [back] = useState(() => resolveSceneImage(sceneTag));
   const [potions] = useState(() => potionsIn(hero.gear));
   const create = useCallback(
-    () => createAdventureBattle({ heroes, foes, intent, geschlecht: hero.geschlecht, gear: hero.gear, level: hero.fightLevel }),
-    [heroes, foes, intent, hero],
+    () => createAdventureBattle({ heroes, foes, intent, geschlecht: hero.geschlecht, gear: hero.gear, level: hero.fightLevel, wounds: hero.wounds, talents: hero.talents, flaws: flawsOf(hero), sceneTag }),
+    // Der Aufbau gilt für den ganzen Kampf.
+    [heroes, foes, intent, hero, sceneTag],
   );
   const head = useMemo(() => {
     if (hero.portraitDataUrl) return hero.portraitDataUrl;
@@ -58,7 +62,7 @@ export function AdventureBattle({ heroes, foes, intent, hero, sceneTag, onDone }
     );
   }
   return (
-    <BattleField create={create} place={place} back={back} heroHead={head} volume={sfxVolume}
+    <BattleField create={create} place={place} back={back} heroHead={head} volume={sfxVolume} askIdea={askIdea}
       where={sceneCaption(sceneTag)?.replace(/^Kulisse: /, "") ?? "Kampf"}
       onDone={(s: BattleState) => onDone(outcomeOf(s, potions))} />
   );

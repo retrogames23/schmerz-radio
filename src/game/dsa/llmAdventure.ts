@@ -1,6 +1,7 @@
 import { splitCheck } from "./difficulty";
 import { parseMoney } from "./money";
 import { TALENTS } from "./rules/talents";
+import { FLAWS } from "./flaws";
 import { DSA_SCENE_TAGS } from "./sceneImages";
 import { ENEMY_STATS } from "./combat";
 import { DSA_MOODS, isDsaMood, type DsaMood } from "@/audio/dsaMusic";
@@ -148,6 +149,8 @@ export interface ParsedMasterTurn {
   leDelta: number;
   /** [AE: -N] / [AE: +N] — verbrauchte / regenerierte Astralenergie. */
   aeDelta: number;
+  /** [WUNDE: +1] / [WUNDE: -1] — neue bzw. verheilte Wunden. */
+  woundDelta: number;
   /** [GELD: +5 Dukaten] / [GELD: -3 Silbertaler] — Delta in Kreuzer. */
   moneyDelta: number;
 }
@@ -162,6 +165,8 @@ export interface MasterCheck {
   attr?: string;
   /** Talent-ID bei Talentprobe. */
   talentId?: string;
+  /** Schwäche, die gereizt wird: Der Wurf entscheidet, ob der Held widersteht. */
+  flawId?: string;
   /** Anzeigename (Eigenschaft oder Talent). */
   label: string;
   modifier: number;
@@ -185,6 +190,8 @@ export function resolveCheckTarget(rawName: string, modifier: number): MasterChe
   if (ATTR_IDS.includes(up)) return { attr: up, label: up, modifier };
   const key = normTalentKey(name);
   if (!key) return null;
+  const flaw = FLAWS.find((f) => normTalentKey(f.name) === key);
+  if (flaw) return { flawId: flaw.id, label: flaw.name, modifier: 0 };
   const hit =
     TALENTS.find((t) => normTalentKey(t.name) === key || normTalentKey(t.id) === key) ??
     TALENTS.find((t) => normTalentKey(t.name).startsWith(key) || key.startsWith(normTalentKey(t.name).slice(0, 6)));
@@ -199,6 +206,7 @@ const MOOD_RE = /\[MOOD:\s*([a-z_]+)\s*\]/i;
 const AP_RE = /\[AP:\s*(\d{1,4})\s*(?:\|\s*([^\]]+))?\]/i;
 const LE_RE_G = /\[LE:\s*([+-]\s*\d{1,3})\s*\]/gi;
 const AE_RE_G = /\[AE:\s*([+-]\s*\d{1,3})\s*\]/gi;
+const WOUND_RE_G = /\[WUNDEN?:\s*([+-]\s*\d)\s*\]/gi;
 const ITEM_PLUS_RE_G = /\[ITEM\+:\s*([^\]]+?)\s*\]/gi;
 const ITEM_MINUS_RE_G = /\[ITEM-:\s*([^\]]+?)\s*\]/gi;
 /** Solo: [GELD: +5 Dukaten 3 Silbertaler]. Gruppe nutzt [GELD: Name: ...]. */
@@ -218,6 +226,7 @@ function stripMarkers(s: string): string {
     .replace(GELD_RE_G, "")
     .replace(LE_RE_G, "")
     .replace(AE_RE_G, "")
+    .replace(WOUND_RE_G, "")
     // Sicherheitsnetz: alle übrigen Pseudo-Marker à la [NPC_PRIEST],
     // [SZENE_TEMPEL], [FOO_BAR] aus dem Sprechtext entfernen — die LLM
     // erfindet sie gelegentlich und sie brechen die Immersion.
@@ -306,6 +315,7 @@ export function parseMasterTurn(raw: string): ParsedMasterTurn {
   };
   const leDelta = sumDelta(LE_RE_G);
   const aeDelta = sumDelta(AE_RE_G);
+  const woundDelta = Math.max(-3, Math.min(3, sumDelta(WOUND_RE_G)));
 
   const end = endMatch
     ? (endMatch[1].toLowerCase() as EndKind)
@@ -356,6 +366,7 @@ export function parseMasterTurn(raw: string): ParsedMasterTurn {
     itemsRemoved,
     leDelta,
     aeDelta,
+    woundDelta,
     moneyDelta,
   };
 }

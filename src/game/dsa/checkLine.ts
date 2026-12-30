@@ -3,12 +3,15 @@ import type { MasterCheck } from "./llmAdventure";
 import { rollAttributeCheck, rollTalentCheck } from "./pendingMasterNotes";
 import { rollThreeD20Probe } from "./rules/probe";
 import { TALENTS } from "./rules/talents";
+import { FLAW_VALUE } from "./flaws";
 
 /** Ein Würfel einer Probe: Wurf und der Wert, der nicht überschritten werden darf. */
 export interface CheckDie {
   label: string;
   roll: number;
   target: number;
+  /** Schwäche: Der Wurf muss ÜBER dem Wert liegen. */
+  above?: boolean;
 }
 
 export type CheckOutcome = "success" | "near" | "fail";
@@ -21,6 +24,8 @@ export interface CheckLine {
   outcome: CheckOutcome;
   /** z. B. "TaW 3 · Doppel-1" oder "2 Punkte übrig". */
   notes: string[];
+  /** Es ging darum, einer Schwäche zu widerstehen. */
+  flaw?: boolean;
 }
 
 /** Zerlegt die [PROBE]-Zeile, die an den Meister geht, für die Anzeige. */
@@ -28,6 +33,16 @@ export function parseCheckLine(line: string): CheckLine | null {
   const head = /^\[PROBE\]\s+(.+?)\s+([+−-]\d+|±0):\s+(.*)$/.exec(line.trim());
   if (!head) return null;
   const [, label, modifier, rest] = head;
+  const flaw = /—\s*(widerstanden|nachgegeben)\s*$/.exec(rest);
+  if (flaw) {
+    const d = /^1W20=(\d+) gegen (\d+)/.exec(rest);
+    return {
+      label, modifier, flaw: true,
+      outcome: flaw[1] === "widerstanden" ? "success" : "fail",
+      dice: d ? [{ label, roll: Number(d[1]), target: Number(d[2]), above: true }] : [],
+      notes: d ? [] : ["freiwillig, ohne Wurf"],
+    };
+  }
   const result = /—\s*(gelungen|knapp misslungen|misslungen)(?:\s*\(TaP\*\s*(\d+)\))?\s*$/.exec(rest);
   if (!result) return null;
   const outcome: CheckOutcome =
@@ -57,6 +72,9 @@ export function parseCheckLine(line: string): CheckLine | null {
   return { label, modifier, dice, outcome, notes };
 }
 
+/** Der Held gibt seiner Schwäche ohne Wurf nach. */
+export const giveIn = (check: MasterCheck) => `[PROBE] ${check.label} ±0: freiwillig — nachgegeben`;
+
 /** Würfelt eine Probe und baut die Zeile, die an den Meister geht. */
 export function rollCheck(
   check: MasterCheck,
@@ -64,6 +82,10 @@ export function rollCheck(
   taw: number,
   rolls?: [number, number, number],
 ): string {
+  if (check.flawId) {
+    const roll = rolls?.[0] ?? 1 + Math.floor(Math.random() * 20);
+    return `[PROBE] ${check.label} ±0: 1W20=${roll} gegen ${FLAW_VALUE} — ${roll > FLAW_VALUE ? "widerstanden" : "nachgegeben"}`;
+  }
   if (check.talentId) {
     return rollTalentCheck(check.talentId, attrs, taw, check.modifier, rolls).line;
   }
@@ -81,6 +103,7 @@ export function checkChance(
   attrs: Record<string, number>,
   taw: number,
 ): { success: number; near: number } {
+  if (check.flawId) return { success: (20 - FLAW_VALUE) * 5, near: 0 };
   if (!check.talentId) {
     const target = (attrs[check.attr ?? ""] ?? 10) - check.modifier;
     // 1 gelingt immer, 20 misslingt immer.

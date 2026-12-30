@@ -28,7 +28,9 @@ import {
   drainMasterNotes,
   requeueMasterNotes,
 } from "@/game/dsa/pendingMasterNotes";
-import { rollCheck } from "@/game/dsa/checkLine";
+import { giveIn, rollCheck } from "@/game/dsa/checkLine";
+import { flawsOf } from "@/game/dsa/flaws";
+import { readIdea, type IdeaAnswer } from "@/game/dsa/ideas";
 import { fairCheck } from "@/game/dsa/difficulty";
 import type { HeroMemory } from "@/game/dsa/heroMemory";
 import {
@@ -80,6 +82,7 @@ interface ServerReply {
   gear?: HeroGear | null;
   memory?: HeroMemory | null;
   heroLe?: number;
+  heroWounds?: number;
   heroAe?: number | null;
   heroAeMax?: number | null;
 }
@@ -208,7 +211,7 @@ async function authedPost(
 /** Talente, Zauber und Ausrüstung für den Meister (ohne Porträt). */
 function sheetOf(c: import("@/game/types").DsaCharacterSummary | null) {
   const h = upgradeToHero(c);
-  return h ? { talents: h.talents, spells: h.spells, gear: h.gear, memory: h.memory } : null;
+  return h ? { talents: h.talents, spells: h.spells, gear: h.gear, memory: h.memory, flaws: flawsOf(h) } : null;
 }
 
 function normalizeHeroSlot(value: number | undefined): 1 | 2 | 3 | 4 | 5 | 6 {
@@ -492,8 +495,9 @@ export function DsaLlmAdventureScene() {
                 cur.aeMax ?? 0,
                 nextAe ?? 0,
               );
-        if (cur.le !== data.heroLe || cur.ae !== nextAe || cur.aeMax !== nextAeMax) {
-          const next = { ...cur, le: data.heroLe, ae: nextAe, aeMax: nextAeMax };
+        const wounds = data.heroWounds ?? cur.wounds ?? 0;
+        if (cur.le !== data.heroLe || (cur.wounds ?? 0) !== wounds || cur.ae !== nextAe || cur.aeMax !== nextAeMax) {
+          const next = { ...cur, le: data.heroLe, wounds, ae: nextAe, aeMax: nextAeMax };
           // Gleich merken: Die Ausrüstung unten baut auf diesem Stand auf.
           dsaCharacterRef.current = next;
           setDsaCharacter(next);
@@ -549,6 +553,7 @@ export function DsaLlmAdventureScene() {
     const healed = {
       ...dsaCharacter,
       le: dsaCharacter.leMax,
+      wounds: 0,
       ae:
         dsaCharacter.ae === null
           ? null
@@ -556,7 +561,7 @@ export function DsaLlmAdventureScene() {
       // Gilt für alle Kämpfe dieses Abenteuers und wandert mit dem Helden mit.
       fightLevel: level,
     };
-    if (levelOf(dsaCharacter) !== level || healed.le !== dsaCharacter.le || healed.ae !== dsaCharacter.ae) {
+    if (levelOf(dsaCharacter) !== level || healed.le !== dsaCharacter.le || !!dsaCharacter.wounds || healed.ae !== dsaCharacter.ae) {
       setDsaCharacter(healed);
     }
     setBusy(true);
@@ -664,9 +669,32 @@ export function DsaLlmAdventureScene() {
     void handleSend({ override: line });
   }
 
+  function handleGiveIn() {
+    if (!pendingCheck) return;
+    setPendingCheck(null);
+    void handleSend({ override: giveIn(pendingCheck) });
+  }
+
+  /** Tjark beurteilt eine eigene Idee im Kampf. null = nicht erreichbar, dann gilt die Wortliste. */
+  async function askIdea(text: string, foe: string): Promise<IdeaAnswer | null> {
+    const stop = new Promise<null>((done) => setTimeout(() => done(null), 9000));
+    const ask = async () => {
+      const r = await authedPost(
+        { action: "combat_idea", heroSlot, text, foe, place: imageTag },
+        getDsaSessionId(),
+        expectsSignedInUser,
+        runtimeMode,
+      );
+      if (!r.ok) return null;
+      const { idea } = (await r.json()) as { idea?: unknown };
+      return idea ? readIdea(idea, text, (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "")) : null;
+    };
+    return Promise.race([ask().catch(() => null), stop]);
+  }
+
   async function handleCombatDone(res: BattleOutcome) {
     if (!combat || !dsaCharacter) return;
-    let nextChar = { ...dsaCharacter };
+    let nextChar: typeof dsaCharacter = { ...dsaCharacter, wounds: res.wounds };
     if (dsaCharacter.ae !== null && typeof res.heroAe === "number") {
       const aeMax = Math.max(dsaCharacter.ae, dsaCharacter.aeMax ?? dsaCharacter.ae);
       nextChar.aeMax = aeMax;
@@ -698,6 +726,8 @@ export function DsaLlmAdventureScene() {
       consequenceKind: res.consequenceKind,
       heroLe: nextChar.le,
       heroLeMax: nextChar.leMax,
+      heroWounds: res.wounds,
+      deeds: res.deeds,
       heroAe: nextChar.ae,
       heroAeMax: nextChar.aeMax,
       fallen: res.fallen,
@@ -1016,6 +1046,7 @@ export function DsaLlmAdventureScene() {
                       attrs={dsaCharacter.attrs as Record<string, number>}
                       taw={pendingCheck.talentId ? heroTaw(pendingCheck.talentId) : 0}
                       onRoll={handleRollCheck}
+                      onGiveIn={handleGiveIn}
                     />
                   </div>
                 )}
@@ -1156,6 +1187,7 @@ export function DsaLlmAdventureScene() {
           intent={combat.intent}
           hero={combat.hero}
           sceneTag={imageTag}
+          askIdea={askIdea}
           onDone={(r) => void handleCombatDone(r)}
         />
       )}

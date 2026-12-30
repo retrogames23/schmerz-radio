@@ -1015,6 +1015,10 @@ export interface DsaCharacterSummary {
   ae: number | null;
   /** Maximale AsP (Obergrenze für Regeneration). Fehlt bei Altständen → ae gilt als Max. */
   aeMax?: number;
+  /** Offene Wunden, 0 bis 3. Jede kostet im Kampf 1 Angriff und 1 Abwehr. */
+  wounds?: number;
+  /** Die zwei gewählten Schwächen. Fehlt bei älteren Helden → Schwächen der Klasse. */
+  flaws?: import("@/game/dsa/flaws").FlawId[];
   rerolled: boolean;
   /** "m" | "w" (oder freier Text). Steuert u.a. die Porträt-Auswahl. */
   geschlecht?: string;

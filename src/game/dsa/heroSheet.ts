@@ -1,3 +1,4 @@
+import { readFlaws, type FlawId } from "./flaws";
 import { MAX_GEAR_ITEMS, type GearItem, type HeroGear } from "./gear";
 
 /** Teil des Heldenbogens, den der Meister neben den Grundwerten braucht. */
@@ -5,6 +6,8 @@ export interface HeroSheet {
   talents: Record<string, number> | null;
   spells: Record<string, number> | null;
   gear: HeroGear | null;
+  /** Fehlt bei Helden, die nie gewählt haben. */
+  flaws?: FlawId[];
 }
 
 const ID = /^[a-z0-9_]{1,60}$/i;
@@ -50,5 +53,5 @@ export function readHeroSheet(
     }
     gear = { weaponId: id(g.weaponId), armorId: id(g.armorId), shieldId: id(g.shieldId), items };
   }
-  return { talents: values(src.talents, -5), spells: values(src.spells, 0), gear };
+  return { talents: values(src.talents, -5), spells: values(src.spells, 0), gear, flaws: readFlaws(src.flaws) };
 }
