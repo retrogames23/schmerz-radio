@@ -74,6 +74,9 @@ const TONES = {
   },
 } as const;
 
+/** Layards angefangener Dienstag. Bleibt, bis die Seite neu geladen wird. */
+let savedAdventure: AdvState | null = null;
+
 export function Terminal() {
   const {
     terminalOpen,
@@ -479,10 +482,12 @@ export function Terminal() {
       historyCursorRef.current = -1;
       draftRef.current = "";
       if (result.quit) {
+        savedAdventure = advState.finished ? null : advState;
         setAdvState(null);
       } else {
         // force re-render after mutation
-        setAdvState({ ...advState });
+        savedAdventure = { ...advState };
+        setAdvState(savedAdventure);
       }
       setInput("");
       return;
@@ -609,7 +614,7 @@ export function Terminal() {
       setBlockfallOn(true);
       newLines.push({ text: "blockfall.bin — 99 Stufen. Viel Erfolg.", kind: "system" });
     } else if (head === "adventure") {
-      const fresh = newAdventureState();
+      const fresh = (savedAdventure ??= newAdventureState());
       setAdvState(fresh);
       newLines.push(...adventureStart(fresh).map((t): Line => ({ text: t, kind: "out" })));
     } else if (head === "lotti") {

@@ -118,7 +118,7 @@ const LAYARD: Machine = {
     ...(has("elevatorMaintBlocked") ? (["maint"] as const) : []),
   ],
   programHelp: [
-    out("  adventure     — »Ein Tag draußen« (Textadventure)"),
+    out("  adventure     — »Ein freier Dienstag« (Textadventure)"),
     out("  blockfall     — ASCII-BLOCKFALL, 99 Stufen"),
     out(""),
   ],

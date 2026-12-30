@@ -462,6 +462,11 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
     im Wohnungs-Decor, ein dünner Band im Wandregal neben dem Almanach,
     Philippe/Helka erinnern sich vage). Erfindung weiterer Werke,
     Verlagsnamen oder Pseudonyme ist nicht erlaubt, bis hier festgelegt.
+  - **»Ein freier Dienstag«** (`adventure.bin`, August 1996) — Textadventure
+    auf Layards Terminal. Seine Annahme: Die vier Mächte gehen 1949 nach
+    Hause. Er folgert aus seiner Welt, unsere kennt er nicht. Was er als
+    unglaubwürdig streicht (Befehl `verworfen`), gibt es bei uns oft wirklich;
+    der Text weist nie darauf hin.
 - **Insa Bauerfeind** — Leitstellen-Disponentin Sektor 28. Höflich,
   bestimmend, kennt die Paragraphen besser als die Verfasser.
 - **Philippe** — Nachbar in 2613. Wärmer als der Sektor erlaubt. Trinkt
