@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addItem, carriedNames, defaultGearFor, equipArmor, lostInStory, removeItem } from "./gear";
+import { addItem, carriedNames, defaultGearFor, equipArmor, lossAnswer, lostInStory, removeItem } from "./gear";
 import { parseMasterTurn } from "./llmAdventure";
 import { purseKreuzer } from "./money";
 
@@ -46,4 +46,30 @@ test("Erzählter Verlust wird erkannt, bloße Erwähnung nicht", () => {
   assert.ok(lostInStory(real, g).includes("Geldbeutel"));
   assert.ok(!lostInStory("Dein Schwert ist fort. Alles ist still.", g).includes("Geldbeutel"));
   assert.equal(lostInStory("Sie haben dir alles abgenommen, eure Sachen sind weg.", g).length, carriedNames(g).length);
+});
+
+test("Antwort auf die Nachfrage, was verloren ist", () => {
+  const names = ["Langschwert", "Kettenhemd", "Geldbeutel"];
+  assert.deepEqual(lossAnswer('```json\n{"weg":[1,"3",9]}\n```', names), ["Langschwert", "Geldbeutel"]);
+  assert.deepEqual(lossAnswer('{"weg":[]}', names), []);
+  assert.equal(lossAnswer("Das Schwert ist weg.", names), null);
+  assert.equal(lossAnswer('{"weg":"alles"}', names), null);
+});
+
+test("Nachfrage: ohne brauchbare Antwort entscheidet die Wortliste", async () => {
+  const { askWhatIsLost } = await import("./lossCheck.server");
+  const g = defaultGearFor("krieger");
+  const story = "Er wiegt dein Langschwert in der Hand. Dein Kettenhemd ist fort.";
+  const real = globalThis.fetch;
+  try {
+    const answer = (content: string, status = 200) => {
+      globalThis.fetch = (async () => Response.json({ choices: [{ message: { content } }] }, { status })) as unknown as typeof fetch;
+    };
+    answer('{"weg":[1,2]}');
+    assert.deepEqual(await askWhatIsLost("k", story, g), ["Langschwert", "Kettenhemd"]);
+    answer("", 500);
+    assert.deepEqual(await askWhatIsLost("k", story, g), ["Kettenhemd"]);
+  } finally {
+    globalThis.fetch = real;
+  }
 });

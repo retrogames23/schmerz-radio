@@ -287,6 +287,17 @@ export function lostInStory(story: string, gear: HeroGear): string[] {
   });
 }
 
+/** Liest {"weg":[1,3]}; null, wenn die Antwort unbrauchbar ist. */
+export function lossAnswer(raw: string, names: string[]): string[] | null {
+  try {
+    const { weg } = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { weg?: unknown };
+    if (!Array.isArray(weg)) return null;
+    return names.filter((_, i) => weg.map(Number).includes(i + 1));
+  } catch {
+    return null;
+  }
+}
+
 /** Erinnert den Meister nach Gefangennahme oder Raub daran, Verlorenes auch zu streichen. */
 export function gearLossNote(gear: HeroGear): string {
   const names = carriedNames(gear);
