@@ -3,7 +3,6 @@ import { SettingsProvider } from "@/audio/SettingsContext";
 import { unlockAudio } from "@/audio/sfx";
 import { preloadVoices } from "@/audio/speech";
 import { TitleScreen } from "./TitleScreen";
-import { MobileStage } from "./MobileStage";
 
 // Schweres Spiel-Bundle (Provider, alle Overlays, Szenen) erst laden,
 // nachdem der Spieler "Spiel beginnen" geklickt hat. Dadurch erscheint
@@ -28,9 +27,9 @@ export function Game() {
   if (!started) {
     return (
       <SettingsProvider>
-        {/* Titelbildschirm bleibt im Hochformat aufrecht — sonst kippt er
-            nach dem ersten Layout-Durchlauf sichtbar ins Querformat. */}
-        <MobileStage uprightOnPortrait>
+        {/* Keine Handy-Bühne: Der Titelbildschirm wird weder gedreht noch
+            verkleinert. Das Attribut schaltet nur die `phone:`-Regeln frei. */}
+        <div data-mobile-stage="true" className="fixed inset-0">
           <TitleScreen
             onStart={(mode) => {
               unlockAudio();
@@ -38,7 +37,7 @@ export function Game() {
               setStarted(mode);
             }}
           />
-        </MobileStage>
+        </div>
       </SettingsProvider>
     );
   }

@@ -12,8 +12,8 @@ interface Props {
 export function ImpressumOverlay({ open, onClose }: Props) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 px-4">
-      <div className="fade-in relative w-full max-w-lg rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.85)]">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 px-4 phone:py-2">
+      <div className="fade-in relative max-h-full w-full max-w-lg overflow-y-auto rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.85)]">
         <CloseButton
           onClick={onClose}
           label="Schließen"

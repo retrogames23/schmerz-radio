@@ -594,6 +594,13 @@
    kleine Utility-Größen wieder eine lesbare ECHTE Pixelgröße erreichen.
    Gilt nur auf Handys (siehe Mobile-Stage) — Desktop bleibt unverändert. */
 @media (max-width: 767px), (max-device-width: 499px), (max-device-height: 499px) {
+  /* Kamera-Aussparung; MobileStage liest die Werte aus. */
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+  }
   [data-mobile-stage] {
     --tb: clamp(1, calc(1 / var(--stage-scale, 1)), 2.2);
     /* Gedämpfte Farben auf kleinen Displays deutlich aufhellen. */
@@ -1401,6 +1408,17 @@ body:has([data-dsa-page]) * {
 }
 
 /* Title screen: scrolling phosphor text on the painted CRT (1264x848 art). */
+.rotate-hint-phone {
+  animation: rotate-hint-phone 2.4s ease-in-out infinite;
+}
+@keyframes rotate-hint-phone {
+  0%, 25% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(90deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotate-hint-phone { animation: none; transform: rotate(90deg); }
+}
+
 .title-art-frame {
   position: absolute;
   inset: 0;
