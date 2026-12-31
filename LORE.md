@@ -517,16 +517,23 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
   **Technik in 4603:** Ein Gerät von Elsner erzeugt die tiefen Pulse. Zwei
   Tonbandmaschinen geben im Wechsel Takt und Pausen vor, daher der
   Dauerbetrieb ohne Lücke; auf den Bändern ist Koras Atem, nie eine Stimme.
+  Es sind vier Bänder aus derselben Nacht, seit dem 19.9. alle zwei Wochen ein
+  langsameres (ein und aus je 2, 3, 4, seit dem 31.10. je 5 Sekunden).
   Geros quarzstabile Endstufe und die Dachantenne vergrößern nur die Reichweite.
   **Prozess (13.1.1998):** Mandatsgericht Sektor 28, Saal 105, eine Vorsitzende
   und zwei Beisitzer, nur Verwaltungstatbestände. Geldbußen für vier. Gero
   (Haustechnik) und Vera (Poststelle) arbeiten sie auf eigenen Antrag ab, das
   Gericht verhängt keine Arbeit; Torben wird
   versetzt und führt keine Siegel mehr. Nur in Ende 1 und 3.
+- **Korridor 46, Nachbarn** — **Roald** (4604), Miras Onkel, grüßt zu laut, hat
+  die durchgebrannten Sicherungen seines Bruders Ilan aufgehoben. **Uschi**
+  (4605) und **Harald** (4606) spielen bei ihr Schach ohne Figuren. Die Frau aus
+  4602 bleibt ohne Namen; bei ihr läuft der Fernseher ohne Ton, damit jemand da
+  ist.
 - **Der Nachbar aus 2615** — um die vierzig, hager, dunkles Haar, Bartstoppeln,
   grüne Augen (wie in der Sanitäter-Sequenz von Akt I). Bleibt ohne Namen. Liegt seit dem
   6. November 1997 in E71, Zimmer 1536. Er hat auf den Atemtakt der Sendung
-  geantwortet; daher das Klopfen. Seither empfindet er nichts mehr. Es geht ihm
+  geantwortet, zwölf Schläge in der Minute; daher das Klopfen. Seither empfindet er nichts mehr. Es geht ihm
   nicht schlecht, und das ist das Schlimme.
 - **Abspann (17. März 1998)** — ein Abend nach dem Ende, `src/game/abspann.ts`.
   In Ende 1 bis 3 rauscht 104,6 nur noch, der Nachbar ist seit Februar wieder in
@@ -574,3 +581,5 @@ vorgetragene Härte, Verwaltung als Tragödie und Geborgenheit zugleich.
   Präzisiert: formelles Kriegsende 1948.
 - **2026-12-30** — Akt III, Etappe 2: Setsukos Zugehörigkeit, Sitz und
   Mitglieder von „Zero is Infinity", Hannes Geld und der Nachbar aus 2615.
+- **2026-12-31** — Nachbarn auf Korridor 46 (4602, Roald, Uschi, Harald) und
+  Koras vier Bänder mit ihrem Takt.

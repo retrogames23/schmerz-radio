@@ -6,7 +6,7 @@ import { l, tree as plainTree } from "./zeilen";
  * Akt III, Etappe 3: das Studio in 4603 (docs/AKT_III_PLAN.md, Abschnitt 5 und 6).
  *
  * Drei Menschen lassen sich überzeugen, jeder durch eine Sache: Kora durch den
- * Nachbarn, Torben durch sein Siegel, Setsuko durch ihren eigenen Satz. Gero
+ * Takt des Nachbarn auf ihrem eigenen Bandplan, Torben durch sein Siegel, Setsuko durch ihren eigenen Satz. Gero
  * und Vera bleiben dabei. Falsche Antworten kosten nichts, und Layard kann
  * jederzeit gehen und wiederkommen.
  *
@@ -22,6 +22,7 @@ export const STUDIO_FLAGS: StoryFlag[] = [
   "act3GroupWarned",
   "act3GroupMeasured",
   "act3MetKora",
+  "act3KoraAskedRate",
   "act3MetTorben",
   "act3MetGero",
   "act3MetVera",
@@ -76,6 +77,43 @@ export function studioPhone(api: GameApi) {
   api.startDialog("studioTelefon");
 }
 
+/** Koras vier Bänder, alle aus derselben Nacht. Sekunden je Atemzug-Hälfte. */
+const TAPES = [
+  { name: "Band 1", since: "19. September", seconds: 2 },
+  { name: "Band 2", since: "3. Oktober", seconds: 3 },
+  { name: "Band 3", since: "17. Oktober", seconds: 4 },
+  { name: "Band 4", since: "31. Oktober", seconds: 5 },
+];
+/** So oft hat der Nachbar geklopft, einmal je Ein und einmal je Aus. */
+const KNOCKS = 12;
+
+/** Die Zahl steht im Bericht von Philippe und im Blatt in der Schublade in 1536. */
+const knowsKnocks = (api: GameApi) =>
+  api.hasFlag("act3KnockCounted") || api.hasItem("paramedicsReport");
+
+/** Bandplan auf der Pappe hinter Kora. */
+export function studioPlan(api: GameApi) {
+  api.showText([
+    "Mit Bleistift auf der Pappe: „Bandplan, in Sekunden. Alles aus derselben Nacht.“",
+    ...TAPES.map((t) => `${t.name}, ab ${t.since}: ein ${t.seconds}, aus ${t.seconds}.`),
+    "Darunter: „Jedes Mal langsamer. Dann schlafen sie leichter ein.“",
+    ...(knowsKnocks(api) && !api.hasFlag("act3KoraConvinced")
+      ? [
+          "Layard hält das Blatt der Sanitäter in Gedanken daneben: zwölf Schläge in der Minute, einer beim Einatmen, einer beim Ausatmen.",
+        ]
+      : []),
+  ]);
+}
+
+/** Bericht der Sanitäter auf den Bandplan oder auf Kora gezogen. `true`: abgefangen. */
+export function combineStudio(api: GameApi, item: string, target: string): boolean {
+  if (item !== "paramedicsReport") return false;
+  if (target === "plan4603") studioPlan(api);
+  else if (target === "kora4603") studioTalk(api, "studioKora");
+  else return false;
+  return true;
+}
+
 /** In 4603 reden mehrere durcheinander, da gibt es keinen freien Chat. */
 const tree: typeof plainTree = (id, lines, rest = {}) =>
   plainTree(id, lines, { npcId: null, ...rest });
@@ -87,10 +125,20 @@ const met = (flag?: StoryFlag) => (api: GameApi) => {
 };
 
 const ask = (choices: DialogChoice[]): Partial<DialogLine> => ({ end: undefined, choices });
+const askedRate = (api: GameApi) => api.setFlag("act3KoraAskedRate");
 const askFn = (choicesFn: (api: GameApi) => DialogChoice[]): Partial<DialogLine> => ({
   end: undefined,
   choicesFn,
 });
+
+/** Auf welches Band hat er geantwortet? Falsch raten kostet nichts. */
+const whichTape = ask([
+  ...TAPES.map((t) => ({
+    text: `Auf ${t.name}: ein ${t.seconds}, aus ${t.seconds}.`,
+    next: 60 / t.seconds === KNOCKS ? "n5e" : "n5d",
+  })),
+  { text: "[ Erst noch einmal nachsehen. ]", endsDialog: true },
+]);
 
 export const studioDialogs: Record<string, DialogTree> = {
   studioTuer: tree("studioTuer", [
@@ -203,7 +251,13 @@ export const studioDialogs: Record<string, DialogTree> = {
         undefined,
         askFn((a) => [
           ...(a.hasFlag("act3VisitedNeighbor")
-            ? [{ text: "In 2615 hat jemand geantwortet.", next: "n1" }]
+            ? [
+                !a.hasFlag("act3KoraAskedRate")
+                  ? { text: "In 2615 hat jemand geantwortet.", next: "n1" }
+                  : knowsKnocks(a)
+                    ? { text: "Der Mann aus 2615: Ich habe die Zahl.", next: "n5b" }
+                    : { text: "Noch einmal zu dem Mann aus 2615.", next: "n5" },
+              ]
             : []),
           { text: "Woher kommt der Takt auf den Bändern?", next: "k2" },
           { text: "Es tut den Leuten weh.", next: "k4" },
@@ -247,7 +301,48 @@ export const studioDialogs: Record<string, DialogTree> = {
       ),
       l("n3", "KORA", "Und wer ist hingegangen?", "n4"),
       l("n4", "LAYARD", "Niemand. Nach vier Tagen die Sanitäter.", "n5"),
-      l("n5", "KORA", "Wie schnell hat er geklopft?", "n6"),
+      l(
+        "n5",
+        "KORA",
+        "Wie schnell hat er geklopft?",
+        undefined,
+        askFn((a) => [
+          ...(knowsKnocks(a)
+            ? [{ text: "Die Sanitäter haben mitgezählt.", action: askedRate, next: "n5b" }]
+            : []),
+          {
+            text: "Gleichmäßig. Genauer weiß ich es nicht.",
+            action: askedRate,
+            next: "n5a",
+          },
+        ]),
+      ),
+      l(
+        "n5a",
+        "KORA",
+        "Gleichmäßig klopft die Heizung auch. Ich will nicht, dass es die Heizung war. — Jemand muss doch mitgezählt haben.",
+        "k1",
+      ),
+      l(
+        "n5b",
+        "LAYARD",
+        "Zwölf Schläge in der Minute. Einer beim Einatmen, einer beim Ausatmen.",
+        "n5c",
+      ),
+      l("n5c", "KORA", "Ich habe vier Bänder. Auf welches?", undefined, {
+        ...whichTape,
+        subtext: "Der Bandplan hängt hinter ihr an der Wand.",
+      }),
+      l(
+        "n5d",
+        "SYSTEM",
+        "Sie legt es ein, er klopft dazu. Nach dem dritten Schlag sind sie auseinander.",
+        undefined,
+        whichTape,
+      ),
+      l("n5e", "KORA", "Das vierte. Das läuft seit einer Woche.", "n6", {
+        subtext: "Sie rechnet nach. Es stimmt auch beim zweiten Mal.",
+      }),
       l("n6", "SYSTEM", "Layard klopft es ihr vor, mit zwei Fingern auf die Tischkante.", "n7"),
       l(
         "n7",

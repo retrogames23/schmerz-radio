@@ -8,6 +8,14 @@ import miraSprite from "@/assets/npc-mira.png";
 import { startMiraEncounter } from "../dialogs/mira";
 import { deliverBag, isSaturday } from "../dialogs/samstag";
 import { searchDoor4603, searching } from "../dialogs/suche";
+import {
+  door4602,
+  door4604,
+  door4605,
+  miraFlatAccess,
+  quietMira,
+  quietMiraDoor,
+} from "../dialogs/stille";
 import philippeSprite from "@/assets/npc-philippe.png";
 import oilCanSprite from "@/assets/item-oil-can-scene.png";
 import bodoThermosSprite from "@/assets/sprite-bodo-thermos.png";
@@ -248,7 +256,10 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         label: "Junge Frau an der Wand",
         kind: "talk",
         visible: (api) => api.getMiraFloors().includes(4),
-        onUse: (api) => startMiraEncounter(api),
+        onUse: (api) => {
+          if (deliverBag(api) || quietMira(api)) return;
+          startMiraEncounter(api);
+        },
       },
       {
         id: "door4601Look",
@@ -260,7 +271,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         kind: "look",
         hiddenWhen: ["miraTrustEarned", "phoneBroken"],
         onUse: (api) => {
-          if (deliverBag(api)) return;
+          if (deliverBag(api) || quietMiraDoor(api)) return;
           api.showText([
             "Tür 4601. Kein Schild. Verkratzter Lack.",
             "Auf Brusthöhe ein winziger Aufkleber: ein durchgestrichenes Ohr.",
@@ -276,14 +287,8 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         label: "Tür 4601 — Mira",
         kind: "exit",
         onUse: (api) => {
-          if (deliverBag(api)) return;
-          if (
-            api.hasFlag("miraTrustEarned") ||
-            // Belege abgeliefert: Mira hat ihr Terminal freigegeben.
-            api.hasFlag("miraTerminalUnlocked") ||
-            api.hasFlag("miraFlatOpen") ||
-            (api.hasFlag("phoneBroken") && !api.hasFlag("phoneRepaired"))
-          ) {
+          if (deliverBag(api) || quietMiraDoor(api)) return;
+          if (miraFlatAccess(api)) {
             api.goTo("aptMira4601");
             return;
           }
@@ -298,10 +303,27 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         h: 66,
         label: "Tür 4602",
         kind: "look",
-        onUse: (api) =>
-          api.showText([
-            "Tür 4602. Verschlossen. Hinter der Tür: ein Fernseher, Ton ganz leise, keine Stimme.",
-          ]),
+        onUse: door4602,
+      },
+      {
+        id: "door4604",
+        x: 73,
+        y: 34,
+        w: 7,
+        h: 33,
+        label: "Tür 4604",
+        kind: "look",
+        onUse: door4604,
+      },
+      {
+        id: "door4605",
+        x: 57.4,
+        y: 34,
+        w: 5.4,
+        h: 30,
+        label: "Tür 4605",
+        kind: "look",
+        onUse: door4605,
       },
       {
         id: "door4603Look",

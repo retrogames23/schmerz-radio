@@ -1,5 +1,6 @@
 import type { DialogChoice, DialogLine, DialogTree, GameApi } from "../types";
 import { deliverBag } from "./samstag";
+import { quietMira } from "./stille";
 
 /**
  * Mira wird nicht durch einen einzigen Satz abgeschaltet, sondern kühlt in
@@ -141,6 +142,8 @@ export function startMiraEncounter(
 ): void {
   if (deliverBag(api)) return;
   const atHome = opts?.atHome ?? false;
+  // In 4601 nur die Stunde selbst; ihre Bitte hört Layard an der Tür.
+  if (atHome && api.hasFlag("act3QuietTv") && quietMira(api)) return;
   // Der Ort steuert nur noch die Regieanweisung der ersten Zeile.
   if (atHome) {
     api.setFlag("miraEncounterAtHome");

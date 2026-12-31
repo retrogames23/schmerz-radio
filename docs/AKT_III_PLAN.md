@@ -65,6 +65,9 @@ kein Weg an einem früheren Versäumnis scheitert.
 | Die Heizung | Keller, Regler vier | Strang 46 | Der Strang ist zugedreht, und im Korridor ist es trotzdem warm. |
 | Jemand fragt nach | Bodo | „Einmal im Quartal fragt jemand, ob im 46er alles ruhig ist." | Der Name dazu: Heise, Liegenschaften. |
 
+Später dazugekommen: die freiwillige Stunde Stille auf Korridor 46
+(`dialogs/stille.ts`) als fünfte Spur. Es genügen weiterhin zwei.
+
 Die Leute dahinter:
 
 - **Hanne:** Layard nennt ihr den Bankscheck. Sie erkennt ihr eigenes Geld und
@@ -88,6 +91,8 @@ Layard mitbringen kann:
 - **Kora: das Klopfen.** Der Nachbar aus 2615 hat tagelang geklopft, ohne dass
   sich das Tempo je änderte (steht so in Akt I). Es war ihr Atemtakt. Sie
   wollte Einsamen Gesellschaft leisten; er hat geantwortet, und niemand kam.
+  Gebaut als Rätsel: Der Spieler vergleicht die zwölf Schläge je Minute aus dem
+  Blatt der Sanitäter mit Koras Bandplan.
 - **Torben: das fehlende Siegel.** Es steht in keinem Bestand. Er kann es
   selbst ordentlich aufheben, bevor es jemand anderes findet.
 

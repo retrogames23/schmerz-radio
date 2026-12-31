@@ -949,7 +949,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
                 id: "paramedicsReport",
                 name: "Sanitäter-Bericht 2615",
                 description:
-                  "Vierfach gefaltetes Formblatt der Sanitäter, Stempel »ÜBERFÜHRUNG STILL — RESONANZ«. Patient: keine Namen, nur eine Bewohnernummer. Befund: »wach, nicht reaktiv«. Maßnahme: »Kategorie B / Typ 3«. Vom Zielort steht nichts.",
+                  "Vierfach gefaltetes Formblatt der Sanitäter, Stempel »ÜBERFÜHRUNG STILL — RESONANZ«. Patient: keine Namen, nur eine Bewohnernummer. Befund: »wach, nicht reaktiv«. Maßnahme: »Kategorie B / Typ 3«. Darunter mit Kugelschreiber: »Klopft. Beim Einatmen und beim Ausatmen, 12 je Minute.« Vom Zielort steht nichts.",
               });
             },
           },
