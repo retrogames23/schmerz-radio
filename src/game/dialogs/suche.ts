@@ -267,6 +267,13 @@ export const sucheDialogs: Record<string, DialogTree> = {
         "n4",
         "NACHBAR",
         "Gut. Das fragen alle, und es stimmt. Ich habe nachgesehen, ob mir etwas fehlt. Mir fehlt nichts.",
+        "n4b",
+      ),
+      // In Akt I sah Layard in diesen Augen „eine seltsame Klarheit“.
+      l(
+        "n4b",
+        "SYSTEM",
+        "Layard sucht in seinen Augen, was er am Donnerstag darin gesehen hat. Sie sind immer noch grün.",
         "n5",
       ),
       l("n5", "LAYARD", "Sie haben geklopft. Tagelang.", "n6"),

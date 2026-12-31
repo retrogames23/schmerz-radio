@@ -665,8 +665,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       },
     ],
   },
-  // Hintergrund ist ein Platzhalter, bis das gemalte Krankenzimmer da ist.
-  // Danach die Klickflächen anpassen.
+  // Vorläufiges Bild: Der Mann muss noch dem Nachbarn aus Akt I gleichen.
   room1536: {
     id: "room1536",
     background: room1536Bg,
@@ -676,34 +675,34 @@ export const sectorAct1Scenes: Record<string, Scene> = {
     hotspots: [
       {
         id: "nachbar2615",
-        x: 38,
-        y: 25,
+        x: 48.5,
+        y: 27,
         w: 20,
-        h: 60,
+        h: 68,
         label: "Der Nachbar aus 2615",
         kind: "talk",
         onUse: neighborVisit,
       },
       {
         id: "radio1536",
-        x: 62,
-        y: 45,
-        w: 10,
-        h: 14,
+        x: 66,
+        y: 46,
+        w: 7.5,
+        h: 9,
         label: "Radio auf dem Nachttisch",
         kind: "look",
         onUse: (api) =>
           api.showText([
             "Dasselbe Gehäuse wie bei Layard, nur neuer. Ausgeschaltet. Der Regler steht auf Anschlag.",
-            "Am Griff hängt noch ein Rest Schnur, dort war der Zettel befestigt.",
+            "Am Drehknopf hängt noch ein Rest Schnur, dort war der Zettel befestigt.",
           ]),
       },
       {
         id: "tray1536",
-        x: 74,
-        y: 52,
-        w: 16,
-        h: 14,
+        x: 76,
+        y: 54,
+        w: 18,
+        h: 12,
         label: "Tablett",
         kind: "look",
         onUse: (api) =>
@@ -714,24 +713,38 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       },
       {
         id: "window1536",
-        x: 72,
-        y: 8,
-        w: 20,
-        h: 38,
+        x: 82,
+        y: 0,
+        w: 18,
+        h: 53,
         label: "Fenster",
         kind: "look",
         onUse: (api) =>
           api.showText([
             "Von hier sieht man E67. Irgendwo da drüben, dritte Fensterreihe von unten, wohnt Layard.",
-            "Der Stuhl steht so, dass man hinaussehen könnte. Er steht noch genau so, wie ihn jemand hingestellt hat.",
+          ]),
+      },
+      {
+        id: "chair1536",
+        x: 25.5,
+        y: 46,
+        w: 11,
+        h: 36,
+        label: "Besucherstuhl",
+        kind: "look",
+        onUse: (api) =>
+          api.showText([
+            api.hasFlag("act3VisitedNeighbor")
+              ? "Der Stuhl steht wieder an seinem Platz. Ein Besuch, steht jetzt im Feld."
+              : "Ein Holzstuhl für Besuch. Die Sitzfläche glänzt, als hätte noch niemand darauf gesessen.",
           ]),
       },
       {
         id: "leave1536",
-        x: 3,
+        x: 4,
         y: 8,
-        w: 16,
-        h: 84,
+        w: 20,
+        h: 68,
         label: "Zurück in den Korridor",
         kind: "exit",
         onUse: (api) => api.goTo("corridor15"),
