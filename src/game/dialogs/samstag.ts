@@ -1,7 +1,8 @@
 import type { DialogTree, GameApi, StoryFlag } from "../types";
 import { evidenceGiven } from "./bericht";
 import { STUDIO_FLAGS, studioOver } from "./studio";
-import { SEARCH_FLAGS } from "./suche";
+import { QUIET_FLAGS } from "./stille";
+import { SEARCH_FLAGS, searching } from "./suche";
 import { clearCourt } from "./gericht";
 
 /**
@@ -32,10 +33,14 @@ export const saturdayDone = (api: GameApi): boolean =>
 export const searchLocked = (api: GameApi): boolean => api.hasFlag("act3LeftHome");
 
 export function backToFriday(api: GameApi) {
-  [...ACT3_FLAGS, ...SEARCH_FLAGS, ...STUDIO_FLAGS].forEach((f) => api.clearFlag(f));
+  [...ACT3_FLAGS, ...SEARCH_FLAGS, ...QUIET_FLAGS, ...STUDIO_FLAGS].forEach((f) =>
+    api.clearFlag(f),
+  );
   clearCourt(api);
   api.removeItem("miraEinkauf");
   api.removeItem("okwuListe");
+  api.removeItem("einkaufsnetz");
+  api.removeItem("sicherungen");
   api.goTo("apartment");
 }
 
@@ -289,6 +294,8 @@ export const samstagDialogs: Record<string, DialogTree> = {
     onEnd: (api) => {
       api.removeItem("miraEinkauf");
       api.setFlag("act3BagDelivered");
+      // Wer sucht, wird gleich noch um etwas gebeten.
+      if (searching(api)) api.startDialog("stilleMira");
     },
   },
   philippeSamstag: {

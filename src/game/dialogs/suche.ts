@@ -5,8 +5,9 @@ import { l, tree } from "./zeilen";
 /**
  * Akt III, Etappe 2: Layard sucht den Sender (docs/AKT_III_PLAN.md, Abschnitt 4 und 5).
  *
- * Zwei von vier Spuren führen zu Tür 4603. Das Siegel und Bodo stehen jedem
+ * Zwei von fünf Spuren führen zu Tür 4603. Das Siegel und Bodo stehen jedem
  * Spielstand offen; Vorgangsknoten und Keller nur, wer in Akt I dort war.
+ * Die fünfte ist die freiwillige Stunde Stille (dialogs/stille.ts).
  * Setsuko lässt sich erst ansprechen, wenn Layard die Tür kennt und weiß,
  * dass sie etwas damit zu tun hat. Okwu und der Nachbar sind freiwillig,
  * zählen aber in 4603 (Etappe 3).
@@ -17,6 +18,7 @@ export const SEARCH_CLUES: StoryFlag[] = [
   "act3ClueNode",
   "act3ClueHeat",
   "act3ClueHeise",
+  "act3ClueQuiet",
 ];
 
 /** Alles, was die Suche setzt. „Zurück zum Freitagabend“ räumt es ab. */
@@ -25,6 +27,7 @@ export const SEARCH_FLAGS: StoryFlag[] = [
   "act3HanneTold",
   "act3OkwuList",
   "act3VisitedNeighbor",
+  "act3KnockCounted",
   "act3SetsukoAdmitted",
 ];
 
@@ -108,6 +111,16 @@ export function neighborVisit(api: GameApi) {
   api.showText([
     "Er sieht auf und nickt, freundlich, wie man einem Fahrgast zunickt.",
     "Ob er Layard wiedererkennt, ist nicht zu sehen. Es scheint ihn auch nicht zu beschäftigen.",
+  ]);
+}
+
+/** Schublade im Nachttisch, 1536: die Zahl, nach der Kora fragt. */
+export function neighborDrawer(api: GameApi) {
+  api.setFlag("act3KnockCounted");
+  api.showText([
+    "In der Schublade liegt das Überführungsblatt der Sanitäter, zweimal gefaltet.",
+    "Unten, mit Kugelschreiber: „Klopft beim Eintreffen. Ein Schlag beim Einatmen, einer beim Ausatmen. 12 je Minute, zehn Minuten gezählt, keine Abweichung.“",
+    "Zehn Minuten lang hat jemand danebengestanden und gezählt. Gefragt hat er ihn nichts, das stünde sonst da.",
   ]);
 }
 

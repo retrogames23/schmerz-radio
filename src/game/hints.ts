@@ -11,6 +11,7 @@
  */
 
 import { stampMissing } from "./dialogs/raetselAkt2";
+import { quietOpen } from "./dialogs/stille";
 import type { GameApi } from "./types";
 import { canConfrontSetsuko, doorKnown, searching } from "./dialogs/suche";
 import { courtDay } from "./dialogs/gericht";
@@ -714,6 +715,18 @@ export const HINT_QUESTS: HintQuest[] = [
     ],
   },
   {
+    id: "act3.quiet",
+    title: "Akt III — Eine Stunde Stille (optional)",
+    priority: 33.5,
+    isActive: quietOpen,
+    isResolved: (a) => a.hasFlag("act3QuietDone"),
+    hints: [
+      "Mira in 4601 will eine Stunde, in der auf Korridor 46 nichts läuft. Fragen musst du. Jeder Nachbar hat etwas, das ein anderer brauchen kann.",
+      "Roald in 4604 braucht ein Netz, und in 4602 hängt eins an der Klinke. In 4605 fehlen Schachfiguren. Sieh dir an, was Roald dir schenkt: Es steht von allein.",
+      "Hol das Einkaufsnetz in 4602 und bring es Roald in 4604. Stell seine Sicherungen in 4605 auf das Brett. Erzähl der Frau in 4602 von den fehlenden Königen. Danach zu Mira, und horch an 4603.",
+    ],
+  },
+  {
     id: "act3.money",
     title: "Akt III — Wer hat die Radios bezahlt?",
     priority: 31.5,
@@ -763,8 +776,8 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) => a.hasFlag("act3KoraConvinced") || studioClosing(a),
     hints: [
       "Kora will, dass nachts niemand allein ist. Weiß sie, dass ihr jemand geantwortet hat?",
-      "Dazu musst du den Nachbarn aus 2615 besucht haben: Zimmer 1536 in E71. Dr. Okwu in 1532 erlaubt es. Du kannst 4603 verlassen und wiederkommen.",
-      "Sag Kora: „In 2615 hat jemand geantwortet.“",
+      "Dazu musst du den Nachbarn aus 2615 besucht haben: Zimmer 1536 in E71. Dr. Okwu in 1532 erlaubt es. Wie schnell er geklopft hat, steht auf dem Blatt der Sanitäter in seiner Nachttischschublade. Du kannst 4603 verlassen und wiederkommen.",
+      "Zwölf Schläge in der Minute sind einer alle fünf Sekunden. Vergleiche das mit dem Bandplan an der Wand: Es ist Band 4. Sag Kora: „In 2615 hat jemand geantwortet.“",
     ],
   },
   {

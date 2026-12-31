@@ -73,6 +73,9 @@ export type InventoryItemId =
   // Vergessene Einkaufstüte aus dem Konbini (Akt III)
   | "miraEinkauf"
   | "okwuListe"
+  // Eine Stunde Stille (Akt III, dialogs/stille.ts)
+  | "einkaufsnetz"
+  | "sicherungen"
   | "vorladung"
   | "residentId"
   | "e67Handbook"
@@ -697,10 +700,28 @@ export type StoryFlag =
   | "act3ClueNode"
   | "act3ClueHeat"
   | "act3ClueHeise"
+  | "act3ClueQuiet"
+  // ── Akt III, eine Stunde Stille auf Korridor 46 (dialogs/stille.ts) ──
+  | "act3QuietOffered"
+  /** Layard hat Mira zugesagt, die Nachbarn zu fragen. */
+  | "act3QuietAsked"
+  | "act3QuietMet4602"
+  | "act3QuietMet4605"
+  | "act3QuietNetWanted"
+  | "act3QuietNetTaken"
+  /** 4604: Der Kühlschrank ist aus. */
+  | "act3QuietFridge"
+  /** 4605: Die Sicherungen stehen auf dem Brett, es fehlen die Könige. */
+  | "act3QuietChess"
+  /** 4602 und 4605: Fernseher und Ventilator sind aus. */
+  | "act3QuietTv"
+  | "act3QuietDone"
   /** Hanne hat ihr eigenes Geld erkannt und Setsuko genannt. */
   | "act3HanneTold"
   | "act3OkwuList"
   | "act3VisitedNeighbor"
+  /** Layard kennt die Zahl aus dem Blatt der Sanitäter: 12 Schläge je Minute. */
+  | "act3KnockCounted"
   /** Setsuko gibt zu, dass sie dazugehört, und will ihm abends öffnen. */
   | "act3SetsukoAdmitted"
   | "ralfToldPaint"
@@ -711,6 +732,8 @@ export type StoryFlag =
   /** Nur „Ort“ abgegeben: Die Gruppe weiß von der Nachmessung. */
   | "act3GroupMeasured"
   | "act3MetKora"
+  /** Kora will wissen, auf welches Band geantwortet wurde. */
+  | "act3KoraAskedRate"
   | "act3MetTorben"
   | "act3MetGero"
   | "act3MetVera"
@@ -901,6 +924,10 @@ export interface DialogLine {
     | "PALLASCH"
     | "OKWU"
     | "NACHBAR"
+    | "NACHBARIN"
+    | "ROALD"
+    | "USCHI"
+    | "HARALD"
     | "GERO"
     | "VERA"
     | "KORA"

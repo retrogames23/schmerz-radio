@@ -5,7 +5,7 @@ import elevatorE71Bg from "@/assets/scene-elevator-e71.jpg";
 import room1534Bg from "@/assets/scene-room-1534.jpg";
 import room1532Bg from "@/assets/scene-room-1532.jpg";
 import room1536Bg from "@/assets/scene-room-1536.jpg";
-import { neighborVisit, searching } from "../dialogs/suche";
+import { neighborDrawer, neighborVisit, searching } from "../dialogs/suche";
 import type { Scene } from "../types";
 
 export const sectorAct1Scenes: Record<string, Scene> = {
@@ -690,6 +690,16 @@ export const sectorAct1Scenes: Record<string, Scene> = {
             "Dasselbe Gehäuse wie bei Layard, nur neuer. Ausgeschaltet. Der Regler steht auf Anschlag.",
             "Am Drehknopf hängt noch ein Rest Schnur, dort war der Zettel befestigt.",
           ]),
+      },
+      {
+        id: "drawer1536",
+        x: 63.5,
+        y: 56,
+        w: 10,
+        h: 21,
+        label: "Schublade im Nachttisch",
+        kind: "look",
+        onUse: neighborDrawer,
       },
       {
         id: "tray1536",

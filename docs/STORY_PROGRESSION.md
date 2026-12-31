@@ -82,6 +82,10 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 
 - **[UMGESETZT]** Leise Hinweise in Akt II (optional): „Zu verschenken“-Kiste im Gemeinschaftsraum 1530 mit Gerät und Zettel (Sigi/Ruven kommentieren); Fundsache-Meldung auf dem Laufband im Konbini E67 und Krolls Bemerkung („Schon das zweite diesen Monat“); Ralf erinnert sich an einen Lieferwagen ohne Aufschrift mit gleich großen Kartons an der Rampe (nach einem Gefallen).
 
+### Rätsel in Akt III
+- **[UMGESETZT]** Eine Stunde Stille (optional, nur wer sucht; `src/game/dialogs/stille.ts`): Mira will wissen, ob die Wand brummt oder sie selbst. Als Wartung kann sie nicht fragen, dann wäre es eine Anordnung. Layard fragt auf Korridor 46: das Einkaufsnetz aus 4602 geht zu Roald (4604), dessen durchgebrannte Sicherungen (von Miras Vater Ilan) werden bei Uschi und Harald (4605) zu Schachfiguren, und die Frau aus 4602 bringt Salz und Pfeffer als Könige selbst hinüber. Was in der Stille noch läuft, steht hinter 4603 (`act3ClueQuiet`, fünfte Spur zur Tür). Mira erfährt nicht, was es ist, und meldet es nicht. Der Abspann nimmt es auf (`act3QuietDone`).
+- **[UMGESETZT]** Der Takt (Pflicht für Kora; `src/game/dialogs/studio.ts`): Der Nachbar klopfte zwölfmal in der Minute, beim Ein- und beim Ausatmen. Das steht im Bericht von Philippe und auf dem Blatt in der Nachttischschublade in 1536. Der Spieler findet auf Koras Bandplan das Band dazu (Band 4, ein 5, aus 5 Sekunden). Falsch raten kostet nichts.
+
 ### Hanne als ahnungslose Geldgeberin
 - **[UMGESETZT]** Hanne kam 1972 mit Ersparnissen aus den USA zurück, die sie im Mandatsalltag kaum ausgeben kann. Sie hat einem „Gemeinschaftsprojekt gegen die Entfremdung" aus Setsukos Kreis Geld gegeben, im Geist von Fuller und Whole Earth Catalog.
 - **[UMGESETZT]** Sie weiß nichts von Elsners Geräten, dem Verstärker oder den Zusammenbrüchen. Konfrontiert mit Elsners Großbestellung (Scheck) erkennt sie die Verbindung, ist erschüttert und nennt Setsuko. Die Tür 4603 kennt sie nicht, die findet der Spieler selbst.

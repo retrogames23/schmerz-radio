@@ -151,7 +151,9 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
           ]
         : [
             "Mira schläft wieder, meistens. Heute ist sie wach, weil das Buch gut ist.",
-            "Der Tag der Stille war dann an einem Donnerstag. Gemerkt haben es vier Leute.",
+            has("act3QuietDone")
+              ? "Der Tag der Stille war dann an einem Donnerstag. Auf der Vier wussten sie schon, wie es geht."
+              : "Der Tag der Stille war dann an einem Donnerstag. Gemerkt haben es vier Leute.",
           ],
     },
     ...studioPanels(end, has),
@@ -162,7 +164,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
         lines:
           end === 2
             ? [
-                "Kora Lindt hat die Bänder gelöscht, beide.",
+                "Kora Lindt hat die Bänder gelöscht, alle vier.",
                 "Es hat genauso lange gedauert wie das Aufnehmen.",
               ]
             : [

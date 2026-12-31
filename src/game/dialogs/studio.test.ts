@@ -99,7 +99,7 @@ const base: StoryFlag[] = [
   "metSetsuko",
   "act3SetsukoAdmitted",
 ];
-const visited: StoryFlag[] = ["act3OkwuList", "act3VisitedNeighbor"];
+const visited: StoryFlag[] = ["act3OkwuList", "act3VisitedNeighbor", "act3KnockCounted"];
 const evidence: StoryFlag[] = ["sheetBearing", "sheetOrder"];
 
 function enter(g: Game) {
@@ -110,7 +110,7 @@ function enter(g: Game) {
 }
 const kora = (g: Game) => {
   g.klick("studio4603", "kora4603");
-  return g.play([/geantwortet/, /Moment/]);
+  return g.play([/geantwortet/, /mitgezählt/, /Band 4/, /Moment/]);
 };
 const torben = (g: Game) => {
   g.klick("studio4603", "torben4603");
@@ -205,6 +205,29 @@ describe("Akt III: das Studio in 4603", () => {
     g.klick("corridor46", "door4603Look");
     assert.equal(g.last(), "goto:studio4603");
     assert.ok(getActiveHints(g.api).some((q) => q.id === "act3.kora"));
+  });
+
+  it("lässt Kora erst durch das richtige Band überzeugen", () => {
+    const g = game([...base, "act3OkwuList", "act3VisitedNeighbor"]);
+    enter(g);
+    g.klick("studio4603", "plan4603");
+    assert.match(g.last(), /Band 4, ab 31\. Oktober: ein 5, aus 5/);
+    assert.doesNotMatch(g.last(), /zwölf Schläge/);
+    // Ohne die Zahl bleibt das Gespräch offen, aber es geht weiter.
+    g.klick("studio4603", "kora4603");
+    assert.ok(g.play([/geantwortet/, /Genauer weiß/, /weiterarbeiten/]).includes("n5a"));
+    g.klick("studio4603", "leave4603");
+    g.klick("room1536", "drawer1536");
+    assert.match(g.last(), /12 je Minute/);
+    g.klick("studio4603", "plan4603");
+    assert.match(g.last(), /zwölf Schläge/);
+    g.klick("studio4603", "kora4603");
+    const seen = g.play([/habe die Zahl/, /Band 1/, /Band 3/, /noch einmal nachsehen/]);
+    assert.equal(seen.filter((x) => x === "n5d").length, 2);
+    assert.ok(!g.f.has("act3KoraConvinced"));
+    g.klick("studio4603", "kora4603");
+    assert.ok(g.play([/habe die Zahl/, /Band 4/, /Moment/]).includes("n6"));
+    assert.ok(g.f.has("act3KoraConvinced"));
   });
 
   it("bleibt spielbar, wenn jemand mitten im Gespräch schließt", () => {

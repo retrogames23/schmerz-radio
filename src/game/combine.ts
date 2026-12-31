@@ -1,4 +1,6 @@
 import { combineAct2 } from "./dialogs/raetselAkt2";
+import { combineQuiet } from "./dialogs/stille";
+import { combineStudio } from "./dialogs/studio";
 import type { GameApi, InventoryItemId } from "./types";
 
 /**
@@ -286,6 +288,8 @@ export function combineItem(
     }
   } else {
     if (combineAct2(ctx.api, itemId, ctx.targetId)) return;
+    if (combineQuiet(ctx.api, itemId, ctx.targetId)) return;
+    if (combineStudio(ctx.api, itemId, ctx.targetId)) return;
     // Spezialfall: Wartungskarte auf Bodo gezogen → Bodo will sie nicht zurücknehmen
     if (
       itemId === "wartungsnotiz5610" &&

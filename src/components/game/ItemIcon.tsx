@@ -430,6 +430,40 @@ function TeeRalfIcon() {
   );
 }
 
+/** Einkaufsnetz — zwei Griffe, darunter weite Maschen. */
+function EinkaufsnetzIcon() {
+  return (
+    <>
+      <path
+        d="M8 9 Q8 2 12 2 Q16 2 16 9"
+        fill="none"
+        stroke={ICON_DK}
+        strokeWidth="1.5"
+      />
+      <path
+        d="M5 9 H19 L21 17 Q12 25 3 17 Z M8 9 L16 21 M12 9 L19 19 M16 9 L8 21 M12 9 L5 19 M5 9 L12 22 M19 9 L12 22"
+        fill="none"
+        stroke={ICON_HI}
+        strokeWidth="1"
+      />
+    </>
+  );
+}
+
+/** Kiste mit Sicherungen — zwei Schraubsicherungen, weiß und braun. */
+function SicherungenIcon() {
+  return (
+    <>
+      <rect x="6" y="5" width="4" height="4" fill={ICON_HI} />
+      <rect x="4" y="9" width="8" height="8" fill="#d9d2c0" />
+      <rect x="15" y="8" width="3" height="3" fill={ICON_HI} />
+      <rect x="14" y="11" width="6" height="6" fill="#7a4a2a" />
+      <rect x="2" y="17" width="20" height="4" fill={ICON_DK} />
+      <rect x="3" y="18" width="18" height="1" fill={ICON_HI} opacity="0.5" />
+    </>
+  );
+}
+
 const ICON_MAP: Record<InventoryItemId, () => React.ReactElement> = {
   protocol: ProtocolIcon,
   teeRalf: TeeRalfIcon,
@@ -446,6 +480,8 @@ const ICON_MAP: Record<InventoryItemId, () => React.ReactElement> = {
   eilpostBuechse: RohrpostbuechseIcon,
   miraEinkauf: EinkaufstueteIcon,
   okwuListe: VorgangsstreifenIcon,
+  einkaufsnetz: EinkaufsnetzIcon,
+  sicherungen: SicherungenIcon,
   vorladung: VorgangsstreifenIcon,
   residentId: ResidentIdIcon,
   e67Handbook: E67HandbookIcon,

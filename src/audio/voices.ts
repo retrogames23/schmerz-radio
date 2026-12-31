@@ -23,6 +23,10 @@ export type Speaker =
   | "PALLASCH"
   | "OKWU"
   | "NACHBAR"
+  | "NACHBARIN"
+  | "ROALD"
+  | "USCHI"
+  | "HARALD"
   | "GERO"
   | "VERA"
   | "KORA"
@@ -177,6 +181,11 @@ export const PROFILES: Record<Speaker, VoiceProfile> = {
     speed: 0.85,
     settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
   },
+  // Die Nachbarn auf Korridor 46 (Akt III). Alle vorläufig, noch nicht gehört.
+  NACHBARIN: { voiceId: "pFZP5JQG7iQjIQuC4Bku", speed: 0.92 }, // Lily
+  ROALD: { voiceId: "JBFqnCBsd6RMkjVDRZzb", speed: 1.05 }, // George
+  USCHI: { voiceId: "Xb7hH8MSUJpSbSDYk0k2", speed: 0.97 }, // Alice
+  HARALD: { voiceId: "pqHfZKP75CvOlQylNhV4", speed: 0.9 }, // Bill
   // Das Studio in 4603 (Akt III). Alle vorläufig, noch nicht gehört.
   GERO: {
     voiceId: "iP95p4xoKVk53GoZ742B", // Chris

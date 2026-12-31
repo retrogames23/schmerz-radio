@@ -1,6 +1,6 @@
 import studioBg from "@/assets/scene-studio-4603.jpg";
 import knockBg from "@/assets/scene-studio-4603-dienst.jpg";
-import { studioPhone, studioTalk } from "../dialogs/studio";
+import { studioPhone, studioPlan, studioTalk } from "../dialogs/studio";
 import type { GameApi, Hotspot, Scene } from "../types";
 
 /** Sobald es geklopft hat, zeigt das Bild die Tür, und nur sie zählt noch. */
@@ -60,6 +60,14 @@ export const studio4603Scenes: Record<string, Scene> = {
         "Ein angeschnittenes Graubrot und fünf Becher, keiner wie der andere.",
         ...(api.hasFlag("act3Shopped") ? ["Kroll hatte recht: keine Butter."] : []),
       ]),
+      {
+        id: "plan4603",
+        ...box([60, 25, 6.5, 15]),
+        label: "Bandplan",
+        kind: "look",
+        visible: before,
+        onUse: studioPlan,
+      },
       person("torben4603", "Torben Heise", "studioTorben", [21, 43, 10, 43]),
       person("gero4603", "Gero Malchow", "studioGero", [30, 31, 10.5, 47]),
       person("kora4603", "Kora Lindt", "studioKora", [57, 41, 9.8, 37]),
