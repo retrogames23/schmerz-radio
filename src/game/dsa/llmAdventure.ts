@@ -178,6 +178,20 @@ export interface MasterCheck {
 
 const ATTR_IDS = ["MU", "KL", "CH", "FF", "GE", "IN", "KK"];
 
+/** Ausgeschriebene Eigenschaften und Begriffe, die der Meister statt der Listennamen benutzt. */
+const CHECK_ALIASES: Record<string, string> = {
+  mut: "MU", klugheit: "KL", charisma: "CH", fingerfertigkeit: "FF", gewandtheit: "GE", intuition: "IN",
+  koerperkraft: "KK", staerke: "KK", kraft: "KK", kraftakt: "KK", muskelkraft: "KK",
+  geschicklichkeit: "GE", ausweichen: "GE", fesseln: "FF", entfesseln: "FF", fesselnentfesseln: "FF",
+  akrobatik: "athletik", springen: "athletik", balancieren: "athletik", laufen: "athletik", koerperbeherrschung: "athletik",
+  verstecken: "sich_verstecken", tarnen: "sich_verstecken",
+  wahrnehmung: "sinnenschaerfe", lauschen: "sinnenschaerfe", suchen: "sinnenschaerfe",
+  einschuechtern: "ueberreden", luegen: "ueberreden", verhandeln: "ueberreden",
+  willenskraft: "selbstbeherrschung", erstehilfe: "heilkunde_wunden", wundheilung: "heilkunde_wunden",
+  wundversorgung: "heilkunde_wunden", spurenlesen: "faehrtenlesen", stehlen: "taschendiebstahl",
+};
+
+
 function normTalentKey(s: string): string {
   return s
     .toLowerCase()
@@ -192,6 +206,10 @@ export function resolveCheckTarget(rawName: string, modifier: number): MasterChe
   if (ATTR_IDS.includes(up)) return { attr: up, label: up, modifier };
   const key = normTalentKey(name);
   if (!key) return null;
+  const alias = CHECK_ALIASES[key];
+  if (alias && ATTR_IDS.includes(alias)) return { attr: alias, label: alias, modifier };
+  const aliased = alias ? TALENTS.find((t) => t.id === alias) : undefined;
+  if (aliased) return { talentId: aliased.id, label: aliased.name, modifier };
   const flaw = FLAWS.find((f) => normTalentKey(f.name) === key);
   if (flaw) return { flawId: flaw.id, label: flaw.name, modifier: 0 };
   const hit =
@@ -279,7 +297,7 @@ export function parseMasterTurn(raw: string): ParsedMasterTurn {
   for (const m of text.matchAll(ITEM_MINUS_RE_G)) {
     const payload = (m[1] ?? "").trim().slice(0, 60);
     if (payload) itemsRemoved.push(payload);
-    if (itemsRemoved.length >= 6) break;
+    if (itemsRemoved.length >= 15) break;
   }
   let moneyDelta = 0;
   for (const m of text.matchAll(GELD_RE_G)) {
@@ -306,7 +324,9 @@ export function parseMasterTurn(raw: string): ParsedMasterTurn {
   let check: MasterCheck | null = null;
   if (checkMatch) {
     const c = splitCheck(checkMatch[1]);
-    check = resolveCheckTarget(c.name, c.modifier);
+    // Unbekannter Name: lieber auf Intuition würfeln als die Probe verschlucken,
+    // sonst wartet die Geschichte auf einen Wurf, den niemand anbietet.
+    check = resolveCheckTarget(c.name, c.modifier) ?? { attr: "IN", label: "IN", modifier: c.modifier };
     if (check && c.stake) check.stake = c.stake;
   }
 
@@ -326,7 +346,9 @@ export function parseMasterTurn(raw: string): ParsedMasterTurn {
   // Zeilen aufsplitten — Speaker-Marker leitet eine neue Zeile ein.
   const lines: SpokenLine[] = [];
   let current: SpokenLine | null = null;
-  for (const rawLine of text.split(/\r?\n/)) {
+  // Der Meister wechselt den Sprecher manchmal mitten in der Zeile.
+  const spoken = text.replace(/[ \t]*(\[(?:TJARK|BREM|YELVA)\])/gi, "\n$1");
+  for (const rawLine of spoken.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) {
       if (current) {

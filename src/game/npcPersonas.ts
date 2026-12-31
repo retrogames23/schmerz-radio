@@ -44,6 +44,12 @@ export interface NpcPersona {
    * DYNAMISCH, gleiche Semantik wie `layardKnowledge`.
    */
   storyAwareness?: ConditionalFact[];
+  /** Wie diese Person Layard anredet. */
+  anrede: "du" | "Sie";
+  /** Ab dieser Flag ist man per du. */
+  duzenAb?: StoryFlag;
+  /** Name in der Anrede, wenn nicht »Layard«. */
+  anredeName?: string;
   /** IDs statischer Dialogbäume, deren Zusammenfassung in den Prompt fließt. */
   staticDialogIds: string[];
   /** Optionale Dateien/E-Mails dieses Charakters, kurz zusammengefasst. */
@@ -84,6 +90,8 @@ const SHARED_LORE = [
 export const npcPersonas: Record<string, NpcPersona> = {
   setsuko: {
     id: "setsuko",
+    anrede: "Sie",
+    anredeName: "Herr Worag",
     speaker: "SETSUKO",
     displayName: "Setsuko Arai",
     age: "43",
@@ -147,6 +155,8 @@ export const npcPersonas: Record<string, NpcPersona> = {
   },
   walter: {
     id: "walter",
+    anrede: "Sie",
+    anredeName: "Herr Worag",
     speaker: "WALTER",
     displayName: "Walter Grewe",
     age: "56",
@@ -202,6 +212,8 @@ export const npcPersonas: Record<string, NpcPersona> = {
   },
   herbert: {
     id: "herbert",
+    anrede: "Sie",
+    anredeName: "Herr Worag",
     speaker: "HERBERT",
     displayName: "Herbert Aumann",
     age: "61",
@@ -253,6 +265,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
   },
   philippe: {
     id: "philippe",
+    anrede: "Sie",
     speaker: "PHILIPPE",
     displayName: "Philippe Marteau",
     age: "Anfang 40",
@@ -319,6 +332,8 @@ export const npcPersonas: Record<string, NpcPersona> = {
   },
   bodo: {
     id: "bodo",
+    anrede: "Sie",
+    anredeName: "Herr Worag",
     speaker: "BODO",
     displayName: "Bodo Marschke",
     age: "Mitte 50",
@@ -390,6 +405,8 @@ export const npcPersonas: Record<string, NpcPersona> = {
   },
   ralf: {
     id: "ralf",
+    anrede: "Sie",
+    duzenAb: "ralfStage3",
     speaker: "RALF",
     displayName: "Ralf",
     age: "Anfang 60",
@@ -459,6 +476,8 @@ export const npcPersonas: Record<string, NpcPersona> = {
   },
   helka: {
     id: "helka",
+    anrede: "Sie",
+    anredeName: "Herr Worag",
     speaker: "HELKA",
     displayName: "Helka Vint",
     age: "Ende 60",
@@ -537,6 +556,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
   },
   mira: {
     id: "mira",
+    anrede: "du",
     speaker: "MIRA",
     displayName: "Mira",
     age: "16",
@@ -641,6 +661,8 @@ export const npcPersonas: Record<string, NpcPersona> = {
   },
   okwu: {
     id: "okwu",
+    anrede: "Sie",
+    anredeName: "Herr Worag",
     speaker: "OKWU",
     displayName: "Dr. Adaeze Okwu",
     age: "Anfang 50",
@@ -701,6 +723,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
   },
   tjark: {
     id: "tjark",
+    anrede: "du",
     speaker: "TJARK",
     displayName: "Tjark",
     age: "Mitte 20",
@@ -768,6 +791,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
   },
   bram: {
     id: "bram",
+    anrede: "du",
     speaker: "BRAM",
     displayName: "Bram",
     age: "Anfang 60",
@@ -818,6 +842,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
   },
   marv9: {
     id: "marv9",
+    anrede: "du",
     speaker: "MARV",
     displayName: "MARV-9",
     age: "Baujahr 1987",
@@ -891,6 +916,26 @@ export function getPersonaBySpeaker(
  * er mit Layard schon gesprochen hat. Fehlt ein Eintrag, fällt der
  * Bogen still durch.
  */
+/** Flag, an der man erkennt, dass das Gespräch wirklich stattgefunden hat. */
+const DIALOG_FLAGS: Record<string, StoryFlag> = {
+  setsukoIntro: "metSetsuko",
+  walterIntro: "metWalter",
+  herbertTalk: "metHerbert",
+  philippeAtDoor: "metPhilippe",
+  bodoDoor: "metBodo",
+  bodoChat: "knowsLotti",
+  helkaDoor: "metHelka",
+  miraIntro: "metMira",
+  tjarkIntro: "metRpgGroup",
+  tjarkSmalltalk: "tjarkSmalltalkDone",
+  ralfIntro: "metRalf",
+};
+
+/** Die festen Gespräche, die Layard mit dieser Person schon geführt hat. */
+export function playedDialogIds(persona: NpcPersona, has: (flag: StoryFlag) => boolean): string[] {
+  return persona.staticDialogIds.filter((id) => DIALOG_FLAGS[id] && has(DIALOG_FLAGS[id]));
+}
+
 export const dialogSummaries: Record<string, string> = {
   setsukoIntro:
     "Layard war in Wohnung 1102 bei Setsuko Arai — es ging um ihre Punktbilder, um Scham, Essen und Körper.",

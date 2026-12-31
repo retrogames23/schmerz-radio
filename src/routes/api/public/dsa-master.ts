@@ -28,7 +28,7 @@ import {
 } from "@/game/dsa/llmAdventure";
 import type { DsaCharacterSummary } from "@/game/types";
 import { AP_DEFAULTS, clampAp } from "@/game/dsa/advancement";
-import { addItem, defaultGearFor, removeItem, type HeroGear } from "@/game/dsa/gear";
+import { addItem, defaultGearFor, gearLossNote, lostInStory, removeItem, type HeroGear } from "@/game/dsa/gear";
 import { callChatWithLoreTool } from "@/game/dsa/lore/tool";
 import { selectActiveWorldInfo } from "@/game/dsa/lore/worldInfo";
 import {
@@ -1164,6 +1164,8 @@ export const Route = createFileRoute("/api/public/dsa-master")({
               console.warn("dsa auto-rag failed", e);
             }
           }
+          const gearNow: HeroGear = heroFile.gear ?? defaultGearFor(String(characterSnap.classId));
+          const robbed = action === "combat_result" && /kind=(capture|robbery)/.test(newTurn.content);
           const result = await callMaster(
             apiKey,
             staticLore,
@@ -1171,7 +1173,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             history,
             minEnd,
             chosenModel,
-            [wiTurn.block, ragBlock, checkOutcomeNote(newTurn.content)].filter(Boolean).join("\n\n"),
+            [wiTurn.block, ragBlock, checkOutcomeNote(newTurn.content), robbed ? gearLossNote(gearNow) : ""].filter(Boolean).join("\n\n"),
           );
           if (!result.ok) return json(result.status, { error: result.error });
           const npcParsed = extractNpcMarkers(sanitizeReply(result.reply));
@@ -1248,9 +1250,12 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           // Item-Marker des Meisters anwenden. Ohne gespeicherten Helden
           // (Hauptspiel, Gast) übernimmt der Client das Ergebnis.
           let appliedGear: HeroGear | null = null;
+          if (robbed && parsed.itemsRemoved.length === 0) {
+            parsed = { ...parsed, itemsRemoved: lostInStory(parsed.lines.map((l) => l.text).join(" "), gearNow) };
+          }
           if (parsed.itemsAdded.length > 0 || parsed.itemsRemoved.length > 0 || parsed.moneyDelta !== 0) {
             try {
-              let g: HeroGear = heroFile.gear ?? defaultGearFor(String(characterSnap.classId));
+              let g: HeroGear = gearNow;
               for (const name of parsed.itemsRemoved) g = removeItem(g, name);
               if (parsed.moneyDelta) g = applyMoneyDelta(g, parsed.moneyDelta);
               for (const it of parsed.itemsAdded) g = addItem(g, it);

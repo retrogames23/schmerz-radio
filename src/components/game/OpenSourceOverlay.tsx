@@ -34,7 +34,7 @@ const components: Component[] = [
 const fonts: Component[] = [
   {
     name: "Special Elite",
-    license: "SIL Open Font License 1.1",
+    license: "Apache-2.0",
     url: "https://fonts.google.com/specimen/Special+Elite",
     note: "Display- & Body-Schrift, von Astigmatic",
   },
@@ -43,6 +43,36 @@ const fonts: Component[] = [
     license: "SIL Open Font License 1.1",
     url: "https://fonts.google.com/specimen/VT323",
     note: "CRT-/Terminal-Schrift, von Peter Hull",
+  },
+  {
+    name: "Permanent Marker",
+    license: "Apache-2.0",
+    url: "https://fonts.google.com/specimen/Permanent+Marker",
+    note: "Graffiti an den Wänden, von Font Diner",
+  },
+  {
+    name: "Rubik Wet Paint",
+    license: "SIL Open Font License 1.1",
+    url: "https://fonts.google.com/specimen/Rubik+Wet+Paint",
+    note: "Graffiti an den Wänden, von NaN",
+  },
+  {
+    name: "Caveat Brush",
+    license: "SIL Open Font License 1.1",
+    url: "https://fonts.google.com/specimen/Caveat+Brush",
+    note: "Graffiti an den Wänden, von Impallari Type",
+  },
+  {
+    name: "Grenze Gotisch",
+    license: "SIL Open Font License 1.1",
+    url: "https://fonts.google.com/specimen/Grenze+Gotisch",
+    note: "Überschriften im DSA-Kampf, von Omnibus-Type",
+  },
+  {
+    name: "Almendra",
+    license: "SIL Open Font License 1.1",
+    url: "https://fonts.google.com/specimen/Almendra",
+    note: "Schrift im DSA-Kampf, von Ana Sanfelippo",
   },
 ];
 
