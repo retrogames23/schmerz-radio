@@ -382,7 +382,7 @@ export const act3SummonsFrames = (_c: Act3Context): string[][] => [
 export const act3Ending2Frames = (_c: Act3Context): string[][] => [
   [
     "Ende November.",
-    "Vor 4603 liegt kein Brot mehr. Das Siegel ist weg, die Tür steht offen. Es riecht nach frischer Farbe.",
+    "Vor 4603 liegt kein Brot mehr. Das Siegel ist weg, und es ist nicht abgeschlossen. Drinnen riecht es nach frischer Farbe.",
   ],
   [
     "Im Bestand hat die Wohnung jetzt eine Vorgangsnummer. Befund: kein Schwamm.",

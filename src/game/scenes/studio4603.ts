@@ -27,7 +27,6 @@ const thing = (id: string, label: string, at: Box, text: (api: GameApi) => strin
   onUse: (api) => api.showText(text(api)),
 });
 
-// Klickflächen nach dem Bildauftrag geschätzt, beim Einbau des Bildes anpassen.
 export const studio4603Scenes: Record<string, Scene> = {
   studio4603: {
     id: "studio4603",
@@ -36,38 +35,38 @@ export const studio4603Scenes: Record<string, Scene> = {
     intro:
       "Es ist warm und riecht nach Staub und Brot. Aus keinem Lautsprecher kommt ein Ton. Was hier läuft, hört man nur woanders.",
     hotspots: [
-      thing("boxes4603", "Kartons", [18, 34, 11, 22], (api) => [
-        "Kartons, jeder so groß wie ein Schuhkarton. Die meisten sind leer.",
-        api.hasFlag("elsnerOrderTold")
-          ? "Hundertzwanzig müssen es gewesen sein. In einem liegt noch ein Zettel in einer fremden Schrift: „Leise. Halbe Stunde. Dann essen.“"
-          : "In einem liegt noch ein Zettel: „Leise. Halbe Stunde. Dann essen.“",
+      thing("mixer4603", "Mischpult", [67, 50, 4, 7], (api) => [
+        "Ein kleines Mischpult, die Regler mit Klebeband markiert. Darunter klemmt ein Zettel: „Leise. Halbe Stunde. Dann essen.“",
+        api.hasFlag("elsnerCalled")
+          ? "Das kann nur von Konrad Elsner sein. Ein Zettel für hundertzwanzig Stück, und er liegt hier."
+          : "Die Schrift ist eine andere als auf den Bändern.",
       ]),
-      thing("amp4603", "Verstärker", [40, 16, 12, 52], () => [
+      thing("amp4603", "Verstärker", [41, 33, 7, 42], () => [
         "Ein Industrieverstärker in einem Stahlgestell. Zwei Röhren glühen. Das Kabel führt neben dem Heizungsrohr in die Decke.",
         "Die Zeiger stehen still. Layard hat es sich lauter vorgestellt.",
       ]),
-      thing("tapes4603", "Bandmaschinen", [54, 34, 22, 20], (api) => [
+      thing("tapes4603", "Bandmaschinen", [53, 43, 8, 13], (api) => [
         api.hasFlag("act3KoraConvinced")
           ? "Eine Maschine steht. Auf der anderen läuft das Band weiter."
           : "Zwei Bandmaschinen. Läuft eine leer, übernimmt die andere. Es gibt keine Lücke.",
         "Auf den Spulen steht nur ein Datum. Das älteste ist der 19. September.",
       ]),
-      thing("typewriter4603", "Schreibmaschine", [82, 48, 11, 12], () => [
+      thing("typewriter4603", "Schreibmaschine", [77, 52, 5, 12], () => [
         "Eine mechanische Schreibmaschine. Das kleine e sitzt etwas zu hoch.",
         "Daneben ein Stapel abgeschnittener Zettel, alle mit demselben Satz: „Für schlaflose Nächte.“",
       ]),
-      thing("bread4603", "Brot und Becher", [38, 74, 20, 14], (api) => [
+      thing("bread4603", "Brot und Becher", [50.5, 75, 21, 18], (api) => [
         "Ein angeschnittenes Graubrot und fünf Becher, keiner wie der andere.",
         ...(api.hasFlag("act3Shopped") ? ["Kroll hatte recht: keine Butter."] : []),
       ]),
-      person("torben4603", "Torben Heise", "studioTorben", [8, 40, 11, 48]),
-      person("gero4603", "Gero Malchow", "studioGero", [30, 22, 11, 58]),
-      person("kora4603", "Kora Lindt", "studioKora", [57, 36, 12, 44]),
-      person("vera4603", "Vera Kesten", "studioVera", [86, 28, 11, 62]),
-      person("setsuko4603", "Setsuko Arai", "studioSetsuko", [68, 54, 14, 42]),
+      person("torben4603", "Torben Heise", "studioTorben", [21, 43, 10, 43]),
+      person("gero4603", "Gero Malchow", "studioGero", [30, 31, 10.5, 47]),
+      person("kora4603", "Kora Lindt", "studioKora", [57, 41, 9.8, 37]),
+      person("vera4603", "Vera Kesten", "studioVera", [69.5, 32, 7.3, 47]),
+      person("setsuko4603", "Setsuko Arai", "studioSetsuko", [82, 51, 9.5, 40]),
       {
         id: "phone4603",
-        ...box([13, 26, 5, 14]),
+        ...box([18.8, 37, 4, 16]),
         label: "Wandtelefon",
         kind: "use",
         visible: before,
@@ -75,7 +74,7 @@ export const studio4603Scenes: Record<string, Scene> = {
       },
       {
         id: "leave4603",
-        ...box([0, 8, 8, 84]),
+        ...box([4, 9, 13.5, 89]),
         label: "Zurück in den Korridor",
         kind: "exit",
         visible: before,
@@ -83,7 +82,7 @@ export const studio4603Scenes: Record<string, Scene> = {
       },
       {
         id: "officers4603",
-        ...box([25, 10, 50, 85]),
+        ...box([24, 32, 18, 63]),
         label: "Ordnungsdienst",
         kind: "talk",
         visible: (api) => !before(api),

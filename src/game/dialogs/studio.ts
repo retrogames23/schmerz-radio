@@ -139,7 +139,7 @@ export const studioDialogs: Record<string, DialogTree> = {
         "a8",
         {
           requires: ["act3GroupWarned"],
-          subtext: "Neben der Tür stehen gepackte Kartons, das Kabel obenauf.",
+          subtext: "Hinter seinem Stuhl stehen Kartons. Sie sind schon gepackt.",
         },
       ),
       l(
@@ -187,7 +187,7 @@ export const studioDialogs: Record<string, DialogTree> = {
       l("kd", "KORA", "Ein, aus. Ich höre es jetzt die ganze Zeit.", "k0", {
         requires: ["act3KoraConvinced"],
         end: true,
-        subtext: "Sie hat die Hand noch auf der Spule.",
+        subtext: "Sie sieht auf die Spule, die nicht mehr läuft.",
       }),
       l(
         "k0",
