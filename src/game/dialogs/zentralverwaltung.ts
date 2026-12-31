@@ -28,7 +28,7 @@ const receptionDialog: DialogTree = {
         }
         out.push(
           { text: "Ich möchte einen Hinweis abgeben.", next: "r2" },
-          { text: "Es geht um eine Resonanzüberlastung in E67.", next: "r2b" },
+          { text: "Es geht um eine Resonanzüberlastung.", next: "r2b" },
           { text: "Ich sehe mich erst einmal um.", next: "rLeave" },
         );
         return out;

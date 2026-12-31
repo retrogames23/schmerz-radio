@@ -9,12 +9,13 @@
  * mehrsprachig) hier zentral pflegen, ohne die Komponente anzufassen.
  */
 import type { StoryFlag } from "@/game/types";
-import { FREIHEIT_TXT, LAYARD_TXT } from "@/game/filesystemBodo";
 
 export interface NetHost {
   ip: string;
   host: string;
   desc: string;
+  /** Taucht in der Liste von »net« erst auf, wenn das zutrifft. */
+  when?: (hasFlag: (f: StoryFlag) => boolean) => boolean;
   /** Telnet-Passwort. null = kein Telnet-Daemon / Verbindung verweigert. */
   password: string | null;
   /** Wenn true: Passwortvergleich ist case-insensitiv. */
@@ -438,7 +439,7 @@ export const NET_HOSTS: NetHost[] = [
         "",
         "12.04.1989  bewohner 2614 (vater korr) — verdacht",
         "            frequenzmanipulation, lötkolben.",
-        "            status: bearbeitet (E81-versetzung)",
+        "            status: bearbeitet 1991 (E81-versetzung)",
         "            ergebnis für meldende: keine reaktion.",
         "",
         ...(hasFlag("helkaWarned")
@@ -461,93 +462,12 @@ export const NET_HOSTS: NetHost[] = [
     password: "Lotti",
     passwordCaseInsensitive: true,
     motd: [
-      "── bodo.e67 — CentralOS v2.1 ──────────────────",
-      "Letzte Anmeldung: 05.11.1997 19:08 (lokal)",
+      "── bodo.e67 — CentralOS v2.0 ──────────────────",
+      "Letzte Anmeldung: 06.11.1997 09:11 (lokal)",
       "Du bist eingeloggt als: bodo",
       "",
       "Tippe 'ls', 'cat <datei>' oder 'exit'.",
     ],
-    files: {
-      "tagebuch.txt": [
-        "── notizen, ohne datum ───────────────────────",
-        "",
-        "lotti hat heute wieder geniest.",
-        "vermutlich der staub aus dem schacht.",
-        "ich werde wischen müssen.",
-        "",
-        "die katze ist die einzige, die hier zuhört,",
-        "ohne mitzuschreiben.",
-        "",
-        "wenn ich mich an etwas erinnern muss,",
-        "schreibe ich es auf eine notiz an die wand.",
-        "wenn ich mich an LOTTI erinnern muss —",
-        "und das vergesse ich manchmal, weil das gehirn",
-        "alt wird — dann steht das auch da.",
-      ],
-      "lotti_futter.txt": [
-        "── monatsbestellung B3, intern ───────────────",
-        "",
-        "  6 dosen B3-paste 'rind-äquivalent'",
-        "  4 dosen B3-paste 'fisch-äquivalent'",
-        "  1 packung trockenfutter (resterampe E71)",
-        "",
-        "anmerkung an insa b.:",
-        "  ja, ich weiß, B3 ist nicht für tiere zertifiziert.",
-        "  ja, ich weiß, tiere sind im sektor nicht zertifiziert.",
-        "  bitte trotzdem durchwinken. wie immer. danke.",
-      ],
-      "notiz_an_mich.txt": [
-        "wenn du das hier liest, weil du wieder",
-        "vergessen hast, warum du heute aufgestanden bist:",
-        "",
-        "LOTTI.",
-        "",
-        "das ist der grund. das ist immer der grund.",
-      ],
-      "funkprotokoll_alt.txt": [
-        "── stadtwerke, abt. fernmelde, archiv ────────",
-        "── auszug, mitgenommen 1991 ──────────────────",
-        "",
-        "hausnetz-träger (TF, 120 kHz), gebäude E67:",
-        "  amplitudenstabilität automatisch:  ausgefallen",
-        "  amplitudenstabilität manuell:      aktiv",
-        "  zuständig:                          1 person/schicht",
-        "  nachregelintervall:                 ca. 90 sek.",
-        "",
-        "anmerkung techniker (b.m.):",
-        "  wenn die schicht ausfällt, fällt der träger.",
-        "  wenn der träger fällt, ist das haus taub:",
-        "  kein hausruf, keine terminals. das war zweimal,",
-        "  beide male nicht länger als drei minuten.",
-        "  beide male haben bewohner gegen wände geschlagen.",
-        "",
-        "abschlussvermerk: niemand hat das je dokumentiert.",
-        "ich auch nicht. ich hab nur das hier mitgenommen.",
-      ],
-      ".freiheit.txt": FREIHEIT_TXT,
-    },
-    dynamicFiles: (hasFlag) => {
-      const out: Record<string, string[]> = {};
-      if (hasFlag("bodoToldCarrierTruth")) {
-        out["funkprotokoll_neu.txt"] = [
-          "── nachtrag, 06.11.1997 ──────────────────────",
-          "",
-          "heute zum ersten mal jemandem davon erzählt.",
-          "ein bewohner aus 2611. layard worag.",
-          "er hat ein flugblatt dabei gehabt. Z.K.S.",
-          "",
-          "ich habe ihm das mit der schicht gesagt.",
-          "ich habe ihm nicht gesagt, dass ich von 1986",
-          "bis 1991 selbst diese schicht war.",
-          "",
-          "vielleicht das nächste mal. wenn lotti dabei ist.",
-        ];
-      }
-      if (hasFlag("bodoLeftForB3")) {
-        out[".layard.txt"] = LAYARD_TXT;
-      }
-      return out;
-    },
   },
   {
     ip: "10.67.26.14",
@@ -607,7 +527,7 @@ export const NET_HOSTS: NetHost[] = [
           "",
           "warum ich das sammle:",
           "  weil mein vater drinsteht. einmal, kleine notiz.",
-          "  '1993, korr, fernmeldetechniker, E67 → E81.'",
+          "  '1991, korr, fernmeldetechniker, E67 → E81.'",
           "  ein satz. mein vater war ein satz.",
         ];
         out[".brief_an_vater.txt"] = [
@@ -652,16 +572,16 @@ export const NET_HOSTS: NetHost[] = [
     ],
     files: {
       "queue.log": [
-        "06.11.1997 02:14  flugblatt_v3.ps  412 S.  USER: ?",
-        "06.11.1997 02:51  flugblatt_v3.ps  abgebrochen (Toner)",
-        "06.11.1997 03:02  flugblatt_v3.ps  WIEDER GESTARTET",
+        "04.11.1997 02:14  flugblatt_v3.ps  412 S.  USER: ?",
+        "04.11.1997 02:51  flugblatt_v3.ps  abgebrochen (Toner)",
+        "04.11.1997 03:02  flugblatt_v3.ps  WIEDER GESTARTET",
       ],
     },
   },
   {
-    ip: "10.67.56.04",
+    ip: "10.67.36.02",
     host: "kantine.e67",
-    desc: "Kantinen-Terminal (Etage 5)",
+    desc: "Kantinen-Terminal (Etage 3, 3602)",
     password: "B2B2B2",
     motd: [
       "── kantine.e67 — MealNet 0.9 ────────────────",
@@ -688,8 +608,8 @@ export const NET_HOSTS: NetHost[] = [
   },
   {
     ip: "10.71.15.34",
-    host: "sprechzimmer.e71",
-    desc: "Sprechzimmer Sanitäter (E71)",
+    host: "stegmann.e71",
+    desc: "Sachbearbeitung, Zimmer 1534 (M. Stegmann)",
     password: null,
   },
   {
@@ -699,6 +619,7 @@ export const NET_HOSTS: NetHost[] = [
     ip: "10.71.11.03",
     host: "chat.globalfuture.net",
     desc: "Chat-Knoten (nicht amtlich verzeichnet)",
+    when: (has) => has("gfaManifestTaken"),
     password: "xodox",
     passwordCaseInsensitive: true,
     chatRoom: "gfa",
@@ -711,10 +632,11 @@ export const NET_HOSTS: NetHost[] = [
   {
     // Miras Rechner — kein offizieller Eintrag, taucht aber im Routing auf,
     // weil sie sich an einen freien Port am Etagendrucker geklemmt hat.
-    // IP-Bereich „99“ wird vom System eigentlich für Wartung reserviert.
-    ip: "10.67.99.16",
+    // Der Bereich 10.67.56.x ist eigentlich der Wartung vorbehalten.
+    ip: "10.67.56.16",
     host: "mira.zks",
     desc: "Unbekannt — kein Eintrag im Bewohnerverzeichnis",
+    when: (has) => has("metMira"),
     password: "ZENTRUMKAEFIGSTILLE",
     passwordCaseInsensitive: true,
     motd: [

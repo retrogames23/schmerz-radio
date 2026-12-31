@@ -8,7 +8,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
       h1: {
         id: "h1",
         speaker: "SYSTEM",
-        text: "[ Layard klopft an 2610. Die Tür öffnet sich nur einen Spalt. Eine Frau Mitte fünfzig, grau-meliertes Haar, randlose Brille, mustert ihn von oben. ]",
+        text: "[ Layard klopft an 2610. Die Tür öffnet sich nur einen Spalt. Eine Frau Ende sechzig, grau-meliertes Haar, randlose Brille, mustert ihn von oben. ]",
         next: "h2",
       },
       h2: {
@@ -58,7 +58,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
       hs2: {
         id: "hs2",
         speaker: "HELKA",
-        text: "Ich sortiere heute ungelesene Mails der Leitstelle. Schicht acht Stunden. Eintausendzweihundert Stück, durchschnittlich. Niemand wird sie lesen. Ich auch nicht.",
+        text: "Ich sortiere ungelesene Mails der Leitstelle. Zuverdienst zur Rente, acht Stunden. Eintausendzweihundert Stück, durchschnittlich. Niemand wird sie lesen. Ich auch nicht.",
         next: "hs3",
       },
       hs3: {
@@ -329,7 +329,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
       hh3: {
         id: "hh3",
         speaker: "HELKA",
-        text: "Das ist Gewohnheit, kein Geheimnis. Ein Buch, das ich nicht ausgesondert habe, als ich alles andere aussondere. Heidegger. »Sein und Zeit«.",
+        text: "Das ist Gewohnheit, kein Geheimnis. Ein Buch, das ich nicht ausgesondert habe, als ich alles andere aussonderte. Heidegger. »Sein und Zeit«.",
         hiddenWhen: ["helkaHeideggerStarted"],
         next: "hh4",
       },
@@ -363,7 +363,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
             },
           },
           {
-            text: "Sie haben vorhin »geworfen« gesagt. Wie meinen Sie das?",
+            text: "In dem Buch steht »geworfen«. Wie ist das gemeint?",
             hiddenWhen: ["helkaToldGeworfenheit"],
             next: "gw1",
             action: (api) => {

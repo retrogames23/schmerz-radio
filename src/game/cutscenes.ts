@@ -283,6 +283,8 @@ export interface Act3Context {
   /** Peilung und Bestellung liegen gestempelt in 5011. */
   bearing: boolean;
   order: boolean;
+  /** Hat Dr. Okwu Layard ihre Liste gezeigt? */
+  okwuList: boolean;
   /** Hat Layard das Urteil im Saal gehört? */
   verdict: boolean;
 }
@@ -463,7 +465,9 @@ export const act3CourtEndFrames = (c: Act3Context): string[][] => [
       ]
     : []),
   [
-    "Dr. Okwus Liste ist seit November nicht länger geworden.",
+    c.okwuList
+      ? "Dr. Okwus Liste ist seit November nicht länger geworden."
+      : "Im Korridor 26 ist seit November niemand mehr abgeholt worden.",
     "Das ist die Wahrheit. Layard sagt sie sich manchmal vor.",
   ],
   c.arrested

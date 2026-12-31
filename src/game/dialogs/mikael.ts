@@ -84,7 +84,7 @@ export const mikaelDialogs: Record<string, DialogTree> = {
       mr10: {
         id: "mr10",
         speaker: "MIKAEL",
-        text: "Nehmen Sie sie bitte wieder mit. Geben Sie sie Frau Bauerfeind zurück. Sie soll das richtig zuweisen.",
+        text: "Nehmen Sie es bitte wieder mit. Geben Sie es Frau Bauerfeind zurück. Sie soll es richtig zuweisen.",
         next: "mr11",
       },
       mr11: {
@@ -105,7 +105,7 @@ export const mikaelDialogs: Record<string, DialogTree> = {
         id: "mr12b",
         speaker: "MIKAEL",
         text: "Das ist nicht das erste Mal, dass jemand mit so einem Protokoll hier steht. Es ist auch nicht das zweite Mal. Es landet nur nie an einer Stelle, die es lesen will.",
-        subtext: "Er sagt es beiläufig, fast zu sich. Als sei der Name nicht für Layard bestimmt — aber er ist es doch.",
+        subtext: "Er sagt es beiläufig, fast zu sich. Als sei der Satz nicht für Layard bestimmt — aber er ist es doch.",
         next: "mr13",
       },
       mr13: {

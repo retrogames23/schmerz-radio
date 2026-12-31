@@ -11,7 +11,7 @@ export const HISTORY_BOOK: ReadableBook = {
   title: HISTORY_TITLE,
   subtitle: HISTORY_SUBTITLE,
   author: "Mandats-Schulbuchreihe",
-  year: "1994",
+  year: "1997",
   blurb:
     "Populärwissenschaftlicher Überblick über die Weltgeschichte. Zweites Buch im Wandregal von Layards Wohnung.",
   chapters: HISTORY_CHAPTERS,

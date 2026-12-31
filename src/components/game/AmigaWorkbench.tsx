@@ -14,7 +14,7 @@ import { setExternalGameAudio } from "@/audio/externalGameAudio";
 import "./amiga/amiga.css";
 import type { Amiga, Menu, Request } from "./amiga/api";
 import { freshDisks } from "./amiga/disks";
-import { Boing, Boot, Guru } from "./amiga/Extras";
+import { Boing, Boot } from "./amiga/Extras";
 import { FastWebBrowser } from "./amiga/FastWeb";
 import {
   blocks,
@@ -101,7 +101,7 @@ function Machine({ visible, onLeave }: { visible: boolean; onLeave: () => void }
   const [lastError, setLastError] = useState("");
   const [req, setReq] = useState<(Request & { done: (v: string | null) => void }) | null>(null);
   const [menu, setMenu] = useState<{ open: string | null; sticky: boolean } | null>(null);
-  const [state, setState] = useState<"on" | "boot" | "guru">("on");
+  const [state, setState] = useState<"on" | "boot">("on");
   const [busy, setBusy] = useState(0);
   const [clockPtr, setClockPtr] = useState(false);
   const [size, setSize] = useState({ w: 640, h: 400 });
@@ -213,7 +213,7 @@ function Machine({ visible, onLeave }: { visible: boolean; onLeave: () => void }
   };
   const show = (w: Omit<Win, "id">) => {
     if (memory < 45_000) {
-      setState("guru");
+      complain("Not enough memory. Close a window first.");
       return;
     }
     const id = ++winId;
@@ -856,7 +856,7 @@ function Machine({ visible, onLeave }: { visible: boolean; onLeave: () => void }
               zIndex: 99,
             }}
           >
-            {state === "boot" ? <Boot onDone={() => setState("on")} /> : <Guru onDone={reset} />}
+            <Boot onDone={() => setState("on")} />
           </div>
         )}
         {/* Rechte Taste losgelassen: auf einem Eintrag startet er, sonst bleibt das Menü nach kurzem Druck stehen. */}

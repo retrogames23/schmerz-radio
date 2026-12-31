@@ -59,6 +59,7 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
         arrested: api.hasFlag("act3Arrested"),
         bearing: api.hasFlag("sheetBearing"),
         order: api.hasFlag("sheetOrder"),
+        okwuList: api.hasFlag("act3OkwuList"),
         verdict: api.hasFlag("act3TrialOver"),
       }),
     // Der Spielstand ändert sich während der Tafeln nicht.

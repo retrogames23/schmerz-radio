@@ -49,7 +49,7 @@ export function saturdayBed(api: GameApi) {
   if (!saturdayDone(api)) {
     api.showText([
       "Er ist eben erst aufgestanden. Im Brotfach liegt nur noch die Tüte.",
-      "Der Konbini unten in der Lobby hat samstags bis mittags offen.",
+      "Der Konbini unten in der Lobby hat offen.",
     ]);
     return;
   }
@@ -111,7 +111,7 @@ export const samstagDialogs: Record<string, DialogTree> = {
       l0: {
         id: "l0",
         speaker: "SYSTEM",
-        text: "Das Brotfach ist leer. Unten im Konbini gibt es bis mittags Graubrot.",
+        text: "Das Brotfach ist leer. Unten im Konbini gibt es Graubrot.",
         next: "l1",
       },
       l1: {
@@ -154,7 +154,7 @@ export const samstagDialogs: Record<string, DialogTree> = {
       k1: {
         id: "k1",
         speaker: "KROLL",
-        text: "Morgen. Samstags mach ich bis mittags durch. Was darf's sein?",
+        text: "Morgen. Was darf's sein?",
         next: "k2",
       },
       k2: {

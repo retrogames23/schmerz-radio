@@ -180,20 +180,8 @@
     transform: translateX(-100%);
   }
 }
-.am-guru {
-  animation: am-guru 1.4s steps(1) infinite;
-}
-@keyframes am-guru {
-  0% {
-    border-color: #f00;
-  }
-  50% {
-    border-color: transparent;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .am-marquee,
-  .am-guru {
+  .am-marquee {
     animation: none;
   }
 }

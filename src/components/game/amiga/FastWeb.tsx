@@ -210,8 +210,8 @@ chip_in_disco.mod     22 KB   ★★★`}</pre>
             <h3>== Forum (letzte Beiträge) ==</h3>
             <pre style={{ margin: 0 }}>{`[Hardware]   "Akku-Wechsel A1200 ohne Tod?"   12 Antw.
 [Coding]     "Copperlist tearing bei 50Hz"     7 Antw.
-[Off-Topic]  "Sektornetz down im Westen?"     34 Antw.
-[Trade]      "Tausche A4000T gegen 030+RAM"    2 Antw.
+[Off-Topic]  "Sektornetz down in Sektor 28?"  34 Antw.
+[Trade]      "Tausche A4000T gegen Turbokarte" 2 Antw.
 [Mythen]     "104,6 MHz — wer hat schon mal?" 89 Antw.`}</pre>
             <p>
               <FastLink to="amiga-zone.us" onGo={go}>
@@ -258,7 +258,7 @@ chip_in_disco.mod     22 KB   ★★★`}</pre>
           <div style={{ fontFamily: "Times, serif", background: "#fdfaf0", padding: 8 }}>
             <h2 style={{ marginTop: 0 }}>Quarantäne-Zahlen weiter unklar</h2>
             <p>
-              Beobachter im Westen schätzen, dass seit Beginn des Mandats über 40.000 Wohneinheiten
+              Beobachter im Ausland schätzen, dass seit Beginn des Mandats über 40.000 Wohneinheiten
               wegen Lüftungs- und Sanierungsmängeln zeitweise gesperrt waren. Die Verwaltung des
               Mandatsgebiets führt darüber keine öffentliche Statistik.
             </p>
@@ -321,7 +321,7 @@ chip_in_disco.mod     22 KB   ★★★`}</pre>
               <span className="am-marquee">★彡 Willkommen im Gästebuch! Trag dich ein! 彡★</span>
             </div>
             <p>--- ZakMcKracken_92 (CA): „Geile Page, weiter so!!!"</p>
-            <p>--- amiga4ever (NRW): „grüße aus dem westen :)"</p>
+            <p>--- amiga4ever (Basel): „grüße aus basel :)"</p>
             <p>--- detlev_e71 (Sektor): „funktioniert das hier eigentlich noch jemand"</p>
             <p>--- ??? (?): „wenn ihr das hier lest, hört das radio nicht weg."</p>
             <p>--- piratin42 (Hbg): „wer hat noch das X-COPY pro original??"</p>
@@ -348,7 +348,7 @@ chip_in_disco.mod     22 KB   ★★★`}</pre>
             <pre style={{ margin: 0 }}>{`San Francisco   06:14   Klar       12°C
 New York        09:14   Bewölkt     7°C
 London          14:14   Regen       9°C
-Hamburg-West    15:14   Smog       11°C
+Rotterdam       15:14   Smog       11°C
 Mandatsgebiet   --:--   [ keine Verbindung ]
 Tokio           23:14   Regen      14°C`}</pre>
             <p>
@@ -402,12 +402,12 @@ offiziell. Verwendung auf eigenes Risiko.`}</pre>
             }}
           >
             <h2 style={{ color: "#ff5555", marginTop: 0 }}>radio.untergrund.us</h2>
-            <p>Liste freier Sender außerhalb des Sektornetzes (Stand 06/97):</p>
+            <p>Liste freier Sender außerhalb des Sektornetzes (Stand 10/97):</p>
             <pre style={{ margin: 0, color: "#9f9" }}>{` 87.6   Pirat Süd     (mobil, A4)
  92.3   Westwelle     (NL-Grenze)
- 99.1   Nachtzug      (Berlin-Ost, nach 23h)
+ 99.1   Nachtzug      (Oslo, nach 23h)
 104.6   ??            (Mandatsgebiet, Schmalband)
-106.2   Hafen-FM      (Hamburg-West)
+106.2   Hafen-FM      (Rotterdam)
 108.0   Notruf-Welle  (offiziell, gestört)`}</pre>
             <p>
               <FastLink to="radio.untergrund.us/sendeplan" onGo={go}>

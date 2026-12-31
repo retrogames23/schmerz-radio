@@ -140,20 +140,20 @@ const FICTIONAL_POOL = [
 ] as const;
 
 function attackChoices(opp: "brust" | "vossbeck"): {
-  choices: DialogChoice[];
+  choicesFn: () => DialogChoice[];
   lines: Record<string, DialogLine>;
 } {
   const lines: Record<string, DialogLine> = {};
   const choices: DialogChoice[] = [];
+  const own = new Map<string, DialogChoice>();
 
-  // Linkische Eigen-Angriffe (Layard kennt sie immer; Gegner kontert sicher).
-  // Vier von neun je Duell — sorgt für spürbare Varianz zwischen Versuchen.
-  for (const id of sample(FICTIONAL_POOL, 4)) {
+  // Eigene Angriffe: einige kann der Gegner nicht kontern.
+  for (const id of FICTIONAL_POOL) {
     const atk = FICTIONAL_ATTACKS[id];
     if (!atk) continue;
     const respId = `${opp}Resp_${id}`;
     const knows = opponentCounters(opp, id);
-    choices.push({
+    own.set(id, {
       text: atk.text,
       action: knows ? undefined : (a) => a.bumpDuelHit(),
       next: respId,
@@ -240,7 +240,16 @@ function attackChoices(opp: "brust" | "vossbeck"): {
     };
   }
 
-  return { choices, lines };
+  return {
+    // Je Duell neu gezogen: vier eigene Angriffe, mindestens einer davon trifft.
+    choicesFn: () => {
+      const ids = [...own.keys()];
+      const hit = sample(ids.filter((id) => !opponentCounters(opp, id)), 1);
+      const rest = sample(ids.filter((id) => !hit.includes(id)), 4 - hit.length);
+      return [...sample([...hit, ...rest], 4).map((id) => own.get(id)!), ...choices];
+    },
+    lines,
+  };
 }
 
 // Hinweis: `next: "r4Brust"` verweist auf die vierte Runde des jeweiligen
@@ -392,7 +401,7 @@ function buildTrainingFall(
       id: "r3Intro",
       speaker: "BRUST",
       text: "Ihre Eröffnung, Bewohner Worag.",
-      choices: atk.choices,
+      choicesFn: atk.choicesFn,
     },
     ...atk.lines,
     // ── Runde 4 — Brust greift an ────────────────────────────────
@@ -461,7 +470,7 @@ const cafeteriaTrainingA = buildTrainingFall(
   "c-stapel",
   "p-nicht-zustaendig",
   "c-nicht-zustaendig",
-  "Trainingsfall Eins. Konstellation: Bewohner verlangt eine B3 ohne Termin. Bewohner argumentiert mit Hausordnung. Ich eröffne — Sie kontern.",
+  "Trainingsfall. Konstellation: Bewohner verlangt eine B3 ohne Termin. Bewohner argumentiert mit Hausordnung. Ich eröffne — Sie kontern.",
 );
 
 const cafeteriaTrainingB = buildTrainingFall(
@@ -473,7 +482,7 @@ const cafeteriaTrainingB = buildTrainingFall(
   "c-formsache",
   "p-termin",
   "c-termin",
-  "Trainingsfall Zwei. Konstellation: Bewohner fordert Akteneinsicht. Beamter weicht aus. Ich eröffne.",
+  "Trainingsfall. Konstellation: Bewohner fordert Akteneinsicht. Beamter weicht aus. Ich eröffne.",
 );
 
 const cafeteriaTrainingC = buildTrainingFall(
@@ -485,7 +494,7 @@ const cafeteriaTrainingC = buildTrainingFall(
   "c-immer-so",
   "p-vorgesetzte",
   "c-vorgesetzte",
-  "Trainingsfall Drei. Konstellation: Bewohner verlangt einen Stempel, den die Schicht nicht hat. Letzter Trainingsfall. Wenn Sie den sauber durchziehen, sind Sie für Vossbeck satisfaktionsfähig. Ich eröffne.",
+  "Trainingsfall. Konstellation: Bewohner verlangt einen Stempel, den die Schicht nicht hat. Ich eröffne.",
 );
 
 // Weitere Varianten — werden von cafeteria.ts zufällig gezogen, sodass
@@ -584,7 +593,7 @@ const duelTrainingResult: DialogTree = {
     won3End: {
       id: "won3End",
       speaker: "BRUST",
-      text: "Tür 3603, nebenan. Oberinspektor Vossbeck. Sie kennen den Weg. Klopfen Sie nicht.",
+      text: "Tür 3603, nebenan. Oberverwalter Vossbeck. Sie kennen den Weg. Klopfen Sie nicht.",
       end: true,
     },
   },
@@ -611,7 +620,7 @@ const duelTrainingResultBranching: DialogTree = {
     checkWon: {
       id: "checkWon",
       speaker: "BRUST",
-      text: "Trainingsfall bestanden, Bewohner Worag. Nicht sauber genug für Formblatt Siebzehn-V — dafür brauche ich drei saubere Konter in Folge. Aber notiert. Kommen Sie wieder, wenn Sie's ganz wollen.",
+      text: "Trainingsfall bestanden, Bewohner Worag. Für das Formblatt Siebzehn-V brauche ich drei bestandene Fälle in Folge. Dieser ist notiert. Kommen Sie wieder.",
       subtext: "Brust legt den Stempel zurück in die Halterung. Kein Formblatt heute.",
       requires: ["duelJustWon"],
       hiddenWhen: ["vossbeckSummoned"],
@@ -621,7 +630,7 @@ const duelTrainingResultBranching: DialogTree = {
     lost: {
       id: "lost",
       speaker: "BRUST",
-      text: "Trainingsfall verfehlt, Bewohner Worag. Zählung der drei sauberen Konter zurück auf null. Wenn Sie wollen, von vorn — beim nächsten Mal.",
+      text: "Trainingsfall verfehlt, Bewohner Worag. Zählung der bestandenen Fälle zurück auf null. Wenn Sie wollen, von vorn — beim nächsten Mal.",
       subtext: "Kowalk legt den Lappen ab. Schaut Layard kurz an. Sagt nichts.",
       end: true,
     },
@@ -697,7 +706,7 @@ const vossbeckDuel: DialogTree = (() => {
         id: "r3Intro",
         speaker: "VOSSBECK",
         text: "Ihre Eröffnung.",
-        choices: atk.choices,
+        choicesFn: atk.choicesFn,
       },
       ...atk.lines,
       r4Brust: {
@@ -747,7 +756,7 @@ const duelEndgameResult: DialogTree = {
       speaker: "VOSSBECK",
       text: "Bewohner Worag. Sie sind im Behörden-Ton zu Hause. — Es ergeht: Antrag auf Tagescode für Quadrantenschleuse E67/E71 bewilligt, vorbehaltlich. Ich lege den Code in Ihr Terminal-Postfach. Datum, ohne Punkte. Acht Ziffern.",
       subtext:
-        "Er sagt es ohne Hohn. Der Bleistift bleibt senkrecht, aber er liegt jetzt waagerecht auf der Akte.",
+        "Er sagt es ohne Hohn. Der Bleistift steht nicht mehr senkrecht. Er liegt jetzt waagerecht auf der Akte.",
       requires: ["duelEndgameWon"],
       next: "codeDelivered",
       end: true,

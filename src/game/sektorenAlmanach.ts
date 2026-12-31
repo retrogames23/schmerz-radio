@@ -18,14 +18,14 @@ export const ALMANACH_TITLE =
   "Sektoren-Almanach 1997 — Bewohner-Ausgabe";
 
 export const ALMANACH_SUBTITLE =
-  "Mandatsgebiet Mitteleuropa · 18. fortlaufend revidierte Auflage · zur freien Entnahme im Gebäude";
+  "Mandatsgebiet Mitteleuropa · 26. fortlaufend revidierte Auflage · zur freien Entnahme im Gebäude";
 
 export const ALMANACH_UI_TEXT = {
   ariaLabel: "Sektoren-Almanach",
   closeLabel: "Almanach schließen",
   contents: "Inhalt",
   chaptersUnit: (n: number) => `${n} Kapitel`,
-  edition: "18. rev. Auflage",
+  edition: "26. rev. Auflage",
   pagerStart: "— Anfang —",
   pagerEnd: "— Ende —",
   pagerOf: (idx: number, total: number) => `Seite ${idx} / ${total}`,
@@ -39,7 +39,7 @@ export const ALMANACH_CHAPTERS: AlmanachChapter[] = [
     title: "Vorwort der Konvention",
     body: [
       "Der vorliegende Almanach erscheint seit 1972 in jährlich revidierter Auflage. Er versteht sich als **freundliche Orientierungshilfe** für Bewohner des Mandatsgebiets Mitteleuropa und der angeschlossenen Konventionsstaaten.",
-      "Er ersetzt **nicht** das *Bewohner-Kompendium* (24 Bände, 1991, vergriffen) und auch nicht das **E67-Handbuch** Ihres Gebäudes. Er beantwortet Fragen, die das Handbuch *nicht stellt*: woher die Welt kommt, in der Sie wohnen, und warum sie heute so geordnet ist.",
+      "Er ersetzt **nicht** das *Bewohner-Kompendium* (24 Bände, 7. rev. Fassung 1996, vergriffen) und auch nicht das **E67-Handbuch** Ihres Gebäudes. Er beantwortet Fragen, die das Handbuch *nicht stellt*: woher die Welt kommt, in der Sie wohnen, und warum sie heute so geordnet ist.",
       "> Lesen Sie ihn in einer Sitzung — oder, was wir empfehlen, in vielen kleinen. Der Almanach hat Geduld.",
       "*„Wir sind nicht überall zuständig. Wir sind nur überall.“*",
       "— Geleitwort der Quadranten-Konvention, 7. revidierte Fassung",
@@ -90,9 +90,9 @@ export const ALMANACH_CHAPTERS: AlmanachChapter[] = [
     title: "Jahrzehnte der Verstetigung (1980–1996)",
     body: [
       "Die 80er Jahre verliefen im **Provisorium** **ohne große Erschütterungen**. Manche bezeichnen diese Zeit als Stillstand, andere als die ersten Jahre echter Stabilität — der Almanach möchte das nicht entscheiden.",
-      "**1986** wurde das Provisorium in den **Mandatsbund** überführt; seither spricht man formell vom **Mandatsgebiet**. Der Mandatsrat zog sich aus der laufenden Verwaltung zurück; sein Apparat blieb unverändert in Funktion. Es bestand kein Anlass, ihn zu ändern.",
+      "**1986** wurde das Provisorium in den **Mandatsbund** überführt; seither spricht man formell vom **Mandatsgebiet**. Die vier Schutzmächte zogen sich aus der laufenden Verwaltung zurück; der Apparat blieb unverändert in Funktion. Es bestand kein Anlass, ihn zu ändern.",
       "**1989** ging das **ZENTRAL.NETZ** in Betrieb, ein staatlich kuratiertes Verzeichnis- und Botensystem auf Terminalstationen. Es löste die letzten verbliebenen Telex-Strecken ab. Das Betriebssystem heißt **CENTRALOS**.",
-      "**1996 — Sektor-Reform.** Quadranten werden zu Sektoren zusammengefasst. Die alte Notrufnummer 002 wird abgeschafft (vgl. E67-Handbuch §3 Abs. 3). Das Bewohner-Kompendium erscheint in seiner 7. revidierten Fassung.",
+      "**1996 — Sektor-Reform.** Der Zuschnitt der Sektoren wird neu geordnet. Die alte Notrufnummer 002 wird abgeschafft (vgl. E67-Handbuch §3 Abs. 3). Das Bewohner-Kompendium erscheint in seiner 7. revidierten Fassung.",
       "*„Wir leben in einer Welt, in der wenig passieren muss. Manche finden das tröstlich. Andere weniger.“*",
     ],
   },

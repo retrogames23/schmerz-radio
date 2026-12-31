@@ -65,7 +65,7 @@ export const setsukoDialogs: Record<string, DialogTree> = {
           ...(api.hasFlag("setsukoArtTalk") && api.hasFlag("setsukoBodyTalk")
             ? [
                 {
-                  text: "Sie reden von „wir“. Machen das hier noch andere?",
+                  text: "Machen das hier noch andere so wie Sie?",
                   next: "andere1",
                 },
               ]
@@ -391,7 +391,7 @@ export const setsukoDialogs: Record<string, DialogTree> = {
           !api.hasFlag("heardZeroIsInfinity")
             ? [
                 {
-                  text: "Sie sagten, es gibt andere. Ich frage noch mal.",
+                  text: "Gibt es noch andere, die so denken wie Sie?",
                   next: "shAndere",
                   action: (a: GameApi) => a.setFlag("heardZeroIsInfinity"),
                 },

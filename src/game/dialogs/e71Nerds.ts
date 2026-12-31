@@ -62,7 +62,7 @@ export const e71NerdsDialogs: Record<string, DialogTree> = {
       dImport1: {
         id: "dImport1",
         speaker: "DETLEF",
-        text: "Cousin von Sigi. Hamburg-West. Der hat das Ding über drei Ecken besorgt. Drüben kostet so ein A500 ungefähr 699 Dollar — hier zahlst du dafür einen Kleinwagen, wenn du überhaupt jemanden findest, der dir einen verkauft.",
+        text: "Cousin von Sigi. Rotterdam. Der hat das Ding über drei Ecken besorgt. Drüben kostet so ein A500 ungefähr 699 Dollar — hier zahlst du dafür einen Kleinwagen, wenn du überhaupt jemanden findest, der dir einen verkauft.",
         next: "dImport2",
       },
       dImport2: {
@@ -204,7 +204,7 @@ export const e71NerdsDialogs: Record<string, DialogTree> = {
       rWeb2: {
         id: "rWeb2",
         speaker: "RUVEN",
-        text: "Wir haben fünf Bookmarks, die regelmäßig gehen. Ein Portal, ein Nachrichtenseite, ein Gästebuch, eine Amiga-Fanseite, eine Weltzeit-Seite. Mehr brauchen wir auch nicht.",
+        text: "Wir haben fünf Bookmarks, die regelmäßig gehen. Ein Portal, eine Nachrichtenseite, ein Gästebuch, eine Amiga-Fanseite, eine Weltzeit-Seite. Mehr brauchen wir auch nicht.",
         next: "r0",
       },
       rSound1: {

@@ -273,7 +273,6 @@ export const communalE67Scenes: Record<string, Scene> = {
           // wirklich versuchen kann, etwas zu verschicken (Trigger gesetzt).
           // Sonst nur der alte Beobachtungs-Text.
           if (
-            !api.hasFlag("noticedTransferCode") ||
             !api.hasFlag("forgedQuittung4317")
           ) {
             api.showText([

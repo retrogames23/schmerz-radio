@@ -131,7 +131,7 @@ const LAYARD: Machine = {
     if (has("calledStegmann") && !(updated && reported))
       lines.push(
         out(""),
-        sys("WARTUNG (Anweisung Stegmann):"),
+        sys("WARTUNG (Anweisung Pallasch):"),
         out(
           `  sysupdate     — CentralOS-Aktualisierung (E67-Netz)        ${updated ? "" : "✶ERFORDERLICH"}`.trimEnd(),
         ),
@@ -146,7 +146,7 @@ const LAYARD: Machine = {
     sys("SYSTEMSTATUS:"),
     out(`  CENTRALOS         [ v${osVersion(has("centralOsUpdated"))} ]`),
     ...networkStatus(has),
-    ...(has("port2611Locked")
+    ...(has("port2611Locked") && !has("act2MailReceived")
       ? [out("  POSTFACH 2611     [ UMGEMELDET → leitstelle.e67 ]")]
       : []),
   ],
@@ -199,16 +199,6 @@ const BODO: Machine = {
     out("  maint cancel <id>         — Anfrage stornieren"),
     out(""),
   ],
-  // »forge« steht erst in der Hilfe, wenn Layard wirklich anfangen kann,
-  // eine Quittung zu bauen (Aushang 7.1 herausgelöst).
-  storyHelp: (has) =>
-    has("extractedAushang71") && !has("forgedQuittung4317")
-      ? [
-          out(""),
-          sys("WERKSTATT (intern):"),
-          out("  forge         — Quittungsmacher (.forge.macro / Schicht-B-Vorlage)"),
-        ]
-      : [],
   mailbox: MAILBOX_BODO,
   status: (has) => [
     sys("SYSTEMSTATUS:"),
@@ -431,4 +421,11 @@ export function helpLines(m: Machine, has: HasFlag, remote: boolean): Line[] {
     out("  exit          — Terminal schließen"),
     ...(m.storyHelp?.(has) ?? []),
   ];
+}
+
+/** Kalendertag und Laufzeit des Netzes, passend zum Stand der Geschichte. */
+export function gameDay(has: (f: StoryFlag) => boolean): { date: string; up: number } {
+  if (has("act3Started")) return { date: "Sam 08 Nov", up: 4014 };
+  if (has("act2Started")) return { date: "Fre 07 Nov", up: 4013 };
+  return { date: "Don 06 Nov", up: 4012 };
 }

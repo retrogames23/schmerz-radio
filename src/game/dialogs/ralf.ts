@@ -12,27 +12,27 @@ import { searching } from "./suche";
  */
 
 /** Leichte Themen (Stufe 2 und 3). */
-function lightTopics(api: GameApi): DialogChoice[] {
+function lightTopics(api: GameApi, du = false): DialogChoice[] {
   const out: DialogChoice[] = [];
   if (!api.hasFlag("ralfToldSektoren"))
     out.push({ text: "Warum sind E67 und E71 überhaupt getrennt?", next: "tSektoren", action: (a) => a.setFlag("ralfToldSektoren") });
   if (!api.hasFlag("ralfToldMandat"))
     out.push({ text: "Was ist das Mandatsgebiet eigentlich?", next: "tMandat", action: (a) => a.setFlag("ralfToldMandat") });
   if (!api.hasFlag("ralfToldBewohner"))
-    out.push({ text: "Erzählen Sie mir was über die Leute hier.", next: "tBewohner", action: (a) => a.setFlag("ralfToldBewohner") });
+    out.push({ text: du ? "Erzähl mir was über die Leute hier." : "Erzählen Sie mir was über die Leute hier.", next: "tBewohner", action: (a) => a.setFlag("ralfToldBewohner") });
   if (!api.hasFlag("ralfToldRollo"))
-    out.push({ text: "Und Sie stehen wirklich den ganzen Tag hier?", next: "tRollo", action: (a) => a.setFlag("ralfToldRollo") });
+    out.push({ text: du ? "Und du stehst wirklich den ganzen Tag hier?" : "Und Sie stehen wirklich den ganzen Tag hier?", next: "tRollo", action: (a) => a.setFlag("ralfToldRollo") });
   if (!api.hasFlag("ralfToldBoxbude"))
-    out.push({ text: "Was haben Sie eigentlich vor dem Archiv gemacht?", next: "tBoxbude", action: (a) => a.setFlag("ralfToldBoxbude") });
+    out.push({ text: du ? "Was hast du eigentlich vor dem Archiv gemacht?" : "Was haben Sie eigentlich vor dem Archiv gemacht?", next: "tBoxbude", action: (a) => a.setFlag("ralfToldBoxbude") });
   // Kleine Gefallen — Vertrauen wächst über Handlungen, nicht nur über Themen.
   if (api.hasFlag("ralfAskedWork") && !api.hasFlag("ralfWantsTea"))
-    out.push({ text: "Kann ich Ihnen eigentlich etwas mitbringen?", next: "fTeaAsk", action: (a) => a.setFlag("ralfWantsTea") });
+    out.push({ text: du ? "Kann ich dir eigentlich etwas mitbringen?" : "Kann ich Ihnen eigentlich etwas mitbringen?", next: "fTeaAsk", action: (a) => a.setFlag("ralfWantsTea") });
   if (api.hasFlag("ralfWantsTea") && !api.hasFlag("ralfFavorTea") && api.hasItem("teeRalf"))
     out.push({ text: "[ Den Tee aus der Kantine durch den Schlitz reichen ]", next: "fTeaGive", action: (a) => { a.removeItem("teeRalf"); a.setFlag("ralfFavorTea"); } });
   if (api.hasFlag("ralfAskedWork") && !api.hasFlag("ralfWantsNews"))
-    out.push({ text: "Bekommen Sie hier hinter dem Rollo eigentlich Nachrichten mit?", next: "fNewsAsk", action: (a) => a.setFlag("ralfWantsNews") });
+    out.push({ text: du ? "Bekommst du hier hinter dem Rollo eigentlich Nachrichten mit?" : "Bekommen Sie hier hinter dem Rollo eigentlich Nachrichten mit?", next: "fNewsAsk", action: (a) => a.setFlag("ralfWantsNews") });
   if (api.hasFlag("readTickerForRalf") && !api.hasFlag("ralfFavorNews"))
-    out.push({ text: "„Ich habe Ihnen das Laufband im Konbini abgelesen.“", next: "fNewsGive", action: (a) => a.setFlag("ralfFavorNews") });
+    out.push({ text: du ? "„Ich habe dir das Laufband im Konbini abgelesen.“" : "„Ich habe Ihnen das Laufband im Konbini abgelesen.“", next: "fNewsGive", action: (a) => a.setFlag("ralfFavorNews") });
   return out;
 }
 
@@ -78,20 +78,22 @@ function stage2Choices(api: GameApi): DialogChoice[] {
 }
 
 function stage3Choices(api: GameApi): DialogChoice[] {
-  const topics = [...deepTopics(api), ...lightTopics(api)];
+  const topics = [...deepTopics(api), ...lightTopics(api, true)];
   if (topics.length === 0) topics.push({ text: "Nichts Bestimmtes. Nur kurz stehen bleiben.", next: "tLeer" });
   topics.push({ text: "[ Weitergehen ]", endsDialog: true });
   return topics;
 }
 
-/** Themenzeilen, die in Stufe 2 und 3 identisch sind. */
-function lightTopicLines(hubIds: string[]): Record<string, DialogLine> {
+/** Themenzeilen für Stufe 2 (Sie) und Stufe 3 (du). */
+function lightTopicLines(hubIds: string[], du = false): Record<string, DialogLine> {
   const back = (i: number) => hubIds[i % hubIds.length]!;
   return {
     tSektoren: {
       id: "tSektoren",
       speaker: "RALF",
-      text: "E67 und E71 waren mal Nachbarn mit einem offenen Hof dazwischen. Bis die Leute drüben bei Ihnen in E67 nervös wurden. 1986 gab es eine Unterschriftenliste — „Sicheres E67“, angeblich zu viele Vorfälle, zu viel Durchgangsverkehr aus E71. Also haben Ihre Nachbarn die Schleuse mit dem Tastenfeld verlangt. Und bekommen. 1996 hat die Verwaltung mit der Sektor-Reform dann nur noch den Stempel draufgesetzt: E71 wurde die Medizin, E67 das, was übrig blieb. Jetzt tippen Sie jedes Mal vier Ziffern ein, weil Ihre Nachbarn damals Angst vor uns hatten.",
+      text: du
+        ? "E67 und E71 waren mal Nachbarn mit einem offenen Hof dazwischen. Bis die Leute drüben bei dir in E67 nervös wurden. 1986 gab es eine Unterschriftenliste — „Sicheres E67“, angeblich zu viele Vorfälle, zu viel Durchgangsverkehr aus E71. Also haben deine Nachbarn die Schleuse mit dem Tastenfeld verlangt. Und bekommen. 1996 hat die Verwaltung mit der Sektor-Reform dann nur noch den Stempel draufgesetzt: E71 wurde die Medizin, E67 das, was übrig blieb. Jetzt tippst du jedes Mal vier Ziffern ein, weil deine Nachbarn damals Angst vor uns hatten."
+        : "E67 und E71 waren mal Nachbarn mit einem offenen Hof dazwischen. Bis die Leute drüben bei Ihnen in E67 nervös wurden. 1986 gab es eine Unterschriftenliste — „Sicheres E67“, angeblich zu viele Vorfälle, zu viel Durchgangsverkehr aus E71. Also haben Ihre Nachbarn die Schleuse mit dem Tastenfeld verlangt. Und bekommen. 1996 hat die Verwaltung mit der Sektor-Reform dann nur noch den Stempel draufgesetzt: E71 wurde die Medizin, E67 das, was übrig blieb. Jetzt tippen Sie jedes Mal vier Ziffern ein, weil Ihre Nachbarn damals Angst vor uns hatten.",
       subtext: "Er sagt es ganz ohne Bitterkeit. Eher wie jemand, der sich über schlechte Zäune amüsiert.",
       next: "afterTopic",
     },
@@ -105,7 +107,9 @@ function lightTopicLines(hubIds: string[]): Record<string, DialogLine> {
     tBewohner: {
       id: "tBewohner",
       speaker: "RALF",
-      text: "Wen wollen Sie hören? Bodo hält den Bau zusammen und tut so, als wäre das Hausmeisterei. Insa in der Leitstelle weiß mehr, als sie weitergeben darf, und das frisst sie. Vossbeck hat sich in die Sprechzeit zurückgezogen wie andere in den Wald. Frau Okwu in 1532 hört zu, ohne zu notieren — glaube ich jedenfalls.",
+      text: du
+        ? "Wen willst du hören? Bodo hält den Bau zusammen und tut so, als wäre das Hausmeisterei. Insa in der Leitstelle weiß mehr, als sie weitergeben darf, und das frisst sie. Vossbeck hat sich in die Sprechzeit zurückgezogen wie andere in den Wald. Frau Okwu in 1532 hört zu, ohne zu notieren — glaube ich jedenfalls."
+        : "Wen wollen Sie hören? Bodo hält den Bau zusammen und tut so, als wäre das Hausmeisterei. Insa in der Leitstelle weiß mehr, als sie weitergeben darf, und das frisst sie. Vossbeck hat sich in die Sprechzeit zurückgezogen wie andere in den Wald. Frau Okwu in 1532 hört zu, ohne zu notieren — glaube ich jedenfalls.",
       subtext: "Er zählt sie auf wie Inventar. Ohne Häme, ohne Wärme.",
       next: "afterTopic",
     },
@@ -161,7 +165,9 @@ function lightTopicLines(hubIds: string[]): Record<string, DialogLine> {
     fNewsAsk: {
       id: "fNewsAsk",
       speaker: "RALF",
-      text: "Nachrichten? Ich höre Schritte. Das sind meine Nachrichten. — Im Konbini drüben läuft so ein Leuchtband. Wenn Sie mal da sind: Lesen Sie mir vor, was draufsteht. Egal was. Hauptsache, es ist von heute.",
+      text: du
+        ? "Nachrichten? Ich höre Schritte. Das sind meine Nachrichten. — Im Konbini drüben läuft so ein Leuchtband. Wenn du mal da bist: Lies mir vor, was draufsteht. Egal was. Hauptsache, es ist von heute."
+        : "Nachrichten? Ich höre Schritte. Das sind meine Nachrichten. — Im Konbini drüben läuft so ein Leuchtband. Wenn Sie mal da sind: Lesen Sie mir vor, was draufsteht. Egal was. Hauptsache, es ist von heute.",
       next: back(0),
     },
     fNewsGive: {
@@ -258,13 +264,19 @@ export const ralfDialogs: Record<string, DialogTree> = {
         speaker: "RALF",
         text: "Umsehen. Das sagen die, die eigentlich etwas suchen. Nicht schlimm — ich habe das auch jahrelang so genannt.",
         subtext: "Kein Vorwurf. Fast Anerkennung.",
-        next: "rEnd",
+        next: "rName",
       },
       rA3: {
         id: "rA3",
         speaker: "RALF",
         text: "Sie sind stehen geblieben. Wer nichts will, geht weiter. Aber gut, lassen wir das.",
         subtext: "Er wirkt kein bisschen beleidigt. Nur präzise.",
+        next: "rName",
+      },
+      rName: {
+        id: "rName",
+        speaker: "RALF",
+        text: "Worag, oder? 2611. Der Gang ist hellhörig.",
         next: "rEnd",
       },
       rEnd: {
@@ -304,11 +316,11 @@ export const ralfDialogs: Record<string, DialogTree> = {
       afterTopic: {
         id: "afterTopic",
         speaker: "RALF",
-        text: "So. Genug von mir und dem Haus. Was machen Sie eigentlich, wenn Sie nicht nachts in Gängen stehen?",
+        text: "So. Genug von mir und dem Haus. Was machen Sie eigentlich, wenn Sie nicht in Gängen stehen?",
         hiddenWhen: ["ralfAskedWork"],
         next: "afterTopic2",
         choices: [
-          { text: "„Ich verwalte Vorgänge. Schmerzensgeldakten.“", next: "qWorkA", action: (a) => a.setFlag("ralfAskedWork") },
+          { text: "„Ich suche Vorgänge heraus. Alte Akten, alte Zeitungen.“", next: "qWorkA", action: (a) => a.setFlag("ralfAskedWork") },
           { text: "„Früher habe ich geschrieben. Jetzt ordne ich Papier.“", next: "qWorkB", action: (a) => { a.setFlag("ralfAskedWork"); a.setFlag("ralfKnowsLayardWriter"); } },
         ],
       },
@@ -326,7 +338,7 @@ export const ralfDialogs: Record<string, DialogTree> = {
       qWorkA: {
         id: "qWorkA",
         speaker: "RALF",
-        text: "Schmerzensgeld. Da beziffert also jemand, was ein kaputtes Jahr kostet. Ich habe früher Akten sortiert — das ist derselbe Beruf, nur ohne Betrag.",
+        text: "Heraussuchen. Ich habe früher Akten sortiert. Das ist derselbe Beruf, nur vom anderen Ende.",
         subtext: "Zum ersten Mal klingt Interesse durch.",
         next: "hubB",
       },
@@ -399,14 +411,14 @@ export const ralfDialogs: Record<string, DialogTree> = {
       hi: {
         id: "hi",
         speaker: "RALF",
-        text: "Da bist du wieder. — Ja, ich duze dich jetzt. Wer zweimal nachts freiwillig hier steht, kann sich das Siezen sparen.",
+        text: "Da bist du wieder. — Ja, ich duze dich jetzt. Wer zweimal freiwillig hier steht, kann sich das Siezen sparen.",
         subtext: "Die Hand dreht sich kurz, Handfläche nach oben. Fast eine Geste.",
         next: "hubA",
       },
       hubA: { id: "hubA", speaker: "RALF", text: "Frag. Heute halte ich auch die unangenehmen Sachen aus.", choicesFn: stage3Choices },
       hubB: { id: "hubB", speaker: "RALF", text: "Er zündet die nächste an der alten an. „Weiter.“", choicesFn: stage3Choices },
       hubC: { id: "hubC", speaker: "RALF", text: "Eine Pause, länger als nötig. Dann: „Und sonst?“", choicesFn: stage3Choices },
-      ...lightTopicLines(["hubB", "hubC"]),
+      ...lightTopicLines(["hubB", "hubC"], true),
       afterTopic: { id: "afterTopic", speaker: "RALF", text: "Ein Nicken hinter dem Blech, vermutlich.", next: "hubB" },
       tResonanz: {
         id: "tResonanz",
@@ -439,7 +451,7 @@ export const ralfDialogs: Record<string, DialogTree> = {
       tGang: {
         id: "tGang",
         speaker: "RALF",
-        text: "Wer hier durchläuft? Schichtleute früh, Lieferkarren um sieben, die Labor-Boten mit ihren Probenkisten. Ein paar Gesichter kenne ich nur am Schritt: eine, die immer zu schnell geht und dabei nach Farbe riecht. Einer, der stehen bleibt und dann doch nicht anklopft. Und seit heute du — mit Mappe.",
+        text: "Wer hier durchläuft? Schichtleute früh, Lieferkarren um sieben, die Labor-Boten mit ihren Probenkisten. Ein paar Gesichter kenne ich nur am Schritt: eine, die immer zu schnell geht und dabei nach Farbe riecht. Einer, der stehen bleibt und dann doch nicht anklopft. Und neuerdings du, mit Mappe.",
         subtext: "Er sagt keine Namen. Er sortiert nur Geräusche.",
         next: "hubC",
       },
@@ -467,7 +479,7 @@ export const ralfDialogs: Record<string, DialogTree> = {
       tWarnbrief: {
         id: "tWarnbrief",
         speaker: "RALF",
-        text: "Vorhin ist jemand mit einem Umschlag Richtung E67 gegangen und ohne zurückgekommen. Hin sehr langsam, zurück sehr schnell. — Leute, die drohen wollen, machen das andersherum.",
+        text: "Da ist jemand mit einem Umschlag Richtung E67 gegangen und ohne zurückgekommen. Hin sehr langsam, zurück sehr schnell. — Leute, die drohen wollen, machen das andersherum.",
         subtext: "Er wägt jedes Wort ab. Er will helfen, ohne jemanden zu verraten.",
         next: "hubB",
       },
