@@ -1,5 +1,6 @@
 import type { DialogTree, GameApi, StoryFlag } from "../types";
 import { evidenceGiven } from "./bericht";
+import { STUDIO_FLAGS, studioOver } from "./studio";
 import { SEARCH_FLAGS } from "./suche";
 
 /**
@@ -30,7 +31,7 @@ export const saturdayDone = (api: GameApi): boolean =>
 export const searchLocked = (api: GameApi): boolean => api.hasFlag("act3LeftHome");
 
 export function backToFriday(api: GameApi) {
-  [...ACT3_FLAGS, ...SEARCH_FLAGS].forEach((f) => api.clearFlag(f));
+  [...ACT3_FLAGS, ...SEARCH_FLAGS, ...STUDIO_FLAGS].forEach((f) => api.clearFlag(f));
   api.removeItem("miraEinkauf");
   api.removeItem("okwuListe");
   api.goTo("apartment");
@@ -38,6 +39,11 @@ export function backToFriday(api: GameApi) {
 
 /** Bett am Samstag. */
 export function saturdayBed(api: GameApi) {
+  // Nach Ende 2 oder 3 zeigt das Bett das Ende noch einmal, samt Rückweg.
+  if (studioOver(api)) {
+    api.startCutscene(api.hasFlag("act3SwitchedOff") ? "act3Ending2" : "act3Ending3");
+    return;
+  }
   if (!saturdayDone(api)) {
     api.showText([
       "Er ist eben erst aufgestanden. Im Brotfach liegt nur noch die Tüte.",
@@ -48,7 +54,9 @@ export function saturdayBed(api: GameApi) {
   if (api.hasFlag("searchPursued")) {
     api.showText([
       api.hasFlag("act3SetsukoAdmitted")
-        ? "Heute Abend macht ihm jemand die Tür 4603 auf. Vorher schläft er nicht."
+        ? api.hasFlag("act3StudioEntered")
+          ? "Oben in 4603 ist noch Licht, und er ist noch nicht fertig dort."
+          : "Heute Abend macht ihm jemand die Tür 4603 auf. Vorher schläft er nicht."
         : "Er hat laut gesagt, dass er der Sache nachgeht. Im Liegen geht man keiner Sache nach.",
     ]);
     return;

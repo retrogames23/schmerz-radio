@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
+import emptyStudio from "@/assets/scene-studio-4603-leer.jpg";
 import {
+  act3Ending2Frames,
+  act3Ending3Frames,
   act3Ending4Frames,
   act3MorningFrames,
   act3SummonsFrames,
@@ -14,16 +17,24 @@ const FRAMES = {
   act3Morning: act3MorningFrames,
   act3Ending4: act3Ending4Frames,
   act3Summons: act3SummonsFrames,
+  act3Ending2: act3Ending2Frames,
+  act3Ending3: act3Ending3Frames,
 } satisfies Partial<Record<CutsceneId, unknown>>;
 
 const isAct3 = (id: CutsceneId | null): id is keyof typeof FRAMES => id !== null && id in FRAMES;
+
+/** Enden, nach denen nichts mehr kommt. Die anderen führen zur Vorladung. */
+const FINAL: Partial<Record<CutsceneId, string>> = {
+  act3Ending2: ACT3_UI_TEXT.ending2Title,
+  act3Ending4: ACT3_UI_TEXT.ending4Title,
+};
 
 /** Lesezeit je Tafel. Wer schneller liest, klickt weiter. */
 const holdFor = (lines: string[]) => 3000 + lines.join(" ").length * 70;
 
 /**
- * Texttafeln von Akt III: Samstagmorgen, Ende 4 und Ende 1 bis zur Vorladung.
- * Die beiden Enden schließen mit einer Tafel, die zum Freitagabend zurückführt.
+ * Texttafeln von Akt III: Samstagmorgen, Ende 2 und 4, Ende 1 und 3 bis zur
+ * Vorladung. Die Enden schließen mit einer Tafel, die zum Freitagabend zurückführt.
  */
 export function Act3Cutscene() {
   const { cutscene } = useGame();
@@ -38,6 +49,7 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
         evidence: evidenceGiven(api),
         pursued: api.hasFlag("searchPursued"),
         dropped: api.hasFlag("searchDropped"),
+        called: api.hasFlag("act3Called"),
       }),
     // Der Spielstand ändert sich während der Tafeln nicht.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -61,7 +73,7 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
     closedRef.current = true;
     if (id === "act3Morning") endCutscene();
     else if (id === "act3Ending4") api.setFlag("act3Ending4Seen");
-    else api.setFlag("act3SummonsReceived");
+    else if (!(id in FINAL)) api.setFlag("act3SummonsReceived");
   }, [api, done, endCutscene, id]);
 
   useEffect(() => {
@@ -87,10 +99,10 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
       {done ? (
         <div className="slow-fade-in max-w-xl space-y-4">
           <div className="font-mono-crt text-sm uppercase tracking-[0.4em] text-amber-glow amber-glow">
-            {id === "act3Ending4" ? ACT3_UI_TEXT.ending4Title : ACT3_UI_TEXT.summonsTitle}
+            {FINAL[id] ?? ACT3_UI_TEXT.summonsTitle}
           </div>
           <p className="text-sm text-muted-foreground">
-            {id === "act3Ending4" ? ACT3_UI_TEXT.ending4Note : ACT3_UI_TEXT.summonsNote}
+            {id in FINAL ? ACT3_UI_TEXT.ending4Note : ACT3_UI_TEXT.summonsNote}
           </p>
           <div className="pt-4">
             <button
@@ -117,6 +129,13 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
         </div>
       ) : (
         <>
+          {id === "act3Ending2" && idx === 0 && (
+            <img
+              src={emptyStudio}
+              alt="Zimmer 4603, ausgeräumt und frisch gestrichen"
+              className="slow-fade-in mb-6 max-h-[55vh] w-auto max-w-full"
+            />
+          )}
           <div key={idx} className="slow-fade-in max-w-2xl space-y-4">
             {frames[idx].map((line) => (
               <p key={line} className="font-display text-lg text-foreground sm:text-xl">

@@ -29,6 +29,8 @@ const cutscenes: { id: CutsceneId; title: string }[] = [
   { id: "act3Morning", title: "Cutscene · Akt III — Samstagmorgen" },
   { id: "act3Ending4", title: "Cutscene · Akt III — Ende 4" },
   { id: "act3Summons", title: "Cutscene · Akt III — Vorladung (Ende 1)" },
+  { id: "act3Ending2", title: "Cutscene · Akt III — Ende 2" },
+  { id: "act3Ending3", title: "Cutscene · Akt III — Vorladung (Ende 3)" },
 ];
 
 /**

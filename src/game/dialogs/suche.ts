@@ -1,5 +1,6 @@
-import type { DialogLine, DialogTree, GameApi, StoryFlag } from "../types";
-import { backToFriday } from "./samstag";
+import type { DialogTree, GameApi, StoryFlag } from "../types";
+import { studioDoor } from "./studio";
+import { l, tree } from "./zeilen";
 
 /**
  * Akt III, Etappe 2: Layard sucht den Sender (docs/AKT_III_PLAN.md, Abschnitt 4 und 5).
@@ -54,10 +55,7 @@ export function noteClue(api: GameApi, clue: StoryFlag): string[] {
 
 /** Tür 4603, solange Layard sucht. */
 export function searchDoor4603(api: GameApi) {
-  if (api.hasFlag("act3SetsukoAdmitted")) {
-    api.startDialog("act3SearchEnd");
-    return;
-  }
+  if (api.hasFlag("act3SetsukoAdmitted")) return studioDoor(api);
   const first = !api.hasFlag("act3ClueSeal");
   const note = noteClue(api, "act3ClueSeal");
   if (first) {
@@ -114,22 +112,6 @@ export function neighborVisit(api: GameApi) {
 }
 
 /* ------------------------------------------------------------------ */
-
-type Speaker = DialogLine["speaker"];
-/** Eine Zeile. `next` fehlt: Der Dialog endet hier. */
-const l = (
-  id: string,
-  speaker: Speaker,
-  text: string,
-  next?: string,
-  extra: Partial<DialogLine> = {},
-): DialogLine => ({ id, speaker, text, ...(next ? { next } : { end: true }), ...extra });
-const tree = (id: string, lines: DialogLine[], rest: Partial<DialogTree> = {}): DialogTree => ({
-  id,
-  start: lines[0].id,
-  lines: Object.fromEntries(lines.map((x) => [x.id, x])),
-  ...rest,
-});
 
 export const sucheDialogs: Record<string, DialogTree> = {
   bodoHeise: tree(
@@ -473,30 +455,4 @@ export const sucheDialogs: Record<string, DialogTree> = {
     ],
     { npcId: "setsuko" },
   ),
-
-  act3SearchEnd: tree("act3SearchEnd", [
-    l(
-      "e1",
-      "SYSTEM",
-      "Tür 4603. Drinnen geht jemand auf Socken. Heute Abend macht ihm Setsuko auf.",
-      "e2",
-    ),
-    l(
-      "e2",
-      "SYSTEM",
-      "[ Fortsetzung folgt: Was hinter der Tür geschieht, ist noch nicht spielbar. Dein Spielstand bleibt gültig. ]",
-      undefined,
-      {
-        end: undefined,
-        choices: [
-          { text: "[ Am Samstag bleiben. ]", endsDialog: true },
-          {
-            text: "[ Zurück zum Freitagabend, um anders zu entscheiden. ]",
-            endsDialog: true,
-            action: (a) => backToFriday(a),
-          },
-        ],
-      },
-    ),
-  ]),
 };

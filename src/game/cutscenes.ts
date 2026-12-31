@@ -276,6 +276,8 @@ export interface Act3Context {
   evidence: boolean;
   pursued: boolean;
   dropped: boolean;
+  /** Hat Layard aus 4603 selbst angerufen? */
+  called: boolean;
 }
 
 /** Freitagnacht und Samstagmorgen (früher das vorläufige Ende von Akt II). */
@@ -344,6 +346,12 @@ export const act3Ending4Frames = (c: Act3Context): string[][] => [
   ],
 ];
 
+const SUMMONS_LETTER = [
+  "„Mandatsgericht Sektor 28. Sie werden als Zeuge geladen.“",
+  "„Dienstag, 13. Januar 1998. Diese Ladung und Ihr Bewohnerausweis sind mitzuführen.“",
+  "Das Wort „Zeuge“ ist unterstrichen. Mit Lineal.",
+];
+
 /** Ende 1, erster Teil: abgegeben, aber nicht gesucht. Bis zur Vorladung. */
 export const act3SummonsFrames = (_c: Act3Context): string[][] => [
   [
@@ -367,16 +375,65 @@ export const act3SummonsFrames = (_c: Act3Context): string[][] => [
     "Zwei Monate lang fragt ihn niemand etwas.",
     "Im Januar liegt ein Brief im Postfach. Diesmal mit Absender.",
   ],
+  SUMMONS_LETTER,
+];
+
+/** Ende 2: Die Gruppe hat selbst abgeschaltet. Die erste Tafel zeigt 4603. */
+export const act3Ending2Frames = (_c: Act3Context): string[][] => [
   [
-    "„Mandatsgericht Sektor 28. Sie werden als Zeuge geladen.“",
-    "„Dienstag, 13. Januar 1998. Diese Ladung und Ihr Bewohnerausweis sind mitzuführen.“",
-    "Das Wort „Zeuge“ ist unterstrichen. Mit Lineal.",
+    "Ende November.",
+    "Vor 4603 liegt kein Brot mehr. Das Siegel ist weg, und es ist nicht abgeschlossen. Drinnen riecht es nach frischer Farbe.",
   ],
+  [
+    "Im Bestand hat die Wohnung jetzt eine Vorgangsnummer. Befund: kein Schwamm.",
+    "Der Vorgang 28/1194 ist abgelegt. Es fragt niemand danach.",
+  ],
+  [
+    "Dr. Okwus Liste hat für November noch zwei Zeilen. Dann keine mehr.",
+    "Sie führt sie trotzdem weiter.",
+  ],
+  [
+    "Samstags geht Layard nach E71, in Zimmer 1536. Manchmal sitzt Kora schon da.",
+    "„Wie geht es Ihnen?“ — „Gut.“",
+    "Sie glauben es ihm beide nicht. Sie kommen beide wieder.",
+  ],
+  [
+    "Im Aufzug steht Mira. Sie hat ausgeschlafen, sagt sie, seit Wochen schon. Gemessen hat sie nichts.",
+    "Layard sagt, das freue ihn. Er prüft nach, ob es stimmt.",
+  ],
+  [
+    "Abends schaltet er das Radio ein. Auf 104,6 ist nur noch Rauschen.",
+    "Er wartet, ob etwas durchkommt.",
+    "Er lässt es an.",
+  ],
+];
+
+/** Ende 3, erster Teil: Der Ordnungsdienst war in 4603. Bis zur Vorladung. */
+export const act3Ending3Frames = (c: Act3Context): string[][] => [
+  [
+    "Zwei Etagen hinunter. Layard schließt die Wohnungstür ab.",
+    "Er legt den Durchschlag auf den Tisch. Blatt 3 von 3.",
+  ],
+  [
+    c.called
+      ? "Es war richtig, anzurufen. Er sagt es sich ordentlich auf. In der Manteltasche ist noch das Brot."
+      : "Er hat ihnen nichts verschwiegen. Er hätte es ihnen nur früher sagen können.",
+  ],
+  [
+    "Auf 104,6 ist nur noch Rauschen.",
+    "Layard hört eine Weile zu. Dann schaltet er aus.",
+  ],
+  [
+    "Zwei Monate lang fragt ihn niemand etwas. An der Tür von 1102 klebt ein Siegel, dahinter riecht es noch nach Farbe.",
+    "Im Januar liegt ein Brief im Postfach. Diesmal mit Absender.",
+  ],
+  SUMMONS_LETTER,
 ];
 
 export const ACT3_UI_TEXT = {
   ending4Title: "ENDE — NICHT WEITERVERFOLGT",
   ending4Note: "Es gibt noch andere Ausgänge.",
+  ending2Title: "ENDE — OHNE VORGANG",
   summonsTitle: "FORTSETZUNG FOLGT",
   summonsNote: "Der Prozess ist noch nicht spielbar. Dein Spielstand bleibt gültig.",
   backToFriday: "▸ Zurück zum Freitagabend",

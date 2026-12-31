@@ -17,6 +17,7 @@ export type SceneId =
   | "room1534"
   | "room1532"
   | "room1536"
+  | "studio4603"
   | "apt2613"
   | "apt2612"
   | "elevator"
@@ -159,6 +160,8 @@ export type CutsceneId =
   | "act3Morning"
   | "act3Ending4"
   | "act3Summons"
+  | "act3Ending2"
+  | "act3Ending3"
   | "miraRepair";
 
 export type StoryFlag =
@@ -668,6 +671,26 @@ export type StoryFlag =
   /** Setsuko gibt zu, dass sie dazugehört, und will ihm abends öffnen. */
   | "act3SetsukoAdmitted"
   | "ralfToldPaint"
+  // ── Akt III, das Studio in 4603 (dialogs/studio.ts) ──
+  | "act3StudioEntered"
+  /** Nur „Person“ abgegeben: Die Gruppe weiß von der Anfrage. */
+  | "act3GroupWarned"
+  /** Nur „Ort“ abgegeben: Die Gruppe weiß von der Nachmessung. */
+  | "act3GroupMeasured"
+  | "act3MetKora"
+  | "act3MetTorben"
+  | "act3MetGero"
+  | "act3MetVera"
+  | "act3KoraConvinced"
+  | "act3TorbenConvinced"
+  | "act3SetsukoConvinced"
+  /** Layard hat aus 4603 die Leitstelle angerufen. */
+  | "act3Called"
+  | "act3Knock"
+  /** Ende 2: Kora hat den Stecker gezogen. */
+  | "act3SwitchedOff"
+  /** Ende 3: Der Ordnungsdienst war da. */
+  | "act3Arrested"
   /** Ende 4 gesehen. */
   | "act3Ending4Seen"
   /** Ende 1: Die Vorladung zum 13. Januar 1998 ist da. */
@@ -830,6 +853,12 @@ export interface DialogLine {
     | "PALLASCH"
     | "OKWU"
     | "NACHBAR"
+    | "GERO"
+    | "VERA"
+    | "KORA"
+    | "TORBEN"
+    | "BEAMTER"
+    | "BEAMTIN"
     | "TJARK"
     | "BREM"
     | "YELVA"
@@ -888,9 +917,10 @@ export interface DialogTree {
   /**
    * Optional NPC-Persona-ID für den Free-Mode-Chat. Ist sie gesetzt UND
    * existiert ein Eintrag in `npcPersonas`, bietet das DialogOverlay am
-   * Endsatz einen Knopf an, den freien Chat zu starten.
+   * Endsatz einen Knopf an, den freien Chat zu starten. `null`: kein freier
+   * Chat in diesem Dialog, auch wenn jemand mit Persona spricht.
    */
-  npcId?: string;
+  npcId?: string | null;
 }
 
 export interface GameApi {

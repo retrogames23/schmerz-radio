@@ -510,6 +510,10 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
   (~34, früher Schulfunk, stellt die Tonfolgen zusammen); Torben Heise (~42,
   Liegenschaften, hat das Siegel geklebt). Weitere werden nicht erfunden.
   Hanne Brodersen hat den Kauf bezahlt, ohne zu wissen, wofür.
+  **Technik in 4603:** Ein Gerät von Elsner erzeugt die tiefen Pulse. Zwei
+  Tonbandmaschinen geben im Wechsel Takt und Pausen vor, daher der
+  Dauerbetrieb ohne Lücke; auf den Bändern ist Koras Atem, nie eine Stimme.
+  Geros quarzstabile Endstufe und die Dachantenne vergrößern nur die Reichweite.
 - **Der Nachbar aus 2615** — um die vierzig, hager, dunkles Haar, Bartstoppeln,
   grüne Augen (wie in der Sanitäter-Sequenz von Akt I). Bleibt ohne Namen. Liegt seit dem
   6. November 1997 in E71, Zimmer 1536. Er hat auf den Atemtakt der Sendung

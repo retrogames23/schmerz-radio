@@ -12,7 +12,11 @@
 
 import type { GameApi } from "./types";
 import { canConfrontSetsuko, doorKnown, searching } from "./dialogs/suche";
+import { allConvinced, studioOver } from "./dialogs/studio";
 import { searchDecided, warnbriefWaiting } from "./dialogs/warnbrief";
+
+/** In 4603 ist entschieden, wie es ausgeht. */
+const studioClosing = (a: GameApi) => a.hasFlag("act3Knock") || studioOver(a);
 
 export interface HintQuest {
   /** Stabile ID, z.B. "act1.b3Authorization". */
@@ -685,7 +689,7 @@ export const HINT_QUESTS: HintQuest[] = [
     title: "Akt III — Was die Sendung anrichtet",
     priority: 33,
     isActive: searching,
-    isResolved: (a) => a.hasFlag("act3VisitedNeighbor"),
+    isResolved: (a) => a.hasFlag("act3VisitedNeighbor") || studioOver(a),
     hints: [
       "Wer den Sender betreibt, wird nach Beweisen fragen. Eine Ärztin könnte welche haben.",
       "Dr. Okwu sitzt in Praxis 1532, Korridor 15, Gebäude E71.",
@@ -694,12 +698,62 @@ export const HINT_QUESTS: HintQuest[] = [
   },
   {
     id: "act3.tonight",
-    title: "Akt III — Fortsetzung folgt",
+    title: "Akt III — Heute Abend",
     priority: 34,
     isActive: (a) => a.hasFlag("act3SetsukoAdmitted"),
+    isResolved: (a) => a.hasFlag("act3StudioEntered"),
+    hints: ["Setsuko öffnet dir heute Abend. Geh zu Tür 4603, Korridor 46, Gebäude E67."],
+  },
+  {
+    id: "act3.kora",
+    title: "Akt III — Kora überzeugen",
+    priority: 31,
+    isActive: (a) => a.hasFlag("act3StudioEntered"),
+    isResolved: (a) => a.hasFlag("act3KoraConvinced") || studioClosing(a),
+    hints: [
+      "Kora will, dass nachts niemand allein ist. Weiß sie, dass ihr jemand geantwortet hat?",
+      "Dazu musst du den Nachbarn aus 2615 besucht haben: Zimmer 1536 in E71. Dr. Okwu in 1532 erlaubt es. Du kannst 4603 verlassen und wiederkommen.",
+      "Sag Kora: „In 2615 hat jemand geantwortet.“",
+    ],
+  },
+  {
+    id: "act3.torben",
+    title: "Akt III — Torben überzeugen",
+    priority: 31.2,
+    isActive: (a) => a.hasFlag("act3StudioEntered"),
+    isResolved: (a) => a.hasFlag("act3TorbenConvinced") || studioClosing(a),
+    hints: [
+      "Torben ist ein ordentlicher Mensch. An seiner Tür ist etwas nicht in Ordnung.",
+      "Sprich ihn auf die fehlende Vorgangsnummer an.",
+    ],
+  },
+  {
+    id: "act3.setsukoStudio",
+    title: "Akt III — Setsuko überzeugen",
+    priority: 31.4,
+    isActive: (a) => a.hasFlag("act3StudioEntered"),
+    isResolved: (a) => a.hasFlag("act3SetsukoConvinced") || studioClosing(a),
+    hints: [
+      "Setsuko hat einen Grundsatz. Die verschenkten Radios passen nicht dazu.",
+      "Frag sie, warum niemandem gesagt wird, was das Radio macht. Dann nimm sie beim Wort.",
+    ],
+  },
+  {
+    id: "act3.vote",
+    title: "Akt III — Drei von fünf",
+    priority: 30.5,
+    isActive: allConvinced,
+    isResolved: studioClosing,
+    hints: ["Drei sind überzeugt. Sprich in 4603 noch einmal jemanden an."],
+  },
+  {
+    id: "act3.over",
+    title: "Akt III — Der Abend ist vorbei",
+    priority: 30.4,
+    isActive: studioOver,
     isResolved: () => false,
     hints: [
-      "Setsuko will dir heute Abend Tür 4603 öffnen. Was dahinter geschieht, ist noch nicht spielbar. An der Tür kannst du zum Freitagabend zurück und anders entscheiden.",
+      "Leg dich in Wohnung 2611 ins Bett. Dann siehst du das Ende noch einmal und kannst zum Freitagabend zurück, um anders zu entscheiden.",
     ],
   },
 
