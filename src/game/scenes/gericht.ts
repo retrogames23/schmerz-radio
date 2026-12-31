@@ -6,14 +6,28 @@ import mainBg from "@/assets/scene-gericht-saal.jpg";
 import mainEmptyBg from "@/assets/scene-gericht-saal-leer.jpg";
 import smallBg from "@/assets/scene-gericht-klein.jpg";
 import smallEmptyBg from "@/assets/scene-gericht-klein-leer.jpg";
+import blueEmptyBg from "@/assets/scene-gericht-blau-leer.jpg";
+import whiteEmptyBg from "@/assets/scene-gericht-weiss-leer.jpg";
+import waterBg from "@/assets/scene-gericht-101.jpg";
+import pubBg from "@/assets/scene-gericht-103.jpg";
+import crashBg from "@/assets/scene-gericht-104.jpg";
+import bakerBg from "@/assets/scene-gericht-106.jpg";
+import shopBg from "@/assets/scene-gericht-107.jpg";
 import { courtTime, wallClock } from "../court/clock";
-import { ABSENT, lineAt, type Hearing } from "../court/hearings";
+import { ABSENT, BAKER, CRASH, lineAt, PUB, SHOP, WATER, type Hearing } from "../court/hearings";
 import { hanneWaits, leaveCourt, trialDoor, witnessBench } from "../dialogs/gericht";
 import type { GameApi, Hotspot, Scene, SceneId } from "../types";
 
 /** Welches fremde Verfahren in diesem Raum läuft. */
-export const hearingIn = (scene: SceneId): Hearing | undefined =>
-  scene === "courtSmall" ? ABSENT : undefined;
+const HEARING_IN: Partial<Record<SceneId, Hearing>> = {
+  court101: WATER,
+  courtSmall: ABSENT,
+  court103: PUB,
+  court104: CRASH,
+  court106: BAKER,
+  court107: SHOP,
+};
+export const hearingIn = (scene: SceneId): Hearing | undefined => HEARING_IN[scene];
 
 const over = (h: Hearing, ms = courtTime()) => lineAt(h, ms) < 0;
 
@@ -36,11 +50,21 @@ const spot = (
 const look = (id: string, label: string, at: Box, text: (api: GameApi) => string[]) =>
   spot(id, label, "look", at, (api) => api.showText(text(api)));
 
-/** Türen, hinter denen heute nichts Öffentliches stattfindet. */
-const closed = (room: string, at: Box, notice: string) =>
-  spot(`court${room}`, `Saal ${room}`, "use", at, (api) =>
-    api.showText([`Saal ${room}. Auf dem Zettel steht: „${notice}“`, "Die Tür ist abgeschlossen."]),
-  );
+/** Tür zu einem Saal, in dem ein fremdes Verfahren läuft. */
+const roomDoor = (room: string, at: Box) =>
+  spot(`court${room}`, `Saal ${room}`, "use", at, (api) => api.goTo(`court${room}` as SceneId));
+
+function waterDoor(api: GameApi) {
+  if (over(WATER) && !api.hasFlag("act3NeighboursSeen")) {
+    api.setFlag("act3NeighboursSeen");
+    return api.showText([
+      "Saal 101 ist aus. Auf der Treppe steht Herr Grabow und sieht auf die Uhr. Vier Stufen über ihm steht Frau Tiedemann.",
+      "„Mit Terpentin“, sagt sie. „Vielleicht kann man es noch rühren.“",
+      "Er antwortet nicht. Aber er geht auch nicht weiter.",
+    ]);
+  }
+  api.goTo("court101");
+}
 
 function absentDoor(api: GameApi) {
   if (!over(ABSENT)) return api.goTo("courtSmall");
@@ -54,6 +78,45 @@ function absentDoor(api: GameApi) {
   }
   api.goTo("courtSmall");
 }
+
+interface Looks {
+  bench: Box;
+  left: Box;
+  right: Box;
+  door: Box;
+  /** Je zwei Texte: solange verhandelt wird und danach. */
+  benchText: [string, string];
+  leftText: [string, string];
+  rightText: [string, string];
+  names: [left: string, right: string];
+}
+
+/** Ein Saal zum Zusehen. Nach dem Verfahren ist er leer. */
+function sideRoom(id: SceneId, h: Hearing, busy: string, empty: string, l: Looks): Scene {
+  const text = (t: [string, string]) => () => [over(h) ? t[1] : t[0]];
+  return {
+    id,
+    background: () => (over(h) ? empty : busy),
+    title: `Saal ${h.room}`,
+    intro: h.notice,
+    hotspots: [
+      look(`${id}Bench`, "Richtertisch", l.bench, text(l.benchText)),
+      look(`${id}Left`, l.names[0], l.left, text(l.leftText)),
+      look(`${id}Right`, l.names[1], l.right, text(l.rightText)),
+      spot(`${id}Out`, "Tür", "exit", l.door, (api) => api.goTo("courtCorridor"), {
+        exitDir: "right",
+      }),
+    ],
+  };
+}
+
+// Klickflächen der neuen Säle nach den Bildaufträgen geschätzt.
+const SIDE = {
+  bench: [31, 43, 38, 31] as Box,
+  left: [13, 45, 18, 45] as Box,
+  right: [69, 45, 12, 45] as Box,
+  door: [81.3, 20, 8.2, 40.5] as Box,
+};
 
 const trialRunning = (api: GameApi) => !api.hasFlag("act3TrialOver");
 
@@ -118,13 +181,13 @@ export const gerichtScenes: Record<string, Scene> = {
     title: "Mandatsgericht — erster Stock",
     intro: "Sieben Türen. Hinter manchen wird geredet, immer nur einer zur Zeit.",
     hotspots: [
-      closed("101", [3, 22.5, 8, 65], "Familiensache. Nicht öffentlich."),
+      spot("court101", "Saal 101", "use", [3, 22.5, 8, 65], waterDoor),
       spot("court102", "Saal 102", "use", [15, 30, 4.8, 45], absentDoor),
-      closed("103", [26, 37, 8, 30], "Heute keine Sitzung."),
-      closed("104", [46, 37, 8, 30], "Beratungszimmer. Bitte nicht klopfen."),
+      roomDoor("103", [26, 37, 8, 30]),
+      roomDoor("104", [46, 37, 8, 30]),
       spot("court105", "Saal 105", "use", [66, 37, 8, 30], trialDoor),
-      closed("106", [80.3, 29.5, 4.8, 45], "Heute keine Sitzung."),
-      closed("107", [89.2, 22.5, 7.8, 65], "Verlegt nach Zimmer 12, Erdgeschoss."),
+      roomDoor("106", [80.3, 29.5, 4.8, 45]),
+      roomDoor("107", [89.2, 22.5, 7.8, 65]),
       spot(
         "courtHanne",
         "Hanne Brodersen",
@@ -188,6 +251,7 @@ export const gerichtScenes: Record<string, Scene> = {
     id: "courtSmall",
     background: () => (over(ABSENT) ? smallEmptyBg : smallBg),
     title: "Saal 102",
+    intro: ABSENT.notice,
     hotspots: [
       look("courtSmallBench", "Richtertisch", [31, 43, 38, 31], () =>
         over(ABSENT)
@@ -214,4 +278,85 @@ export const gerichtScenes: Record<string, Scene> = {
       ),
     ],
   },
+
+  court101: sideRoom("court101", WATER, waterBg, blueEmptyBg, {
+    ...SIDE,
+    names: ["Linker Tisch", "Rechter Tisch"],
+    benchText: [
+      "Der Richter hat die neun Briefe nebeneinandergelegt. Sie sehen alle gleich aus.",
+      "Eine Frau mit einem Rollwagen sammelt die Akten ein. Die von eben braucht zwei Hände.",
+    ],
+    leftText: [
+      "Herr Grabow hat für das Gericht eine Krawatte umgebunden. Der Knoten sitzt ein wenig schief.",
+      "Unter dem Tisch liegt ein Bonbonpapier, sehr klein gefaltet.",
+    ],
+    rightText: [
+      "Frau Tiedemann hält ihre Tasche mit beiden Händen fest.",
+      "Der Stuhl steht so, dass man von ihm aus den anderen Tisch nicht sieht.",
+    ],
+  }),
+  court103: sideRoom("court103", PUB, pubBg, whiteEmptyBg, {
+    ...SIDE,
+    names: ["Die Zeugen", "Rechter Tisch"],
+    benchText: [
+      "Die Richterin schreibt wenig auf. Sie sieht aus, als würde sie sich das meiste merken.",
+      "Auf dem Richtertisch liegt noch der Zettel vom Staatsanwalt. „Gute Besserung“ hat jemand darunter geschrieben.",
+    ],
+    leftText: [
+      "Vier Männer, die in ihrem Leben noch nie etwas gesehen haben.",
+      "Vier Stühle, dicht nebeneinander. Einer hat seine Mütze vergessen.",
+    ],
+    rightText: [
+      "Die Nase von Herrn Brehme ist gut verheilt, nur nicht gerade.",
+      "Eine leere Tüte Pfefferminz.",
+    ],
+  }),
+  court104: sideRoom("court104", CRASH, crashBg, blueEmptyBg, {
+    ...SIDE,
+    names: ["Tafel", "Rechter Tisch"],
+    benchText: [
+      "Der Richter hat Kreise auf seinen Block gemalt. Inzwischen haben sie Räder.",
+      "Ein volles Glas Wasser. Es ist randvoll, und niemand hat davon getrunken.",
+    ],
+    leftText: [
+      "Zahlen, sauber untereinander. Die Kommas stehen genau übereinander.",
+      "Jemand hat die Tafel abgewischt. „13,9“ kann man noch lesen.",
+    ],
+    rightText: [
+      "Herr Vogt sucht etwas in seiner Jacke. Frau Reimann rückt ein Stück weg.",
+      "Auf dem Tisch liegt eine einzelne Zigarette.",
+    ],
+  }),
+  court106: sideRoom("court106", BAKER, bakerBg, whiteEmptyBg, {
+    ...SIDE,
+    names: ["Linker Tisch", "Rechter Tisch"],
+    benchText: [
+      "Die Richterin hat ein halbes Brötchen neben der Akte liegen. Sie hat es mit einem Blatt zugedeckt.",
+      "Die Akte ist schon weg. Ein paar Krümel sind noch da.",
+    ],
+    leftText: [
+      "Der Ordner von Frau Kolb hat elf Trennblätter.",
+      "Hier roch es eben noch nach Brot.",
+    ],
+    rightText: [
+      "Herr Szymanski hält die Augen offen. Man sieht, dass er dafür etwas tun muss.",
+      "Der Stuhl ist noch warm.",
+    ],
+  }),
+  court107: sideRoom("court107", SHOP, shopBg, smallEmptyBg, {
+    ...SIDE,
+    names: ["Linker Tisch", "Rechter Tisch"],
+    benchText: [
+      "Der Richter spricht leiser als nötig. Der Saal ist klein.",
+      "Die Akte ist zu. Sie hat sechs Seiten.",
+    ],
+    leftText: [
+      "Die Staatsanwältin ist jung. Ihre Robe hat noch die Falten vom Zusammenlegen.",
+      "Ein Bleistift, an beiden Enden angespitzt.",
+    ],
+    rightText: [
+      "Frau Petersen sitzt ganz vorn auf der Stuhlkante, als müsste sie gleich aufstehen und jemandem helfen.",
+      "Der Stuhl steht wieder genau so da wie vorher. Sie hat ihn selbst zurückgestellt.",
+    ],
+  }),
 };

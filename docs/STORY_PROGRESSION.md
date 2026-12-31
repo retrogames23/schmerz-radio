@@ -130,7 +130,7 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 - **[UMGESETZT]** Am Empfang zeigt Layard seine Vorladung und erfährt die Nummer des Gerichtssaals.
 - **[UMGESETZT]** Sobald er das Gebäude betritt, läuft ein unsichtbarer Timer.
 - **[UMGESETZT]** Sein eigener Prozess beginnt erst, wenn er den richtigen Saal betritt. Zu spät kommen kann er nicht.
-- **[TEILWEISE, eines von sechs]** Er kann ein halbes Dutzend andere Säle betreten: völlig andere Verfahren, völlig andere Menschen, normaler, realistischer Gerichtsalltag ohne Bezug zur Haupthandlung.
+- **[UMGESETZT]** Er kann ein halbes Dutzend andere Säle betreten: völlig andere Verfahren, völlig andere Menschen, normaler, realistischer Gerichtsalltag ohne Bezug zur Haupthandlung.
 - **[UMGESETZT]** Diese Verfahren beginnen alle in der Sekunde, in der der Timer startet, und laufen weiter, egal wo Layard ist. Er kann eines ganz ansehen oder mehrere in Teilen. Alles freiwillig.
 
 **Technisch machbar** (geprüft am 30.12.2026, noch nichts gebaut)
@@ -143,7 +143,7 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 - Bilder: außen, Halle mit Schleuse und Empfang, Flur mit Saaltüren, der eigene Saal, dazu zwei bis drei Säle für die übrigen Verfahren (mehrfach nutzbar) und die Beteiligten.
 - Text: Bei etwa sechs Sekunden je Zeile sind die sechs Verfahren (zusammen 39 Minuten) rund 390 Zeilen, dazu Layards eigener Prozess.
 
-**Entschieden am 30.12.2026** (alles **[FEHLT]**)
+**Entschieden am 30.12.2026** (alles **[UMGESETZT]**)
 - **Die sechs Verfahren**, alle öffentlich, alle gleichzeitig ab Betreten des Gebäudes:
 
 | Saal | Fall | Stimmung | Dauer |
