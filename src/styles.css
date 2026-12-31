@@ -419,12 +419,6 @@
 .abspann-fade {
   animation: fade-in 2.2s ease-out both;
 }
-.abspann-frame {
-  mask-image: radial-gradient(ellipse at center, black 62%, transparent 100%);
-}
-.abspann-frame img {
-  filter: brightness(0.85) saturate(0.8);
-}
 /* Papierabzug: schmaler, leicht vergilbter Rand. */
 .abspann-photo {
   border: 0.45rem solid #e9e4d6;

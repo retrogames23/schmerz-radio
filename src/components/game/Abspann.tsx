@@ -16,15 +16,16 @@ import vera from "@/assets/abspann/10-vera.jpg";
 import torben from "@/assets/abspann/11-torben.jpg";
 import kora from "@/assets/abspann/12-kora.jpg";
 import setsuko from "@/assets/abspann/13-setsuko.jpg";
-import walter from "@/assets/scene-apt-1103.jpg";
-import werkbank from "@/assets/scene-corridor-11.jpg";
-import hanne from "@/assets/scene-apt-1104.jpg";
-import herbert from "@/assets/scene-library-1101.jpg";
-import mikael from "@/assets/scene-room-1534.jpg";
-import ralf from "@/assets/scene-window-niche.jpg";
-import layard from "@/assets/scene-apartment.jpg";
-import brot from "@/assets/scene-corridor-46-noposter.jpg";
-import studio from "@/assets/scene-studio-4603-leer.jpg";
+import walter from "@/assets/abspann/14-walter.jpg";
+import hanne from "@/assets/abspann/15-hanne.jpg";
+import herbert from "@/assets/abspann/16-herbert.jpg";
+import mikael from "@/assets/abspann/17-mikael.jpg";
+import elsner from "@/assets/abspann/18-elsner.jpg";
+import ralf from "@/assets/abspann/19-ralf.jpg";
+import layardSchreibmaschine from "@/assets/abspann/20a-layard-schreibmaschine.jpg";
+import layardRadio from "@/assets/abspann/20b-layard-radio.jpg";
+import brot from "@/assets/abspann/21-brot.jpg";
+import studio from "@/assets/abspann/22-studio.jpg";
 import {
   ABSPANN_UI_TEXT,
   abspannHolds,
@@ -34,8 +35,7 @@ import {
 } from "@/game/abspann";
 import type { StoryFlag } from "@/game/types";
 
-/** Echte Fotos: mit weißem Rand und Datumsstempel. */
-const PHOTOS = {
+const IMAGES: Record<AbspannImage, string> = {
   haeuser,
   insa,
   okwu,
@@ -50,22 +50,17 @@ const PHOTOS = {
   torben,
   kora,
   setsuko,
-};
-
-/** Gemalte Räume, solange es das Foto noch nicht gibt. */
-const PAINTINGS = {
   walter,
-  werkbank,
   hanne,
   herbert,
   mikael,
+  elsner,
   ralf,
-  layard,
+  layardSchreibmaschine,
+  layardRadio,
   brot,
   studio,
 };
-
-const IMAGES: Record<AbspannImage, string> = { ...PHOTOS, ...PAINTINGS };
 
 const TITLE_HOLD_MS = 9000;
 const FADE_MS = 2500;
@@ -166,9 +161,7 @@ export function Abspann({
       {panel ? (
         <div key={panel.id} className="abspann-fade flex w-full flex-col items-center">
           {panel.image && (
-            <div
-              className={`${panel.image in PHOTOS ? "abspann-photo" : "abspann-frame"} mb-5 max-w-full overflow-hidden sm:mb-7`}
-            >
+            <div className="abspann-photo mb-5 max-w-full overflow-hidden sm:mb-7">
               <div
                 className="abspann-drift relative"
                 style={{ animationDuration: `${holds[idx] + 2000}ms` }}
@@ -178,11 +171,9 @@ export function Abspann({
                   alt=""
                   className="block max-h-[56cqh] w-auto max-w-full"
                 />
-                {panel.image in PHOTOS && (
-                  <span aria-hidden className="abspann-stamp">
-                    {ABSPANN_UI_TEXT.stamp}
-                  </span>
-                )}
+                <span aria-hidden className="abspann-stamp">
+                  {ABSPANN_UI_TEXT.stamp}
+                </span>
               </div>
             </div>
           )}

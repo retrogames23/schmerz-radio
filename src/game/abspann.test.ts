@@ -51,3 +51,13 @@ test("nur in Ende 4 wird noch gesendet", () => {
   for (const end of ENDS)
     assert.equal(/Auf 104,6 ist alles wie immer/.test(text(end, all)), end === 4);
 });
+
+test("jede Tafel hat ein Foto, Layards passt zum Ende", () => {
+  for (const end of ENDS)
+    for (const has of [none, all]) {
+      const panels = abspannPanels(end, has);
+      assert.ok(panels.every((p) => p.image));
+      const typing = /Schreibmaschine/.test(panels.at(-1)!.lines.join(" "));
+      assert.equal(panels.at(-1)!.image, typing ? "layardSchreibmaschine" : "layardRadio");
+    }
+});

@@ -26,12 +26,13 @@ export type AbspannImage =
   | "kora"
   | "setsuko"
   | "walter"
-  | "werkbank"
   | "hanne"
   | "herbert"
   | "mikael"
   | "ralf"
-  | "layard"
+  | "elsner"
+  | "layardSchreibmaschine"
+  | "layardRadio"
   | "brot"
   | "studio";
 
@@ -186,7 +187,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
       (court && has("sheetBearing")
         ? {
             id: "walter",
-            image: "werkbank",
+            image: "walter",
             lines: [
               "Walter Grewe hat seine Geräte nicht zurückbekommen. Er baut einen neuen Empfänger.",
               "Aus Teilen, die niemand gesondert führt.",
@@ -236,6 +237,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
     },
     has("elsnerCalled") && {
       id: "elsner",
+      image: "elsner",
       lines: [
         "In Sektor 14 klingelt ein Telefon. Konrad Elsner lässt es klingeln.",
         "Ein Gerät hat er behalten. Es steht auf der Fensterbank und ist nicht eingeschaltet.",
@@ -250,7 +252,11 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
         "Einen davon hat er heute jemandem mitgegeben.",
       ],
     },
-    { id: "layard", image: "layard", lines: LAYARD[end] },
+    {
+      id: "layard",
+      image: end === 1 || on ? "layardRadio" : "layardSchreibmaschine",
+      lines: LAYARD[end],
+    },
   ];
 
   let panels = all.filter((p): p is AbspannPanel => p !== false);
