@@ -13,7 +13,7 @@ export const SHOP = hearing(
   [
     [
       null,
-      "Eine alte Frau sitzt sehr gerade an einem Tisch, der zu groß für sie ist. Den Mantel hat sie anbehalten, die Handtasche steht auf ihrem Schoß.",
+      "Eine alte Frau sitzt sehr gerade an einem Tisch, der zu groß für sie ist. Den Mantel hat sie anbehalten.",
     ],
     [
       S,
@@ -71,7 +71,7 @@ export const SHOP = hearing(
     [P, "Nein. Wir mussten ja auf die Polizei warten. Die war sehr nett."],
     [P, "Ich bin dann am Samstag hin. Und am Sonntag."],
     [R, "Wie geht es ihm denn?"],
-    [null, "Sie rückt die Handtasche gerade. Sie stand schon gerade.", 5000],
+    [null, "Sie streicht mit der Hand über die Tischplatte. Da ist nichts.", 5000],
     [P, "Er ist am zweiten Advent gestorben.", 7000],
     [
       null,
@@ -86,7 +86,7 @@ export const SHOP = hearing(
     ],
     [
       null,
-      "Sie klappt die Tasche auf und legt einen Zettel auf den Tisch. Er ist einmal gefaltet, ganz genau in der Mitte.",
+      "Sie holt einen Zettel aus der Manteltasche und legt ihn auf den Tisch. Er ist einmal gefaltet, ganz genau in der Mitte.",
       4000,
     ],
     [M, "Das stimmt. Ich war an der Kasse."],

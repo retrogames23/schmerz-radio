@@ -76,7 +76,11 @@ export const CRASH = hearing(
     [O, "Zwölf Meter."],
     [R, "Danke."],
     [O, "Das war der Satz. Jetzt würde ich ihn gern erklären."],
-    [null, "Der Richter schenkt sich Wasser ein. Er schenkt es sehr voll.", 3000],
+    [
+      null,
+      "Der Richter schreibt etwas auf seinen Block. Von hinten sieht es aus wie Kreise.",
+      3000,
+    ],
     [
       O,
       "Zwölf Meter sind bei diesem Tempo eine Sekunde. Und eine Sekunde hatten wir vorhin schon.",

@@ -12,7 +12,7 @@ export const WATER = hearing(
   [
     [
       null,
-      "Ein Mann und eine Frau um die siebzig, jeder an einem eigenen Tisch. Sie sehen beide den Richter an, damit sie sich nicht ansehen müssen.",
+      "Ein Mann und eine Frau um die siebzig, jeder an einem eigenen Tisch, einander gegenüber. Sie sehen mit großer Übung aneinander vorbei.",
     ],
     [R, "Also noch einmal von vorn. Es geht um eine Waschmaschine."],
     [G, "Es geht um meine Decke."],
@@ -60,7 +60,7 @@ export const WATER = hearing(
     [G, "Hellgelb, ja. Danke."],
     [
       null,
-      "Es ist das erste Mal, dass er zu ihr hinübersieht. Sie bemerkt es und sucht etwas in ihrer Tasche.",
+      "Es ist das erste Mal, dass er sie wirklich ansieht. Sie bemerkt es und schließt den obersten Mantelknopf.",
       3500,
     ],
     [R, "Dann streicht der Maler sie eben hellgelb. Wo ist die Schwierigkeit?"],

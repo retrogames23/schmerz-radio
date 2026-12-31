@@ -187,8 +187,7 @@ Stand Etappe 5 (`court/cases/`, `scenes/gericht.ts`): Alle sechs laufen
 gleichzeitig, zusammen gut 42 Minuten. 101 Wasserschaden, 102 der Angeklagte
 fehlt, 103 Kneipe, 104 Auffahrunfall, 106 Bäcker, 107 Ladendiebstahl. Die Säle
 101 und 104 teilen sich einen leeren Raum, ebenso 103 und 106; 107 nutzt den von
-102. Die Bilder `scene-gericht-{101,103,104,106,107,blau-leer,weiss-leer}.jpg`
-sind Platzhalter, die Klickflächen dort geschätzt.
+102.
 
 In jeder Etappe: Tipps in `hints.ts`, Prüfung mit alten Spielständen, Tests,
 dass jedes Ende aus jeder Lage von Akt II erreichbar ist.

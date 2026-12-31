@@ -110,11 +110,23 @@ function sideRoom(id: SceneId, h: Hearing, busy: string, empty: string, l: Looks
   };
 }
 
-// Klickflächen der neuen Säle nach den Bildaufträgen geschätzt.
-const SIDE = {
-  bench: [31, 43, 38, 31] as Box,
-  left: [13, 45, 18, 45] as Box,
-  right: [69, 45, 12, 45] as Box,
+/** Klickflächen je Raum: Saal 101 und 104, Saal 103 und 106, Saal 107. */
+const BLUE = {
+  bench: [38, 41, 24, 31] as Box,
+  left: [14, 45, 21, 43] as Box,
+  right: [63, 44, 22, 44] as Box,
+  door: [85.5, 21.5, 9.5, 60] as Box,
+};
+const WHITE = {
+  bench: [37, 40, 26.5, 31] as Box,
+  left: [6.5, 42, 28, 46] as Box,
+  right: [64, 43, 20, 44] as Box,
+  door: [85, 21, 8.5, 58] as Box,
+};
+const SMALL = {
+  bench: [30.5, 41, 39, 33] as Box,
+  left: [12.5, 45, 23, 43] as Box,
+  right: [65, 46, 16, 42] as Box,
   door: [81.3, 20, 8.2, 40.5] as Box,
 };
 
@@ -280,7 +292,7 @@ export const gerichtScenes: Record<string, Scene> = {
   },
 
   court101: sideRoom("court101", WATER, waterBg, blueEmptyBg, {
-    ...SIDE,
+    ...BLUE,
     names: ["Linker Tisch", "Rechter Tisch"],
     benchText: [
       "Der Richter hat die neun Briefe nebeneinandergelegt. Sie sehen alle gleich aus.",
@@ -291,12 +303,12 @@ export const gerichtScenes: Record<string, Scene> = {
       "Unter dem Tisch liegt ein Bonbonpapier, sehr klein gefaltet.",
     ],
     rightText: [
-      "Frau Tiedemann hält ihre Tasche mit beiden Händen fest.",
+      "Frau Tiedemann hat den Mantel anbehalten. Lange wollte sie hier nicht bleiben.",
       "Der Stuhl steht so, dass man von ihm aus den anderen Tisch nicht sieht.",
     ],
   }),
   court103: sideRoom("court103", PUB, pubBg, whiteEmptyBg, {
-    ...SIDE,
+    ...WHITE,
     names: ["Die Zeugen", "Rechter Tisch"],
     benchText: [
       "Die Richterin schreibt wenig auf. Sie sieht aus, als würde sie sich das meiste merken.",
@@ -304,35 +316,36 @@ export const gerichtScenes: Record<string, Scene> = {
     ],
     leftText: [
       "Vier Männer, die in ihrem Leben noch nie etwas gesehen haben.",
-      "Vier Stühle, dicht nebeneinander. Einer hat seine Mütze vergessen.",
+      "Vier leere Stühle. Beim Hinausgehen hat jeder seinen herangeschoben.",
     ],
     rightText: [
       "Die Nase von Herrn Brehme ist gut verheilt, nur nicht gerade.",
-      "Eine leere Tüte Pfefferminz.",
+      "Unter dem Tisch liegt ein einzelnes Pfefferminz.",
     ],
   }),
   court104: sideRoom("court104", CRASH, crashBg, blueEmptyBg, {
-    ...SIDE,
+    ...BLUE,
+    left: [19.5, 33, 18, 27],
     names: ["Tafel", "Rechter Tisch"],
     benchText: [
-      "Der Richter hat Kreise auf seinen Block gemalt. Inzwischen haben sie Räder.",
-      "Ein volles Glas Wasser. Es ist randvoll, und niemand hat davon getrunken.",
+      "Der Richter stützt den Kopf in die Hand. Von hier aus sieht es fast nach Aufmerksamkeit aus.",
+      "Ein vergessenes Blatt mit lauter Kreisen. Die letzten haben Räder bekommen.",
     ],
     leftText: [
-      "Zahlen, sauber untereinander. Die Kommas stehen genau übereinander.",
-      "Jemand hat die Tafel abgewischt. „13,9“ kann man noch lesen.",
+      "Zwei Linien, ein Pfeil und ein sehr kleines Auto. Die Zahlen stehen ganz unten, so klein, dass nur der Gutachter sie lesen kann.",
+      "Jemand hat die Tafel sehr gründlich abgewischt. Man ahnt, wer.",
     ],
     rightText: [
-      "Herr Vogt sucht etwas in seiner Jacke. Frau Reimann rückt ein Stück weg.",
-      "Auf dem Tisch liegt eine einzelne Zigarette.",
+      "Frau Reimann hört zu. Herr Vogt wartet, bis es vorbei ist.",
+      "Unter dem Stuhl liegt eine einzelne Zigarette.",
     ],
   }),
   court106: sideRoom("court106", BAKER, bakerBg, whiteEmptyBg, {
-    ...SIDE,
+    ...WHITE,
     names: ["Linker Tisch", "Rechter Tisch"],
     benchText: [
-      "Die Richterin hat ein halbes Brötchen neben der Akte liegen. Sie hat es mit einem Blatt zugedeckt.",
-      "Die Akte ist schon weg. Ein paar Krümel sind noch da.",
+      "Die Richterin hat nur einen kleinen Zettel vor sich. Den Rest hat sie im Kopf.",
+      "Der Tisch ist leer. Hier ging es um neunzehn Jahre, und es hat keine sieben Minuten gedauert.",
     ],
     leftText: [
       "Der Ordner von Frau Kolb hat elf Trennblätter.",
@@ -344,7 +357,7 @@ export const gerichtScenes: Record<string, Scene> = {
     ],
   }),
   court107: sideRoom("court107", SHOP, shopBg, smallEmptyBg, {
-    ...SIDE,
+    ...SMALL,
     names: ["Linker Tisch", "Rechter Tisch"],
     benchText: [
       "Der Richter spricht leiser als nötig. Der Saal ist klein.",
@@ -355,7 +368,7 @@ export const gerichtScenes: Record<string, Scene> = {
       "Ein Bleistift, an beiden Enden angespitzt.",
     ],
     rightText: [
-      "Frau Petersen sitzt ganz vorn auf der Stuhlkante, als müsste sie gleich aufstehen und jemandem helfen.",
+      "Frau Petersen sitzt sehr aufrecht, als müsste sie gleich aufstehen und jemandem helfen.",
       "Der Stuhl steht wieder genau so da wie vorher. Sie hat ihn selbst zurückgestellt.",
     ],
   }),
