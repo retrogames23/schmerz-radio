@@ -291,10 +291,10 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
       },
       {
         id: "bed",
-        x: 48.6,
-        y: 56.7,
-        w: 32.6,
-        h: 28,
+        x: 48.5,
+        y: 57,
+        w: 29,
+        h: 40,
         label: "Bett",
         kind: "look",
         onUse: (api) => {
@@ -367,7 +367,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         id: "door",
         x: 78,
         y: 4.2,
-        w: 14.9,
+        w: 21.5,
         h: 92,
         label: "Wohnungstür",
         kind: "exit",
@@ -607,10 +607,10 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
       },
       {
         id: "waitParamedics",
-        x: 42.4,
-        y: 80.4,
-        w: 18,
-        h: 18,
+        x: 42,
+        y: 68,
+        w: 24,
+        h: 31,
         label: "Warten",
         kind: "use",
         requires: ["calledLeitstelle"],
@@ -645,7 +645,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         // Türrahmen ganz rechts (hinter Philippe).
         x: 83.8,
         y: 18.3,
-        w: 16.4,
+        w: 16.2,
         h: 80,
 
         label: "In den Korridor",
@@ -782,10 +782,10 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
       // Während Bodo weg ist: Hinweis statt Person.
       {
         id: "bodoEmptyChair",
-        x: 9.1,
-        y: 35.9,
-        w: 22.5,
-        h: 50,
+        x: 7.5,
+        y: 36,
+        w: 32.5,
+        h: 55,
         label: "Bodos leerer Sessel",
         kind: "look",
         requires: ["bodoLeftForB3"],
@@ -906,34 +906,6 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
       // Layard den Transfer-Code im Bericht entdeckt hat (sonst ist
       // das nur Deko, die niemand braucht).
       {
-        id: "bodoPencil",
-        // Tisch links neben dem Terminal.
-        x: 49.6,
-        y: 48.1,
-        w: 7,
-        h: 6,
-        label: "Bleistiftstummel",
-        kind: "use",
-        visible: (api) =>
-          api.hasFlag("noticedTransferCode") ||
-          api.hasFlag("kowalkOfferedForgery"),
-        hiddenWhen: ["tookPencilStub"],
-        onUse: (api) => {
-          api.setFlag("tookPencilStub");
-          api.addItem({
-            id: "pencilStub",
-            name: "Bleistiftstummel",
-            description:
-              "Drei Zentimeter Bleistift, Mine 2B, abgelutschtes Ende. Lag auf Bodos Tisch zwischen einem Kaffeering und Lottis Schnurrhaar. Reicht noch für eine ordentliche Reibung.",
-          });
-          api.showText([
-            "Ein Bleistiftstummel, drei Zentimeter, Mine 2B.",
-            "Bodo merkt es nicht. Lotti merkt es. Sie behält es für sich.",
-            "[ Bleistiftstummel eingesteckt. ]",
-          ]);
-        },
-      },
-      {
         id: "bodoTerminal",
         // CRT-Monitor mit Tisch in der Bildmitte rechts.
         x: 53.9,
@@ -967,6 +939,34 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
               "deutlich macht: nicht jetzt, Layard.",
             ]);
           }
+        },
+      },
+      {
+        id: "bodoPencil",
+        // Tisch links neben dem Terminal.
+        x: 49.6,
+        y: 48.1,
+        w: 7,
+        h: 6,
+        label: "Bleistiftstummel",
+        kind: "use",
+        visible: (api) =>
+          api.hasFlag("noticedTransferCode") ||
+          api.hasFlag("kowalkOfferedForgery"),
+        hiddenWhen: ["tookPencilStub"],
+        onUse: (api) => {
+          api.setFlag("tookPencilStub");
+          api.addItem({
+            id: "pencilStub",
+            name: "Bleistiftstummel",
+            description:
+              "Drei Zentimeter Bleistift, Mine 2B, abgelutschtes Ende. Lag auf Bodos Tisch zwischen einem Kaffeering und Lottis Schnurrhaar. Reicht noch für eine ordentliche Reibung.",
+          });
+          api.showText([
+            "Ein Bleistiftstummel, drei Zentimeter, Mine 2B.",
+            "Bodo merkt es nicht. Lotti merkt es. Sie behält es für sich.",
+            "[ Bleistiftstummel eingesteckt. ]",
+          ]);
         },
       },
       {

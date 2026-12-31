@@ -35,24 +35,18 @@ export const studio4603Scenes: Record<string, Scene> = {
     intro:
       "Es ist warm und riecht nach Staub und Brot. Aus keinem Lautsprecher kommt ein Ton. Was hier läuft, hört man nur woanders.",
     hotspots: [
-      thing("mixer4603", "Mischpult", [67, 50, 4, 7], (api) => [
-        "Ein kleines Mischpult, die Regler mit Klebeband markiert. Darunter klemmt ein Zettel: „Leise. Halbe Stunde. Dann essen.“",
-        api.hasFlag("elsnerCalled")
-          ? "Das kann nur von Konrad Elsner sein. Ein Zettel für hundertzwanzig Stück, und er liegt hier."
-          : "Die Schrift ist eine andere als auf den Bändern.",
-      ]),
-      thing("amp4603", "Verstärker", [41, 33, 7, 42], () => [
+      thing("amp4603", "Verstärker", [39, 33, 9.2, 42], () => [
         "Ein Industrieverstärker, so hoch wie ein Mensch. Zwei Röhren glühen. Das Kabel führt neben dem Heizungsrohr in die Decke.",
         "Obenauf steht ein kleines graues Gerät mit offenem Deckel. Dieselbe Schaltung wie in Layards Radio. Alles andere ist nur dazu da, dass man sie im ganzen Sektor empfängt.",
         "Die Zeiger stehen still. Layard hat es sich lauter vorgestellt.",
       ]),
-      thing("tapes4603", "Bandmaschinen", [53, 43, 8, 13], (api) => [
+      thing("tapes4603", "Bandmaschinen", [53, 43, 6.5, 13], (api) => [
         api.hasFlag("act3KoraConvinced")
           ? "Eine Maschine steht. Auf der anderen läuft das Band weiter."
           : "Zwei Bandmaschinen. Läuft eine leer, übernimmt die andere. Es gibt keine Lücke.",
         "Auf den Spulen steht nur ein Datum. Das älteste ist der 19. September.",
       ]),
-      thing("typewriter4603", "Schreibmaschine", [77, 52, 5, 12], () => [
+      thing("typewriter4603", "Schreibmaschine", [75.5, 51, 7, 13], () => [
         "Eine mechanische Schreibmaschine. Das kleine e sitzt etwas zu hoch.",
         "Daneben ein Stapel abgeschnittener Zettel, alle mit demselben Satz: „Für schlaflose Nächte.“",
       ]),
@@ -70,8 +64,14 @@ export const studio4603Scenes: Record<string, Scene> = {
       },
       person("torben4603", "Torben Heise", "studioTorben", [21, 43, 10, 43]),
       person("gero4603", "Gero Malchow", "studioGero", [30, 31, 10.5, 47]),
-      person("kora4603", "Kora Lindt", "studioKora", [57, 41, 9.8, 37]),
+      person("kora4603", "Kora Lindt", "studioKora", [59.5, 41, 7.8, 37]),
       person("vera4603", "Vera Kesten", "studioVera", [69.5, 32, 7.3, 47]),
+      thing("mixer4603", "Mischpult", [66.4, 49, 4, 9], (api) => [
+        "Ein kleines Mischpult, die Regler mit Klebeband markiert. Darunter klemmt ein Zettel: „Leise. Halbe Stunde. Dann essen.“",
+        api.hasFlag("elsnerCalled")
+          ? "Das kann nur von Konrad Elsner sein. Ein Zettel für hundertzwanzig Stück, und er liegt hier."
+          : "Die Schrift ist eine andere als auf den Bändern.",
+      ]),
       person("setsuko4603", "Setsuko Arai", "studioSetsuko", [82, 51, 9.5, 40]),
       {
         id: "phone4603",

@@ -18,27 +18,11 @@ export const leitstelleE67Scenes: Record<string, Scene> = {
       "Hinter der Tür 3502 ein einzelnes Büro. Linoleum, Resopal, drei beige Tischapparate. Auf der Schrankwand hängende Registratur. Aus einer halb offenen Schublade rieseln vergilbte Karteireiter. Auf dem Tee-Tablett eine Kanne, die wirklich Tee enthält. Insa sitzt am Schreibtisch — kleiner als am Hörer.",
     hotspots: [
       {
-        id: "insaInPerson",
-        x: 39.9,
-        y: 30.1,
-        w: 19.9,
-        h: 42.5,
-        label: "Insa Bauerfeind",
-        kind: "talk",
-        onUse: (api) => {
-          if (!api.hasFlag("insaAct2BriefingDone")) {
-            api.startDialog("insaAct2InPerson");
-          } else {
-            api.startDialog("insaAct2InPersonAfter");
-          }
-        },
-      },
-      {
         id: "registratur",
-        x: 17.7,
-        y: 15.5,
-        w: 34,
-        h: 45,
+        x: 24.5,
+        y: 22,
+        w: 27.5,
+        h: 47,
         label: "Schrankwand · Hängeregistratur",
         kind: "look",
         onUse: (api) =>
@@ -95,6 +79,22 @@ export const leitstelleE67Scenes: Record<string, Scene> = {
         kind: "exit",
         exitDir: "right",
         onUse: (api) => api.goTo("corridor35"),
+      },
+      {
+        id: "insaInPerson",
+        x: 42.5,
+        y: 32,
+        w: 14.5,
+        h: 36,
+        label: "Insa Bauerfeind",
+        kind: "talk",
+        onUse: (api) => {
+          if (!api.hasFlag("insaAct2BriefingDone")) {
+            api.startDialog("insaAct2InPerson");
+          } else {
+            api.startDialog("insaAct2InPersonAfter");
+          }
+        },
       },
     ],
   },

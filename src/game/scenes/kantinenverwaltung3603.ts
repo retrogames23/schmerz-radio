@@ -91,9 +91,9 @@ export const kantinenverwaltung3603Scenes: Record<string, Scene> = {
       {
         id: "vossbeckDesk",
         x: 24.3,
-        y: 71.5,
+        y: 77,
         w: 50,
-        h: 18,
+        h: 12,
         label: "Schreibtisch",
         kind: "look",
         onUse: (api) =>

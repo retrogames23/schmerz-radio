@@ -103,9 +103,9 @@ export const communalE67Scenes: Record<string, Scene> = {
       {
         id: "bremSpot",
         // Brem (rote Haare, rot-schwarz gestreift) steht links am Tisch.
-        x: 22.6,
+        x: 19.3,
         y: 12.3,
-        w: 9,
+        w: 13,
         h: 49.5,
         label: "Brem (Streuner)",
         kind: "talk",
@@ -134,7 +134,7 @@ export const communalE67Scenes: Record<string, Scene> = {
         id: "exitCommon",
         // Schmaler Streifen am linken Bildrand (Tür außerhalb des Bildes).
         x: 3.7,
-        y: -0.9,
+        y: 0,
         w: 6.6,
         h: 100,
         label: "Zurück in die Lobby",
@@ -157,7 +157,7 @@ export const communalE67Scenes: Record<string, Scene> = {
         x: 17.7,
         y: 30.8,
         w: 13.5,
-        h: 50,
+        h: 55,
         label: "Frau Kowalk",
         kind: "talk",
         onUse: (api) => {
@@ -185,9 +185,9 @@ export const communalE67Scenes: Record<string, Scene> = {
       {
         id: "cafeteriaCounter",
         x: 56.4,
-        y: 56.2,
+        y: 61.5,
         w: 30.8,
-        h: 16,
+        h: 11,
         label: "Ausgabetheke",
         kind: "look",
         onUse: (api) =>
@@ -301,7 +301,7 @@ export const communalE67Scenes: Record<string, Scene> = {
         x: 31,
         y: 75.6,
         w: 59.8,
-        h: 28,
+        h: 24.4,
         label: "Zurück in den Korridor",
         kind: "exit",
         onUse: (api) => api.goTo("corridor36"),
@@ -390,9 +390,9 @@ export const communalE67Scenes: Record<string, Scene> = {
       },
       {
         id: "miraPortraits",
-        x: -2.8,
+        x: 0,
         y: 18.1,
-        w: 19.7,
+        w: 17,
         h: 38,
         label: "Korkbrett mit Porträts",
         kind: "look",
@@ -420,10 +420,10 @@ export const communalE67Scenes: Record<string, Scene> = {
       },
       {
         id: "miraVent",
-        x: 77.4,
-        y: 4.7,
-        w: 11.1,
-        h: 19.2,
+        x: 79.5,
+        y: 3,
+        w: 13,
+        h: 28,
         label: "Verklebter Lüftungsschlitz",
         kind: "look",
         onUse: (api) =>
@@ -435,8 +435,8 @@ export const communalE67Scenes: Record<string, Scene> = {
         id: "aptMiraBack",
         x: 41.7,
         y: 82.2,
-        w: 76.4,
-        h: 18,
+        w: 58.3,
+        h: 17.8,
         label: "Zurück in den Korridor",
         kind: "exit",
         onUse: (api) => api.goTo("corridor46"),

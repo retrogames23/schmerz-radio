@@ -50,29 +50,18 @@ export function ToiletWallOverlay() {
   }
 
   return (
-    <div className="absolute inset-0 z-30 flex flex-col">
+    <div className="pointer-events-none absolute inset-0 z-30 flex flex-col">
       <button
         type="button"
         onClick={() => game.api.goTo("pub")}
         aria-label="Zurück zur Kneipe"
-        className="absolute right-3 top-3 z-10 flex items-center gap-2 rounded-sm border border-amber-glow/50 bg-background/85 px-3 py-2 font-mono-crt text-xs uppercase tracking-widest text-amber-glow shadow-lg hover:bg-amber-glow/15"
+        className="pointer-events-auto absolute right-3 top-3 z-10 flex items-center gap-2 rounded-sm border border-amber-glow/50 bg-background/85 px-3 py-2 font-mono-crt text-xs uppercase tracking-widest text-amber-glow shadow-lg hover:bg-amber-glow/15"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={2.25} />
         Zurück zur Kneipe
       </button>
       {/* Wand mit Graffiti */}
       <div className="relative flex-1 overflow-hidden">
-        {/* Klickfläche für den auf die Wand gemalten Kondomautomaten
-            (links neben der Wand, oberhalb des Spiegels). Öffnet das
-            Automaten-Overlay. */}
-        <button
-          type="button"
-          onClick={() => game.api.openCondomAutomat()}
-          aria-label="Kondomautomat"
-          title="Kondomautomat"
-          className="absolute z-[1] cursor-pointer"
-          style={{ left: "24%", top: "14%", width: "14%", height: "40%" }}
-        />
         {wall.graffiti.map((g) => (
           <div
             key={g.id}
@@ -93,8 +82,8 @@ export function ToiletWallOverlay() {
           </div>
         ))}
       </div>
-      {/* Eingabe */}
-      <div className="border-t border-amber-glow/30 bg-background/95 p-3">
+      {/* Eingabe. Rechts Platz für den Inventarkoffer. */}
+      <div className="pointer-events-auto border-t border-amber-glow/30 bg-background/95 p-3 pr-20">
         <div className="flex gap-2">
           <input
             value={input}

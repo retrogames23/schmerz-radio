@@ -40,10 +40,10 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       {
         id: "officeDoor",
         // Tür 3601 — links außen.
-        x: 4.4,
-        y: 31.7,
-        w: 14,
-        h: 45.4,
+        x: 6,
+        y: 27,
+        w: 13.5,
+        h: 54,
         label: "Tür 3601 — Abschnittsverantwortlicher E67",
         kind: "talk",
         onUse: (api) => {
@@ -65,10 +65,10 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       {
         id: "verwaltungDoor",
         // Tür 3603 — Kantinenverwaltung, rechts neben 3602.
-        x: 60,
-        y: 32,
-        w: 13,
-        h: 45.7,
+        x: 58.5,
+        y: 27,
+        w: 14,
+        h: 59,
         label: "Tür 3603 — Kantinenverwaltung",
         kind: "exit",
         onUse: (api) => {
@@ -84,10 +84,10 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       {
         id: "officeBell",
         // Brass-Klingelknopf an der Wand zwischen Tür 3601 und 3602.
-        x: 20.1,
-        y: 48,
-        w: 3.1,
-        h: 6.2,
+        x: 20.3,
+        y: 44.5,
+        w: 4.6,
+        h: 13,
         label: "Klingelknopf",
         kind: "use",
         requires: ["sawEmptyOffice"],
@@ -135,10 +135,10 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       {
         id: "back36",
         // Aufzug rechts außen.
-        x: 82,
-        y: 33,
+        x: 81.3,
+        y: 26,
         w: 14,
-        h: 44.5,
+        h: 60,
         label: "Zurück zum Aufzug",
         kind: "exit",
         onUse: (api) => api.goTo("elevator"),
@@ -147,9 +147,9 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         id: "philippeSpot36",
         // Philippe lehnt rechts neben Tür 3603 (im Hintergrundbild gemalt).
         // Steht zuletzt, damit er über der Türfläche 3603 liegt.
-        x: 68,
+        x: 66,
         y: 33,
-        w: 8,
+        w: 7.2,
         h: 57,
         label: "Philippe (Nachbar)",
         kind: "talk",
@@ -201,19 +201,6 @@ export const corridorsE67Scenes: Record<string, Scene> = {
     ],
     hotspots: [
       {
-        id: "philippeSpot46",
-        x: 50,
-        y: 36,
-        w: 9,
-        h: 54,
-        label: "Philippe (Nachbar)",
-        kind: "talk",
-        hiddenWhen: ["doorbellRang", "metPhilippeBefore"],
-        visible: (api) =>
-          api.getPhilippeFloor() === 4 && !api.getMiraFloors().includes(4),
-        onUse: (api) => api.startDialog("philippeInCorridor46"),
-      },
-      {
         id: "poster46",
         x: 31.8,
         y: 24.9,
@@ -248,42 +235,11 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       // WICHTIG: Nach poster46 im Array — Hotspots stapeln in DOM-Reihenfolge,
       // damit Miras Klickfläche VOR dem Plakat liegt und dort klickbar bleibt.
       {
-        id: "miraSpot46",
-        x: 40.5,
-        y: 26.9,
-        w: 10.5,
-        h: 55,
-        label: "Junge Frau an der Wand",
-        kind: "talk",
-        visible: (api) => api.getMiraFloors().includes(4),
-        onUse: (api) => {
-          if (deliverBag(api) || quietMira(api)) return;
-          startMiraEncounter(api);
-        },
-      },
-      {
-        id: "door4601Look",
-        x: 11.6,
-        y: 12.2,
-        w: 16.4,
-        h: 79.6,
-        label: "Tür 4601",
-        kind: "look",
-        hiddenWhen: ["miraTrustEarned", "phoneBroken"],
-        onUse: (api) => {
-          if (deliverBag(api) || quietMiraDoor(api)) return;
-          api.showText([
-            "Tür 4601. Kein Schild. Verkratzter Lack.",
-            "Auf Brusthöhe ein winziger Aufkleber: ein durchgestrichenes Ohr.",
-          ]);
-        },
-      },
-      {
         id: "door4601Enter",
-        x: 9,
-        y: 12,
-        w: 16.6,
-        h: 75.9,
+        x: 9.2,
+        y: 11,
+        w: 17.4,
+        h: 80,
         label: "Tür 4601 — Mira",
         kind: "exit",
         onUse: (api) => {
@@ -293,6 +249,23 @@ export const corridorsE67Scenes: Record<string, Scene> = {
             return;
           }
           api.startDialog("miraDoorBlock");
+        },
+      },
+      {
+        id: "door4601Look",
+        x: 12.3,
+        y: 24.5,
+        w: 9,
+        h: 14.5,
+        label: "Türschild 4601",
+        kind: "look",
+        hiddenWhen: ["miraTrustEarned", "phoneBroken"],
+        onUse: (api) => {
+          if (deliverBag(api) || quietMiraDoor(api)) return;
+          api.showText([
+            "Tür 4601. Kein Name am Schild. Verkratzter Lack.",
+            "Auf Brusthöhe ein winziger Aufkleber: ein durchgestrichenes Ohr.",
+          ]);
         },
       },
       {
@@ -357,6 +330,33 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         kind: "exit",
         onUse: (api) => api.goTo("elevator"),
       },
+      {
+        id: "miraSpot46",
+        x: 40.5,
+        y: 26.9,
+        w: 10.5,
+        h: 55,
+        label: "Junge Frau an der Wand",
+        kind: "talk",
+        visible: (api) => api.getMiraFloors().includes(4),
+        onUse: (api) => {
+          if (deliverBag(api) || quietMira(api)) return;
+          startMiraEncounter(api);
+        },
+      },
+      {
+        id: "philippeSpot46",
+        x: 50,
+        y: 41,
+        w: 9,
+        h: 45,
+        label: "Philippe (Nachbar)",
+        kind: "talk",
+        hiddenWhen: ["doorbellRang", "metPhilippeBefore"],
+        visible: (api) =>
+          api.getPhilippeFloor() === 4 && !api.getMiraFloors().includes(4),
+        onUse: (api) => api.startDialog("philippeInCorridor46"),
+      },
     ],
   },
   corridor56: {
@@ -382,18 +382,6 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       },
     ],
     hotspots: [
-      {
-        id: "philippeSpot56",
-        x: 62,
-        y: 36,
-        w: 10.5,
-        h: 54,
-        label: "Philippe (Nachbar)",
-        kind: "talk",
-        hiddenWhen: ["doorbellRang", "metPhilippeBefore"],
-        visible: (api) => api.getPhilippeFloor() === 5,
-        onUse: (api) => api.startDialog("philippeInCorridor56"),
-      },
       {
         id: "window56",
         x: 39,
@@ -553,6 +541,18 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         kind: "exit",
         onUse: (api) => api.goTo("elevator"),
       },
+      {
+        id: "philippeSpot56",
+        x: 62,
+        y: 36,
+        w: 10.5,
+        h: 54,
+        label: "Philippe (Nachbar)",
+        kind: "talk",
+        hiddenWhen: ["doorbellRang", "metPhilippeBefore"],
+        visible: (api) => api.getPhilippeFloor() === 5,
+        onUse: (api) => api.startDialog("philippeInCorridor56"),
+      },
     ],
   },
   serverRoom5610: {
@@ -629,9 +629,9 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       {
         id: "exit5610",
         x: 8.3,
-        y: 0.4,
+        y: 0,
         w: 10.5,
-        h: 99.8,
+        h: 100,
         label: "Zurück in den Korridor",
         kind: "exit",
         onUse: (api) => api.goTo("corridor56"),

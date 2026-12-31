@@ -29,10 +29,10 @@ export const libraryE71Scenes: Record<string, Scene> = {
       },
       {
         id: "crtComputer",
-        x: 68,
-        y: 50,
+        x: 71.3,
+        y: 46,
         w: 18,
-        h: 22,
+        h: 38,
         label: "Computer mit Röhrenmonitor",
         kind: "look",
         onUse: (api) =>
@@ -43,10 +43,10 @@ export const libraryE71Scenes: Record<string, Scene> = {
       },
       {
         id: "cardCatalogue",
-        x: 78,
-        y: 34,
-        w: 18,
-        h: 30,
+        x: 78.5,
+        y: 30,
+        w: 17,
+        h: 16,
         label: "Karteikasten",
         kind: "look",
         onUse: (api) =>
@@ -90,10 +90,10 @@ export const libraryE71Scenes: Record<string, Scene> = {
       },
       {
         id: "leseordnung",
-        x: 44,
-        y: 32,
-        w: 12,
-        h: 18,
+        x: 49.5,
+        y: 28,
+        w: 4.8,
+        h: 21,
         label: "Leseordnung",
         kind: "look",
         onUse: (api) =>
@@ -107,10 +107,10 @@ export const libraryE71Scenes: Record<string, Scene> = {
       },
       {
         id: "openingHours",
-        x: 28,
-        y: 28,
-        w: 8,
-        h: 14,
+        x: 55.4,
+        y: 27,
+        w: 4,
+        h: 11,
         label: "Öffnungszeiten",
         kind: "look",
         onUse: (api) =>

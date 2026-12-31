@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 /**
  * Mobile-Stage: skaliert die Desktop-App (virtuelle 1280×720-Bühne) so,
  * dass sie das gesamte iPhone-/Mobil-Viewport ausfüllt. Auf Desktop
- * (>= 768px Breite) wird der Wrapper transparent — die Kinder rendern
+ * (>= 768px Breite, kein Handy) wird der Wrapper transparent — die Kinder rendern
  * unverändert.
  *
  * Im Hochformat auf Mobil wird die Bühne um 90° gedreht und so
@@ -12,6 +12,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 const STAGE_W = 1280;
 const STAGE_H = 720;
 const MOBILE_BREAKPOINT = 768;
+/**
+ * Große Handys sind quer breiter als 768px. Erkannt an der kurzen Seite des
+ * Bildschirms, nicht am Fenster: Das schrumpft auf Tablets mit offener
+ * Tastatur. Gleiche Grenze in styles.css.
+ */
+const PHONE_SHORT_SIDE = 500;
 
 /**
  * `uprightOnPortrait`: Wenn true, wird im Hochformat NICHT gedreht — die
@@ -31,6 +37,7 @@ export function MobileStage({
   const [rotate, setRotate] = useState(false);
   const [passthrough, setPassthrough] = useState(false);
   const [stageH, setStageH] = useState(STAGE_H);
+  const [stageW, setStageW] = useState(STAGE_W);
   const wrapRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -40,10 +47,13 @@ export function MobileStage({
       // auf iPhones vollständig aus.
       const w = document.documentElement.clientWidth;
       const h = document.documentElement.clientHeight;
-      const isMobile = w < MOBILE_BREAKPOINT;
+      const isMobile = 
+        w < MOBILE_BREAKPOINT ||
+        Math.min(window.screen.width, window.screen.height) < PHONE_SHORT_SIDE;
       setEnabled(isMobile);
       if (isMobile) {
         const isPortrait = h > w;
+        setStageW(STAGE_W);
         if (isPortrait && !uprightOnPortrait) {
           // Bühne um 90° drehen. Die Bühnen-Höhe wird so gewählt, dass
           // nach der Rotation beide Achsen exakt den Viewport ausfüllen
@@ -63,7 +73,10 @@ export function MobileStage({
           setRotate(false);
           setPassthrough(false);
           setStageH(STAGE_H);
-          setScale(Math.min(w / STAGE_W, h / STAGE_H));
+          // Quer: Bühne so breit wie das Display, ohne schwarze Balken.
+          const wide = Math.max(STAGE_W, (STAGE_H * w) / h);
+          setStageW(wide);
+          setScale(Math.min(w / wide, h / STAGE_H));
         }
       }
     };
@@ -110,7 +123,7 @@ export function MobileStage({
                 position: "absolute",
                 left: "50%",
                 top: "50%",
-                width: STAGE_W,
+                width: stageW,
                 height: stageH,
                 transform: `translate(-50%, -50%) rotate(${rotate ? -90 : 0}deg) scale(${scale})`,
                 transformOrigin: "center center",

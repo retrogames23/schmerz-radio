@@ -12,18 +12,34 @@ export const windowNicheScenes: Record<string, Scene> = {
         : "Der Gehweg macht einen Knick. Eine Betonwand, ein Fenster, ein Rollo, das fast ganz unten ist. Aus dem Schlitz darunter: eine Hand. Zwischen zwei Fingern eine Zigarette. Auf der Fensterbank ein kleiner Friedhof aus Kippen.",
     hotspots: [
       {
-        id: "ralfHand",
-        x: 27,
-        y: 52,
-        w: 22,
-        h: 22,
-        label: "Hand am Fenster mit Zigarette",
-        kind: "talk",
-        hiddenWhen: ["metRalf"],
-        onUse: (api) => {
-          api.setFlag("metRalf");
-          api.startDialog("ralfIntro");
-        },
+        id: "shutter",
+        x: 21,
+        y: 8,
+        w: 38,
+        h: 42,
+        label: "Rollo",
+        kind: "look",
+        onUse: (api) =>
+          api.showText([
+            "Grau lackiertes Blech, unten ein Schlitz von zwei Handbreit.",
+            "Dahinter kein Licht. Nur Rauch, der sich träge herausschiebt.",
+            "Wer so wohnt, hat sich entschieden — für die Luft, gegen den Blick.",
+          ]),
+      },
+      {
+        id: "cigButts",
+        x: 22,
+        y: 66,
+        w: 40,
+        h: 10,
+        label: "Zigarettenkippen",
+        kind: "look",
+        onUse: (api) =>
+          api.showText([
+            "Kippen auf der Fensterbank, ordentlich in Reihen abgelegt.",
+            "Nicht weggeworfen. Sortiert.",
+            "Jemand hat hier sehr viel Zeit verbracht und sie trotzdem geordnet.",
+          ]),
       },
       {
         id: "ralfKnown",
@@ -55,34 +71,18 @@ export const windowNicheScenes: Record<string, Scene> = {
         },
       },
       {
-        id: "shutter",
-        x: 21,
-        y: 8,
-        w: 38,
-        h: 42,
-        label: "Rollo",
-        kind: "look",
-        onUse: (api) =>
-          api.showText([
-            "Grau lackiertes Blech, unten ein Schlitz von zwei Handbreit.",
-            "Dahinter kein Licht. Nur Rauch, der sich träge herausschiebt.",
-            "Wer so wohnt, hat sich entschieden — für die Luft, gegen den Blick.",
-          ]),
-      },
-      {
-        id: "cigButts",
-        x: 22,
-        y: 66,
-        w: 40,
-        h: 10,
-        label: "Zigarettenkippen",
-        kind: "look",
-        onUse: (api) =>
-          api.showText([
-            "Kippen auf der Fensterbank, ordentlich in Reihen abgelegt.",
-            "Nicht weggeworfen. Sortiert.",
-            "Jemand hat hier sehr viel Zeit verbracht und sie trotzdem geordnet.",
-          ]),
+        id: "ralfHand",
+        x: 27,
+        y: 52,
+        w: 22,
+        h: 22,
+        label: "Hand am Fenster mit Zigarette",
+        kind: "talk",
+        hiddenWhen: ["metRalf"],
+        onUse: (api) => {
+          api.setFlag("metRalf");
+          api.startDialog("ralfIntro");
+        },
       },
       {
         id: "backToPassage",

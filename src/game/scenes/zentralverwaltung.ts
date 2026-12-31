@@ -69,7 +69,7 @@ export const zentralverwaltungScenes: Record<string, Scene> = {
         id: "zvsPortalRight",
         x: 71,
         y: 42,
-        w: 9,
+        w: 11,
         h: 17,
         label: "Rechtes Portal (verschlossen)",
         kind: "look",
@@ -303,10 +303,10 @@ export const zentralverwaltungScenes: Record<string, Scene> = {
       },
       {
         id: "sasseNotice",
-        x: 84,
-        y: 5,
-        w: 13,
-        h: 25,
+        x: 85,
+        y: 5.5,
+        w: 11.5,
+        h: 31,
         label: "Gerahmter Aushang",
         kind: "look",
         onUse: (api) =>

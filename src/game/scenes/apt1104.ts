@@ -31,7 +31,7 @@ export const apt1104Scenes: Record<string, Scene> = {
         x: 6,
         y: 40,
         w: 13,
-        h: 25,
+        h: 18,
         label: "Beiger Computer",
         kind: "look",
         onUse: (api) =>

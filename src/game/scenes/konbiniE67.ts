@@ -21,9 +21,9 @@ export const konbiniE67Scenes: Record<string, Scene> = {
     hotspots: [
       {
         id: "konbiniExit",
-        x: 37,
+        x: 51.5,
         y: 84,
-        w: 30,
+        w: 16,
         h: 16,
         label: "Zurück in die Lobby",
         kind: "exit",
