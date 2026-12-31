@@ -460,106 +460,109 @@ export function SceneView() {
 
         {/* Amber vignette when radio is active */}
         {radioActive && <div className="amber-vignette" />}
-
-        {/* Mobile: Toggle für Hotspot-Rahmen (Ersatz für Leertaste) */}
-        {isTouch && (
-          <button
-            type="button"
-            onClick={() => setTouchReveal((v) => !v)}
-            className="absolute bottom-3 right-3 z-30 inline-flex h-10 w-10 items-center justify-center rounded-sm border border-amber-glow/40 bg-background/85 text-amber-glow amber-glow"
-            aria-label={touchReveal ? "Hotspots ausblenden" : "Hotspots einblenden"}
-            aria-pressed={touchReveal}
-          >
-            {touchReveal ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-          </button>
-        )}
-
-        {/* Caption */}
-        {caption && (
-          <div className="absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-sm border border-amber-glow/40 bg-background/90 px-3 py-1 font-mono-crt text-sm text-amber-glow amber-glow">
-            {caption}
-          </div>
-        )}
-
-        {/* Scene title intro — im Gespräch weg, sie läge über den Gesichtern */}
-        {showIntro && (editing || !dialogId) && (
-          // Outer wrapper is pointer-events-none so the intro never blocks
-          // clicks on hotspots underneath (e.g. elevator buttons). Only the
-          // title/intro panels themselves are clickable to dismiss.
-          <div className="pointer-events-none absolute inset-x-0 top-6 z-30 flex flex-col items-center gap-2 px-4 text-center">
-            {(() => {
-              const titleArr = [current.title];
-              const shownTitle = applyTextPatch(titleArr)[0] ?? current.title;
-              if (editing) {
-                return (
-                  <div
-                    className="fade-in pointer-events-auto inline-block rounded-sm bg-background/85 px-4 py-2"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <textarea
-                      value={shownTitle}
-                      onChange={(e) =>
-                        setTextLine(titleArr, 0, e.target.value)
-                      }
-                      rows={1}
-                      className="w-[32rem] max-w-full resize-y rounded-sm border border-amber-glow/40 bg-black/60 p-1 text-center font-display text-2xl text-foreground"
-                    />
-                  </div>
-                );
-              }
-              return (
-                <button
-                  type="button"
-                  onClick={() => setShowIntro(false)}
-                  className="fade-in pointer-events-auto inline-block cursor-pointer rounded-sm bg-background/85 px-4 py-2"
-                  aria-label="Weiter"
-                >
-                  <div className="font-display text-2xl text-foreground text-shadow-hard">
-                    {shownTitle}
-                  </div>
-                </button>
-              );
-            })()}
-            {(() => {
-              const introText =
-                typeof current.intro === "function"
-                  ? current.intro(api)
-                  : current.intro;
-              if (!introText) return null;
-              const introArr = [introText];
-              const shownIntro =
-                applyTextPatch(introArr)[0] ?? introText;
-              if (editing) {
-                return (
-                  <div
-                    className="fade-in pointer-events-auto mx-auto max-w-2xl rounded-sm bg-background/85 px-4 py-2"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <textarea
-                      value={shownIntro}
-                      onChange={(e) =>
-                        setTextLine(introArr, 0, e.target.value)
-                      }
-                      rows={Math.max(2, Math.ceil(shownIntro.length / 60))}
-                      className="w-full resize-y rounded-sm border border-amber-glow/40 bg-black/60 p-2 text-left font-display text-sm leading-relaxed text-muted-foreground sm:text-base"
-                    />
-                  </div>
-                );
-              }
-              return (
-                <button
-                  type="button"
-                  onClick={() => setShowIntro(false)}
-                  className="fade-in pointer-events-auto mx-auto max-w-2xl cursor-pointer rounded-sm bg-background/85 px-4 py-2 text-left font-display text-sm leading-relaxed text-muted-foreground sm:text-base"
-                  aria-label="Weiter"
-                >
-                  {shownIntro}
-                </button>
-              );
-            })()}
-          </div>
-        )}
       </div>
+
+      {/* Ab hier an der Bühne ausgerichtet, nicht am Bild: Auf dem Handy ragt
+          das Bild oben und unten über den sichtbaren Bereich hinaus. */}
+
+      {/* Mobile: Toggle für Hotspot-Rahmen (Ersatz für Leertaste) */}
+      {isTouch && (
+        <button
+          type="button"
+          onClick={() => setTouchReveal((v) => !v)}
+          className="absolute bottom-3 left-3 z-30 inline-flex h-10 w-10 items-center justify-center rounded-sm border border-amber-glow/40 bg-background/85 text-amber-glow amber-glow"
+          aria-label={touchReveal ? "Hotspots ausblenden" : "Hotspots einblenden"}
+          aria-pressed={touchReveal}
+        >
+          {touchReveal ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+        </button>
+      )}
+
+      {/* Caption */}
+      {caption && (
+        <div className="absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-sm border border-amber-glow/40 bg-background/90 px-3 py-1 font-mono-crt text-sm text-amber-glow amber-glow">
+          {caption}
+        </div>
+      )}
+
+      {/* Scene title intro — im Gespräch weg, sie läge über den Gesichtern */}
+      {showIntro && (editing || !dialogId) && (
+        // Outer wrapper is pointer-events-none so the intro never blocks
+        // clicks on hotspots underneath (e.g. elevator buttons). Only the
+        // title/intro panels themselves are clickable to dismiss.
+        <div className="pointer-events-none absolute inset-x-0 top-6 z-30 flex flex-col items-center gap-2 px-4 text-center">
+          {(() => {
+            const titleArr = [current.title];
+            const shownTitle = applyTextPatch(titleArr)[0] ?? current.title;
+            if (editing) {
+              return (
+                <div
+                  className="fade-in pointer-events-auto inline-block rounded-sm bg-background/85 px-4 py-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <textarea
+                    value={shownTitle}
+                    onChange={(e) =>
+                      setTextLine(titleArr, 0, e.target.value)
+                    }
+                    rows={1}
+                    className="w-[32rem] max-w-full resize-y rounded-sm border border-amber-glow/40 bg-black/60 p-1 text-center font-display text-2xl text-foreground"
+                  />
+                </div>
+              );
+            }
+            return (
+              <button
+                type="button"
+                onClick={() => setShowIntro(false)}
+                className="fade-in pointer-events-auto inline-block cursor-pointer rounded-sm bg-background/85 px-4 py-2"
+                aria-label="Weiter"
+              >
+                <div className="font-display text-2xl text-foreground text-shadow-hard">
+                  {shownTitle}
+                </div>
+              </button>
+            );
+          })()}
+          {(() => {
+            const introText =
+              typeof current.intro === "function"
+                ? current.intro(api)
+                : current.intro;
+            if (!introText) return null;
+            const introArr = [introText];
+            const shownIntro =
+              applyTextPatch(introArr)[0] ?? introText;
+            if (editing) {
+              return (
+                <div
+                  className="fade-in pointer-events-auto mx-auto max-w-2xl rounded-sm bg-background/85 px-4 py-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <textarea
+                    value={shownIntro}
+                    onChange={(e) =>
+                      setTextLine(introArr, 0, e.target.value)
+                    }
+                    rows={Math.max(2, Math.ceil(shownIntro.length / 60))}
+                    className="w-full resize-y rounded-sm border border-amber-glow/40 bg-black/60 p-2 text-left font-display text-sm leading-relaxed text-muted-foreground sm:text-base"
+                  />
+                </div>
+              );
+            }
+            return (
+              <button
+                type="button"
+                onClick={() => setShowIntro(false)}
+                className="fade-in pointer-events-auto mx-auto max-w-2xl cursor-pointer rounded-sm bg-background/85 px-4 py-2 text-left font-display text-sm leading-relaxed text-muted-foreground sm:text-base"
+                aria-label="Weiter"
+              >
+                {shownIntro}
+              </button>
+            );
+          })()}
+        </div>
+      )}
     </div>
   );
 }
