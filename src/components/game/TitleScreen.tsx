@@ -17,6 +17,8 @@ import titleArtwork from "@/assets/title/schmerz-radio-v1.jpg";
 import { RainOverlay } from "./RainOverlay";
 import { useRainEnabled } from "./useRainEnabled";
 import { isDevMode } from "@/dev/devMode";
+import { useInstallApp } from "@/hooks/useInstallApp";
+import { InstallAppHelp } from "./InstallAppHelp";
 
 const titleTrack = titleTrackAsset.url;
 
@@ -56,6 +58,11 @@ export function TitleScreen({ onStart }: Props) {
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [warningOpen, setWarningOpen] = useState(false);
   const [donationOpen, setDonationOpen] = useState(false);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const installApp = useInstallApp();
+  // Auf dem Handy stehen die übrigen Links erst hinter „Mehr“.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const extra = moreOpen ? "" : "phone:hidden";
   // Erst nach dem Mounten lesen: Der Server kennt den Browserspeicher nicht.
   const [autosave, setAutosave] = useState<AutosaveMeta | null>(null);
   useEffect(() => setAutosave(readAutosaveMeta()), []);
@@ -135,7 +142,7 @@ export function TitleScreen({ onStart }: Props) {
   };
 
   return (
-    <div className="relative flex h-full min-h-full flex-col items-center overflow-hidden bg-black px-6 text-center">
+    <div className="relative flex h-full min-h-full flex-col items-center overflow-hidden bg-black px-6 text-center phone:px-[max(1rem,var(--safe-left),var(--safe-right))]">
       {/* Painted key art as the backdrop. */}
       <img
         src={titleArtwork}
@@ -182,22 +189,22 @@ export function TitleScreen({ onStart }: Props) {
         type="button"
         onClick={toggleMusic}
         aria-label={musicOn ? "Musik ausschalten" : "Musik einschalten"}
-        className="absolute right-4 top-4 z-20 flex items-center gap-2 rounded-sm border border-amber-glow/50 bg-background/70 px-3 py-2 font-mono-crt text-xs uppercase tracking-widest text-amber-glow transition hover:bg-amber-glow/15"
+        className="tap absolute right-4 top-4 z-30 flex phone:right-[max(0.75rem,var(--safe-right))] phone:top-3 phone:justify-center phone:p-0 items-center gap-2 rounded-sm border border-amber-glow/50 bg-background/70 px-3 py-2 font-mono-crt text-xs uppercase tracking-widest text-amber-glow transition hover:bg-amber-glow/15"
       >
         {musicOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-        <span>{musicOn ? "Musik AN" : "Musik AUS"}</span>
+        <span className="phone:hidden">{musicOn ? "Musik AN" : "Musik AUS"}</span>
       </button>
 
       {/* Title + tagline pinned in the upper third (where the artwork has sky). */}
-      <div className="relative z-20 mt-[8vh] max-w-3xl">
-        <p className="font-mono-crt text-xs uppercase tracking-[0.5em] text-amber-glow/70">
+      <div className="relative z-20 mt-[8vh] w-full phone:landscape:mt-[4vh]">
+        <p className="font-mono-crt text-xs uppercase tracking-[0.5em] text-amber-glow/70 phone:tracking-[0.25em] phone:landscape:hidden">
           Gebäude E67 · Akt I
         </p>
 
-        <h1 className="mt-4 font-display uppercase tracking-[0.18em] text-foreground text-shadow-hard text-4xl sm:text-6xl md:text-7xl lg:text-8xl">
+        <h1 className="mt-4 font-display uppercase tracking-[0.18em] text-foreground text-shadow-hard -mr-[0.18em] whitespace-nowrap text-4xl sm:text-[min(6rem,8.6vw)] phone:portrait:text-[min(2.25rem,8vw)] phone:landscape:mt-0 phone:landscape:text-4xl">
           <span aria-hidden="true">
             SCHMERZ
-            <span className="mx-3 amber-glow text-amber-glow">·</span>
+            <span className="mx-3 phone:mx-1.5 amber-glow text-amber-glow">·</span>
             RADIO
           </span>
           <span className="sr-only">
@@ -205,17 +212,16 @@ export function TitleScreen({ onStart }: Props) {
           </span>
         </h1>
 
-        <div className="mt-3 font-mono-crt text-xl text-amber-glow amber-glow sm:text-2xl">
+        <div className="mt-3 font-mono-crt text-xl text-amber-glow amber-glow sm:text-2xl phone:landscape:mt-0">
           auf 104,6
         </div>
 
-        <p className="mx-auto mt-6 max-w-xl font-display text-base italic leading-relaxed text-foreground/85 sm:text-lg font-semibold">
+        <p className="mx-auto mt-6 max-w-xl phone:landscape:mt-1 font-display text-base italic leading-relaxed text-foreground/85 sm:text-lg font-semibold phone:text-sm">
           Ein klassisches Cozypunk-Point-&amp;-Click-Adventure
         </p>
 
         <div
-          className={`relative z-30 flex flex-col items-center gap-3 ${
-            // Der zweite Knopf nimmt Platz weg, den die Fußzeile auf Handys braucht.
+          className={`relative z-30 flex flex-col items-center gap-3 phone:mt-[7vh] phone:landscape:mt-4 phone:landscape:flex-row phone:landscape:items-stretch phone:landscape:justify-center ${
             autosave ? "mt-14 sm:mt-28" : "mt-40"
           }`}
         >
@@ -223,9 +229,9 @@ export function TitleScreen({ onStart }: Props) {
             <button
               type="button"
               onClick={() => handleConfirmStart("resume")}
-              className="pointer-events-auto relative z-30 rounded-sm border border-amber-glow bg-background/85 px-4 py-3 sm:px-8 font-display text-amber-glow backdrop-blur-sm transition hover:bg-amber-glow/15"
+              className="pointer-events-auto relative z-30 rounded-sm border border-amber-glow bg-background/85 px-4 py-3 sm:px-8 phone:landscape:px-5 font-display text-amber-glow backdrop-blur-sm transition hover:bg-amber-glow/15"
             >
-              <span className="block whitespace-nowrap text-base uppercase tracking-[0.4em] amber-glow">
+              <span className="block whitespace-nowrap text-base uppercase tracking-[0.4em] phone:tracking-[0.2em] amber-glow">
                 ▸ Weiterspielen
               </span>
               <span className="mt-1 block font-mono-crt text-xs text-foreground/80">
@@ -238,80 +244,114 @@ export function TitleScreen({ onStart }: Props) {
           <button
             type="button"
             onClick={handleStartRequest}
-            className="pointer-events-auto relative z-30 rounded-sm border border-amber-glow/70 bg-background/80 px-8 py-3 font-display text-base uppercase tracking-[0.4em] text-amber-glow backdrop-blur-sm transition hover:bg-amber-glow/15 amber-glow whitespace-nowrap"
+            className="pointer-events-auto relative z-30 rounded-sm border border-amber-glow/70 bg-background/80 px-8 phone:landscape:px-5 py-3 font-display text-base uppercase tracking-[0.4em] phone:tracking-[0.2em] text-amber-glow backdrop-blur-sm transition hover:bg-amber-glow/15 amber-glow whitespace-nowrap"
           >
             {autosave ? "▸ Neues Spiel" : "▸ Spiel beginnen"}
           </button>
         </div>
+        <p className="mt-4 hidden font-mono-crt text-sm text-foreground/85 text-shadow-hard phone:portrait:block">
+          Zum Spielen das Handy quer halten.
+        </p>
       </div>
 
       {/* Spacer pushes the footer to the bottom. */}
       <div className="flex-1" />
 
-      {/* Compact two-row footer with all secondary links. */}
-      <div className="relative z-10 mb-6 w-full max-w-4xl">
-        <div className="rounded-sm border border-amber-glow/25 bg-background/65 px-5 py-3 backdrop-blur-sm">
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono-crt text-sm uppercase tracking-[0.22em] text-amber-glow/85">
+      {/* Fußzeile: zwei Reihen; auf dem Handy nur das Wichtigste und „Mehr“. */}
+      <div
+        className={`relative z-10 mb-6 w-full max-w-4xl phone:mb-[max(0.5rem,var(--safe-bottom))] ${
+          moreOpen
+            ? "phone:absolute phone:inset-x-0 phone:bottom-0 phone:z-40 phone:mx-auto phone:max-h-full phone:w-[calc(100%-2rem)] phone:overflow-y-auto phone:bg-background"
+            : ""
+        }`}
+      >
+        <div className="rounded-sm border border-amber-glow/25 bg-background/65 px-5 py-3 backdrop-blur-sm phone:px-2 phone:py-0">
+          <div
+            className={`flex flex-wrap items-center justify-center gap-x-6 gap-y-2 phone:gap-y-0 font-mono-crt text-sm uppercase tracking-[0.22em] text-amber-glow/85 phone:tracking-[0.08em] ${
+              installApp.mode ? "" : extra
+            }`}
+          >
+            {installApp.mode && (
+              <button
+                type="button"
+                onClick={() =>
+                  installApp.mode === "prompt" ? void installApp.prompt() : setInstallHelpOpen(true)
+                }
+                className="tap transition hover:text-amber-glow"
+              >
+                Als App installieren
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setDonationOpen(true)}
-              className="transition hover:text-amber-glow"
+              className={`tap transition hover:text-amber-glow ${extra}`}
             >
               ☕ Buy me a coffee
             </button>
-            <span aria-hidden="true" className="text-amber-glow/40">·</span>
+            <FooterDot />
             <a
               href="https://lovable.dev/invite/LN0I260"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 transition hover:text-amber-glow"
+              className={`tap inline-flex items-center gap-1.5 transition hover:text-amber-glow ${extra}`}
             >
               <span className="text-base leading-none">♥</span>
               <span>Built with Lovable</span>
             </a>
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono-crt text-sm uppercase tracking-[0.22em] text-muted-foreground">
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono-crt text-sm uppercase tracking-[0.22em] text-muted-foreground phone:mt-0 phone:gap-x-5 phone:gap-y-0 phone:tracking-[0.08em]">
             <button
               type="button"
               onClick={() => setImpressumOpen(true)}
-              className="transition hover:text-amber-glow"
+              className="tap transition hover:text-amber-glow"
             >
               Impressum
             </button>
-            <span aria-hidden="true" className="text-muted-foreground/50">·</span>
+            <FooterDot />
             <button
               type="button"
               onClick={() => setCreditsOpen(true)}
-              className="transition hover:text-amber-glow"
+              className={`tap transition hover:text-amber-glow ${extra}`}
             >
               Inspirationen & Dank
             </button>
-            <span aria-hidden="true" className="text-muted-foreground/50">·</span>
+            <FooterDot />
             <Link
               to="/dsa"
-              className="transition hover:text-amber-glow"
+              className="tap inline-flex items-center justify-center transition hover:text-amber-glow"
             >
-              Direkt zum DSA-Soloabenteuer
+              <span className="phone:hidden">Direkt zum DSA-Soloabenteuer</span>
+              <span className="hidden phone:inline">DSA-Soloabenteuer</span>
             </Link>
-            <span aria-hidden="true" className="text-muted-foreground/50">·</span>
+            <FooterDot />
             <a
               href="mailto:stephan.doerner@posteo.de"
-              className="transition hover:text-amber-glow"
+              className={`tap inline-flex items-center justify-center transition hover:text-amber-glow ${extra}`}
             >
               Kontakt: stephan.doerner@posteo.de
             </a>
-            <span aria-hidden="true" className="text-muted-foreground/50">·</span>
+            <FooterDot />
             <button
               type="button"
               onClick={() => setOssOpen(true)}
-              className="transition hover:text-amber-glow"
+              className={`tap transition hover:text-amber-glow ${extra}`}
             >
               Freie-Software-Komponenten &amp; Lizenzen
+            </button>
+            <button
+              type="button"
+              onClick={() => setMoreOpen((v) => !v)}
+              aria-expanded={moreOpen}
+              className="tap hidden text-amber-glow phone:block"
+            >
+              {moreOpen ? "Weniger" : "Mehr"}
             </button>
           </div>
         </div>
       </div>
 
+      {installHelpOpen && <InstallAppHelp onClose={() => setInstallHelpOpen(false)} />}
       <ImpressumOverlay open={impressumOpen} onClose={() => setImpressumOpen(false)} />
       <OpenSourceOverlay open={ossOpen} onClose={() => setOssOpen(false)} />
       <CreditsOverlay open={creditsOpen} onClose={() => setCreditsOpen(false)} />
@@ -323,13 +363,13 @@ export function TitleScreen({ onStart }: Props) {
 
       {warningOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 px-4 phone:py-2"
           role="dialog"
           aria-modal="true"
           aria-labelledby="pre-alpha-warning-title"
         >
           <div className="scanlines pointer-events-none absolute inset-0 opacity-30" />
-          <div className="relative w-full max-w-lg rounded-sm border border-amber-glow/60 bg-background/95 p-6 text-left shadow-[0_0_40px_rgba(255,170,60,0.25)]">
+          <div className="relative max-h-full w-full max-w-lg overflow-y-auto rounded-sm border border-amber-glow/60 bg-background/95 p-6 text-left phone:p-4 shadow-[0_0_40px_rgba(255,170,60,0.25)]">
             <h2
               id="pre-alpha-warning-title"
               className="font-display text-xl uppercase tracking-[0.25em] text-amber-glow amber-glow"
@@ -344,11 +384,11 @@ export function TitleScreen({ onStart }: Props) {
                 {OVERWRITE_NOTICE}
               </p>
             )}
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <div className="mt-6 flex flex-col gap-2 phone:mt-4 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setWarningOpen(false)}
-                className="rounded-sm border border-muted-foreground/40 bg-transparent px-4 py-2 font-mono-crt text-xs uppercase tracking-[0.3em] text-muted-foreground transition hover:border-muted-foreground hover:text-foreground"
+                className="tap rounded-sm border border-muted-foreground/40 bg-transparent px-4 py-2 font-mono-crt text-xs uppercase tracking-[0.3em] text-muted-foreground transition hover:border-muted-foreground hover:text-foreground"
               >
                 {PRE_ALPHA_WARNING_UI_TEXT.cancel}
               </button>
@@ -356,7 +396,7 @@ export function TitleScreen({ onStart }: Props) {
                 type="button"
                 onClick={() => handleConfirmStart("new")}
                 autoFocus
-                className="rounded-sm border border-amber-glow/70 bg-amber-glow/10 px-4 py-2 font-mono-crt text-xs uppercase tracking-[0.3em] text-amber-glow transition hover:bg-amber-glow/20 amber-glow"
+                className="tap rounded-sm border border-amber-glow/70 bg-amber-glow/10 px-4 py-2 font-mono-crt text-xs uppercase tracking-[0.3em] text-amber-glow transition hover:bg-amber-glow/20 amber-glow"
               >
                 {PRE_ALPHA_WARNING_UI_TEXT.acknowledge}
               </button>
@@ -365,5 +405,14 @@ export function TitleScreen({ onStart }: Props) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Trennpunkt der Fußzeile; auf dem Handy trennt schon der Abstand. */
+function FooterDot() {
+  return (
+    <span aria-hidden="true" className="text-muted-foreground/50 phone:hidden">
+      ·
+    </span>
   );
 }

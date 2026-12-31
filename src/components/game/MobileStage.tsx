@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { RotateHint } from "./mobile/RotateHint";
 
 /**
  * Mobile-Stage: skaliert die Desktop-App (virtuelle 1280×720-Bühne) so,
@@ -18,6 +19,12 @@ const MOBILE_BREAKPOINT = 768;
  * Tastatur. Gleiche Grenze in styles.css.
  */
 const PHONE_SHORT_SIDE = 500;
+
+/** Rand, den Kamera-Aussparung oder Bedienleiste des Handys belegen. */
+function safeArea(side: "top" | "right" | "bottom" | "left"): number {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(`--safe-${side}`);
+  return parseFloat(value) || 0;
+}
 
 /**
  * `uprightOnPortrait`: Wenn true, wird im Hochformat NICHT gedreht — die
@@ -41,7 +48,7 @@ export function MobileStage({
   const [passthrough, setPassthrough] = useState(false);
   const [stageH, setStageH] = useState(STAGE_H);
   const [stageW, setStageW] = useState(STAGE_W);
-  const [view, setView] = useState({ w: 0, h: 0 });
+  const [view, setView] = useState({ w: 0, h: 0, dx: 0, dy: 0 });
   const wrapRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -49,15 +56,29 @@ export function MobileStage({
       // 100dvw/dvh berücksichtigen die tatsächliche sichtbare Fläche inkl.
       // dynamischer Browser-UI (Adressleiste etc.) und füllen das Display
       // auf iPhones vollständig aus.
-      const w = document.documentElement.clientWidth;
-      const h = document.documentElement.clientHeight;
-      setView((v) => (v.w === w && v.h === h ? v : { w, h }));
+      let w = document.documentElement.clientWidth;
+      let h = document.documentElement.clientHeight;
       const isMobile =
         w < MOBILE_BREAKPOINT ||
         Math.min(window.screen.width, window.screen.height) < PHONE_SHORT_SIDE;
       setEnabled(isMobile);
       if (isMobile) {
         const isPortrait = h > w;
+        // Nur an den schmalen Seiten ausweichen: Höhe ist quer zu kostbar.
+        let dx = 0;
+        let dy = 0;
+        if (isPortrait) {
+          const [top, bottom] = [safeArea("top"), safeArea("bottom")];
+          h -= top + bottom;
+          dy = (top - bottom) / 2;
+        } else {
+          const [left, right] = [safeArea("left"), safeArea("right")];
+          w -= left + right;
+          dx = (left - right) / 2;
+        }
+        setView((v) =>
+          v.w === w && v.h === h && v.dx === dx && v.dy === dy ? v : { w, h, dx, dy },
+        );
         setStageW(STAGE_W);
         if (isPortrait && !uprightOnPortrait) {
           // Bühne um 90° drehen. Die Bühnen-Höhe wird so gewählt, dass
@@ -132,8 +153,8 @@ export function MobileStage({
               }
             : {
                 position: "absolute",
-                left: "50%",
-                top: "50%",
+                left: `calc(50% + ${view.dx}px)`,
+                top: `calc(50% + ${view.dy}px)`,
                 width: stageW,
                 height: stageH,
                 transform: `translate(-50%, -50%) rotate(${rotate ? -90 : 0}deg) scale(${scale})`,
@@ -152,8 +173,8 @@ export function MobileStage({
         style={{
           ["--stage-scale" as string]: "1",
           position: "absolute",
-          left: "50%",
-          top: "50%",
+          left: `calc(50% + ${view.dx}px)`,
+          top: `calc(50% + ${view.dy}px)`,
           width: rotate ? view.h : view.w,
           height: rotate ? view.w : view.h,
           transform: `translate(-50%, -50%) rotate(${rotate ? -90 : 0}deg)`,
@@ -161,6 +182,18 @@ export function MobileStage({
       >
         {overlay}
       </div>
+      <HintOnce show={rotate} />
     </div>
   );
+}
+
+/** Zeigt den Dreh-Hinweis nur beim ersten Mal, nicht nach jedem Fenster. */
+function HintOnce({ show }: { show: boolean }) {
+  const [seen, setSeen] = useState(false);
+  const wasShown = useRef(false);
+  useEffect(() => {
+    if (show) wasShown.current = true;
+    else if (wasShown.current) setSeen(true);
+  }, [show]);
+  return show && !seen ? <RotateHint /> : null;
 }

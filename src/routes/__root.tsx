@@ -35,6 +35,10 @@ export const Route = createRootRoute({
       { name: "description", content: "Ein dystopisch-gemütliches Cozypunk-Grafik-Adventure im Browser." },
       { name: "author", content: "Stephan Dörner" },
       { name: "robots", content: "index, follow" },
+      { name: "theme-color", content: "#000000" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Schmerz-Radio" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black" },
       { property: "og:title", content: "SCHMERZ·RADIO – Cozypunk Adventure" },
       { property: "og:description", content: "Ein dystopisch-gemütliches Cozypunk-Grafik-Adventure im Browser." },
       { property: "og:type", content: "website" },
@@ -48,6 +52,9 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "icon", type: "image/png", href: "/icons/icon-192.png" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
     ],
     scripts: [
       {
