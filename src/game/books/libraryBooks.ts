@@ -435,7 +435,7 @@ const wirtschaftsChapters: HandbookChapter[] = [
     title: "Kapitel II: Die Vereinigten Staaten — Markt, Vertrag und Anteil",
     body: [
       "In den Vereinigten Staaten wird Wirtschaft als Folge von Verträgen verstanden. Wer etwas besitzt, darf damit handeln, vermieten, verkaufen oder vererben. Wer etwas herstellen will, gründet eine Firma, sucht Investoren und bietet Produkte auf einem Markt an, auf dem die Preise durch Angebot und Nachfrage entstehen.",
-      "Der Staat ist hier nicht der Hauptakteur. Er schützt Eigentum, erzwingt Verträge, baut Straßen und Schienenwege und greift in Krisen ein, wenn Banken, Landwirtschaft oder ganze Branchen zusammenbrechen. Zwischen diesen Eingriffen lässt er die Wirtschaft weitgehend sich selbst über.",
+      "Der Staat ist hier nicht der Hauptakteur. Er schützt Eigentum, erzwingt Verträge, baut Straßen und Schienenwege und greift in Krisen ein, wenn Banken, Landwirtschaft oder ganze Branchen zusammenbrechen. Zwischen diesen Eingriffen überlässt er die Wirtschaft weitgehend sich selbst.",
       "Das Ergebnis ist eine hohe Dynamik. Neue Güter entstehen schnell, alte verschwinden ebenso schnell. Reichtum und Armut liegen nah beieinander; Arbeitslosigkeit ist ein normales Risiko, nicht ein Ausnahmezustand. Der einzelne Bürger hat große Freiheit in der Wahl von Beruf, Wohnort und Verbrauch. Er hat aber auch weniger Sicherheit als in anderen Systemen.",
       "Kritiker innerhalb der Vereinigten Staaten nennen das System ungerecht, weil Startbedingungen ungleich sind. Befürworter nennen es frei, weil niemand gezwungen wird, etwas Bestimmtes zu tun. Beides trifft zu; darum ist der Vergleich so schwierig.",
     ],
@@ -711,7 +711,7 @@ const lobChapters: HandbookChapter[] = [
     title: "Kapitel II: Die Psychologie des Wartens",
     body: [
       "Warten gilt als Zeitverlust. Aber Warten ist auch eine Übung. Wer wartet, übt Geduld. Wer Geduld übt, übt Gleichbehandlung: andere waren vor ihm, andere kommen nach ihm, und niemand springt vor.",
-      "Die Warteschlange ist eine kleine Schule der Demokratie. Sie sagt: Ihr Anliegen ist wichtig, aber nicht wichtiger als das der anderen. Der Stuhl, auf dem Sie sitzen, ist gleich dem allen. Die Nummer, die Sie halten, folgt einer Regel, die niemanden bevorzugt.",
+      "Die Warteschlange ist eine kleine Schule der Demokratie. Sie sagt: Ihr Anliegen ist wichtig, aber nicht wichtiger als das der anderen. Der Stuhl, auf dem Sie sitzen, ist der gleiche wie der aller anderen. Die Nummer, die Sie halten, folgt einer Regel, die niemanden bevorzugt.",
       "Natürlich gibt es Ungeduld. Sie kommt aus der Illusion, dass das eigene Leid einzigartig sei. Die Verwaltung kennt diese Illusion nicht. Sie hat gestern schon einen ähnlichen Fall bearbeitet und wird morgen einen weiteren bearbeiten. Das ist nicht Gleichgültigkeit; das ist Erfahrung.",
       "Wer das Warten als Ritual begreift, empfindet es nicht mehr als Leere. Er empfindet es als Teilnahme an einer Ordnung, die größer ist als sein eigener Tag.",
     ],
@@ -987,7 +987,7 @@ const resbegriffChapters: HandbookChapter[] = [
     shortTitle: "Der Bau",
     title: "IV. Der Messwert im Stahlbeton (1946–1958)",
     body: [
-      "Nach 1946 wird schnell und dicht gebaut. Die Großkomplexe des Wiederaufbaus sind aus durchgehendem Stahlbeton, und Stahlbeton leitet Körperschall vorzüglich. Ein Stuhl, der im vierzehnten Geschoss verrückt wird, ist im zwölften zu hören; ein tieffrequentes Brummen der Heizanlage wandert durch dreißig Etagen und findet in einzelnen Wohneinheiten seinen Gleichtakt.",
+      "Nach 1946 wird schnell und dicht gebaut. Die Großkomplexe des Wiederaufbaus sind aus durchgehendem Stahlbeton, und Stahlbeton leitet Körperschall vorzüglich. Ein Stuhl, der im fünften Geschoss verrückt wird, ist im dritten zu hören; ein tieffrequentes Brummen der Heizanlage wandert durch dreißig Wohnungen und findet in einzelnen Wohneinheiten seinen Gleichtakt.",
       "Die Bauabteilungen des Mandatsrats reagieren mit Messreihen. Was sie erheben, nennen sie schlicht die Resonanz eines Komplexes: Schwingungswerte an Decken, Schächten und Trennwänden. Der Begriff ist zu diesem Zeitpunkt völlig unauffällig. Er steht neben Feuchtigkeit und Wärmedurchgang.",
       "Aus derselben Zeit stammt der erste Ratgeber, der das Wort in einen Wohnungsflur trägt: Brennwalds „Resonanzhygiene“ von 1956. Er behandelt sie wie Staub oder Zugluft — als Gefährdung des Einzelnen, gegen die Dämmung, Lüftung und Ruhepausen helfen. Von Nachbarn ist bei ihm noch kaum die Rede.",
       "Das ändert sich innerhalb weniger Jahre, und zwar nicht durch eine Entdeckung, sondern durch eine Formulierung.",
@@ -1341,6 +1341,7 @@ const grundgesetzChapters: HandbookChapter[] = [
       "**Artikel 39** Dieses Grundgesetz kann nur durch ein Gesetz geändert werden, das seinen Wortlaut ausdrücklich ändert oder ergänzt. Das Gesetz bedarf der Zustimmung von zwei Dritteln der Räte.",
       "**Artikel 40** Eine Änderung, durch welche die in den Artikeln 1 bis 3 niedergelegten Grundsätze berührt werden, ist unzulässig.",
       "**Artikel 41** Die Präambel ist einer Änderung nicht zugänglich.",
+      "**Artikel 42 bis 45** (weggefallen)",
     ],
   },
   {
@@ -1410,11 +1411,11 @@ const grundgesetzChapters: HandbookChapter[] = [
       "| 18 | 14.02.1975 | Akteneinsicht, Art. 60",
       "| 19 | 22.09.1976 | Notverordnungsrecht, Art. 34",
       "| 20 | 06.05.1978 | Bewohnervertretungen, Art. 24",
-      "| 21 | 31.10.1979 | Gleichberechtigung, Art. 3 Abs. 2 Satz 2",
+      "| 21 | 31.10.1979 | Gleichberechtigung, Art. 3 Abs. 2 Halbsatz 2",
       "| 22 | 17.03.1981 | Fernmeldegeheimnis, Neufassung Art. 10",
       "| 23 | 28.08.1982 | Begründungspflicht, Art. 56",
       "| 24 | 04.04.1984 | Bildungszugang nach Bedarf, Art. 7 Abs. 2",
-      "| 25 | 03.10.1986 | Mandatsbundgesetz; Wegfall des Kontrollratsvorbehalts",
+      "| 25 | 03.10.1986 | Mandatsbundgesetz; Wegfall des Kontrollratsvorbehalts und der Art. 42 bis 45",
       "| 26 | 15.05.1988 | Unterrichtungsrecht der Mandatsmächte, Art. 20 Abs. 2",
       "| 27 | 20.01.1990 | Berichtspflicht Friedensvertrag, Art. 69",
       "| 28 | 11.11.1991 | Ordnung des Sendewesens, Art. 5 Abs. 2",

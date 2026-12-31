@@ -34,15 +34,15 @@ export interface FastWebPersona {
 export const FASTWEB_PERSONAS: Record<FastWebPersonaId, FastWebPersona> = {
   zak_mckracken_92: {
     id: "zak_mckracken_92",
-    bio: "Sunnyvale, CA, 24, Plattenladen-Aushilfe. A1200 mit 030er-Karte. LucasArts-Adventure-Fan, schwärmt für Monkey Island. Cola statt Kaffee. Lockerer West-Küsten-Ton, spricht aber Deutsch (Großmutter aus Köln).",
+    bio: "Sunnyvale, CA, 24, Plattenladen-Aushilfe. A1200 mit Turbokarte. LucasArts-Adventure-Fan, schwärmt für Monkey Island. Cola statt Kaffee. Lockerer West-Küsten-Ton, spricht aber Deutsch (Großmutter aus Köln).",
   },
   amiga4ever: {
     id: "amiga4ever",
-    bio: "Düsseldorf (NRW, freier Westen), 31, Versicherungssachbearbeiter. A500+ECS, US-Robotics-Modem, Disketten in Plastik-Box mit Register. Leicht spießig, kennt die Specs auswendig, schreibt ordentlich, gelegentlich mit Punkt am Satzende.",
+    bio: "Basel (Schweiz), 31, Versicherungssachbearbeiter. A500+ECS, US-Robotics-Modem, Disketten in Plastik-Box mit Register. Leicht spießig, kennt die Specs auswendig, schreibt ordentlich, gelegentlich mit Punkt am Satzende.",
   },
   piratin42: {
     id: "piratin42",
-    bio: "Hamburg-West, 19, Tankwartin. X-COPY-Pro-Connoisseurin, A500 mit Action-Replay-Cartridge. Frech, schnodderig, viele Abkürzungen (cu, lol, np), schreibt klein, lacht über sich selbst.",
+    bio: "Rotterdam, 19, Tankwartin. X-COPY-Pro-Connoisseurin, A500 mit Action-Replay-Cartridge. Frech, schnodderig, viele Abkürzungen (cu, lol, np), schreibt klein, lacht über sich selbst.",
   },
   nightowl_tor: {
     id: "nightowl_tor",

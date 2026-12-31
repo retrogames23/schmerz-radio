@@ -1,5 +1,5 @@
 import type { DialogTree } from "../types";
-import { pickTrainingFallId } from "./bureaucracyDuel";
+import { pickTrainingFallId, standingDialogId } from "./bureaucracyDuel";
 
 export const cafeteriaDialogs: Record<string, DialogTree> = {
   cafeteriaKowalk: {
@@ -70,7 +70,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
           },
           {
             // Hilfe nochmal hören, falls der Spieler aus dem Dialog raus ist.
-            text: "[ Wegen der Quittung 4317-K. Wie kommen wir da raus? ]",
+            text: "[ Wegen des Formblatts 17/V — was brauchen Sie noch mal von mir? ]",
             next: "kForgeRecap",
             requires: ["kowalkOfferedForgery"],
             hiddenWhen: ["usedForgeryRoute", "forgedQuittung4317"],
@@ -96,7 +96,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             // sobald er sie überhaupt erwähnt bekommen hat (von Philippe
             // oder Kowalk selbst) ODER Insa den alten 4317-Block angetippt
             // hat. Kein Gating mehr durch den Code-Pfad.
-            text: "Frau Kowalk — wer ist Tilla? Ihre Tochter, oder?",
+            text: "Frau Kowalk — wegen Tilla. Ist da noch ein Vorgang offen?",
             next: "kInsa1",
             requires: ["kowalkToldHerDaughter"],
             hiddenWhen: ["gotTillaTransferInfo"],
@@ -124,7 +124,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             next: "kHyg1",
           },
           {
-            text: "Ihre Tochter — Sie haben sie vorhin erwähnt.",
+            text: "Haben Sie nicht eine Tochter hier im Komplex?",
             next: "kDaughter1",
             requires: ["metPhilippe"],
             hiddenWhen: ["kowalkToldHerDaughter"],
@@ -142,7 +142,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       kCodePre: {
         id: "kCodePre",
         speaker: "KOWALK",
-        text: "Sie waren schon oben, oder? Hat er Sie stehen lassen. Natürlich hat er. — Setzen wir das jetzt richtig auf.",
+        text: "Sie waren schon drüben, oder? Hat er Sie stehen lassen. Natürlich hat er. — Setzen wir das jetzt richtig auf.",
         subtext:
           "Sie sagt es nicht spöttisch. Eher so, als hätte sie diese Szene diese Woche schon dreimal gesehen.",
         requires: ["triedVossbeckEarly"],
@@ -294,55 +294,10 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         text: "Sie brauchen einen Quittungsblanko, Schicht B. Tragen 4317-K ein, gegenzeichnen, ans linke Pneumatikrohr — Ziel E70-K. Antwort kommt zurück: Transferbogen, Bewohnernummer, Heim. Ich darf das selber nicht abschicken. Aushang. Aber Sie können.",
         subtext:
           "Sie tippt zweimal mit dem Finger auf den Tresen. So lautlos, dass Brust nichts hört.",
-        next: "kInsa5",
-      },
-      kInsa5: {
-        id: "kInsa5",
-        speaker: "KOWALK",
-        text: "Aber — und das ist die Bedingung, Worag — E70-K nimmt eine 4317-K nur an, wenn der Stamm-Vorgang 4317 frisch gegengezeichnet vorliegt. Eine Sprawka für die nächste Sprawka, wie immer. Ohne den landet Ihre Quittung im Aushang. Das wird sie sehen, ohne hinzusehen.",
-        subtext:
-          "Sie sagt »ohne hinzusehen« mit der Müdigkeit von jemandem, der das hundertmal erlebt hat.",
-        next: "kInsa6",
-      },
-      kInsa6: {
-        id: "kInsa6",
-        speaker: "KOWALK",
-        text: "Heißt für Sie: Sie brauchen jemanden, der die 4317 jetzt freigibt. Vossbeck. Sitzt nebenan, Tür 3603, Kantinenverwaltung. Sonst läuft hier gar nichts.",
-        next: "kInsa6b",
-      },
-      kInsa6b: {
-        id: "kInsa6b",
-        speaker: "KOWALK",
-        text: "Keine Angst, Worag — Sie müssen sich das nicht alles merken. Vossbeck hat den Vorgang auf dem Tisch. Sie müssen nur zu ihm durchkommen.",
-        subtext:
-          "Sie sagt es, ohne den Tresen-Lappen aus der Hand zu legen. Es klingt, als hätte sie den Satz schon öfter zu jemandem gesagt.",
-        next: "kInsa6c",
-      },
-      kInsa6c: {
-        id: "kInsa6c",
-        speaker: "KOWALK",
-        text: "Und durchkommen heißt: erst Brust. Der lässt Sie nicht unvorbereitet zu Vossbeck. Den Rest mache ich von hier aus.",
-        subtext:
-          "Brust hält das für eine ehrenvolle Aufgabe. Lassen Sie ihn in dem Glauben, Worag — Sie brauchen ihn.",
-        next: "kInsa6d",
-      },
-      kInsa6d: {
-        id: "kInsa6d",
-        speaker: "KOWALK",
-        text: "Vossbeck schaut nicht in die Akte, solange er Sie nicht ernst nimmt. Brust weiß, wie er das prüft.",
-        next: "kInsa6e",
-      },
-      kInsa6e: {
-        id: "kInsa6e",
-        speaker: "KOWALK",
-        text: "Gehen Sie zu Brust. Er weiß, was gemeint ist.",
         choices: [
           {
-            text: "Verstanden. Ich rede mit Vossbeck.",
-            action: (api) => {
-              api.setFlag("gotTillaTransferInfo");
-              api.setFlag("knowsVossbeckPath");
-            },
+            text: "Verstanden. Ich bringe sie auf den Weg.",
+            action: (api) => api.setFlag("gotTillaTransferInfo"),
             next: "k0",
           },
         ],
@@ -387,7 +342,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       kForge6: {
         id: "kForge6",
         speaker: "KOWALK",
-        text: "Drittens: ein Kürzel, das Brusts Gegenzeichnung gleicht. Reiben Sie es mit dem Bleistift im Inventar von Philippes alter Vollmacht 4317 ab — Schicht A, gleicher Schwung, gleiche Tinte. Carbon-Papier drauf, ein paar Striche, fertig.",
+        text: "Drittens: ein Kürzel, das Brusts Gegenzeichnung gleicht. Reiben Sie es mit einem Bleistift von Philippes alter Vollmacht 4317 ab — Schicht A, gleicher Schwung, gleiche Tinte. Carbon-Papier drauf, ein paar Striche, fertig.",
         choices: [
           {
             text: "Verstanden. Ich besorge die drei Sachen.",
@@ -430,6 +385,9 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             text: "[ Formblatt annehmen ]",
             action: (api) => {
               api.setFlag("usedForgeryRoute");
+              api.removeItem("pencilStub");
+              api.removeItem("quittungBlankoB");
+              api.removeItem("siegelAbdruck");
               api.addItem({
                 id: "formblatt17VForged",
                 name: "Formblatt 17/V (gefälscht)",
@@ -447,11 +405,11 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         text: "Tür 3603. Klopfen Sie trotzdem. — Und Worag: ich war nicht dabei.",
         end: true,
       },
-      // ── Legitimer Pfad nach Vossbeck-Sieg ─────────────────────────
+      // ── Tillas Quittung ─────────────────────────
       kStampedTilla1: {
         id: "kStampedTilla1",
         speaker: "KOWALK",
-        text: "4317 freigegeben. — Dann kann 4317-K raus.",
+        text: "Gut. — Dann geht 4317-K jetzt raus.",
         subtext:
           "Sie sagt es ohne Triumph. Eher wie jemand, der einen Eintrag von einer langen Liste streichen darf.",
         next: "kStampedTilla2",
@@ -470,7 +428,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
                 id: "quittungForged4317",
                 name: "Quittung 4317-K (Schicht B, fertig)",
                 description:
-                  "Hellblauer Carbon-Quittungsbogen, akkurat ausgefüllt: »QUITTUNG / SCHICHT B / KOPIE FÜR E70 / CODE 4317-K«. Frau Kowalk hat gegengezeichnet — sauber, mit Vossbecks frischer Freigabe im Rücken.",
+                  "Hellblauer Carbon-Quittungsbogen, akkurat ausgefüllt: »QUITTUNG / SCHICHT B / KOPIE FÜR E70 / CODE 4317-K«. Frau Kowalk hat gegengezeichnet — sauber, ohne zu zögern.",
               });
             },
             next: "kStampedTilla3",
@@ -524,7 +482,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       kAuth7: {
         id: "kAuth7",
         speaker: "KOWALK",
-        text: "Brust hat das vor zwei Wochen weiterdelegiert. Bei der Vollmacht 4317 entscheidet jetzt Oberinspektor Vossbeck. Sitzt nebenan in 3603, Kantinenverwaltung. Mit Ihm reden — nicht mit uns.",
+        text: "Brust hat das vor zwei Wochen weiterdelegiert. Bei der Vollmacht 4317 entscheidet jetzt Oberverwalter Vossbeck. Sitzt nebenan in 3603, Kantinenverwaltung. Mit ihm reden — nicht mit uns.",
         subtext:
           "Sie sagt »Vossbeck« mit der Vorsicht von jemandem, der den Namen schon einmal verloren hat.",
         next: "kAuth8",
@@ -595,7 +553,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       kSideA5: {
         id: "kSideA5",
         speaker: "KOWALK",
-        text: "Hier. Eine Dose. Sie haben sie nie gesehen, und ich habe sie nie gegeben. Bringen Sie die hoch und öffnen Sie sie nicht im Korridor.",
+        text: "Hier. Eine Dose. Sie haben sie nie gesehen, und ich habe sie nie gegeben. Bringen Sie die runter und öffnen Sie sie nicht im Korridor.",
         choices: [
           {
             text: "[ Dose annehmen ]",
@@ -615,7 +573,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       kSideA6: {
         id: "kSideA6",
         speaker: "KOWALK",
-        text: "Und Worag — wenn Sie Marteau sehen: ich frage nicht, was er hat. Aber sagen Sie ihm, er soll runterkommen, wenn’s wieder geht. Tilla hat auch immer gesagt, sie kann nicht. Bis sie nicht mehr konnte.",
+        text: "Und Worag — wenn Sie Marteau sehen: ich frage nicht, was er hat. Aber sagen Sie ihm, er soll hochkommen, wenn’s wieder geht. Tilla hat auch immer gesagt, sie kann nicht. Bis sie nicht mehr konnte.",
         choices: [{ text: "[ Beenden ]", endsDialog: true }],
       },
       // Lösungsweg B — Brust kapituliert vor seiner eigenen Logik
@@ -640,7 +598,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       kSideB5: {
         id: "kSideB5",
         speaker: "KOWALK",
-        text: "— widerrufen wurde. Genau. — Brust, geben Sie ihm die B3.",
+        text: "— widerrufen wurde. Genau. — Brust, gib ihm die B3.",
         next: "kSideB6",
       },
       kSideB6: {
@@ -702,7 +660,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             action: (api) => {
               api.setFlag("duelStarted");
             },
-            nextDialog: () => pickTrainingFallId(),
+            nextDialog: (api) => pickTrainingFallId(api),
             requires: ["knowsVossbeckPath"],
             hiddenWhen: ["duelStarted", "vossbeckSummoned", "duelEndgameWon"],
           },
@@ -719,13 +677,19 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             action: (api) => {
               api.setFlag("duelStarted");
             },
-            nextDialog: () => pickTrainingFallId(),
+            nextDialog: (api) => pickTrainingFallId(api),
             // Erst sichtbar, sobald Layard weiß, warum er im Behörden-Ton
             // schlagfertig werden muss (Vossbeck-Pfad über Kowalk/Brust erfahren).
             // NICHT an der B3-Ration festmachen: Wer sie zuerst holt, käme
             // sonst nie an Formblatt 17/V und Tagescode.
             requires: ["knowsVossbeckPath"],
             hiddenWhen: ["duelEndgameWon"],
+          },
+          {
+            text: "Wie viele Fälle habe ich bisher bestanden?",
+            nextDialog: (api) => standingDialogId(api),
+            requires: ["duelStarted"],
+            hiddenWhen: ["vossbeckSummoned", "duelEndgameWon"],
           },
           {
             // Erst sichtbar nach 3-Streak — Brust verweist explizit auf Vossbeck.
@@ -757,13 +721,13 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       bAuth2: {
         id: "bAuth2",
         speaker: "BRUST",
-        text: "Vorgang Vollmacht 4317 ist seit zwei Wochen Vossbeck-Sache. Bewohnervertretung E67, Bürokratiemeisterschaft. Sitzt nebenan in 3603 — Kantinenverwaltung.",
+        text: "Vorgang Vollmacht 4317 ist seit zwei Wochen Vossbeck-Sache. Kantinenverwaltung. Sitzt nebenan in 3603.",
         next: "bAuth3",
       },
       bAuth3: {
         id: "bAuth3",
         speaker: "BRUST",
-        text: "Oberverwalter Vossbeck empfängt keine unvorbereiteten Bewohner. Mir ist die Prüfung übertragen. — Setzen Sie sich. Wir gehen einen Fall durch.",
+        text: "Oberverwalter Vossbeck empfängt nur satisfaktionsfähige Bewohner. Mir ist die Prüfung übertragen. — Setzen Sie sich. Wir gehen einen Fall durch.",
         subtext:
           "Er sagt »satisfaktionsfähig« mit der Ehrfurcht eines Mannes, der das Wort jeden Morgen einmal vor dem Spiegel übt.",
         choices: [
@@ -773,7 +737,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
               api.setFlag("knowsVossbeckPath");
               api.setFlag("duelStarted");
             },
-            nextDialog: () => pickTrainingFallId(),
+            nextDialog: (api) => pickTrainingFallId(api),
           },
           {
             text: "Verstanden.",
@@ -835,7 +799,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       v1: {
         id: "v1",
         speaker: "VOSSBECK",
-        text: "Oberinspektor Vossbeck. Bewohnervertretung E67, Bürokratiemeisterschaft.",
+        text: "Oberverwalter Vossbeck. Kantinenverwaltung E67, Bürokratiemeisterschaft.",
         subtext: "Er sagt es, ohne den Kopf zu heben. Als läse er den Satz aus der Akte ab.",
         hiddenWhen: ["metVossbeck"],
         next: "v2",
@@ -1098,7 +1062,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       tWho: {
         id: "tWho",
         speaker: "TJARK",
-        text: "Yelva, links von dir, spielt seit ich das hier mache. Genau, präzise, manchmal eine Spur zu nüchtern. Ihre Elfe heißt Niamhuin und schießt besser als jeder Mensch, den ich kenne.",
+        text: "Yelva, links von dir, spielt seit ich das hier mache. Genau, präzise, manchmal eine Spur zu nüchtern. Ihre Elfe heißt Yelvanyel und schießt besser als jeder Mensch, den ich kenne.",
         next: "tWho2",
       },
       tWho2: {
@@ -1155,8 +1119,8 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         id: "tPlay",
         speaker: "TJARK",
         text: "Dann wirf erstmal deine Eigenschaften. Setz dich auf den Stuhl, dann legen wir los.",
-        requires: [],
         hiddenWhen: ["dsaCharacterRolled"],
+        next: "tPlayGo",
         end: true,
       },
       tPlayGo: {

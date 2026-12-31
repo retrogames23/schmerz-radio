@@ -181,7 +181,7 @@ export const okwuDialogs: Record<string, DialogTree> = {
       ok4: {
         id: "ok4",
         speaker: "OKWU",
-        text: "Adaeze Okwu, Stationsärztin. Und Sie sind, wenn ich raten darf, nicht von hier.",
+        text: "Adaeze Okwu, Sektorärztin. Und Sie sind, wenn ich raten darf, nicht von hier.",
         next: "ok5",
       },
       ok5: {
@@ -272,7 +272,7 @@ export const okwuDialogs: Record<string, DialogTree> = {
       ok2g: {
         id: "ok2g",
         speaker: "OKWU",
-        text: "Ach. Die ist überall. Aber wir gehen lockerer damit um. Papier ist geduldig, Terminal-Daten sind die Ruhe selbst — und ich bin um sieben zu Hause.",
+        text: "Ach. Die ist überall. Aber wir gehen lockerer damit um. Papier ist geduldig, Terminal-Daten sind die Ruhe selbst — und um sieben mache ich die Tür zu.",
         next: "ok2h",
       },
       ok2h: {

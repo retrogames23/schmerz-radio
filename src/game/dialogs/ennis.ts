@@ -210,7 +210,7 @@ export const ennisDialogs: Record<string, DialogTree> = {
       ep1: {
         id: "ep1",
         speaker: "LAYARD",
-        text: "Kalb — mein Telefon ist ausgefallen. Ein einziger Anruf über Ihren Anschluss, dann bin ich weg.",
+        text: "Korr — mein Telefon ist ausgefallen. Ein einziger Anruf über Ihren Anschluss, dann bin ich weg.",
         next: "ep2",
       },
       ep2: {
@@ -263,7 +263,7 @@ export const ennisDialogs: Record<string, DialogTree> = {
       eps1: {
         id: "eps1",
         speaker: "LAYARD",
-        text: "Nur ein Anruf, Kalb.",
+        text: "Nur ein Anruf, Korr.",
         next: "eps2",
       },
       eps2: {

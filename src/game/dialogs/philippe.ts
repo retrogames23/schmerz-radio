@@ -123,7 +123,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       q1: {
         id: "q1",
         speaker: "PHILIPPE",
-        text: "Es dauert schon mehrere Stunden an. Ich habe die Block-Verwaltung über das Terminal informiert. Status: „in Bearbeitung“. Seit heute Morgen. Das ist alles, was ich bekomme.",
+        text: "Es geht schon seit Tagen. Heute Morgen habe ich die Block-Verwaltung über das Terminal informiert. Status: „in Bearbeitung“. Das ist alles, was ich bekomme.",
         next: "q3",
       },
       q3: {
@@ -168,7 +168,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       k2: {
         id: "k2",
         speaker: "LAYARD",
-        text: "Ja. Überwiegend B2. Einfach bequem zu wissen, dass man alle Nährstoffe zu sich nimmt. Ich haba ja den Beruf gewechselt und jetzt wenig Zeit. Das Schreiben hat nicht viel eingebracht.",
+        text: "Ja. Überwiegend B2. Einfach bequem zu wissen, dass man alle Nährstoffe zu sich nimmt. Ich habe ja den Beruf gewechselt und jetzt wenig Zeit. Das Schreiben hat nicht viel eingebracht.",
         subtext: "Hat er gerade etwas Persönliches verraten? Einem fast Unbekannten?",
         next: "k3",
       },
@@ -285,7 +285,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       pa1: {
         id: "pa1",
         speaker: "PHILIPPE",
-        text: "Sie gehen also wirklich. Zum Abschnittsverantwortlichen. Nur ein paar Etagen tiefer — aber ich war auch schon ewig nicht mehr unten.",
+        text: "Sie gehen also wirklich. Zum Abschnittsverantwortlichen. Nur eine Etage höher — aber ich war auch schon ewig nicht mehr oben.",
         subtext: "Er hat heute Kaffee gemacht. Echten. Für sich allein.",
         next: "pa2",
       },
@@ -395,7 +395,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       pc2: {
         id: "pc2",
         speaker: "PHILIPPE",
-        text: "Worag, oder? Aus 2611. Ich bin Philippe — von gegenüber, 2613.",
+        text: "Worag, oder? Aus 2611. Ich bin Philippe — von nebenan, 2613.",
         hiddenWhen: ["metPhilippeBefore"],
         next: "pc3",
       },
@@ -544,7 +544,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       pd2: {
         id: "pd2",
         speaker: "PHILIPPE",
-        text: "Oh — Worag. Aus 2611, oder? Ich bin Philippe, von gegenüber. Ich komme hier manchmal hoch. Wegen der Aussicht.",
+        text: "Oh — Worag. Aus 2611, oder? Ich bin Philippe, von nebenan. Ich komme hier manchmal hoch. Wegen der Aussicht.",
         hiddenWhen: ["metPhilippeBefore"],
         next: "pd3",
       },
@@ -691,7 +691,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
         id: "pt4",
         speaker: "LAYARD",
         text: "Dann höre ich mich selbst.",
-        subtext: "Drei Worte. Mehr braucht es nicht.",
+        subtext: "Fünf Worte. Mehr braucht es nicht.",
         next: "pt5",
       },
       pt5: {
@@ -820,7 +820,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       pf4: {
         id: "pf4",
         speaker: "PHILIPPE",
-        text: "Würden Sie meine B3 mitnehmen, wenn Sie das nächste Mal runter müssen? Ich bin … nicht mehr ganz sicher, ob ich heute durch die Kantine komme.",
+        text: "Würden Sie meine B3 mitnehmen, wenn Sie das nächste Mal hoch müssen? Ich bin … nicht mehr ganz sicher, ob ich heute durch die Kantine komme.",
         next: "pf5",
       },
       pf5: {

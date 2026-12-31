@@ -7,7 +7,7 @@ const V = "HERR VOGT";
 
 /**
  * Saal 104: ein Gutachter über Bremswege. Die Zahlen stimmen: Nässe mit 6 m/s²,
- * elfeinhalb Meter Spur, zehn km/h Restgeschwindigkeit ergeben rund 42 km/h.
+ * elfeinhalb Meter Spur, zehn km/h Restgeschwindigkeit ergeben rund 43 km/h.
  */
 export const CRASH = hearing(
   "crash",
@@ -62,7 +62,7 @@ export const CRASH = hearing(
     [O, "Laut ist keine Einheit, Frau Reimann. Leider."],
     [
       O,
-      "Rechnet man das zurück, war Herr Vogt zu Beginn der Spur zweiundvierzig Kilometer in der Stunde schnell.",
+      "Rechnet man das zurück, war Herr Vogt zu Beginn der Spur dreiundvierzig Kilometer in der Stunde schnell.",
     ],
     [V, "Na also! Erlaubt sind fünfzig!"],
     [O, "Das ist richtig. Zu schnell waren Sie nicht."],

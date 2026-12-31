@@ -61,7 +61,7 @@ export function newLottiState(): LottiState {
       eintraege: [
         { zeit: "06:40", sorte: "trocken", notiz: "anfütterung. sie wollte nicht warten." },
       ],
-      notiz: "B3 wird knapp. heute mittag noch eine rind-dose, dann ist rind alle.",
+      notiz: "B3 wird knapp. heute noch zwei rind-dosen, dann ist rind alle.",
     },
     {
       datum: "05.11.",

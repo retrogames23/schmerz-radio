@@ -152,13 +152,27 @@ export const gerichtDialogs: Record<string, DialogTree> = {
         "h3",
         { hiddenWhen: ["act3TalkedHanneCourt"] },
       ),
-      l("h3", "LAYARD", "Und wissen Sie es?", "h4", { hiddenWhen: ["act3TalkedHanneCourt"] }),
+      l("h3", "LAYARD", "Und wissen Sie es?", "h4", {
+        hiddenWhen: ["act3TalkedHanneCourt", "act3HanneTold"],
+      }),
       l(
         "h4",
         "HANNE",
         "Ich habe nicht gefragt. Bei Freunden fragt man nicht. Das glaubt einem hier keiner, aber aufschreiben tun sie es.",
+        "h3b",
+        { hiddenWhen: ["act3TalkedHanneCourt", "act3HanneTold"] },
+      ),
+      // Sie hat Layard vorher erzählt, wofür Setsuko das Geld wollte.
+      l("h3b", "LAYARD", "Was werden Sie sagen?", "h4b", {
+        requires: ["act3HanneTold"],
+        hiddenWhen: ["act3TalkedHanneCourt"],
+      }),
+      l(
+        "h4b",
+        "HANNE",
+        "Werkzeuge. Das hat sie gesagt, und mehr habe ich nicht gefragt. Das glaubt einem hier keiner, aber aufschreiben tun sie es.",
         "h5",
-        { hiddenWhen: ["act3TalkedHanneCourt"] },
+        { requires: ["act3HanneTold"], hiddenWhen: ["act3TalkedHanneCourt"] },
       ),
       l("h5", "HANNE", "Haben Sie denen meinen Namen gesagt?", "h8", {
         hiddenWhen: ["act3TalkedHanneCourt"],
@@ -425,7 +439,7 @@ export const gerichtDialogs: Record<string, DialogTree> = {
       l(
         "j4",
         "VORSITZENDE",
-        "Gero Malchow und Vera Kesten zahlen eine Geldstrafe und leisten je zweihundert Stunden Arbeit. Herr Malchow in der Haustechnik, Frau Kesten in der Poststelle.",
+        "Gero Malchow und Vera Kesten zahlen eine Geldbuße. Beide haben beantragt, sie abzuarbeiten. Dem gibt das Gericht statt: Herr Malchow in der Haustechnik, Frau Kesten in der Poststelle.",
         "j5",
       ),
       l("j5", "VERA", "In der Poststelle.", "j6", {
@@ -434,7 +448,7 @@ export const gerichtDialogs: Record<string, DialogTree> = {
       l(
         "j6",
         "VORSITZENDE",
-        "Kora Lindt und Setsuko Arai zahlen eine Geldstrafe, auf Antrag in Raten. Torben Heise wird versetzt. Siegel führt er dort nicht.",
+        "Kora Lindt und Setsuko Arai zahlen eine Geldbuße, auf Antrag in Raten. Torben Heise wird versetzt. Siegel führt er dort nicht.",
         "j7",
       ),
       l("j7", "TORBEN", "Danke. Entschuldigung.", "j8"),

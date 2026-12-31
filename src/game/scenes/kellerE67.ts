@@ -15,7 +15,7 @@ export const kellerE67Scenes: Record<string, Scene> = {
     background: kellerBg,
     title: "Keller E67 — Heizungszentrale",
     intro:
-      "Betonboden, Holzpaletten, eine Leuchte im Drahtkorb. Quer durch den Raum ein Blechkasten in verwaschenem Giftgrün über altem Orange, an den Kanten Rost, oben ein gepanzerter Schlauch. Darunter sechs Steigstränge mit geriffelten Alu-Drehknöpfen. Es riecht nach heißem Staub.",
+      "Betonboden, Holzpaletten, eine Leuchte im Drahtkorb. Quer durch den Raum ein Blechkasten in verwaschenem Giftgrün über altem Orange, an den Kanten Rost, oben ein gepanzerter Schlauch. Darunter sieben Steigstränge mit geriffelten Alu-Drehknöpfen. Es riecht nach heißem Staub.",
     hotspots: [
       {
         id: "heatingControl",
@@ -37,9 +37,9 @@ export const kellerE67Scenes: Record<string, Scene> = {
           }
           if (!api.hasFlag("knowsStrang46")) {
             api.showText([
-              "Sechs Drehknöpfe, sechs Steigstränge. Die Beschriftung ist",
-              "handgeschriebenes Klebeband, dreimal überklebt.",
-              "Welcher Strang welchen Korridor versorgt, steht hier nirgends —",
+              "Sieben Drehknöpfe, sieben Steigstränge. Die Beschriftung ist",
+              "handgeschriebenes Klebeband, dreimal überklebt und nicht zu lesen.",
+              "Welcher Strang welchen Korridor versorgt, steht hier nicht —",
               "Layard dreht nicht auf Verdacht an fremder Betriebstechnik.",
             ]);
             return;
@@ -47,7 +47,7 @@ export const kellerE67Scenes: Record<string, Scene> = {
           api.setFlag("heatingStrang46Raised");
           api.setFlag("miraFlatOpen");
           api.showText([
-            "Vierter Knopf von links, darunter ein Streifen Klebeband: „46 A—D“.",
+            "Vierter Knopf von links, Strang 46.",
             "Layard dreht ihn bis zum Anschlag. Der Schlauch über dem Kasten",
             "beginnt zu zittern; irgendwo weit oben füllt sich ein Rohr.",
             "[ Steigstrang 46 steht auf Maximum. In Korridor 46 wird es warm. ]",
@@ -55,24 +55,24 @@ export const kellerE67Scenes: Record<string, Scene> = {
         },
       },
       {
-        id: "wartungsbuch",
-        x: 8,
-        y: 33,
+        id: "wartungsblatt",
+        x: 7.5,
+        y: 34,
         w: 8,
         h: 14,
-        label: "Wartungsbuch",
+        label: "Wartungsblatt",
         kind: "look",
         onUse: (api) => {
           const known = api.hasFlag("knowsStrang46");
           if (!known) api.setFlag("knowsStrang46");
           api.showText([
-            "Ein Ringbuch an einer Schnur, das Papier wellig von der Feuchtigkeit.",
+            "Ein Blatt, an vier Ecken an die Wand geklebt, wellig von der Feuchtigkeit.",
             "Spalten: Datum, Strang, Handzeichen. Die letzten Einträge sind Jahre alt.",
             "„Strang 46 — Korridor 46, Steigleitung A bis D. Regler vier.“",
             ...(known
               ? []
               : ["[ Layard weiß jetzt, welcher Regler zu Korridor 46 gehört. ]"]),
-            "Weiter hinten, 1991: dasselbe Handzeichen immer wieder — I. K., Sektor-",
+            "Weiter unten, 1991: dasselbe Handzeichen immer wieder — I. K., Sektor-",
             "Elektriker E67-3804. Danach hört die Spalte einfach auf.",
           ]);
         },
@@ -90,21 +90,6 @@ export const kellerE67Scenes: Record<string, Scene> = {
             "Ein Verteilerblock aus Messing, sechzehn Klappen, jede mit einem",
             "Nummernschild. Vier davon sind mit Blech zugeschraubt.",
             "Auf einer Klappe klebt ein Zettel: „geht nicht mehr hoch. seit 94.“",
-          ]),
-      },
-      {
-        id: "kellerAushang",
-        x: 8,
-        y: 33,
-        w: 6,
-        h: 12,
-        label: "Abgeklebter Aushang",
-        kind: "look",
-        hiddenWhen: ["knowsStrang46"],
-        onUse: (api) =>
-          api.showText([
-            "Ein Aushang „Resonanz-Hygiene“, quer mit Paketband überklebt.",
-            "Darunter lesbar nur noch: „… Keller gilt als Aufenthalt nicht vorgesehen.“",
           ]),
       },
       {

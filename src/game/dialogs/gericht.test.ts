@@ -208,6 +208,7 @@ describe("Gerichtstag", () => {
         arrested: true,
         bearing: false,
         order: false,
+        okwuList: false,
         verdict: true,
         ...x,
       })
@@ -216,6 +217,8 @@ describe("Gerichtstag", () => {
     assert.doesNotMatch(text({}), /Walter|Elsner|mit der Post/);
     assert.match(text({ bearing: true }), /Walter/);
     assert.match(text({ order: true }), /Elsner/);
+    assert.doesNotMatch(text({}), /Okwu/);
+    assert.match(text({ okwuList: true }), /Dr\. Okwus Liste/);
     assert.match(text({ verdict: false }), /mit der Post/);
     assert.match(text({ arrested: false }), /Sasse/);
     assert.doesNotMatch(ACT3_UI_TEXT.backHint(true, false), /: \./);

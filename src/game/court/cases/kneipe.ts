@@ -107,7 +107,7 @@ export const PUB = hearing(
     [Z3, "Zu viert auch nicht richtig."],
     [
       R,
-      "Ich fasse zusammen. Eine Tür hat Herrn Brehme und eine Lampe getroffen. Vier Männer waren in einem Raum für einen.",
+      "Ich fasse zusammen. Eine Tür hat Herrn Brehme und eine Lampe getroffen. Drei Männer waren in einem Raum für einen, und ein vierter wollte hin.",
     ],
     [R, "Haben Sie das alles so gemeint, wie ich es jetzt aufschreibe?"],
     [null, "Die vier denken zum ersten Mal wirklich nach.", 3500],

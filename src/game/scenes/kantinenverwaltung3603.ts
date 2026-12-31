@@ -4,7 +4,7 @@ import { getMiraEndState } from "../miraState";
 
 /**
  * Raum 3603 — Kantinenverwaltung E67. Eigenes Hinterzimmer von
- * Oberinspektor Vossbeck, direkt neben der Kantine 3602 im Korridor 36.
+ * Oberverwalter Vossbeck, direkt neben der Kantine 3602 im Korridor 36.
  * Die Tür existiert immer (anders als zuvor: keine Aktentür hinter der
  * Theke), aber Vossbeck reagiert nur, wenn Layard drei Trainingsfälle
  * gegen Brust gewonnen hat (Flag `vossbeckSummoned`). Vorher ist der
@@ -24,7 +24,7 @@ export const kantinenverwaltung3603Scenes: Record<string, Scene> = {
         y: 38.5,
         w: 23.3,
         h: 39.2,
-        label: "Oberinspektor Vossbeck",
+        label: "Oberverwalter Vossbeck",
         kind: "talk",
         onUse: (api) => {
           // Akt II: Zuerst das Legitimationsschreiben zum Rechercheauftrag —

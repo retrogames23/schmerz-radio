@@ -8,7 +8,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       b1: {
         id: "b1",
         speaker: "SYSTEM",
-        text: "[ Ein Mann Anfang sechzig, Hände wie Werkzeug, sitzt tief im Sessel und liest. Er nickt zur Begrüßung, ohne aufzusehen, sagt aber nichts. ]",
+        text: "[ Ein Mann Mitte fünfzig, Hände wie Werkzeug, sitzt tief im Sessel und liest. Er nickt zur Begrüßung, ohne aufzusehen, sagt aber nichts. ]",
         next: "b2",
       },
       b2: {
@@ -33,7 +33,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       b5: {
         id: "b5",
         speaker: "BODO",
-        text: "Allein ist relativ. — Fernmeldetechniker, Stadtwerke, sechsundzwanzig Jahre. Vorruhestand seit der Sektor-Reform. Seitdem mache ich hier den Hausmeister. Halbtags, auf dem Papier. Praktisch immer, wenn irgendwo was knirscht.",
+        text: "Allein ist relativ. — Fernmeldetechniker, Stadtwerke, sechsundzwanzig Jahre. Vorruhestand, seit die Telefonnetze auf CentralOS laufen. Seitdem mache ich hier den Hausmeister. Halbtags, auf dem Papier. Praktisch immer, wenn irgendwo was knirscht.",
         next: "b6",
       },
       b6: {
@@ -148,7 +148,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
             next: "bodoLottiReveal",
           },
           {
-            text: "Sie haben vorhin Resonanz-Hygiene gesagt. Was hat das mit Ihren Messgängen zu tun?",
+            text: "Hatten Sie bei den Stadtwerken mit Resonanz-Hygiene zu tun?",
             next: "bodoResonanzHygiene1",
           },
           {
@@ -215,7 +215,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bodoLeitstelle4: {
         id: "bodoLeitstelle4",
         speaker: "BODO",
-        text: "Reinbitten wird sie Sie nicht. Aber Betriebstechnik sitzt nie in der eigenen Wohnung, wenn der Steigstrang hochläuft — dann stehen die im Korridor wie alle anderen. Die Stränge stehen unten im Keller. Tür neben dem Tresen, Vierkant.",
+        text: "Reinbitten wird sie Sie nicht. Aber Betriebstechnik sitzt nie in der eigenen Wohnung, wenn der Steigstrang hochläuft — dann stehen die im Korridor wie alle anderen. Die Stränge stehen unten im Keller. Da fährt nur der Aufzug hin, und nur mit Vierkant.",
         subtext: "Er sagt es so beiläufig, dass es kein Rat sein kann. Es ist trotzdem einer.",
         choices: [
           {
@@ -335,34 +335,87 @@ export const bodoDialogs: Record<string, DialogTree> = {
     lines: {
       bc1: {
         id: "bc1",
-        speaker: "LAYARD",
-        text: "Bodo, darf ich was Persönliches fragen? — Wie viele Dosen B3 hat Lotti noch?",
-        next: "bc2",
-      },
-      bc2: {
-        id: "bc2",
         speaker: "BODO",
-        text: "Warum fragen Sie das?",
-        subtext: "Bodo zieht eine Augenbraue hoch. Er hat heute morgen schon nachgeschaut. Er weiß die Antwort.",
-        next: "bc3",
+        text: "Sie stehen da wie jemand, der etwas von mir will.",
+        next: "bcHub",
       },
-      bc3: {
-        id: "bc3",
-        speaker: "LAYARD",
-        text: "Weil sie zuckt, wenn der Napf leer ist. Und Sie haben gerade dreimal zum Hocker geschaut, ohne es zu merken.",
-        next: "bc4",
+      // Bodo geht nicht, weil Layard etwas braucht. Er geht, wenn Layard ihm
+      // sagt, was er in diesem Zimmer gesehen hat (Lotti, Dosen).
+      bcHub: {
+        id: "bcHub",
+        speaker: "BODO",
+        text: "Also?",
+        choices: [
+          {
+            text: "Kann ich kurz an Ihr Terminal?",
+            next: "bcNoTerminal",
+          },
+          {
+            text: "Der Aufzug ist gesperrt. Müssten Sie da nicht hin?",
+            next: "bcNoLift",
+          },
+          {
+            text: "Lotti schaut dauernd hinter den Hocker. Ihr Napf ist leer.",
+            requires: ["sawLottiHungry"],
+            hiddenWhen: ["toldBodoBowl"],
+            action: (api) => api.setFlag("toldBodoBowl"),
+            next: "bcBowl1",
+          },
+          {
+            text: "Hinter dem Hocker stehen noch zwei Dosen B3.",
+            requires: ["sawLottiCans"],
+            hiddenWhen: ["toldBodoCans"],
+            action: (api) => api.setFlag("toldBodoCans"),
+            next: "bc5",
+          },
+          {
+            text: "Heute Nacht hat sie Hunger, und Fisch ist keiner da.",
+            requires: ["toldBodoBowl", "toldBodoCans"],
+            next: "bc6",
+          },
+          { text: "Etwas anderes.", nextDialog: "bodoSmalltalk" },
+          { text: "[ Sich erst einmal im Zimmer umsehen ]", endsDialog: true },
+        ],
       },
-      bc4: {
-        id: "bc4",
+      bcNoTerminal: {
+        id: "bcNoTerminal",
+        speaker: "BODO",
+        text: "Nein. Solange ich hier sitze, sitzen Sie nicht dort.",
+        next: "bcHub",
+      },
+      bcNoLift: {
+        id: "bcNoLift",
+        speaker: "BODO",
+        text: "Die Sperre steht im System, also wartet der Aufzug. Er hat keinen Hunger. Für einen Aufzug stehe ich heute nicht mehr auf.",
+        subtext: "Er schaut kurz zu Lotti.",
+        next: "bcHub",
+      },
+      bcBowl1: {
+        id: "bcBowl1",
         speaker: "SYSTEM",
         text: "Bodo schweigt. Schaut zum Hocker. Schaut zurück.",
-        next: "bc5",
+        next: "bcBowl2",
+      },
+      bcBowl2: {
+        id: "bcBowl2",
+        speaker: "BODO",
+        text: "Das macht sie jeden Abend. Dann bekommt sie eben etwas aus dem Vorrat.",
+        subtext: "Wie viel Vorrat das ist, sagt er nicht.",
+        hiddenWhen: ["toldBodoCans"],
+        next: "bcHub",
       },
       bc5: {
         id: "bc5",
         speaker: "BODO",
         text: "Zwei Dosen Rind. Fisch ist aus. Lieferung ist erst Freitag.",
-        next: "bc6",
+        next: "bc5b",
+      },
+      bc5b: {
+        id: "bc5b",
+        speaker: "BODO",
+        text: "Rind lässt sie stehen, wenn sie es sich aussuchen kann. Aber noch schläft sie ja.",
+        hiddenWhen: ["toldBodoBowl"],
+        next: "bcHub",
       },
       bc6: {
         id: "bc6",
@@ -473,7 +526,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       br1: {
         id: "br1",
         speaker: "SYSTEM",
-        text: "[ Bodo schiebt sich durch die Tür. Eine Tasche unter dem Arm, vier Dosen B3 darin. Lotti hebt den Kopf, das erste Mal seit einer Stunde. ]",
+        text: "[ Bodo schiebt sich durch die Tür. Eine Tasche unter dem Arm, vier Dosen B3 darin. Lotti hebt den Kopf, als hätte sie mitgezählt. ]",
         next: "br2",
       },
       br2: {
@@ -554,7 +607,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bx9: {
         id: "bx9",
         speaker: "BODO",
-        text: "Geht jetzt. Gehen Sie. Bevor ich es mir doch anders überlege.",
+        text: "Gehen Sie jetzt. Na los. Bevor ich es mir doch anders überlege.",
         subtext: "Er meint es nicht. Aber heute ist heute.",
         end: true,
       },
@@ -628,9 +681,27 @@ export const bodoDialogs: Record<string, DialogTree> = {
     lines: {
       bd1: {
         id: "bd1",
-        speaker: "LAYARD",
-        text: "Bodo. Eine Frage noch. — Lottis Wassernapf. Wann haben Sie zuletzt Sektor-Wasser geholt?",
-        next: "bd2",
+        speaker: "BODO",
+        text: "Worag. Sie haben schon wieder dieses Gesicht.",
+        choices: [
+          {
+            text: "Hat Lotti noch genug zu fressen?",
+            next: "bdFood",
+          },
+          {
+            text: "Lottis Wassernapf ist trübe. Wann haben Sie zuletzt Sektor-Wasser geholt?",
+            requires: ["sawLottiWater"],
+            next: "bd2",
+          },
+          { text: "Etwas anderes.", nextDialog: "bodoSmalltalk" },
+          { text: "[ Sich erst einmal im Zimmer umsehen ]", endsDialog: true },
+        ],
+      },
+      bdFood: {
+        id: "bdFood",
+        speaker: "BODO",
+        text: "Vier Dosen. Sie haben gesehen, wie ich sie hereingetragen habe. Gefressen hat sie. Nur getrunken hat sie noch nicht.",
+        next: "bd1",
       },
       bd2: {
         id: "bd2",
@@ -738,7 +809,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bs3: {
         id: "bs3",
         speaker: "BODO",
-        text: "Worag. Sie hatten zweimal eine halbe Stunde an meinem Rechner. Und Sie haben nichts angerührt.",
+        text: "Worag. Sie hatten zweimal eine Viertelstunde an meinem Rechner. Und Sie haben nichts angerührt.",
         next: "bs4",
       },
       bs4: {
@@ -792,7 +863,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bt2: {
         id: "bt2",
         speaker: "BODO",
-        text: "Schicht B. Kulanz. Was hat Frau Kowalk wieder unten an der Theke …",
+        text: "Schicht B. Kulanz. Was hat Frau Kowalk wieder oben an der Theke …",
         subtext: "Er greift den Bogen, ohne hinzusehen. Wie hundert Wartungsformulare zuvor.",
         next: "bt3",
       },
@@ -922,12 +993,11 @@ export const bodoDialogs: Record<string, DialogTree> = {
     start: "bkk1",
     onEnd: (api) => {
       api.setFlag("gotKellerKey");
-      api.setFlag("knowsStrang46");
       api.addItem({
         id: "vierkantschluessel",
         name: "Vierkantschlüssel",
         description:
-          "Kurzer Stahlgriff mit quadratischer Nuss. Passt in den Schlitz »K« im Aufzug E67: Betriebsfahrt in den Keller. Bodo hat ihn seit '89 nicht abgegeben.",
+          "Kurzer Stahlgriff mit quadratischer Nuss. Passt in den Schlitz »K« im Aufzug E67: Betriebsfahrt in den Keller. Bodo hat ihn seit '91 nicht abgegeben.",
       });
     },
     lines: {
@@ -962,14 +1032,14 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bkk4: {
         id: "bkk4",
         speaker: "BODO",
-        text: "Der hier. Seit '89 nicht abgegeben, hat auch keiner verlangt. Im Aufzug, unter den Knöpfen, ist ein Schlitz. »K«. Da rein und eine Vierteldrehung.",
+        text: "Der hier. Seit '91 nicht abgegeben, hat auch keiner verlangt. Im Aufzug, unter den Knöpfen, ist ein Schlitz. »K«. Da rein und eine Vierteldrehung.",
         subtext: "Er angelt den Schlüssel aus einer Blechdose neben dem Sessel.",
         next: "bkk5",
       },
       bkk5: {
         id: "bkk5",
         speaker: "BODO",
-        text: "Unten steht die Heizung. Sechs Stränge, sechs Knöpfe. Vierter von links ist Korridor 46 — steht auch im Buch, falls Sie's nicht glauben.",
+        text: "Unten steht die Heizung. Sieben Stränge, sieben Knöpfe. Welcher wohin geht, weiß ich nicht mehr auswendig. Hängt aber ein Blatt an der Wand.",
         next: "bkk6",
       },
       bkk6: {

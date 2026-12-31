@@ -711,7 +711,7 @@ const DEEP: Record<string, StoryFlag> = {
 export function hanneTrust(api: { hasFlag: (f: StoryFlag) => boolean }): number {
   return [...STRAND_FLAGS, ...Object.values(DEEP)].filter((f) => api.hasFlag(f)).length;
 }
-export const HANNE_RUMOR_THRESHOLDS = { rumor1: 4, rumor2: 6, rumor3: 8, inventor: 10 } as const;
+export const HANNE_RUMOR_THRESHOLDS = { rumor1: 3, rumor2: 4, rumor3: 5, inventor: 6 } as const;
 
 const rumors = {
   ...chain(
@@ -800,10 +800,10 @@ const rumors = {
       ["HANNE", "…Gut. Fünfundsiebzig, Amateurfunktreffen in einer Turnhalle. Ein Mann mit Lötkolben in der Brusttasche, der nicht über Frequenzen sprechen wollte, sondern über Traurigkeit."],
       ["HANNE", "Seinen Namen sage ich Ihnen, sobald Sie ihn gefunden haben. Er hat mir damals seine Nummer auf die Innenhülle einer Platte gekritzelt — das Stück, über das wir die ganze Nacht geredet haben. Die Platte steht da drüben im Regal."],
       ["LAYARD", "Sie wissen nicht mehr, welche es war?"],
-      ["HANNE", "Siebenundzwanzig Jahre, und ich finde meine eigene Plattensammlung nicht mehr ohne fremde Hilfe. Schauen Sie sich um. Wenn Sie die richtige Hülle in der Hand haben, erzähle ich Ihnen den Rest."],
+      ["HANNE", "Zweiundzwanzig Jahre, und ich finde meine eigene Plattensammlung nicht mehr ohne fremde Hilfe. Schauen Sie sich um. Wenn Sie die richtige Hülle in der Hand haben, erzähle ich Ihnen den Rest."],
     ],
     [
-      { text: "Welche Platte habt ihr damals noch gleich gehört?", next: "sl_hint_1" },
+      { text: "Welche Platte haben Sie beide damals noch gleich gehört?", next: "sl_hint_1" },
       back("Dann sehe ich mir das Regal an."),
       bye(),
     ],
@@ -839,7 +839,7 @@ function rumorChoice(api: TrustApi, host: (typeof RUMOR_HOSTS)[string]): DialogC
 function pendingHubChoice(api: TrustApi): DialogChoice | null {
   const t = hanneTrust(api);
   if (!api.hasFlag("hanneRumor1") && t >= HANNE_RUMOR_THRESHOLDS.rumor1)
-    return go("Sie wollten mir neulich noch etwas erzählen.", "ru1", "hanneRumor1");
+    return go("Sie sehen aus, als wollten Sie noch etwas erzählen.", "ru1", "hanneRumor1");
   if (api.hasFlag("hanneRumor1") && !api.hasFlag("hanneRumor2") && t >= HANNE_RUMOR_THRESHOLDS.rumor2)
     return go("Gibt es Neues aus dem Waschkeller?", "ru2", "hanneRumor2");
   if (api.hasFlag("hanneRumor2") && !api.hasFlag("hanneRumor3") && t >= HANNE_RUMOR_THRESHOLDS.rumor3)
@@ -965,7 +965,7 @@ function hubLine(text: string): DialogLine {
       }
       if (api.hasFlag("hanneSleeveHint") && !api.hasFlag("hanneInventor")) {
         choices.push({
-          text: "Welche Platte habt ihr damals noch gleich gehört?",
+          text: "Welche Platte haben Sie beide damals noch gleich gehört?",
           next: "sl_hint_1",
         });
       }
@@ -1051,7 +1051,7 @@ export const hanneDialogs: Record<string, DialogTree> = {
       i1: {
         id: "i1",
         speaker: "HANNE",
-        text: "Offen! Kommen Sie rein, es zieht. Sie sind der Mann mit dem Rechercheauftrag, oder? Im Korridor spricht man darüber, weil der Korridor das einzige soziale Medium dieses Hauses ist.",
+        text: "Offen! Kommen Sie rein, es zieht. Sie sind der Mann mit dem Rechercheauftrag, oder? Im Korridor spricht man darüber, weil der Korridor schneller ist als jede Rohrpost.",
         subtext: "Eine Frau Ende vierzig, grauer Zopf, runde Brille, Leinenhemd. Sie hält ein Brotmesser in der einen Hand und deutet mit der anderen auf einen freien Sessel.",
         next: "i2",
       },
@@ -1114,8 +1114,24 @@ export const hanneDialogs: Record<string, DialogTree> = {
   },
   hanneHub: {
     id: "hanneHub",
-    start: HUB,
+    start: "tease1",
     lines: {
+      // Andeutung, dass sie noch etwas zu erzählen hat — bis zum Erfinder.
+      tease1: {
+        id: "tease1",
+        speaker: "SYSTEM",
+        text: "Hanne sieht Layard an, als wollte sie ihm etwas erzählen. Dann schiebt sie ihm doch erst das Brot hin. Ganz traut sie ihm noch nicht.",
+        hiddenWhen: ["hanneRumor1"],
+        next: "tease2",
+      },
+      tease2: {
+        id: "tease2",
+        speaker: "SYSTEM",
+        text: "Hanne wirft einen Blick zur Tür, bevor sie etwas sagt. Die Geschichte mit dem Radio ist für sie noch nicht zu Ende.",
+        requires: ["hanneRumor1"],
+        hiddenWhen: ["hanneSleeveHint"],
+        next: HUB,
+      },
       [HUB]: hubLine("Da sind Sie wieder. Setzen Sie sich, oder bleiben Sie stehen. Wir müssen nicht schneller reden, nur weil der Korridor lang ist."),
       ...strands,
     },

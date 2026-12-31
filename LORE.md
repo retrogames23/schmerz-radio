@@ -471,9 +471,10 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
   bestimmend, kennt die Paragraphen besser als die Verfasser.
 - **Philippe** — Nachbar in 2613. Wärmer als der Sektor erlaubt. Trinkt
   echten Kaffee.
-- **Bodo Marschke** — Nachbar in 2612. Älterer Verwaltungsbeamter im
-  Vorruhestand. Hat eine Katze und ein heimlich gut gepflegtes Terminal.
-- **Mira** — Bewohnervertretung E67, Schicht A. Trockensiegel-Hüterin.
+- **Bodo Marschke** — Nachbar in 2612. Hausmeister, früher
+  Fernmeldetechniker bei den Stadtwerken, im Vorruhestand. Hat eine Katze und ein heimlich gut gepflegtes Terminal.
+- **Mira** — E67/4601. Anwärterin der Sektor-Wartung, Korridor 46. Schreibt
+  das Manifest „Z.K.S.“ (Zentrum, Käfig, Stille).
 - **Mikael Stegmann** — Sachbearbeiter in E71/1534. Erstickt in Vorgängen.
 - **Dr. Okwu** — Sektorärztin Anfang fünfzig. Sprechzimmer mit Aktenregalen.
 - **Vossbeck** — Oberverwalter, Kantinenverwaltung 3603.
@@ -484,6 +485,12 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
 - **Herbert** — Bibliothekar der Bewohnerbibliothek 1101 in E71. Leiht Bücher
   aus, spricht wenig, legt lieber den Finger auf eine Zeile.
 - **Setsuko Arai** — Künstlerin, E71/1102 (gegenüber der Bibliothek).
+  Japanischer Herkunft, exzentrisch, arbeitet mit Punktmustern, Spiegeln und
+  Weichskulpturen über Scham, Körper und Essen. Sie gehört
+  zum inneren Kreis von **„Zero is Infinity"**. In Akt II streitet sie das ab,
+  dort fällt bei hartnäckigem Nachfragen **zum ersten Mal** dieser Name; erst in
+  Akt III gibt sie es zu, wenn Layard Tür 4603 nennt. Die Zusammenbrüche deutet
+  sie als „Entzug von der Taubheit". Gebaut hat sie den Sender nicht.
 - **Hanne Brodersen** — geb. 1948 Hamburg, 1966–1972 in Kalifornien, E71/1104. Alt-Hippie ohne Esoterik, Macintosh von 1994, liest Fuller, Mumford, Whole Earth Catalog, Bateson, Illich, Beats und Dylan und deutet damit das Mandatsgebiet 1997. Kennt die drei Gerüchte um 104,6 und erzählt sie erst, wenn sie Layard vertraut. Kennt privat den Erfinder des Schmerz-Radios (öffentlich weiterhin unbekannt), der außerhalb von Sektor 28 lebt.
 - **Walter Grewe** — 56, Funk- und Messtüftler, E71/1103. Alt-68er mit
   Garagenwerkstatt: Peilrahmen von 1938, Röhrenempfänger, Bandschreiber,
@@ -493,12 +500,6 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
   Acht-Charakteristik, Seitenauflösung per Hilfsantenne, zwei Standorte in
   E71 → **Richtung Nordwest, 300–500 m Entfernung, also Gebäude E67**. Er
   nennt es Messung, nicht Beweis (Betonreflexionen, zwei Geisterminima).
-  Japanischer Herkunft, exzentrisch, arbeitet mit Punktmustern, Spiegeln und
-  Weichskulpturen über Scham, Körper und Essen. Sie gehört
-  zum inneren Kreis von **„Zero is Infinity"**. In Akt II streitet sie das ab,
-  dort fällt bei hartnäckigem Nachfragen **zum ersten Mal** dieser Name; erst in
-  Akt III gibt sie es zu, wenn Layard Tür 4603 nennt. Die Zusammenbrüche deutet
-  sie als „Entzug von der Taubheit". Gebaut hat sie den Sender nicht.
 - **„Zero is Infinity"** — Künstler- und Aktivisten-Kollektiv. Sendet seit
   September 1997 auf 104,6 aus Wohnung **4603 in E67** (Korridor 46), getarnt
   durch ein Siegel „Hausschwammverdacht", das in keinem Bestand steht. Hat 120
@@ -515,8 +516,9 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
   Dauerbetrieb ohne Lücke; auf den Bändern ist Koras Atem, nie eine Stimme.
   Geros quarzstabile Endstufe und die Dachantenne vergrößern nur die Reichweite.
   **Prozess (13.1.1998):** Mandatsgericht Sektor 28, Saal 105, eine Vorsitzende
-  und zwei Beisitzer, nur Verwaltungstatbestände. Geldstrafen für vier, dazu je
-  200 Stunden Arbeit für Gero (Haustechnik) und Vera (Poststelle); Torben wird
+  und zwei Beisitzer, nur Verwaltungstatbestände. Geldbußen für vier. Gero
+  (Haustechnik) und Vera (Poststelle) arbeiten sie auf eigenen Antrag ab, das
+  Gericht verhängt keine Arbeit; Torben wird
   versetzt und führt keine Siegel mehr. Nur in Ende 1 und 3.
 - **Der Nachbar aus 2615** — um die vierzig, hager, dunkles Haar, Bartstoppeln,
   grüne Augen (wie in der Sanitäter-Sequenz von Akt I). Bleibt ohne Namen. Liegt seit dem

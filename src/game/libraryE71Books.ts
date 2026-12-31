@@ -57,7 +57,7 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
     author: "S. R. Vossen",
     year: "1997",
     blurb:
-      "Vossen erzählt, warum unsere Computer nie einen einzelnen Prozessor hatten: 1945 verschwand ein geheimer Entwurf des US-Kriegsministeriums in den Archiven, und die Welt entschied sich stattdessen für die strenge Trennung von Programm und Daten. Aus dieser Gabelung erwuchs nicht die sequenzielle Allzweck-CPU, sondern die Datenstrom-Maschine: hunderte kleiner Knoten, die feuern, sobald genug Eingänge anliegen, ohne Takt, ohne Flaschenhals, ohne das Hin-und-her-Schaufeln, das andere Architekturen plagt. Vossen führt von Aikens und Zuses getrennten Speichern über Intels asynchronen Matrix-1 bis hin zu den heutigen Cellular Arrays in Laptops und Türsteuerungen. Ein Kapitel widmet sich MARV und ähnlichen Systemen: Warum KI bei uns nicht simuliert, sondern eingeätzt wird. Technisch dicht, aber klar geschrieben; für Leser, die wissen wollen, warum ihre Geräte nie abstürzen und ihre Akkus monatelang halten.",
+      "Vossen erzählt, wie die Datenfluss-Architektur zur dominierenden Form des Rechnens wurde — ausgehend von der strengen Trennung von Programm und Daten, die Aiken, Zuse und die frühen Harvard-Systeme prägten.",
     itemId: "buchGespaltenerGeist",
     itemName: "Der gespaltene Geist (Leihbuch)",
   },

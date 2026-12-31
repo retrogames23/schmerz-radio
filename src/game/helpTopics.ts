@@ -99,7 +99,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         label: "Radio öffnen",
         keys: ["Klick auf Radio"],
         description:
-          "Öffnet das Schmerz-Radio. Du kannst Sender wählen, Lautstärke regeln und Botschaften empfangen.",
+          "Öffnet das Schmerz-Radio. Du kannst Sender wählen und die Lautstärke regeln.",
         tags: ["radio", "104,6", "schmerz-radio", "sender"],
       },
       {

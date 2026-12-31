@@ -134,7 +134,7 @@ function gfaLines(hub: string): Record<string, DialogLine> {
     gfaRat2: {
       id: "gfaRat2",
       speaker: "WALTER",
-      text: "Sie können es also ruhig einstecken, ohne dass Ihnen jemand etwas kann. Es ist ein Blatt Papier mit einer Meinung drauf. Das darf man hier noch, steht sogar in der Verordnung. Man muss es nur lesen wollen.",
+      text: "Sie können es also ruhig einstecken, ohne dass Ihnen jemand etwas kann. Es ist ein Blatt Papier mit einer Meinung drauf. Das darf man hier noch, steht sogar im Grundgesetz. Man muss es nur lesen wollen.",
       next: "gfaTopics",
     },
   };
@@ -166,7 +166,7 @@ export const walterDialogs: Record<string, DialogTree> = {
       wi2: {
         id: "wi2",
         speaker: "WALTER",
-        text: "Sie sind der aus der Registratur, ja? Herbert hat erzählt, dass jemand mit Mantel Fragen stellt. Fragen sind gut. Fragen sind selten. Setzen Sie sich irgendwo hin, wo nichts angeschlossen ist.",
+        text: "Sie sind der aus der Registratur, ja? Im Korridor heißt es, dass jemand mit Mantel Fragen stellt. Fragen sind gut. Fragen sind selten. Setzen Sie sich irgendwo hin, wo nichts angeschlossen ist.",
         next: "wHub",
       },
       wHub: {
@@ -219,7 +219,7 @@ export const walterDialogs: Record<string, DialogTree> = {
       res2: {
         id: "res2",
         speaker: "WALTER",
-        text: "Ist ja auch nicht falsch, das Soziale. Sechshundert Leute in einem Betonkasten, das schwingt. Streit in 1408 hört man in 1412, und drei Tage später schreibt einer eine Beschwerde, und das ist derselbe Vorgang, nur langsamer.",
+        text: "Ist ja auch nicht falsch, das Soziale. Tausend Leute in einem Betonkasten, das schwingt. Streit in 1408 hört man in 1412, und drei Tage später schreibt einer eine Beschwerde, und das ist derselbe Vorgang, nur langsamer.",
         next: "res3",
       },
       res3: {
@@ -420,7 +420,7 @@ export const walterDialogs: Record<string, DialogTree> = {
       whRes: {
         id: "whRes",
         speaker: "WALTER",
-        text: "Ich meine beides, und das ist der Punkt. Sechshundert Leute in einem Betonkasten schwingen, ob man es misst oder nicht. Der Rat misst es nicht, der Rat indexiert es. Ein Index ohne Einheit ist eine Meinung mit Nachkommastelle.",
+        text: "Ich meine beides, und das ist der Punkt. Tausend Leute in einem Betonkasten schwingen, ob man es misst oder nicht. Der Rat misst es nicht, der Rat indexiert es. Ein Index ohne Einheit ist eine Meinung mit Nachkommastelle.",
         next: "wh1",
       },
       whPeil: {

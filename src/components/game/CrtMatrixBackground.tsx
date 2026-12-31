@@ -27,7 +27,7 @@ const LINES: string[] = [
   "DISPATCH paramedics -> 26.15",
   "PRINT protokoll @ E67/2613",
   "fall-id: 5245@E67@2615",
-  "MAIL leitstelle25@zentral.netz",
+  "MAIL leitstelle28@zentral.netz",
   "GET /sektor/E67/door/code -> 401",
   "POST /sektor/E67/door/code -> 200",
   "decode door.code = #### ####",

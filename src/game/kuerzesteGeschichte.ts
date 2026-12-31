@@ -3,7 +3,7 @@
  *
  * Zweites Buch im Wandregal von Layards Wohnung, neben dem
  * „Sektoren-Almanach 1997“. Populärwissenschaftlicher Überblick,
- * 1994 in der Mandats-Schulbuchreihe erschienen.
+ * 1997 in der Mandats-Schulbuchreihe erschienen.
  *
  * Bei Konflikten mit `LORE.md` hat `LORE.md` Vorrang: die Kapitel ab 1920
  * folgen der alternativen Weltgeschichte des Spiels.
@@ -30,14 +30,14 @@ export type HistoryChapter = HandbookChapter;
 export const HISTORY_TITLE = "Die kürzeste Geschichte der Menschheit";
 
 export const HISTORY_SUBTITLE =
-  "Mandats-Schulbuchreihe · Band 3 · 4. durchgesehene Auflage 1994 · zugelassen für Bewohner-Bibliotheken";
+  "Mandats-Schulbuchreihe · Band 3 · 4. durchgesehene Auflage 1997 · zugelassen für Bewohner-Bibliotheken";
 
 export const HISTORY_UI_TEXT = {
   ariaLabel: "Die kürzeste Geschichte der Menschheit",
   closeLabel: "Buch schließen",
   contents: "Inhalt",
   chaptersUnit: (n: number) => `${n} Kapitel`,
-  edition: "4. Auflage 1994",
+  edition: "4. Auflage 1997",
   pagerStart: "— Anfang —",
   pagerEnd: "— Ende —",
   pagerOf: (idx: number, total: number) => `Seite ${idx} / ${total}`,
@@ -50,7 +50,7 @@ export const HISTORY_CHAPTERS: HistoryChapter[] = [
     shortTitle: "Vorwort",
     title: "Vorwort: Warum kurz?",
     body: [
-      "Die Geschichte der Menschheit umfasst rund dreihunderttausend Jahre. Dieses Buch umfasst zweihundert Seiten. Das Missverhältnis ist beabsichtigt.",
+      "Die Geschichte der Menschheit umfasst rund zweihunderttausend Jahre. Dieses Buch umfasst zweihundert Seiten. Das Missverhältnis ist beabsichtigt.",
       "Wer alles erzählen will, erzählt nichts. Wir beschränken uns auf die **Wendepunkte**: Momente, nach denen die Welt nicht mehr so funktionierte wie davor. Alles andere — und das ist fast alles — bleibt weg.",
       "> Merke: Eine kurze Geschichte ist keine einfache Geschichte. Sie ist eine, die zugibt, dass sie auswählt.",
       "Wir bemühen uns außerdem, verbreitete Irrtümer **nicht** zu wiederholen, auch wenn sie sich gut erzählen. Wo ein Mythos fällt, sagen wir es dazu.",
@@ -63,8 +63,8 @@ export const HISTORY_CHAPTERS: HistoryChapter[] = [
     shortTitle: "Der Homo sapiens",
     title: "Vorgeschichte: Ein Tier lernt erzählen",
     body: [
-      "Vor rund **300.000 Jahren** treten in Afrika Menschen auf, die anatomisch aussehen wie wir. Funde aus Nordafrika und Ostafrika zeigen: Es gab keinen einzelnen „Geburtsort“ des Menschen, sondern ein weit verstreutes Netz von Gruppen, die sich mischten.",
-      "Der Homo sapiens war nicht die einzige Menschenform. Neben ihm lebten **Neandertaler** in Europa und Westasien, **Denisovaner** in Asien, weitere Formen anderswo. Sie waren keine dumpfen Vorstufen: Sie bestatteten Tote, pflegten Kranke, stellten Werkzeuge und Schmuck her. Ein Teil ihres Erbguts steckt bis heute in uns.",
+      "Vor rund **200.000 Jahren** treten in Afrika Menschen auf, die anatomisch aussehen wie wir. Funde aus Ost- und Südafrika zeigen: Es gab keinen einzelnen „Geburtsort“ des Menschen, sondern ein weit verstreutes Netz von Gruppen, die sich mischten.",
+      "Der Homo sapiens war nicht die einzige Menschenform. Neben ihm lebten **Neandertaler** in Europa und Westasien, weitere Formen anderswo. Sie waren keine dumpfen Vorstufen: Sie bestatteten Tote, pflegten Kranke, stellten Werkzeuge und Schmuck her.",
       "Was den Sapiens auszeichnete, war weniger Kraft oder Hirnvolumen als **kumulative Kultur**: Wissen, das nicht mit dem Träger stirbt. Sprache, Erzählung, Ritual — Techniken, um Erfahrung über Generationen zu stapeln.",
       "Vor etwa 70.000 bis 50.000 Jahren breiten sich Sapiens-Gruppen über Asien, Australien und schließlich Europa aus; vor rund 15.000 Jahren erreichen sie Amerika. Überall verschwinden bald darauf die großen Tiere. Ob Klima oder Mensch schuld war, ist bis heute umstritten; vermutlich beides.",
       "> Am Ende der Eiszeit, vor rund 12.000 Jahren, leben vielleicht fünf Millionen Menschen auf der Erde. Alle jagen und sammeln. Keiner besitzt ein Feld.",
@@ -229,8 +229,8 @@ export const HISTORY_CHAPTERS: HistoryChapter[] = [
     title: "1939–1948: Der zweite große Krieg",
     body: [
       "Die Krise der dreißiger Jahre entlädt sich 1939 in einem zweiten Krieg, der den ersten übertrifft. Der NS-Staat greift Polen an; Frankreich und Großbritannien erklären daraufhin dem NS-Staat den Krieg. Innerhalb von zwei Jahren steht fast ganz Europa unter seiner Besatzung oder der seiner Verbündeten.",
-      "Dieser Krieg ist von Anfang an ein **Vernichtungskrieg**. Zivile Opfer werden nicht mehr als Kollateralschaden behandelt, sondern als Ziel: Bombardements ganzer Städte, deportierte Bevölkerungen, industriell organisierte Massenmorde. Die Zahlen übersteigen alles, was 1918 als unvorstellbar galt.",
-      "Auch der Osten entwickelt sich anders als erwartet. Die Sowjetunion unter Buchars Neuer Ökonomischer Politik bleibt zwar autoritär, aber weniger expansionistisch und ideologisch aggressiv als ihre Gegner befürchteten. Ein Pakt zwischen Moskau und dem NS-Staat kommt nicht zustande; stattdessen hält Moskau lange Waffenstillstand, bevor es 1941 doch angegriffen wird. Der Krieg im Osten wird dadurch länger und blutiger; die Front verläuft ohne den ideologischen Zusatz, den die Reichspropaganda im Westen verbreitet.",
+      "Dieser Krieg macht keinen Unterschied mehr zwischen Front und Hinterland: Bombardements ganzer Städte, Vertreibung, Hunger. Die Zahlen übersteigen alles, was 1918 als unvorstellbar galt.",
+      "Auch der Osten entwickelt sich anders als erwartet. Die Sowjetunion unter Bucharins Neuer Ökonomischer Politik bleibt zwar autoritär, aber weniger expansionistisch und ideologisch aggressiv als ihre Gegner befürchteten. Ein Pakt zwischen Moskau und dem NS-Staat kommt nicht zustande; stattdessen bleibt Moskau lange neutral, bevor es 1941 doch angegriffen wird. Der Krieg im Osten wird dadurch länger und blutiger; die Front verläuft ohne den ideologischen Zusatz, den die Reichspropaganda im Westen verbreitet.",
       "Die Vereinigten Staaten treten 1941 in den Krieg ein und bringen Produktionskapazitäten ins Spiel, die Europa nicht mehr besitzt. Der Pazifik-Krieg endet **1946 durch Verhandlungen**. Kernwaffen werden erst 1947 von mehreren Staaten entwickelt und gelten von Beginn an als nicht einsetzbar.",
       "In Europa bricht der NS-Staat 1945/46 zusammen. Doch der Krieg lässt sich nicht mehr siegreich beenden; er lässt sich nur noch nicht weiterführen. **1946** wird Mitteleuropa unter eine gemeinsame Vier-Mächte-Verwaltung gestellt — USA, Vereinigtes Königreich, Frankreich, Sowjetunion. Aus dem **Mandatsfrieden** entsteht das **provisorische Mandatsgebiet Mitteleuropa**, ein Verwaltungsraum ohne klare Ost-West-Teilung.",
       "Erst **1948** wird der Krieg formell durch Verhandlungen beendet. Nicht mit einer Siegerkonferenz, sondern mit dem Eingeständnis, dass niemand die Last noch tragen kann. Die Nationalstaaten, die ihn begonnen hatten, gelten fortan als ungeeignet, Europa zu ordnen.",
@@ -247,7 +247,7 @@ export const HISTORY_CHAPTERS: HistoryChapter[] = [
       "**1946** tritt an ihre Stelle eine gemeinsame Verwaltung der vier Schutzmächte — Vereinigte Staaten, Vereinigtes Königreich, Frankreich und Sowjetunion —, der **Mandatsrat**. Sein Auftrag lautet Wiederaufbau. Sein Name lautet **Provisorium**: Was als Provisorium gedacht war, weil sich die Alliierten darauf einigen konnten, wurde durch Praxis institutionalisiert. Erst **1986** wird es in den **Mandatsbund** überführt; seither spricht man vom **Mandatsgebiet Mitteleuropa**.",
       "1948 bis 1953 entstehen in den Trümmerfeldern die ersten **Quadranten** — Gebäudegruppen nach einheitlichem geometrischem Raster, ausgelegt auf schnelle Errichtung, geringen Materialverbrauch und leichte Erfassung. Wer heute durch einen Sektor geht, geht über Pläne aus jenen Jahren.",
       "Die zweite Jahrhunderthälfte bringt nicht die Wohlstandsexplosion, die beispielsweise in den Vereinigten Staaten von Amerika stattfand. Aber etwas, das die Verwaltung höher schätzt: **Berechenbarkeit**. Wohnraum wird zugeteilt, Arbeit zugewiesen, Versorgung geregelt, Lautstärke normiert. Hungersnöte und Massenarbeitslosigkeit gibt es seither nicht mehr; Auswahl, Umzug und Wechsel dafür kaum noch. Beides gehört zusammen.",
-      "Die **Sektor-Reform 1996** fasst die Quadranten zu Sektoren zusammen und gilt als vorläufiger Abschluss dieser Entwicklung.",
+      "Die **Sektor-Reform 1996** ordnet den Zuschnitt der Sektoren neu und gilt als vorläufiger Abschluss dieser Entwicklung.",
       "- **Mythos:** „Das Raster wurde aus Prinzip gewählt.“ — Nein. Es wurde aus Zementmangel gewählt. Das Prinzip kam später dazu.",
       "> Ob dies das Ende der Geschichte ist, wird in Band 5 erörtert. Band 5 ist seit 1991 in Vorbereitung.",
       "Condorcets Satz von den Menschen, die keinen anderen Herrn anerkennen als ihre Vernunft, steht seit zweihundert Jahren im Raum. Er ist nicht widerlegt. Er ist nur noch nicht eingelöst.",

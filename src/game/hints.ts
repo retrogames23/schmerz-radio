@@ -145,7 +145,7 @@ export const HINT_QUESTS: HintQuest[] = [
       a.hasFlag("calledLeitstelle") && !a.hasFlag("paramedicsArrived"),
     isResolved: (a) => a.hasFlag("paramedicsArrived"),
     hints: [
-      "Klick in 2613 zweimal auf „Warten“. Beim zweiten Beat treffen die Sanitäter ein.",
+      "Klick in 2613 dreimal auf „Warten“. Dann treffen die Sanitäter ein.",
     ],
   },
 
@@ -190,9 +190,9 @@ export const HINT_QUESTS: HintQuest[] = [
       a.hasFlag("elevatorMaintBlocked") && !a.hasFlag("elevatorMaintCleared"),
     isResolved: (a) => a.hasFlag("elevatorMaintCleared"),
     hints: [
-      "Der Aufzug fährt nicht mehr. Die Sperre wurde nicht zentral, sondern von einem Hausmeister gesetzt.",
+      "Der Aufzug fährt nicht mehr. Sieh dir zuerst seine Anzeige an. Die Sperre wurde nicht zentral, sondern von einem Hausmeister gesetzt.",
       "In Korridor 26 wohnt Bodo (2612). Er hat einen Hausmeister-Account — aber du musst die Wohnung leer haben, um an sein Terminal zu kommen.",
-      "Sprich Bodo so an, dass er die Wohnung verlässt (B3-Gefälligkeit / Lotti-Wasser). Sobald er weg ist, geh in 2612, öffne sein Terminal und lösche dort die Wartungssperre 4711.",
+      "Bodo geht nur für Lotti. Sieh dir in 2612 die Katze und die Rückseite des Hockers an und sag ihm, was dir aufgefallen ist. Sobald er weg ist, öffne sein Terminal und lösche die Wartungssperre 4711. War er schon einmal weg, sieh noch einmal hinter dem Hocker nach.",
     ],
   },
 
@@ -331,7 +331,7 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Mira lässt dich nicht an ihre Maschine. Aber sie sitzt auch nicht in der Wohnung, wenn es darin nicht auszuhalten ist — sie hat selbst erzählt, wie sie '95 zwei Stunden im Korridor stand. Bodo (2612) sagt dasselbe über Betriebstechnik.",
       "Unter der Lobby E67 liegt die Heizungszentrale. Im Aufzug führt der Schlitz »K« dorthin. Er braucht einen Vierkantschlüssel — Bodo in 2612 hat einen, rückt ihn aber erst raus, wenn du ihm seine grüne Thermoskanne aus 5610 zurückgebracht hast.",
-      "Thermoskanne zu Bodo bringen, Vierkantschlüssel holen, im Aufzug den Schlitz »K« benutzen, im Keller Steigstrang 46 (vierter Regler) aufdrehen. Mira geht in den Korridor, die Tür 4601 bleibt offen — dann an ihr Terminal.",
+      "Thermoskanne zu Bodo bringen, Vierkantschlüssel holen, im Aufzug den Schlitz »K« benutzen, im Keller zuerst das Wartungsblatt an der Wand lesen und dann Steigstrang 46 (vierter Regler) aufdrehen. Mira geht in den Korridor, die Tür 4601 bleibt offen — dann an ihr Terminal.",
 
     ],
   },
@@ -349,7 +349,7 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Du hast jetzt alles, was die Schleuse von dir verlangt: dich selbst und einen Code.",
       "Geh durch die Lobby zur Quadrantenschleuse E67 → E71. Den Code musst du vorher gelesen haben — bei gesperrtem Datenport liegt er im Verteiler der Leitstelle. Achtung: Zwischen dir und der Lobby liegt tagsüber die Lobby-Schleuse — siehe eigener Tipp.",
-      "Besorg dir den Code (Postfach im Terminal bzw. Verteiler der Leitstelle über Miras Maschine), geh zur Quadrantenschleuse, leg deinen Bewohner-Ausweis in den Kartenschlitz — Layard tippt die acht Ziffern selbst.",
+      "Besorg dir den Code (Postfach im Terminal bzw. Verteiler der Leitstelle über Miras Maschine), geh zur Quadrantenschleuse und klick auf das Tastenfeld. Der Code ist das heutige Datum ohne Punkte: 06111997.",
     ],
   },
 
@@ -500,7 +500,7 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Kowalk hat dir den Weg erklärt. Der nächste Schritt ist nicht Vossbeck, sondern Brust — am rechten Tresen der Kantine 3602.",
       "Sprich Brust an und wähle „Trainingsfall“. Jeder Trainingsfall ergänzt dein Phrasenbuch — verlierst du, lernst du den Konter trotzdem (Brust nennt ihn dir selbst).",
-      "Geh in die Kantine 3602, sprich Brust an, wähle „Trainingsfall“ und gewinn drei in Folge — Brust händigt dir dann Formblatt 17/V aus, mit dem dich Vossbeck in 3603 annimmt.",
+      "Geh in die Kantine 3602, sprich Brust an, wähle „Trainingsfall“ und gewinn drei in Folge — die ersten drei kommen immer in derselben Reihenfolge und werden schwerer. Wie viele du hast, sagt dir Brust. Danach händigt er dir Formblatt 17/V aus, mit dem dich Vossbeck in 3603 annimmt.",
     ],
   },
   {
@@ -515,7 +515,7 @@ export const HINT_QUESTS: HintQuest[] = [
       a.hasFlag("calledForCode"),
     hints: [
       "Vossbeck sitzt nebenan in der Kantinenverwaltung — Tür 3603 im Korridor 36, direkt neben der Kantine. Mit dem Formblatt 17/V in der Hand nimmt er dich an.",
-      "Vier Runden, zwei Treffer. Bei Sieg legt Vossbeck den Tagescode direkt in dein Terminal-Postfach.",
+      "Vier Runden, zwei Treffer. Bei Sieg gibt Vossbeck den Tagescode frei. Er liegt dann im Verteiler der Leitstelle, nicht in deinem Postfach.",
       "Vossbecks Phrasen sind neu formuliert, treffen aber dieselben Muster wie Brusts (Tradition, Stapel-Bluff, Vorgesetzten-Drohung). Die Konter aus dem Training passen sinngemäß — wer dort fleißig war, hat sie im Phrasenbuch.",
     ],
   },
@@ -582,6 +582,19 @@ export const HINT_QUESTS: HintQuest[] = [
       "Jemand ist an deiner Wohnungstür gewesen.",
       "Sieh dich in Wohnung 2611 auf dem Boden um. Liegt der Umschlag schon auf dem Tisch, wartet er dort auf deine Entscheidung.",
       "Lies den Brief in Wohnung 2611 und entscheide, ob du weitersuchst. Beides ist erlaubt, und du kannst es dir vorerst noch anders überlegen.",
+    ],
+  },
+  {
+    id: "act2.hanne",
+    title: "Akt II — Was Hanne noch weiß (optional)",
+    priority: 25,
+    isActive: (a) =>
+      a.hasFlag("act2Started") && a.hasFlag("metHanne") && !a.hasFlag("hanneInventor"),
+    isResolved: (a) => a.hasFlag("hanneInventor"),
+    hints: [
+      "Hanne Brodersen in 1104 erzählt nicht jedem alles. Sie will erst wissen, ob du zuhörst.",
+      "Sprich mit ihr über die Dinge in ihrer Wohnung und frag nach, wenn sie ins Erzählen kommt. Mit der Zeit kommt sie von selbst auf das Radio.",
+      "Führ sechs Gespräche mit Hanne: Jedes ihrer Themen zählt, manche Nachfragen auch. Dazwischen erzählt sie drei Gerüchte. Frag danach, woher das Gerät kommt, und such im Plattenregal „Bringing It All Back Home“.",
     ],
   },
   {
@@ -814,9 +827,9 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) =>
       a.hasFlag("miraTrustEarned") || a.hasFlag("miraTrustWithheld"),
     hints: [
-      "Mira testet dich, ohne es zu sagen. Es geht weniger darum, was du tust, sondern was du dabei abschaltest.",
-      "Sie hat dir ein Manifest dagelassen. Lies es — und überlege, was es bedeuten würde, das Schmerz-Radio bewusst stummzuschalten.",
-      "Lies Miras Manifest in deinem Inventar, schalte das Radio im Radio-Panel aus, lass es mindestens eine Minute aus — und sprich Mira danach in 4601 erneut an. Erst das Gespräch entscheidet die Probe.",
+      "Mira testet dich, ohne es zu sagen. Es geht darum, ob du liest, was an den Wänden hängt.",
+      "Auf ihrem Rechner liegt ein Text, „manifest.txt“. Und zum Thema Resonanz hängen im ganzen Haus Aushänge.",
+      "Lies „manifest.txt“ auf Miras Rechner und sieh dir einen Aushang zur Resonanz-Hygiene an, zum Beispiel im Korridor 46. Sprich Mira danach in 4601 noch einmal an. Erst das Gespräch entscheidet.",
     ],
   },
 
