@@ -20,9 +20,9 @@ export const pubScenes: Record<string, Scene> = {
     hotspots: [
       {
         id: "marvSpeak",
-        x: 64,
+        x: 63,
         y: 20.1,
-        w: 16.2,
+        w: 22,
         h: 40.7,
         label: "MARV-9 ansprechen",
         kind: "talk",
@@ -75,11 +75,11 @@ export const pubScenes: Record<string, Scene> = {
       // Direkt im Bild anklickbare Barhocker. Lösen über ein
       // CustomEvent das eigentliche Hinsetzen im PubOverlay aus.
       ...[
-        { i: 0, x: 49.4, y: 58.4, w: 5, h: 5.6 },
-        { i: 1, x: 51.7, y: 61.8, w: 4.4, h: 6.1 },
-        { i: 2, x: 54.6, y: 65.7, w: 4.1, h: 4.9 },
-        { i: 3, x: 58.6, y: 70, w: 4, h: 4.4 },
-        { i: 4, x: 61.3, y: 75.3, w: 5.6, h: 6.8 },
+        { i: 0, x: 48.6, y: 60, w: 6.7, h: 4.7 },
+        { i: 1, x: 49.8, y: 64.7, w: 7.2, h: 2.8 },
+        { i: 2, x: 52, y: 67.5, w: 8, h: 3.8 },
+        { i: 3, x: 54.4, y: 71.3, w: 9.4, h: 5 },
+        { i: 4, x: 58.2, y: 76.3, w: 10.8, h: 7 },
       ].map((s) => ({
         id: `stool${s.i + 1}`,
         x: s.x,
@@ -94,6 +94,18 @@ export const pubScenes: Record<string, Scene> = {
           );
         },
       })),
+      {
+        id: "bram",
+        x: 72,
+        y: 29,
+        w: 18.5,
+        h: 31,
+        label: "Bram ansprechen",
+        kind: "talk",
+        onUse: () => {
+          window.dispatchEvent(new CustomEvent("pub:bram"));
+        },
+      },
       {
         id: "toToilet",
         x: 34.6,
@@ -125,16 +137,23 @@ export const pubScenes: Record<string, Scene> = {
     intro:
       "Eine Wand voller Schichten: Stift auf Stift, Layard auf Layard. Hier hat jeder seine Spur hinterlassen.",
     hotspots: [
-      // Klickfläche für „zurück" liegt unsichtbar am rechten Rand;
-      // die Wand, das Eingabefeld und die Klickfläche für den auf die
-      // Wand gemalten Kondomautomaten liegen alle im <ToiletWallOverlay/>
-      // (das die ganze Szene überdeckt und sonst Hotspots schluckt).
+      // Die Kritzeleien und das Eingabefeld liegen im <ToiletWallOverlay/>.
+      {
+        id: "condomAutomat",
+        x: 27.5,
+        y: 22.5,
+        w: 11.5,
+        h: 40,
+        label: "Kondomautomat",
+        kind: "use",
+        onUse: (api) => api.openCondomAutomat(),
+      },
       {
         id: "leaveToilet",
-        x: 92,
-        y: 15,
-        w: 8,
-        h: 100,
+        x: 84.5,
+        y: 20,
+        w: 11.5,
+        h: 80,
         label: "Zurück in die Kneipe",
         kind: "exit",
         exitDir: "right",

@@ -39,7 +39,7 @@ export const corridor11Scenes: Record<string, Scene> = {
         id: "door1103",
         x: 30,
         y: 24,
-        w: 8,
+        w: 4.8,
         h: 45,
         label: "Tür 1103",
         kind: "use",

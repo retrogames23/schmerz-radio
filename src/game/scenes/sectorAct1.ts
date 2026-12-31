@@ -112,7 +112,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         h: 52,
         label: "Tür betrachten",
         kind: "look",
-        hiddenWhen: ["calledInsa2"],
+        hiddenWhen: ["calledInsa2", "sectorDoorOpen"],
         onUse: (api) =>
           api.showText([
             "Eine graue Brandschutz-Doppeltür, verriegelt. Durch das Drahtglas: Regen.",
@@ -143,62 +143,6 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         ? "Andere Luft. Kühler. Sauberer. Vormittags klingelt irgendwo hinten ein Telefon, aus dem Seitengang kommen Schritte. Die Frau hinter dem Tresen sieht auf."
         : "Andere Luft. Kühler. Sauberer. Eine Frau hinter einem Tresen sieht auf.",
     hotspots: [
-      {
-        id: "receptionist",
-        x: 80.5,
-        y: 37,
-        w: 12,
-        h: 25,
-        label: "Empfangsdame",
-        kind: "talk",
-        onUse: (api) => {
-          // Nach dem Eintrittsgespräch bleibt sie ansprechbar und
-          // wiederholt nur noch knapp den Weg.
-          if (api.hasFlag("metReceptionist")) {
-            api.startDialog("receptionAfter");
-            return;
-          }
-          // Ohne medizinische Maske wird Layard freundlich abgewiesen
-          // und auf den Kondomautomaten in „Zum stillen Funk" verwiesen.
-          if (!api.hasFlag("wearingMedMask")) {
-            // Hat Layard die Maske im Inventar, setzt er sie jetzt
-            // wortlos auf — die Bänder hinterm Ohr, Plastikgeruch.
-            if (api.hasItem("medMask")) {
-              api.setFlag("wearingMedMask");
-              api.showText(
-                [
-                  "Layard knotet die OP-Maske hinterm Ohr fest.",
-                  "Plastikgeruch, eine Spur Bier. Es genügt.",
-                ],
-                () => {
-                  api.setFlag("metReceptionist");
-                  if (api.hasFlag("reportedExit")) {
-                    api.startDialog("reception");
-                  } else {
-                    api.startDialog("receptionUnannounced");
-                  }
-                },
-              );
-              return;
-            }
-            if (api.hasFlag("receptionRefusedNoMask")) {
-              api.startDialog("receptionNoMaskAgain");
-            } else {
-              api.setFlag("receptionRefusedNoMask");
-              api.startDialog("receptionNoMask");
-            }
-            return;
-          }
-          api.setFlag("metReceptionist");
-          // Wenn Layard den Übertritt brav gemeldet hat, ist sein Eintritt
-          // vorgemerkt. Sonst muss er sich erklären — und sie ist skeptisch.
-          if (api.hasFlag("reportedExit")) {
-            api.startDialog("reception");
-          } else {
-            api.startDialog("receptionUnannounced");
-          }
-        },
-      },
       {
         id: "konbiniE71Door",
         // Gläserne Tür mit Emailleschild ganz links.
@@ -269,7 +213,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         // Stahltür rechts hinter dem Tresen — Aufzug von E71.
         x: 71.6,
         y: 20,
-        w: 8.6,
+        w: 12.2,
         h: 32,
         label: "Aufzug",
         kind: "exit",
@@ -287,6 +231,62 @@ export const sectorAct1Scenes: Record<string, Scene> = {
             return;
           }
           api.goTo("elevatorE71");
+        },
+      },
+      {
+        id: "receptionist",
+        x: 80.5,
+        y: 37,
+        w: 12,
+        h: 25,
+        label: "Empfangsdame",
+        kind: "talk",
+        onUse: (api) => {
+          // Nach dem Eintrittsgespräch bleibt sie ansprechbar und
+          // wiederholt nur noch knapp den Weg.
+          if (api.hasFlag("metReceptionist")) {
+            api.startDialog("receptionAfter");
+            return;
+          }
+          // Ohne medizinische Maske wird Layard freundlich abgewiesen
+          // und auf den Kondomautomaten in „Zum stillen Funk" verwiesen.
+          if (!api.hasFlag("wearingMedMask")) {
+            // Hat Layard die Maske im Inventar, setzt er sie jetzt
+            // wortlos auf — die Bänder hinterm Ohr, Plastikgeruch.
+            if (api.hasItem("medMask")) {
+              api.setFlag("wearingMedMask");
+              api.showText(
+                [
+                  "Layard knotet die OP-Maske hinterm Ohr fest.",
+                  "Plastikgeruch, eine Spur Bier. Es genügt.",
+                ],
+                () => {
+                  api.setFlag("metReceptionist");
+                  if (api.hasFlag("reportedExit")) {
+                    api.startDialog("reception");
+                  } else {
+                    api.startDialog("receptionUnannounced");
+                  }
+                },
+              );
+              return;
+            }
+            if (api.hasFlag("receptionRefusedNoMask")) {
+              api.startDialog("receptionNoMaskAgain");
+            } else {
+              api.setFlag("receptionRefusedNoMask");
+              api.startDialog("receptionNoMask");
+            }
+            return;
+          }
+          api.setFlag("metReceptionist");
+          // Wenn Layard den Übertritt brav gemeldet hat, ist sein Eintritt
+          // vorgemerkt. Sonst muss er sich erklären — und sie ist skeptisch.
+          if (api.hasFlag("reportedExit")) {
+            api.startDialog("reception");
+          } else {
+            api.startDialog("receptionUnannounced");
+          }
         },
       },
     ],
@@ -415,7 +415,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         x: 9.7,
         y: 9.5,
         w: 12,
-        h: 95,
+        h: 90,
         label: "Tür 1532 — Praxis Dr. Okwu",
         kind: "exit",
         onUse: (api) => api.goTo("room1532"),
@@ -471,10 +471,10 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       {
         id: "mikaelNpc",
         // Mikael sitzt mittig hinter dem Schreibtisch, halbe Bildhöhe.
-        x: 39.5,
-        y: 28,
-        w: 22.5,
-        h: 60,
+        x: 38.5,
+        y: 33,
+        w: 26,
+        h: 47,
         label: "Alter Mann",
         kind: "talk",
         hiddenWhen: ["metMikael"],
@@ -486,10 +486,10 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       },
       {
         id: "mikaelNpcAfter",
-        x: 37.1,
-        y: 19.7,
-        w: 22.5,
-        h: 60,
+        x: 38.5,
+        y: 33,
+        w: 26,
+        h: 47,
         label: "Mikael Stegmann",
         kind: "talk",
         requires: ["metMikael"],

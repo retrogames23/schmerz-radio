@@ -134,7 +134,8 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
         hotspot.onUse(api);
       }}
       aria-label={hotspot.label}
-      className={`hotspot-touch absolute z-20 rounded-sm border transition-colors duration-200 focus:outline-none ${
+      data-hotspot={hotspot.id}
+      className={`absolute z-20 rounded-sm border transition-colors duration-200 focus:outline-none ${
         drag.activeItem
           ? `${kindCursorClass} border-amber-glow/40 bg-amber-glow/5 hover:border-amber-glow hover:bg-amber-glow/20`
           : reveal

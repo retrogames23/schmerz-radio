@@ -79,9 +79,9 @@ export const cinemaE71Scenes: Record<string, Scene> = {
       },
       {
         id: "cinemaPoster",
-        x: 4,
-        y: 6,
-        w: 12,
+        x: 5.5,
+        y: 9,
+        w: 10.5,
         h: 30,
         label: "Aushang",
         kind: "look",

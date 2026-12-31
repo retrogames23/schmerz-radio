@@ -18,6 +18,7 @@ import { useRainEnabled } from "./useRainEnabled";
 import plazaForegroundMask from "@/assets/sprites/zvs-walker-foreground-v3.png.asset.json";
 import { DecalLayer } from "./scene/DecalLayer";
 import { HotspotLayer } from "./scene/HotspotLayer";
+import { fitImage, visiblePart, type Box } from "@/game/stageFit";
 import { CinemaProjection } from "./CinemaProjection";
 import { useCourt } from "@/game/court/clock";
 import { courtPhase } from "@/game/scenes/gericht";
@@ -139,6 +140,8 @@ export function SceneView() {
     width: number;
     height: number;
   } | null>(null);
+  // Sichtbarer Bildteil in %: Klickzonen am Rand werden dort hineingeholt.
+  const [view, setView] = useState<Box>({ x: 0, y: 0, w: 100, h: 100 });
   // Verhindert ein 1-Frame-Verzerren beim Szenenwechsel: solange das
   // neue Asset noch keine gültigen naturalWidth/Height hat, bleibt das
   // <img> unsichtbar. Sobald onLoad (oder der Cache-Hit-Pfad) feuert
@@ -154,35 +157,10 @@ export function SceneView() {
     const nw = img.naturalWidth;
     const nh = img.naturalHeight;
     if (!sw || !sh || !nw || !nh) return;
-    const stageRatio = sw / sh;
-    const imgRatio = nw / nh;
-    const fit = current.bgFit ?? "cover";
-    let width: number;
-    let height: number;
-    if (fit === "contain") {
-      // Bild immer vollständig zeigen — Letterbox/Pillarbox am Rand.
-      if (imgRatio >= stageRatio) {
-        width = sw;
-        height = sw / imgRatio;
-      } else {
-        height = sh;
-        width = sh * imgRatio;
-      }
-    } else if (imgRatio >= stageRatio) {
-      // Bild ist breiter als Bühne → Höhe füllt, Breite überlappt links/rechts.
-      height = sh;
-      width = sh * imgRatio;
-    } else {
-      // Bild ist schmaler als Bühne → Breite füllt, Höhe überlappt oben/unten.
-      width = sw;
-      height = sw / imgRatio;
-    }
-    setImgRect({
-      left: (sw - width) / 2,
-      top: (sh - height) / 2,
-      width,
-      height,
-    });
+    const stageBox = { w: sw, h: sh };
+    const rect = fitImage(stageBox, { w: nw, h: nh }, current.bgFit);
+    setImgRect(rect);
+    setView(visiblePart(stageBox, rect));
   }, [current.bgFit]);
 
   useEffect(() => {
@@ -319,6 +297,13 @@ export function SceneView() {
         shakeActive ? "resonance-shake" : ""
       } ${paused ? "scene-paused" : ""}`}
     >
+      {/* Passt das Bild nicht auf die Bühne, füllt es den Rand unscharf. */}
+      <img
+        src={backgroundSrc}
+        alt=""
+        aria-hidden="true"
+        className="scene-backdrop pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
       {/*
         Bild-Layer: Hintergrund + Hotspot-/NPC-/Decal-Layer teilen sich
         EXAKT die Bildfläche (object-cover-Geometrie, pixelgenau aus
@@ -326,7 +311,7 @@ export function SceneView() {
         in % des Original-Bildes — unabhängig vom Asset-Format.
       */}
       <div
-        className="pointer-events-none absolute z-0"
+        className="pointer-events-none absolute z-0 overflow-hidden"
         style={layerStyle}
       >
         <img
@@ -388,7 +373,7 @@ export function SceneView() {
       </div>
 
       <div
-        className="absolute z-10"
+        className="absolute z-10 overflow-hidden"
         style={layerStyle}
       >
 
@@ -427,6 +412,7 @@ export function SceneView() {
           hotspots={current.hotspots}
           reveal={revealHotspots || touchReveal || qa.active}
           applyOverride={applyOverride}
+          view={view}
         />
 
         {/* Dev-only: drag/resize Editor über allen Hotspots, NPCs und
@@ -480,7 +466,7 @@ export function SceneView() {
 
       {/* Caption */}
       {caption && (
-        <div className="absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-sm border border-amber-glow/40 bg-background/90 px-3 py-1 font-mono-crt text-sm text-amber-glow amber-glow">
+        <div className="pointer-events-none absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-sm border border-amber-glow/40 bg-background/90 px-3 py-1 font-mono-crt text-sm text-amber-glow amber-glow">
           {caption}
         </div>
       )}

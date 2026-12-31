@@ -112,7 +112,7 @@ export const apt1102Scenes: Record<string, Scene> = {
         id: "back1102",
         x: 79,
         y: 9,
-        w: 13,
+        w: 16.5,
         h: 65,
         label: "Zurück in den Korridor",
         kind: "exit",

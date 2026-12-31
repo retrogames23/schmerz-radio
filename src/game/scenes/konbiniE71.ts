@@ -28,9 +28,9 @@ export const konbiniE71Scenes: Record<string, Scene> = {
     hotspots: [
       {
         id: "konbiniE71Exit",
-        x: 37,
+        x: 44.5,
         y: 84,
-        w: 30,
+        w: 22,
         h: 16,
         label: "Zurück zum Empfang",
         kind: "exit",
@@ -49,10 +49,10 @@ export const konbiniE71Scenes: Record<string, Scene> = {
       },
       {
         id: "konbiniTickerSpotE71",
-        x: 76,
+        x: 71.5,
         y: 0,
-        w: 24,
-        h: 12,
+        w: 27.5,
+        h: 18,
         label: "Leuchtschrift-Laufband",
         kind: "look",
         onUse: (api) =>

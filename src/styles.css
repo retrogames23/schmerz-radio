@@ -558,10 +558,10 @@
 }
 
 /* ===== Mobile-Stage =====
-   Auf < 768px füllt die App die gesamte Bildschirmfläche aus. Der
+   Auf < 768px Breite und auf quer gehaltenen Handys (kurze Seite < 500px) füllt die App die gesamte Bildschirmfläche aus. Der
    Host innerhalb der skalierten Bühne nutzt 100% der Bühnengröße,
    damit keine schwarzen Balken mehr sichtbar sind. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-device-width: 499px), (max-device-height: 499px) {
   .mobile-stage-host {
     height: 100% !important;
     width: 100% !important;
@@ -583,8 +583,8 @@
    Dadurch schrumpft jede Schrift proportional mit. Hier gleichen wir das
    aus: --tb ist der Kehrwert der Bühnenskalierung (gedeckelt), damit
    kleine Utility-Größen wieder eine lesbare ECHTE Pixelgröße erreichen.
-   Gilt ausschließlich unter 768px — Desktop bleibt unverändert. */
-@media (max-width: 767px) {
+   Gilt nur auf Handys (siehe Mobile-Stage) — Desktop bleibt unverändert. */
+@media (max-width: 767px), (max-device-width: 499px), (max-device-height: 499px) {
   [data-mobile-stage] {
     --tb: clamp(1, calc(1 / var(--stage-scale, 1)), 2.2);
     /* Gedämpfte Farben auf kleinen Displays deutlich aufhellen. */
@@ -682,7 +682,7 @@
    Mini-Größen (7–12 px), die auf großen Bildschirmen kaum lesbar sind.
    Hier ziehen wir eine Untergrenze ein und heben den Kontrast der
    gedämpften Töne leicht an. Mobil bleibt unverändert. */
-@media (min-width: 768px) {
+@media (min-width: 768px) and (min-device-width: 500px) and (min-device-height: 500px) {
   :root {
     --muted-foreground: oklch(0.72 0.02 130);
     --phosphor-dim: oklch(0.66 0.19 145);
@@ -773,17 +773,10 @@ a:focus-visible,
   outline-offset: 2px;
 }
 
-/* Größere Trefferfläche für Hotspots auf Touch-Geräten ohne das
-   Desktop-Verhalten zu ändern. Wir hängen unsichtbares Padding an,
-   das den Klickbereich vergrößert, aber das visuelle Layout nicht
-   verschiebt (negative Margin gleicht aus). */
-@media (pointer: coarse) {
-  .hotspot-touch::before {
-    content: "";
-    position: absolute;
-    inset: -10px;
-    pointer-events: auto;
-  }
+/* Unscharfer Rand, wenn das Szenenbild die Bühne nicht ganz füllt. */
+.scene-backdrop {
+  filter: blur(22px) brightness(0.35);
+  transform: scale(1.1);
 }
 
 /* ===== Floating Chatter (Monkey-Island-Style Sprechblasen) ===== */
