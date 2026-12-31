@@ -189,7 +189,7 @@ export const gerichtDialogs: Record<string, DialogTree> = {
       l(
         "a1",
         "SYSTEM",
-        "Hinter dem langen Tisch sitzen eine Frau und zwei Männer in Schwarz. Rechts wartet eine Schreibmaschine.",
+        "Hinter dem langen Tisch sitzen eine Frau und zwei Männer in Schwarz. Rechts sitzt eine Frau an der Schreibmaschine.",
         "a2",
       ),
       l(
@@ -209,7 +209,7 @@ export const gerichtDialogs: Record<string, DialogTree> = {
       l(
         "a4",
         "SYSTEM",
-        "Die Frau ganz rechts trägt ein rotes Kleid mit weißen Punkten. Setsuko Arai, Wohnung 1102. Vier kennt er nicht. Sie kennt er.",
+        "Die Frau am Ende der Reihe trägt ein rotes Kleid mit weißen Punkten. Setsuko Arai, Wohnung 1102. Vier kennt er nicht. Sie kennt er.",
         "a5",
         { requires: ["metSetsuko"], hiddenWhen: ["act3Arrested"] },
       ),

@@ -155,27 +155,29 @@ export const gerichtScenes: Record<string, Scene> = {
         "courtLastRow",
         "Stuhl in der letzten Reihe",
         "use",
-        [25, 84, 50, 16],
+        [0, 88, 100, 12],
         (api) => api.startDialog(api.hasFlag("act3Testified") ? "prozessUrteil" : "prozessAufruf"),
         { visible: trialRunning },
       ),
-      look("courtBenchJudges", "Richtertisch", [36, 34, 28, 20], (api) =>
+      look("courtBenchJudges", "Richtertisch", [32.5, 37, 35, 26], (api) =>
         trialRunning(api)
-          ? ["Die drei haben die Köpfe zusammengesteckt. Es geht um eine Seitenzahl."]
+          ? ["Die Vorsitzende hat eine Brille auf und eine in der Hand. Beide werden gebraucht."]
           : ["Drei leere Stühle. In der Karaffe ist noch Wasser."],
       ),
-      look("courtFive", "Tisch auf der linken Seite", [4, 42, 28, 35], (api) =>
+      look("courtFive", "Tisch auf der linken Seite", [4.5, 42, 29.5, 45], (api) =>
         trialRunning(api)
           ? [
-              "Gero hat die Arme verschränkt. Vera sitzt sehr gerade.",
-              "Keiner von ihnen sieht zu Layard. Es fällt ihnen nicht schwer.",
+              api.hasFlag("act3Arrested")
+                ? "Gero hat die Arme verschränkt. Vera sitzt sehr gerade. Torben sieht auf den Tisch."
+                : "Einer hat die Arme verschränkt. Eine sitzt sehr gerade. Einer sieht auf den Tisch.",
+              "Reden darf hier nur, wer gefragt wird.",
             ]
-          : ["Fünf Stühle, ordentlich herangeschoben. Das war sicher Torben."],
+          : ["Fünf leere Stühle. Sie stehen noch genau so da, wie die fünf aufgestanden sind."],
       ),
-      look("courtTypewriter", "Schreibmaschine", [70, 48, 13, 18], () => [
+      look("courtTypewriter", "Schreibmaschine", [66, 41, 15, 33], () => [
         "Eine elektrische Maschine. Sie schreibt auf, was gesagt wird, und sonst nichts.",
       ]),
-      spot("courtMainOut", "Tür", "exit", [88, 25, 11, 60], (api) => api.goTo("courtCorridor"), {
+      spot("courtMainOut", "Tür", "exit", [93.5, 20, 6.5, 66], (api) => api.goTo("courtCorridor"), {
         exitDir: "right",
       }),
     ],
