@@ -665,7 +665,6 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       },
     ],
   },
-  // Vorläufiges Bild: Der Mann muss noch dem Nachbarn aus Akt I gleichen.
   room1536: {
     id: "room1536",
     background: room1536Bg,
