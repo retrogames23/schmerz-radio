@@ -523,6 +523,10 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
   6. November 1997 in E71, Zimmer 1536. Er hat auf den Atemtakt der Sendung
   geantwortet; daher das Klopfen. Seither empfindet er nichts mehr. Es geht ihm
   nicht schlecht, und das ist das Schlimme.
+- **Abspann (17. März 1998)** — ein Abend nach dem Ende, `src/game/abspann.ts`.
+  In Ende 1 bis 3 rauscht 104,6 nur noch, der Nachbar ist seit Februar wieder in
+  2615, und einer von Dr. Okwus Liste hat zum ersten Mal wieder geweint. In
+  Ende 4 wird weiter gesendet, und Layard klopft selbst im Takt.
 
 ## 9. Tabu-Liste
 

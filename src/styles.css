@@ -415,6 +415,31 @@
   animation: fade-in 1.6s ease-out both;
 }
 
+/* Abspann nach Akt III: langsames Einblenden, kaum merkliche Fahrt ins Bild. */
+.abspann-fade {
+  animation: fade-in 2.2s ease-out both;
+}
+.abspann-frame {
+  mask-image: radial-gradient(ellipse at center, black 62%, transparent 100%);
+}
+.abspann-drift {
+  animation: abspann-drift 14s linear both;
+  filter: brightness(0.85) saturate(0.8);
+}
+@keyframes abspann-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .abspann-drift {
+    animation: none;
+  }
+}
+
 /* Atmosphärisches Ein-/Ausblenden für die Sektor-Chatter im Abspann.
    Lange Lebensdauer (9s) mit weichem Fade in/out und ganz ruhig
    schwebender Vertikal-Bewegung. */
