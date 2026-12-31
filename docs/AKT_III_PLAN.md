@@ -182,8 +182,7 @@ Vorladungen führen in den Gerichtstag (`act3CourtDay`), er endet mit
 `act3CourtEnd` für Ende 1 und 3. Die Gebäudeuhr liegt in `court/clock.ts`, im
 Spielstand als `courtMs`. Von den sechs Verfahren gibt es das kürzeste (Saal
 102, der Angeklagte kommt nicht) in `court/hearings.ts`; die übrigen Türen sind
-bis Etappe 5 zu. Die Bilder `scene-gericht-*.jpg` sind Platzhalter, die
-Klickflächen geschätzt.
+bis Etappe 5 zu.
 
 In jeder Etappe: Tipps in `hints.ts`, Prüfung mit alten Spielständen, Tests,
 dass jedes Ende aus jeder Lage von Akt II erreichbar ist.

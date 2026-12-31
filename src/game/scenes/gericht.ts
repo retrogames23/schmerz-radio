@@ -11,8 +11,6 @@ import { ABSENT, lineAt, type Hearing } from "../court/hearings";
 import { hanneWaits, leaveCourt, trialDoor, witnessBench } from "../dialogs/gericht";
 import type { GameApi, Hotspot, Scene, SceneId } from "../types";
 
-// Klickflächen nach den Bildaufträgen geschätzt, beim Einbau der Bilder anpassen.
-
 /** Welches fremde Verfahren in diesem Raum läuft. */
 export const hearingIn = (scene: SceneId): Hearing | undefined =>
   scene === "courtSmall" ? ABSENT : undefined;
@@ -66,16 +64,18 @@ export const gerichtScenes: Record<string, Scene> = {
     title: "Mandatsgericht Sektor 28",
     intro: "Dienstag, 13. Januar 1998. Es ist kalt, und es ist noch nicht ganz hell.",
     hotspots: [
-      spot("courtEntrance", "Eingang", "exit", [40, 45, 20, 38], (api) => api.goTo("courtHall"), {
+      spot("courtEntrance", "Eingang", "exit", [42, 57, 16.5, 25], (api) => api.goTo("courtHall"), {
         exitDir: "up",
       }),
-      look("courtShowcase", "Schaukasten", [28, 50, 9, 20], () => [
+      look("courtShowcase", "Schaukasten", [14, 64.5, 8.2, 18], () => [
         "Ein leerer Schaukasten. Auf dem Filz sieht man noch, wo die Zettel hingen.",
       ]),
-      look("courtBike", "Fahrrad", [68, 58, 13, 20], () => [
+      look("courtBike", "Fahrrad", [80, 71, 8, 13], () => [
         "Ein Fahrrad im Ständer, zweimal angeschlossen. Vor einem Gericht.",
       ]),
-      spot("courtBus", "Haltestelle", "exit", [0, 55, 12, 40], leaveCourt, { exitDir: "left" }),
+      spot("courtBus", "Zur Haltestelle", "exit", [0, 90, 100, 10], leaveCourt, {
+        exitDir: "down",
+      }),
     ],
   },
 
@@ -85,29 +85,30 @@ export const gerichtScenes: Record<string, Scene> = {
     title: "Mandatsgericht — Eingangshalle",
     intro: "Drinnen ist es warm und riecht nach nassen Mänteln.",
     hotspots: [
-      spot("courtGate", "Schleuse", "talk", [4, 25, 26, 65], (api) =>
+      spot("courtGate", "Schleuse", "talk", [6.4, 19.5, 32, 74], (api) =>
         api.hasFlag("act3GateDone")
           ? api.showText(["„Sie waren schon“, sagt der Wachtmeister. „Aber gern noch mal.“"])
           : api.startDialog("gerichtSchleuse"),
       ),
-      spot("courtReception", "Empfang", "talk", [68, 25, 30, 55], (api) =>
+      spot("courtReception", "Empfang", "talk", [69, 10, 31, 85], (api) =>
         api.startDialog(api.hasFlag("act3GateDone") ? "gerichtEmpfang" : "gerichtSchleuse"),
       ),
       spot(
         "courtStairs",
         "Treppe zum ersten Stock",
         "exit",
-        [38, 38, 24, 38],
+        [39, 38, 18.5, 33],
         (api) =>
           api.hasFlag("act3GateDone")
             ? api.goTo("courtCorridor")
             : api.startDialog("gerichtSchleuse"),
         { exitDir: "up" },
       ),
-      look("courtClock", "Wanduhr", [45, 14, 10, 16], () => [
-        `Eine runde Uhr ohne Ziffern. ${wallClock(courtTime())}, wenn man es ihr glaubt.`,
+      look("courtClock", "Wanduhr", [54, 12.5, 6, 10.5], () => [
+        "Eine runde Uhr ohne Ziffern. Sie ist auf zehn vor zwei stehen geblieben.",
+        `Die Pförtnerin hat eine eigene am Handgelenk. ${wallClock(courtTime())}.`,
       ]),
-      spot("courtExit", "Ausgang", "exit", [32, 88, 36, 12], leaveCourt, { exitDir: "down" }),
+      spot("courtExit", "Ausgang", "exit", [0, 15, 6.2, 78], leaveCourt, { exitDir: "left" }),
     ],
   },
 
@@ -117,27 +118,27 @@ export const gerichtScenes: Record<string, Scene> = {
     title: "Mandatsgericht — erster Stock",
     intro: "Sieben Türen. Hinter manchen wird geredet, immer nur einer zur Zeit.",
     hotspots: [
-      closed("101", [2, 28, 9, 62], "Familiensache. Nicht öffentlich."),
-      spot("court102", "Saal 102", "use", [14, 32, 7, 48], absentDoor),
-      closed("103", [29, 33, 9, 42], "Heute keine Sitzung."),
-      closed("104", [45, 33, 9, 42], "Beratungszimmer. Bitte nicht klopfen."),
-      spot("court105", "Saal 105", "use", [61, 33, 9, 42], trialDoor),
-      closed("106", [79, 32, 7, 48], "Heute keine Sitzung."),
-      closed("107", [89, 28, 9, 62], "Verlegt nach Zimmer 12, Erdgeschoss."),
+      closed("101", [3, 22.5, 8, 65], "Familiensache. Nicht öffentlich."),
+      spot("court102", "Saal 102", "use", [15, 30, 4.8, 45], absentDoor),
+      closed("103", [26, 37, 8, 30], "Heute keine Sitzung."),
+      closed("104", [46, 37, 8, 30], "Beratungszimmer. Bitte nicht klopfen."),
+      spot("court105", "Saal 105", "use", [66, 37, 8, 30], trialDoor),
+      closed("106", [80.3, 29.5, 4.8, 45], "Heute keine Sitzung."),
+      closed("107", [89.2, 22.5, 7.8, 65], "Verlegt nach Zimmer 12, Erdgeschoss."),
       spot(
         "courtHanne",
         "Hanne Brodersen",
         "talk",
-        [38.5, 46, 6, 32],
+        [39, 47.5, 6, 21.5],
         (api) => api.startDialog("gerichtHanne"),
         { visible: hanneWaits },
       ),
-      spot("courtBench", "Bank neben Saal 105", "use", [54.5, 56, 6, 20], witnessBench),
+      spot("courtBench", "Bank neben Saal 105", "use", [54.3, 54, 11.5, 14], witnessBench),
       spot(
         "courtDown",
         "Treppe zur Halle",
         "exit",
-        [30, 88, 40, 12],
+        [25, 90, 50, 10],
         (api) => api.goTo("courtHall"),
         {
           exitDir: "down",
@@ -188,22 +189,29 @@ export const gerichtScenes: Record<string, Scene> = {
     background: () => (over(ABSENT) ? smallEmptyBg : smallBg),
     title: "Saal 102",
     hotspots: [
-      look("courtSmallBench", "Richtertisch", [36, 38, 28, 18], () =>
+      look("courtSmallBench", "Richtertisch", [31, 43, 38, 31], () =>
         over(ABSENT)
           ? ["Auf dem Tisch liegt ein Zettel: „10. 2., 10 Uhr.“ Zweimal unterstrichen."]
           : ["Vier Leute und eine sehr dünne Akte."],
       ),
-      look("courtSmallChair", "Leerer Stuhl", [74, 46, 10, 24], () =>
+      look("courtSmallChair", "Leerer Stuhl", [76.5, 61, 11, 28], () =>
         over(ABSENT)
           ? ["Der Stuhl des Angeklagten, an den Tisch gerückt."]
           : ["Der Stuhl des Angeklagten. Alle sehen ihn an, als könnte er etwas dafür."],
       ),
-      look("courtSmallWindow", "Fenster", [2, 20, 14, 40], () => [
+      look("courtSmallWindow", "Fenster", [7, 9, 12, 46], () => [
         "Draußen fährt ein Bus vor. Niemand steigt aus.",
       ]),
-      spot("courtSmallOut", "Tür", "exit", [88, 25, 11, 60], (api) => api.goTo("courtCorridor"), {
-        exitDir: "right",
-      }),
+      spot(
+        "courtSmallOut",
+        "Tür",
+        "exit",
+        [81.3, 20, 8.2, 40.5],
+        (api) => api.goTo("courtCorridor"),
+        {
+          exitDir: "right",
+        },
+      ),
     ],
   },
 };

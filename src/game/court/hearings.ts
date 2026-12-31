@@ -92,7 +92,7 @@ export const ABSENT = hearing(
     [R, "Der Ton."],
     [null, "Eine Weile sagt keiner etwas. Es ist nicht unangenehm.", 6000],
     [R, "Wie spät haben Sie es?"],
-    [P, "Dieselbe Uhr wie Sie, Frau Vorsitzende. Sie hängt hinter Ihnen.", 2500],
+    [P, "Wie vorhin, Frau Vorsitzende. Nur ein bisschen später.", 2500],
     [
       R,
       "Gut. Fürs Protokoll: Der Angeklagte ist nicht erschienen. Entschuldigt hat er sich nicht.",
