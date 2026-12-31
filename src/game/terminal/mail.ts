@@ -56,7 +56,7 @@ export const MAILBOX_LAYARD: Mailbox = {
   // Ab der Umschaltung landet Layards Post bei der Leitstelle. Lesbar ist
   // sie dann nur noch dort, über Miras Zugang.
   locked: (has) =>
-    has("port2611Locked")
+    has("port2611Locked") && !has("act2MailReceived")
       ? [
           { text: ">> POSTFACH NICHT VERFÜGBAR", kind: "system" },
           { text: "  Datenport 2611 auf Leitstellen-Knoten umgemeldet", kind: "out" },
@@ -84,9 +84,9 @@ export const MAILBOX_LAYARD: Mailbox = {
     },
     {
       id: "002",
-      entry: "04.11.1997  Stegmann (IT)    — Bitte: Störungsmeldung einreichen",
+      entry: "04.11.1997  Pallasch (IT)    — Bitte: Störungsmeldung einreichen",
       lines: [
-        { text: "Von:    Stegmann (Zentral-IT)", kind: "out" },
+        { text: "Von:    Pallasch (Zentral-IT)", kind: "out" },
         { text: "Datum:  04.11.1997 09:12", kind: "out" },
         { text: "Betreff: Störungsmeldungen", kind: "out" },
         { text: "", kind: "out" },
@@ -119,12 +119,12 @@ export const MAILBOX_LAYARD: Mailbox = {
         { text: "Datum:  21.10.1997 08:11", kind: "out" },
         { text: "Betreff: Rechercheauftrag 28/1091 — Nutzungsdauer Aufzugsanlagen", kind: "out" },
         { text: "", kind: "out" },
-        { text: "Auszuwerten: Wartungsakten E60–E74, Baujahre", kind: "out" },
+        { text: "Auszuwerten: Wartungsakten E40–E54, Baujahre", kind: "out" },
         { text: "1951–1963, hinsichtlich durchschnittlicher", kind: "out" },
         { text: "Nutzungsdauer der Aufzugsanlagen.", kind: "out" },
         { text: "", kind: "out" },
         { text: "Ergebnis: Mittelwert 31,4 Jahre. Zwei Akten nicht", kind: "out" },
-        { text: "auffindbar (E62, E68). Vermerk beigefügt.", kind: "out" },
+        { text: "auffindbar (E42, E48). Vermerk beigefügt.", kind: "out" },
         { text: "Vorgang abgeschlossen.", kind: "out" },
       ],
     },
@@ -153,10 +153,10 @@ export const MAILBOX_LAYARD: Mailbox = {
         { text: "Betreff: Rechercheauftrag 28/1063 — Zählweise Korridore Etage 3", kind: "out" },
         { text: "", kind: "out" },
         { text: "Zu prüfen: ob die Korridornummerierung der Etage 3", kind: "out" },
-        { text: "in E67 der Verordnung von 1955 entspricht.", kind: "out" },
+        { text: "in E67 der Verordnung von 1983 entspricht.", kind: "out" },
         { text: "", kind: "out" },
         { text: "Ergebnis: entspricht ihr nicht; die Abweichung", kind: "out" },
-        { text: "besteht seit 1961 und ist seither Praxis.", kind: "out" },
+        { text: "besteht seit der Inbetriebnahme 1985 und ist Praxis.", kind: "out" },
         { text: "Keine Maßnahme veranlasst. Vorgang abgeschlossen.", kind: "out" },
       ],
     },
@@ -218,7 +218,7 @@ export const MAILBOX_LAYARD: Mailbox = {
         { text: "", kind: "out" },
         { text: "Bitte melden Sie Ihren Ausgang aus E67 elektronisch:", kind: "out" },
         { text: "  > report exit", kind: "system" },
-        { text: "Adressat: LEITSTELLE25@ZENTRAL.NETZ.", kind: "out" },
+        { text: "Adressat: LEITSTELLE28@ZENTRAL.NETZ.", kind: "out" },
       ],
     },
     {
@@ -240,11 +240,11 @@ export const MAILBOX_LAYARD: Mailbox = {
     },
     {
       id: "005",
-      entry: "06.11.1997  Stegmann (IT)    — Anweisung: sysupdate + trouble net",
+      entry: "06.11.1997  Pallasch (IT)    — Anweisung: sysupdate + trouble net",
       when: (has) => has("calledStegmann"),
       isNew: (has) => !(has("centralOsUpdated") && has("troubleReported")),
       lines: [
-        { text: "Von:    Stegmann (Zentral-IT)", kind: "out" },
+        { text: "Von:    Pallasch (Zentral-IT)", kind: "out" },
         { text: "Datum:  06.11.1997 16:02", kind: "out" },
         { text: "Betreff: Anweisung — CentralOS aktualisieren & Störung melden", kind: "out" },
         { text: "", kind: "out" },
@@ -259,7 +259,7 @@ export const MAILBOX_LAYARD: Mailbox = {
         { text: "", kind: "out" },
         { text: "Hinweis (intern): Die Aktualisierung kann mit dem Schalter", kind: "out" },
         { text: "»--fast« beschleunigt werden, wenn Sie sie wiederholen müssen.", kind: "out" },
-        { text: "Stegmann", kind: "out" },
+        { text: "Pallasch", kind: "out" },
       ],
     },
     {

@@ -24,7 +24,7 @@ interface Greeting {
 const GREETINGS: Greeting[] = [
   {
     speaker: "PHILIPPE",
-    text: "Morgen, Layard. — Mit Mappe? Dienstlich heute? Dann sag ich nichts. Ich hab dich nicht gesehen.",
+    text: "Morgen, Worag. — Mit Mappe? Dienstlich heute? Dann sag ich nichts. Ich hab Sie nicht gesehen.",
     subtext: "Er grinst halb. Die Frage meint er nicht ernst, die Mappe schon.",
     flag: "philippeAct2Greeted",
     known: "philippeKnownAct1",
@@ -98,7 +98,7 @@ const GREETINGS: Greeting[] = [
   },
   {
     speaker: "HERBERT",
-    text: "Ah! Der Herr von gestern Abend. Vormittags ist die Bibliothek leerer, da hört man die Regale atmen. Wussten Sie, dass Papier nachts Feuchtigkeit aufnimmt?",
+    text: "Ah! Der Herr von gestern Abend. Freitags ist eigentlich zu, aber ich sortiere, und die Tür steht offen. Da hört man die Regale atmen. Wussten Sie, dass Papier nachts Feuchtigkeit aufnimmt?",
     flag: "herbertAct2Greeted",
     known: "herbertKnownAct1",
     trees: ["herbertTalk"],

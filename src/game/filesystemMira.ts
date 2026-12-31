@@ -21,7 +21,7 @@ export const Z_K_S_MANIFEST: string[] = [
   "── manifest.txt ──────────────────────────────",
   "",
   "                Z. K. S.",
-  "       Zelle Kleine Stille (E67, intern)",
+  "    Zentrum · Käfig · Stille (E67, intern)",
   "",
   "Dies ist keine Bewegung. Dies ist eine Vermutung,",
   "die sich weitergibt.",
@@ -226,7 +226,7 @@ const HOME_MIRA: FsDir = {
       content: [
         "── nicht teilen. NIEMALS. ────────────────────",
         "",
-        "kopie aus der komplex-akte, schicht 56,",
+        "kopie aus der komplex-akte, schacht 56,",
         "vorgang 1992-04-19. ich war 11.",
         "",
         "  »menschliches versagen. opfer ilan,",

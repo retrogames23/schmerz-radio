@@ -898,7 +898,7 @@ export const BUS_PASSENGERS: BusPassenger[] = [
             id: "namen",
             label: "Nach den alten Namen fragen.",
             lines: [
-              "„Unser Gürtel hieß Buchhorst. Es gab keinen Buchenwald, aber es gab den Namen, und der war älter als die Häuser.“",
+              "„Unser Gürtel hieß Buchhorst. Es stand dort keine einzige Buche, aber es gab den Namen, und der war älter als die Häuser.“",
               "„Heute sagt keiner mehr Buchhorst. Nur meine Schwester, und die sagt auch sonst, was sie will.“",
             ],
           },
@@ -1303,7 +1303,7 @@ export const BUS_PASSENGERS: BusPassenger[] = [
         id: "laden",
         label: "Über den Laden reden.",
         lines: [
-          "„Wir bekommen zugeteilt, nicht bestellt. Diese Woche viel Essig, wenig Mehl.“",
+          "„Wir bekommen zugeteilt, nicht bestellt. Diese Woche viel Essig, kaum Seife.“",
           "„Die Leute fragen mich, warum. Ich sag: Zuteilungsschwankung. Dann nicken sie.“",
         ],
         follow: [

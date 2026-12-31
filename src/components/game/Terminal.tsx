@@ -29,6 +29,7 @@ import { complete, completeTelnet, type CompleteResult } from "@/game/terminal/c
 import {
   canonicalCommand,
   completableCommands,
+  gameDay,
   helpLines,
   machineByTelnetHost,
   MACHINES,
@@ -577,6 +578,8 @@ export function Terminal() {
           out.push({ text: `── ${fname} ───────────────`, kind: "system" });
           out.push(...files[fname].map((t) => ({ text: t, kind: "out" } as Line)));
           out.push({ text: "── EOF ───────────────────", kind: "system" });
+          if (telnetHost === "mira.zks" && fname === "manifest.txt")
+            api.setFlag("readMiraManifest");
         }
       } else if (tHead === "whoami") {
         out.push({ text: host?.host.split(".")[0] ?? "guest", kind: "out" });
@@ -684,7 +687,7 @@ export function Terminal() {
         playBeep(0.4 * sfxVolume);
         setTimeout(() => playUnlock(0.4 * sfxVolume), 360);
         newLines.push(
-          { text: ">> AUSGANGSMELDUNG → LEITSTELLE25@ZENTRAL.NETZ", kind: "system" },
+          { text: ">> AUSGANGSMELDUNG → LEITSTELLE28@ZENTRAL.NETZ", kind: "system" },
           { text: ">> Verbindung zu ROUTER567.ZENTRAL.NETZ … OK", kind: "out" },
           { text: ">> Übermittle Standardprotokoll …", kind: "out" },
           { text: ">> Bestätigungs-Token: AUSG-19971106-WORAG-OK", kind: "out" },
@@ -693,20 +696,19 @@ export function Terminal() {
         api.setFlag("reportedExit");
       } else if (flags.has("reportedExit")) {
         newLines.push(
-          { text: ">> AUSGANGSMELDUNG → LEITSTELLE25@ZENTRAL.NETZ", kind: "system" },
+          { text: ">> AUSGANGSMELDUNG → LEITSTELLE28@ZENTRAL.NETZ", kind: "system" },
           { text: ">> Bereits zugestellt. Bestätigungs-Token: AUSG-19971106-WORAG-OK", kind: "out" },
         );
       } else {
         playBeep(0.4 * sfxVolume);
         setTimeout(() => playBeep(0.3 * sfxVolume), 220);
         newLines.push(
-          { text: ">> AUSGANGSMELDUNG → LEITSTELLE25@ZENTRAL.NETZ", kind: "system" },
+          { text: ">> AUSGANGSMELDUNG → LEITSTELLE28@ZENTRAL.NETZ", kind: "system" },
           { text: ">> Verbindung zu ROUTER567.ZENTRAL.NETZ …", kind: "out" },
           { text: ">> ……………………………………………", kind: "out" },
           { text: ">> ERROR 4567: ZENTRAL.NETZ nicht erreichbar.", kind: "out" },
           { text: ">> Meldung NICHT zugestellt.", kind: "out" },
         );
-        api.setFlag("reportedExit");
       }
     } else if (head === "sysupdate") {
       if (machine.id === "bodo") {
@@ -803,7 +805,7 @@ export function Terminal() {
             { text: ">> Scanne Gateway E67/E71 ……………………………… STÖRUNG", delayMs: 620 },
             { text: ">> Klassifizierung: ROUTING (Code 4567)", delayMs: 380 },
             { text: ">> Erzeuge Ticket #E67-19971106-0042 …… OK", delayMs: 460, beep: true },
-            { text: ">> Übermittle an LEITSTELLE25@ZENTRAL.NETZ", delayMs: 380 },
+            { text: ">> Übermittle an LEITSTELLE28@ZENTRAL.NETZ", delayMs: 380 },
             { text: ">> Ticket angenommen. Bearbeitungszeit: unbestimmt.", delayMs: 420, kind: "system" },
             { text: ">> Vielen Dank für Ihre Mitarbeit.", delayMs: 320 },
           ],
@@ -878,7 +880,7 @@ export function Terminal() {
         { text: "  IP                HOST                  BESCHREIBUNG", kind: "out" },
         { text: "  ──                ────                  ────────────", kind: "out" },
       );
-      for (const h of NET_HOSTS) {
+      for (const h of NET_HOSTS.filter((x) => !x.when || x.when(hasFlag))) {
         newLines.push({
           text: `  ${h.ip.padEnd(17)} ${h.host.padEnd(21)} ${h.desc}`,
           kind: "out",
@@ -954,10 +956,10 @@ export function Terminal() {
     } else if (head === "id") {
       newLines.push({ text: machine.identity, kind: "out" });
     } else if (head === "date") {
-      newLines.push({ text: "Don 06 Nov 1997 09:14:42 MEZ", kind: "out" });
+      newLines.push({ text: `${gameDay(hasFlag).date} 1997 09:14:42 MEZ`, kind: "out" });
     } else if (head === "uptime") {
       newLines.push({
-        text: " 09:14:42 up 4012 days, 17:14,  1 user,  load average: 1.04, 1.04, 1.04",
+        text: ` 09:14:42 up ${gameDay(hasFlag).up} days, 17:14,  1 user,  load average: 1.04, 1.04, 1.04`,
         kind: "out",
       });
     } else if (head === "history") {

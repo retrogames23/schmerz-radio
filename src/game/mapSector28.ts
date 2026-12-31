@@ -51,7 +51,7 @@ export const sector28Places: MapPlace[] = [
     x: 15.5,
     y: 79,
     travelTo: "e71Lobby",
-    text: "Direkt neben E67, zwei Jahre jünger und eine Etage höher: Empfang mit Tafel, Bewohnerbibliothek auf Etage 1, Vorführraum, Verwaltungszimmer weiter oben. Vom Empfang führt der Verbindungsgang hinüber nach E67.",
+    text: "Direkt neben E67, zwei Jahre jünger, sonst baugleich: Empfang mit Tafel, Bewohnerbibliothek auf Etage 1, Vorführraum, Verwaltungszimmer weiter oben. Vom Empfang führt der Verbindungsgang hinüber nach E67.",
   },
   {
     id: "q67",
@@ -107,7 +107,7 @@ export const sector28Places: MapPlace[] = [
     label: "Spielplatz Innenhof",
     x: 35,
     y: 43,
-    text: "Sandkasten, ein Klettergerüst in Rakentenform, zwei Schaukeln, davon eine ohne Sitz. Die Bank daneben ist die inoffizielle Meldestelle für alles, was nie in einen Vermerk kommt.",
+    text: "Sandkasten, ein Klettergerüst in Raketenform, zwei Schaukeln, davon eine ohne Sitz. Die Bank daneben ist die inoffizielle Meldestelle für alles, was nie in einen Vermerk kommt.",
   },
   {
     id: "gaerten",
@@ -126,7 +126,7 @@ export const sector28Places: MapPlace[] = [
   },
   {
     id: "versorgungshof",
-    label: "Versorgungshof West",
+    label: "Versorgungshof Ost",
     kicker: "Rohrpost-Knoten",
     x: 73,
     y: 47,

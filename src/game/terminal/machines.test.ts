@@ -7,6 +7,7 @@ import { complete } from "./completion";
 import {
   canonicalCommand,
   completableCommands,
+  gameDay,
   helpLines,
   MACHINES,
   missingCommand,
@@ -95,7 +96,7 @@ describe("Rechner sind voneinander getrennt", () => {
 
   it("Bodo und Mira zeigen nie Layards Post", () => {
     const layard = MACHINES.layard.mailbox!;
-    assert.match(text(inboxLines(layard, all)), /POSTFACH NICHT VERFÜGBAR/);
+    assert.match(text(inboxLines(layard, only("port2611Locked"))), /POSTFACH NICHT VERFÜGBAR/);
     const bodo = text([
       ...inboxLines(MACHINES.bodo.mailbox!, all),
       ...MACHINES.bodo.mailbox!.mails.flatMap((m) => m.lines),
@@ -124,6 +125,25 @@ describe("Layards Postfach", () => {
       text(mailLines(box, "003", only("calledForCode", "port2611Locked"))),
       /POSTFACH NICHT VERFÜGBAR/,
     );
+  });
+  it("ist mit dem Auftrag am Freitag wieder offen", () => {
+    const has = only("port2611Locked", "act2MailReceived");
+    assert.match(text(inboxLines(box, has)), /Rechercheauftrag 28\/1194/);
+  });
+});
+
+describe("Netz und Datum", () => {
+  it("nennt verborgene Hosts erst, wenn Layard von ihnen weiß", () => {
+    const shown = (has: Parameters<typeof gameDay>[0]) =>
+      NET_HOSTS.filter((h) => !h.when || h.when(has)).map((h) => h.host);
+    assert.ok(!shown(none).includes("mira.zks"));
+    assert.ok(!shown(none).includes("chat.globalfuture.net"));
+    assert.ok(shown(all).includes("mira.zks"));
+  });
+  it("zählt die Tage mit der Geschichte", () => {
+    assert.match(gameDay(none).date, /Don 06/);
+    assert.match(gameDay(only("act2Started")).date, /Fre 07/);
+    assert.match(gameDay(only("act2Started", "act3Started")).date, /Sam 08/);
   });
 });
 

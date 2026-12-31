@@ -126,7 +126,7 @@ export const herbertDialogs: Record<string, DialogTree> = {
       politik: {
         id: "politik",
         speaker: "HERBERT",
-        text: "Der Mandatsrat verwaltet seit 1946. Vier Schutzmächte, ein Auftrag, der ursprünglich „Wiederaufbau“ hieß. Das Wort steht heute noch auf den Briefköpfen, obwohl längst nichts mehr aufgebaut wird.",
+        text: "Der Mandatsrat verwaltet seit 1946. Vier Mandatsmächte, ein Auftrag, der ursprünglich „Wiederaufbau“ hieß. Das Wort steht heute noch auf den Briefköpfen, obwohl längst nichts mehr aufgebaut wird.",
         next: "politik2",
       },
       politik2: {

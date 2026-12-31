@@ -74,7 +74,7 @@ function miraHubChoices(api: GameApi): DialogChoice[] {
   // Flugblatt-Strang: überall verfügbar, solange Layard es nicht hat.
   if (!api.hasFlag("tookFlyer")) {
     choices.push({
-      text: "Was heißt „Resonanz-Hygiene“ eigentlich — wörtlich?",
+      text: "Ich wollte noch mal mit dir reden.",
       nextDialog: "miraReturn",
     });
   }
@@ -659,7 +659,7 @@ export const miraDialogs: Record<string, DialogTree> = {
         speaker: "MIRA",
         text: "Du hast es noch. Gut. — Und du bist immer noch hier. Auch gut.",
         hiddenWhen: ["sawEmptyOffice"],
-        next: "ma2",
+        next: "ma1b",
       },
       ma1b: {
         id: "ma1b",
@@ -819,6 +819,7 @@ export const miraDialogs: Record<string, DialogTree> = {
         id: "mtpReveal2",
         speaker: "SYSTEM",
         text: "[ Sie drückt Layard einen kleinen, gefalteten Zettel in die Hand. ]",
+        next: "mtpHold",
         requires: ["readMiraManifest", "sawResonanzAushang"],
         choices: [
           {
@@ -1199,7 +1200,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       moh1: {
         id: "moh1",
         speaker: "MIRA",
-        text: "Frag nicht. Bei mir drin sind's gefühlt vierzig Grad. Der Strang macht das manchmal — seit Jahren macht er das nie, und heute macht er es.",
+        text: "Frag nicht. Bei mir drin sind's gefühlt vierzig Grad. Das hat der Strang zuletzt im Sommer '95 gemacht. Und heute wieder.",
         subtext: "Sie steht mit dem Rücken an der kühlen Wand, Tür angelehnt.",
         next: "moh2",
       },
@@ -1245,7 +1246,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       mtc3: {
         id: "mtc3",
         speaker: "MIRA",
-        text: "Der Strang geht seit vier Jahren nicht von allein hoch. Aber schön, dann war es niemand. Davon gibt es hier ja viele.",
+        text: "Der Strang geht seit zwei Jahren nicht von allein hoch. Aber schön, dann war es niemand. Davon gibt es hier ja viele.",
         subtext: "Sie schiebt sich von der Wand ab und geht zurück in die Hitze.",
         choices: [
           {

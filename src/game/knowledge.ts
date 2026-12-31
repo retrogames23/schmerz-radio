@@ -41,10 +41,10 @@ export const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     question:
       "Beginnen wir vorne. Sie wohnen in E67. Ist Ihnen dort ein Vorfall bekannt, der mit einer Überlastung in Zusammenhang stehen könnte?",
     share:
-      "Wohnung 2615. Der Nachbar ist zusammengebrochen, die Tür musste aufgebrochen werden. Vorher hat es tagelang durch die Wand gedrückt — kein Lärm, eher ein Druck.",
+      "Wohnung 2615. Der Nachbar ist zusammengebrochen, die Tür musste aufgebrochen werden. Vorher hat es tagelang an die Wand geklopft, immer gleich schnell.",
     withhold:
       "In E67 ist es ruhig. Nichts, was ich als Vorfall bezeichnen würde.",
-    noted: "2615. Aufgebrochen. Druckempfinden vorlaufend. Ist vermerkt.",
+    noted: "2615. Aufgebrochen. Klopfen vorlaufend. Ist vermerkt.",
     askedAt5011: true,
     from: "paramedicsArrived",
   },
@@ -141,7 +141,7 @@ export const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     source: "Mikael, Verwaltungszimmer E71",
     sensitivity: "brisant",
     question:
-      "Eine letzte Frage der Vollständigkeit halber: Halten Sie die Belastung für ein technisches Problem?",
+      "Eine Frage der Vollständigkeit halber: Halten Sie die Belastung für ein technisches Problem?",
     share:
       "Nein. Sie wird nicht erzeugt, sie wird verwaltet. Wer festlegt, welches Wort auf einen Zustand passt, legt fest, ob es den Zustand gibt.",
     withhold:

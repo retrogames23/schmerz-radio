@@ -41,7 +41,15 @@ export const krollDialogs: Record<string, DialogTree> = {
       w1: {
         id: "w1",
         speaker: "KROLL",
+        text: "Brandschutz. Und Meldekopf für den Flurabschnitt. Ich bin nachts das einzige Licht im Erdgeschoss, das nicht von allein angeht. Um acht in der Früh löst mich die Kollegin ab.",
+        hiddenWhen: ["act2Started"],
+        next: "w1b",
+      },
+      w1b: {
+        id: "w1b",
+        speaker: "KROLL",
         text: "Brandschutz. Und Meldekopf für den Flurabschnitt. Ich bin nachts das einzige Licht im Erdgeschoss, das nicht von allein angeht. Um acht löst mich die Kollegin ab — heute ist sie spät.",
+        requires: ["act2Started"],
         next: "w2",
       },
       w2: {
@@ -53,7 +61,7 @@ export const krollDialogs: Record<string, DialogTree> = {
       w3: {
         id: "w3",
         speaker: "KROLL",
-        text: "Bestand zählen. Linoleum wischen. Kreuzworträtsel. Achtzehn Jahre, und das Wort mit vier Buchstaben für ‚Ruhezeit‘ ist immer noch ‚Nacht‘.",
+        text: "Bestand zählen. Linoleum wischen. Kreuzworträtsel. Sechzehn Jahre, und das Wort mit fünf Buchstaben für ‚Ruhezeit‘ ist immer noch ‚Nacht‘.",
         next: "hub",
       },
       j1: {
@@ -83,7 +91,7 @@ export const krollDialogs: Record<string, DialogTree> = {
       g2: {
         id: "g2",
         speaker: "KROLL",
-        text: "Der Münzzähler hat in achtzehn Jahren nicht einmal falsch gezählt. Das kann ich von der Verwaltung nicht sagen. Ist aber kein Vorwurf. Die zählen einfach andere Sachen.",
+        text: "Der Münzzähler hat in sechzehn Jahren nicht einmal falsch gezählt. Das kann ich von der Verwaltung nicht sagen. Ist aber kein Vorwurf. Die zählen einfach andere Sachen.",
         next: "hub",
       },
       n1: {

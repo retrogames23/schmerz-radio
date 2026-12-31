@@ -415,7 +415,7 @@ export function NodeTerminal() {
         [
           { text: ">> Löschlauf gestartet. Bestand E67 wird überschrieben.", delayMs: 0, kind: "warn", beep: true },
           { text: ">> Überspannung an PSU-1 — Gitter läuft heiß …", delayMs: 400, kind: "warn" },
-          { text: ">> Rauchmelder Sektor 5/Tech: ALARM ausgelöst.", delayMs: 500, kind: "warn", beep: true },
+          { text: ">> Rauchmelder Etage 5/Tech: ALARM ausgelöst.", delayMs: 500, kind: "warn", beep: true },
           { text: ">> Vorgang 5245 :: GELÖSCHT.", delayMs: 500, kind: "warn" },
           { text: ">> 41 von 41 Zeilen :: GELÖSCHT.", delayMs: 500, kind: "warn" },
           { text: ">> Namen im Bestand :: KEINE.", delayMs: 600, kind: "system" },

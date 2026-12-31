@@ -77,7 +77,7 @@ export const HERBERT_FAKTEN: HerbertFakt[] = [
   },
   {
     id: "maoa",
-    text: "Es gibt ein Gen, das man reißerisch das Kriegergen genannt hat. Das Gewaltrisiko erhöht es nachweislich nur bei Menschen, die als Kind schwer misshandelt wurden. Als Erklärung dafür, dass ein Volk angeblich gewalttätiger sei als ein anderes, taugt es nicht.",
+    text: "Vor vier Jahren hat man in einer einzigen niederländischen Familie ein Gen beschrieben, das mit Gewalttaten zu tun haben soll. Seitdem schreiben die Zeitungen vom Verbrechergen. Als Erklärung dafür, dass ein Volk angeblich gewalttätiger sei als ein anderes, taugt es nicht.",
     subtext: "Diesen Satz betont er etwas deutlicher als die anderen.",
   },
   {
@@ -115,7 +115,7 @@ export const HERBERT_FAKTEN: HerbertFakt[] = [
   },
   {
     id: "konstanz",
-    text: "Es gab eine Zeit mit drei Päpsten gleichzeitig, jeder mit eigenem Briefkopf, jeder überzeugt, der einzige zu sein. Vierzig Jahre lang. Das Konzil von Konstanz löste es 1417, indem es alle drei absetzte und einen vierten wählte. Verwaltungstechnisch elegant.",
+    text: "Vierzig Jahre lang gab es zwei Päpste gleichzeitig, am Ende sogar drei, jeder mit eigenem Briefkopf, jeder überzeugt, der einzige zu sein. Das Konzil von Konstanz löste es 1417, indem es alle drei absetzte und einen vierten wählte. Verwaltungstechnisch elegant.",
   },
   {
     id: "kanaan",

@@ -95,7 +95,7 @@ export const insaDialogs: Record<string, DialogTree> = {
       ia7: {
         id: "ia7",
         speaker: "INSA",
-        text: "Bitte melden Sie zuvor Ihren Ausgang elektronisch beim ZENTRAL.NETZ. Nutzer-Verzeichnis → LEITSTELLE25@ZENTRAL.NETZ. Standardprotokoll.",
+        text: "Bitte melden Sie zuvor Ihren Ausgang elektronisch beim ZENTRAL.NETZ. Nutzer-Verzeichnis → LEITSTELLE28@ZENTRAL.NETZ. Standardprotokoll.",
         next: "ia8",
       },
       ia8: {
@@ -228,166 +228,6 @@ export const insaDialogs: Record<string, DialogTree> = {
       },
     },
   },
-  insa2: {
-    id: "insa2",
-    start: "x1",
-    lines: {
-      x1: {
-        id: "x1",
-        speaker: "SYSTEM",
-        text: "[ Erneuter Anruf. Vermittlung. Insa, zum dritten Mal heute. ]",
-        next: "x2",
-      },
-      x2: {
-        id: "x2",
-        speaker: "INSA",
-        text: "Worag. Sie haben den Gateway-Fehler gemeldet. Sehr korrekt. Die meisten ignorieren so etwas.",
-        // Diese Variante nur, wenn Layard tatsächlich „trouble net" abgeschickt
-        // hat. Sonst überspringt die Engine die Zeile und nimmt x2alt.
-        requires: ["troubleReported"],
-        next: "x2alt",
-      },
-      // Alternative Eröffnung: Layard ist über den Tap-Pfad zurück und hat
-      // nie eine Gateway-Meldung gemacht. Insa registriert nur, dass er
-      // die Probe geliefert hat.
-      x2alt: {
-        id: "x2alt",
-        speaker: "INSA",
-        text: "Worag. Vier-Drei-Eins-Sieben ist sauber raus. Sie haben sich da nicht beirren lassen. Das fällt auf.",
-        subtext: "Sie sagt »fällt auf«, als wäre es das Höchste, was sie zu vergeben hat.",
-        hiddenWhen: ["troubleReported"],
-        next: "x3",
-      },
-      x3: {
-        id: "x3",
-        speaker: "LAYARD",
-        text: "Ich brauche jetzt einen Code für die Quadrantenschleuse.",
-        next: "x4pflicht1",
-      },
-      // Sicherheits-Fallback: sollte Layard hier landen, ohne dass der
-      // Vorgang sauber ist, weist Insa noch einmal auf 4317 hin. Im
-      // Standardfluss ist `receivedTillaTransfer` zu diesem Zeitpunkt
-      // gesetzt (Phone-Hotspot routet sonst nicht auf insa2).
-      x4pflicht1: {
-        id: "x4pflicht1",
-        speaker: "INSA",
-        text: "Worag — Ihr Vorgang hängt noch. Casenummer Vier-Drei-Eins-Sieben. Solange der Block auf Ihrem Datensatz steht, kann ich den Code nicht herausgeben.",
-        subtext: "Sachlich. Es ist keine Drohung, es ist eine Reihenfolge.",
-        hiddenWhen: ["receivedTillaTransfer"],
-        next: "x4pflicht2",
-      },
-      x4pflicht2: {
-        id: "x4pflicht2",
-        speaker: "INSA",
-        text: "Frau Kowalk in 3602 weiß, was zu tun ist. Sobald die Antwort aus E70-K bei Ihnen aus dem Rohr fällt, rufen Sie mich noch einmal an.",
-        hiddenWhen: ["receivedTillaTransfer"],
-        next: "x4",
-        choices: [
-          {
-            text: "Verstanden. Auf Wiederhören.",
-          },
-        ],
-      },
-      x4: {
-        id: "x4",
-        speaker: "INSA",
-        text: "Sie haben das wirklich durchgezogen, Worag. Mit dem Bogen gehen Sie jetzt zu Oberverwalter Vossbeck, Tür 3603. Den Code gibt nur er heraus.",
-        subtext: "Eine Spur Bewunderung, sauber unterdrückt.",
-        requires: ["receivedTillaTransfer"],
-        next: "x5",
-        choices: [
-          {
-            text: "Verstanden. Auf Wiederhören.",
-            next: "x7",
-          },
-          {
-            text: "Ich verstehe nicht.",
-            next: "x4help1",
-          },
-          {
-            text: "Pause … [Schmerz-Radio aktiv lassen]",
-            requiresRadio: true,
-            next: "x6radio",
-          },
-        ],
-      },
-      x4help1: {
-        id: "x4help1",
-        speaker: "INSA",
-        text: "Sie öffnen Ihr Terminal. Im Posteingang liegt eine Nachricht von der Leitstelle. Lesen Sie das Datum darin — und tippen Sie es ohne Punkte ein. Acht Ziffern. Nicht mehr, nicht weniger.",
-        subtext: "Sie spricht langsam. Wie zu jemandem, der lange nichts gelesen hat.",
-        next: "x4help2",
-      },
-      x4help2: {
-        id: "x4help2",
-        speaker: "INSA",
-        text: "Beispiel — wenn da steht 14.03.1985, dann tippen Sie 14031985. Verstanden, Herr Worag?",
-        next: "x4help3",
-      },
-      x4help3: {
-        id: "x4help3",
-        speaker: "LAYARD",
-        text: "Verstanden. Auf Wiederhören.",
-        next: "x7",
-      },
-      x6radio: {
-        id: "x6radio",
-        speaker: "INSA",
-        text: "[Pause] … Herr Worag. Haben Sie eigentlich schon mal E67 verlassen?",
-        subtext: "Sie fragt das nicht aus Höflichkeit.",
-        next: "x6b",
-      },
-      x6b: {
-        id: "x6b",
-        speaker: "LAYARD",
-        text: "… Nein.",
-        next: "x6c",
-      },
-      x6c: {
-        id: "x6c",
-        speaker: "INSA",
-        text: "Heute könnten Sie. Auf Wiederhören.",
-        next: "x7",
-      },
-      x7: {
-        id: "x7",
-        speaker: "SYSTEM",
-        text: "[ Im Terminal liegt jetzt eine Nachricht. Datum: 06.11.1997. Code-Format: ohne Punkte. Acht Ziffern. ]",
-        end: true,
-      },
-    },
-  },
-  insaReminder5610: {
-    id: "insaReminder5610",
-    start: "r1",
-    lines: {
-      r1: {
-        id: "r1",
-        speaker: "SYSTEM",
-        text: "[ Vermittlung. Insa hebt nach dem zweiten Klingeln ab. ]",
-        next: "r2",
-      },
-      r2: {
-        id: "r2",
-        speaker: "INSA",
-        text: "Worag. Vier-Drei-Eins-Sieben hängt noch. Ich sehe das hier auf dem Pult, ohne nachzuschauen.",
-        subtext: "Kein Vorwurf. Eine Feststellung.",
-        next: "r3",
-      },
-      r3: {
-        id: "r3",
-        speaker: "INSA",
-        text: "Frau Kowalk, Kantine 3602, linker Tresen. Sobald der Bogen aus E70-K bei Ihnen aus dem Rohr fällt, ist Ihr Status sauber. Dann gehen Sie damit zu Vossbeck, 3603. Den Code gibt nur er.",
-        next: "r4",
-      },
-      r4: {
-        id: "r4",
-        speaker: "INSA",
-        text: "Auf Wiederhören.",
-        end: true,
-      },
-    },
-  },
   insaAct2Return: {
     id: "insaAct2Return",
     start: "ar1",
@@ -492,7 +332,7 @@ export const insaDialogs: Record<string, DialogTree> = {
       ar12: {
         id: "ar12",
         speaker: "INSA",
-        text: "Ich möchte einfach jemanden treffen, der ein Protokoll zwei Sektoren weit getragen hat, ohne es unterwegs „zu verlieren“.",
+        text: "Ich möchte einfach jemanden treffen, der ein Protokoll zwei Quadranten weit getragen hat, ohne es unterwegs „zu verlieren“.",
         subtext: "Bitte. Sie hat noch nicht „bitte“ gesagt. Aber es ist einer.",
         next: "ar13",
       },
@@ -655,51 +495,6 @@ export const insaDialogs: Record<string, DialogTree> = {
       },
     },
   },
-  insaWaitingForTransfer: {
-    id: "insaWaitingForTransfer",
-    start: "iw1",
-    lines: {
-      iw1: {
-        id: "iw1",
-        speaker: "SYSTEM",
-        text: "[ Vermittlung. Insa. Im Hintergrund: das stete Klacken einer Tastatur. ]",
-        next: "iw2",
-      },
-      iw2: {
-        id: "iw2",
-        speaker: "INSA",
-        text: "Worag. Bevor Sie fragen — der Code liegt fertig. Aber Ihr Datensatz hat einen Vorgangsblock. Stamm Vier-Drei-Eins-Sieben, mitverknüpft an Ihrer Adresse. Solange der offen ist, gibt das Pult keinen Code raus.",
-        subtext: "Sie sagt das ruhig. Es ist keine Drohung. Es ist eine Reihenfolge im System.",
-        next: "iw3",
-      },
-      iw3: {
-        id: "iw3",
-        speaker: "INSA",
-        text: "Praktisch: am Vorgang hängt Frau Kowalks Tochter — 4317-K. Solange diese Quittung nicht durch ist, bleibt der Stamm offen. Sie wissen, wie das geht: Ausgabestelle, Quittung Schicht B, Rohrpost.",
-        next: "iw3b",
-      },
-      iw3b: {
-        id: "iw3b",
-        speaker: "INSA",
-        text: "Frau Kowalk steht unten an der Nährstoffausgabe — Kantine 3602, E67, Schicht B. Graue Haare, Kittel, immer am linken Tresen. Sie kennt den Vorgang. Reden Sie mit ihr, nicht mit Brust.",
-        subtext: "»Reden Sie mit ihr, nicht mit Brust.« — eine kleine Warnung, ruhig hingelegt.",
-        next: "iw3c",
-      },
-      iw3c: {
-        id: "iw3c",
-        speaker: "INSA",
-        text: "Eins noch, Worag: E70-K nimmt die Quittung nur an, wenn die Stamm-Vollmacht frisch gegengezeichnet ist. Wer das gerade entscheidet, sagt Ihnen Frau Kowalk. Es wird Ihnen nicht gefallen.",
-        next: "iw4",
-      },
-      iw4: {
-        id: "iw4",
-        speaker: "INSA",
-        text: "Sobald der Bogen bei Ihnen aus dem Rohr fällt, ist Ihr Status sauber. Dann rufen Sie mich noch einmal an — Code kommt ins Postfach. Auf Wiederhören, Worag.",
-        end: true,
-      },
-    },
-  },
-  // ── Akt II · Erste persönliche Begegnung in der Leitstelle (3502) ──
   insaAct2InPerson: {
     id: "insaAct2InPerson",
     start: "ip1",
