@@ -742,7 +742,7 @@ export const FILESYSTEM_BODO: FsDir = {
               date: "06.11.1997",
               content: [
                 "── maint.log ──────────────────────────────────",
-                "1997-11-06 09:42:00  Aufzug E67/2  GESPERRT (4711)",
+                "1997-11-06 15:12:00  Aufzug E67/2  GESPERRT (4711)",
                 "1997-11-06 08:12:00  gateway E67/E71  ERROR 4567",
                 "1997-11-04 12:08:00  Lüftung 5     grenzwertig",
                 "1997-11-02 06:30:00  Routine      Tech-Knoten 5/6",

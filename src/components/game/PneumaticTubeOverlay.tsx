@@ -59,8 +59,7 @@ export function PneumaticTubeOverlay() {
         "[ Quittung 4317-K abgeschickt. ]",
       ]);
       // Antwort kommt direkt zurück — sonst übersehen Spieler:innen
-      // leicht, dass sie das Rohr ein zweites Mal anklicken müssten,
-      // und stehen mit Insa fest, die auf den Transferbogen wartet.
+      // leicht, dass sie das Rohr ein zweites Mal anklicken müssten.
       if (!api.hasFlag("receivedTillaTransfer")) {
         setTimeout(() => {
           api.setFlag("receivedTillaTransfer");
@@ -75,7 +74,7 @@ export function PneumaticTubeOverlay() {
             "Aufkleber: »EINGANG · QUITTUNG 4317-K · BEANTWORTET«.",
             "Drinnen: ein Transferbogen. Eine Bewohnernummer. Ein Heim.",
             "Tilla.",
-            "[ Transferbogen 70-2244 eingesteckt. Ruf Insa zurück. ]",
+            "[ Transferbogen 70-2244 eingesteckt. Frau Kowalk steht drei Meter weiter. ]",
           ]);
         }, 1200);
       }

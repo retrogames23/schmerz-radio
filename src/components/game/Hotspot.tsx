@@ -16,6 +16,7 @@ interface Props {
 
 function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Props) {
   const { api, setCaption, flags } = useGame();
+  const label = hotspot.labelFn?.(api) ?? hotspot.label;
   const drag = useInventoryDrag();
   const isCoarse = useCoarsePointer();
   const hoveredRef = useRef(false);
@@ -74,7 +75,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
       type="button"
       onMouseEnter={() => {
         hoveredRef.current = true;
-        setCaption(hotspot.label);
+        setCaption(label);
       }}
       onMouseLeave={() => {
         hoveredRef.current = false;
@@ -82,7 +83,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
       }}
       onFocus={() => {
         hoveredRef.current = true;
-        setCaption(hotspot.label);
+        setCaption(label);
       }}
       onBlur={() => {
         hoveredRef.current = false;
@@ -100,7 +101,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
           api,
           targetId: hotspot.id,
           targetKind: "hotspot",
-          targetLabel: hotspot.label,
+          targetLabel: label,
         });
       }}
       onClick={() => {
@@ -117,7 +118,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
             api,
             targetId: hotspot.id,
             targetKind: "hotspot",
-            targetLabel: hotspot.label,
+            targetLabel: label,
           });
           return;
         }
@@ -135,7 +136,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
         setCaption(null);
         hotspot.onUse(api);
       }}
-      aria-label={hotspot.label}
+      aria-label={label}
       data-hotspot={hotspot.id}
       className={`absolute z-20 rounded-sm border transition-colors duration-200 focus:outline-none ${
         drag.activeItem
@@ -155,7 +156,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
         <span
           className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-sm border border-amber-glow/60 bg-background/85 px-1.5 py-0.5 font-mono-crt text-[10px] leading-none text-amber-glow amber-glow"
         >
-          {hotspot.label}
+          {label}
         </span>
       )}
     </button>

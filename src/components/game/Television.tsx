@@ -14,7 +14,7 @@ import { ChannelTabs } from "./tv/ChannelTabs";
  * Render aufgesplittet in `TvScreen` und `ChannelTabs`.
  */
 export function Television() {
-  const { tvOpen, closeTelevision } = useGame();
+  const { tvOpen, closeTelevision, flags } = useGame();
   const { setDuck } = useMusic();
   const { ttsEnabled } = useSettings();
   const [channelIdx, setChannelIdx] = useState(0);
@@ -62,7 +62,8 @@ export function Television() {
 
   const time = useMemo(() => {
     const d = new Date();
-    return `${d.getHours().toString().padStart(2, "0")}:${d
+    // Die Stunde kommt aus der Geschichte: Akt I am Abend, danach am Vormittag.
+    return `${flags.has("act2Started") ? 11 : 18}:${d
       .getMinutes()
       .toString()
       .padStart(2, "0")}`;

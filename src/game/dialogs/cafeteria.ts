@@ -54,6 +54,16 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             hiddenWhen: ["forgedQuittung4317", "receivedTillaTransfer"],
           },
           {
+            text: "[ Den Transferbogen über die Theke schieben ]",
+            next: "kTilla1",
+            requires: ["receivedTillaTransfer"],
+            hiddenWhen: ["gaveTillaTransfer"],
+            action: (api) => {
+              api.setFlag("gaveTillaTransfer");
+              api.removeItem("tillaTransfer");
+            },
+          },
+          {
             // Notausgang, wenn das Training bei Brust nicht klappt — Kowalk
             // bietet einen gefälschten Formblatt 17/V an, mit dem Layard
             // trotzdem in Vossbecks Audienz kommt.
@@ -442,6 +452,39 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         text: "Linkes Rohr. Ziel E70-K. Schicken Sie sie selbst ab. — Antwort kommt zurück hier.",
         end: true,
       },
+      kTilla1: {
+        id: "kTilla1",
+        speaker: "SYSTEM",
+        text: "[ Kowalk wischt sich erst die Hände ab. Dann liest sie den Bogen, von oben nach unten, auch das Kleingedruckte. ]",
+        next: "kTilla2",
+      },
+      kTilla2: {
+        id: "kTilla2",
+        speaker: "KOWALK",
+        text: "Lothenau. Am sechsten verlegt. Und gesagt hat es mir ein Rohr.",
+        next: "kTilla3",
+      },
+      kTilla3: {
+        id: "kTilla3",
+        speaker: "BRUST",
+        text: "Das ist ein Vorgang der Schicht A. Den dürften Sie gar nicht —",
+        next: "kTilla4",
+      },
+      kTilla4: { id: "kTilla4", speaker: "KOWALK", text: "Brust.", next: "kTilla5" },
+      kTilla5: {
+        id: "kTilla5",
+        speaker: "BRUST",
+        text: "Ich habe nichts gesehen.",
+        subtext: "Er dreht sich zum Regal und zählt Dosen, die er heute schon gezählt hat.",
+        next: "kTilla6",
+      },
+      kTilla6: {
+        id: "kTilla6",
+        speaker: "KOWALK",
+        text: "Mit einer Nummer darf ich ihr schreiben. Ohne Nummer durfte ich nicht einmal fragen. — Danke, Worag.",
+        subtext: "Sie faltet den Bogen und steckt ihn in die Schürze, nicht in die Ablage.",
+        next: "k0",
+      },
       // Vollmacht-Pfad ──────────────────────────────────────
       kAuth1: {
         id: "kAuth1",
@@ -500,6 +543,12 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         text: "Bringen Sie das mit Brust hinter sich. Dann verhandelt Vossbeck.",
         choices: [
           {
+            // Vossbeck ist schon besiegt: Die Vollmacht braucht kein Training mehr.
+            text: "Bei Herrn Vossbeck war ich schon. Er hat nachgegeben.",
+            next: "kVoss1",
+            requires: ["duelEndgameWon"],
+          },
+          {
             // Lösungsweg A: Mitgefühl. Kowalk hat von Tilla erzählt.
             text: "[ Leise ] Marteau schafft es heute nicht durch die Kantine. Er braucht die Dose. Wie Tilla.",
             next: "kSideA1",
@@ -522,6 +571,12 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             action: (api) => api.setFlag("knowsVossbeckPath"),
           },
         ],
+      },
+      kVoss1: {
+        id: "kVoss1",
+        speaker: "KOWALK",
+        text: "Dann ist es entschieden. Vossbeck zuständig, Vossbeck erledigt. — Brust, gib ihm die B3.",
+        next: "kSideB6",
       },
       // Lösungsweg A — Kowalk handelt unter der Theke
       kSideA1: {

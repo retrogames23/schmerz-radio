@@ -654,7 +654,7 @@ const spracheChapters: HandbookChapter[] = [
     body: [
       "Sprawka — jede Bescheinigung, die Voraussetzung für eine weitere ist.",
       "Naryad — Zuteilungsschein für Material, Wohnraum, Arbeitszeit.",
-      "Kontingjent — bewilligte Menge innerhalb eines Zeitraums.",
+      "Kontingent — bewilligte Menge innerhalb eines Zeitraums.",
       "Case — Vorgang; das Aktenzeichen heißt „Casenummer“, auch schriftlich.",
       "in Regel — formal einwandfrei; umgangssprachlich auch: gesund, in Ordnung.",
       "Dossier — Sammelakte zu einer Person oder Sache.",

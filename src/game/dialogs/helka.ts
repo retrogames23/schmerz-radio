@@ -70,7 +70,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
       hs4: {
         id: "hs4",
         speaker: "HELKA",
-        text: "Wörter aufbewahren. Manche kommen nicht mehr vor in offiziellen Mitteilungen. ›Zärtlich.‹ ›Beliebig.‹ ›Sehnsucht.‹ — Wer das letzte Mal eines davon gehört? Der Sprecher merkt nicht einmal, dass es fehlt.",
+        text: "Wörter aufbewahren. Manche kommen nicht mehr vor in offiziellen Mitteilungen. ›Zärtlich.‹ ›Beliebig.‹ ›Sehnsucht.‹ — Wann haben Sie zuletzt eines davon gehört? Der Sprecher merkt nicht einmal, dass es fehlt.",
         subtext: "Sie sagt das beiläufig, aber sie wartet darauf, ob er zuhört.",
         next: "hs5",
       },

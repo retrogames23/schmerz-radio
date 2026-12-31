@@ -4,6 +4,7 @@ import { useSettings } from "@/audio/SettingsContext";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { useTrackSwitch } from "@/hooks/useTrackSwitch";
 import { scenes } from "@/game/scenes";
+import { useBusRide } from "@/game/busRideState";
 import { Radio, Menu, ChevronLeft, ChevronRight, Music2, ScrollText, HelpCircle, Lightbulb, Maximize2, Minimize2, Map as MapIcon } from "lucide-react";
 
 interface Props {
@@ -14,7 +15,10 @@ interface Props {
 function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
   const game = useGame();
   const { scene, radioActive, flags, ending, dsaCharacter, dsaSheetOpen, toggleDsaSheet, inventory, mapOpen, openMap, closeMap } = game;
-  const hasPainRadio = inventory.some((i) => i.id === "painRadio");
+  const ride = useBusRide();
+  // Im Gericht liegt das Radio beim Wachtmeister.
+  const radioTaken = /^court(?!Exterior)/.test(scene) && flags.has("act3GateDone");
+  const hasPainRadio = inventory.some((i) => i.id === "painRadio") && !radioTaken;
   const hasMap = flags.has("sectorMapUnlocked");
   const { musicEnabled } = useSettings();
   const track = useTrackSwitch();
@@ -87,7 +91,7 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
               />
             )}
           </button>}
-          {hasMap && !ending && (
+          {hasMap && !ending && !ride && (
             <button
               type="button"
               onClick={() => (mapOpen ? closeMap() : openMap())}

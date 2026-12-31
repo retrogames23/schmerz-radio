@@ -87,7 +87,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
             "Sie schreibt gut leserlich. Irgendjemand wird es einmal lesen müssen.",
           ]
         : [
-            "Heute war einer ihrer Patienten vom November bei Dr. Okwu. Ihm fehlt nichts.",
+            "Bei Dr. Okwu war heute einer der Patienten vom November. Ihm fehlt nichts.",
             "Er wollte nur Bescheid sagen, dass er geweint hat.",
           ],
     },
@@ -114,7 +114,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
       optional: 5,
       lines: has("eilpostDelivered")
         ? [
-            "Helka Vint hat ihren guten Mantel angezogen. Es ist Donnerstag.",
+            "Am Donnerstag hat Helka Vint ihren guten Mantel angezogen.",
             "Auf dem Amt hat sie zwanzig Minuten gesessen, dann ist sie wieder gegangen.",
           ]
         : [

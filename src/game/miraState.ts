@@ -1,4 +1,23 @@
-import type { GameApi } from "./types";
+import type { GameApi, StoryFlag } from "./types";
+
+/**
+ * Wo ist Mira? Zu Hause in 4601, sobald Layard dort hineinkann, sonst im
+ * Korridor 46. Einzige Quelle für beide Szenen, damit sie nie an zwei
+ * Orten zugleich ist.
+ */
+export function miraIsHome(has: (f: StoryFlag) => boolean): boolean {
+  // Heizungspfad: Die Wohnung glüht, sie steht draußen, bis sie Layard
+  // darauf angesprochen hat. Am nächsten Tag ist es wieder kühl.
+  if (has("miraFlatOpen") && !has("miraConfrontedTrespass") && !has("act2Started")) {
+    return false;
+  }
+  return (
+    has("miraTrustEarned") ||
+    has("miraTerminalUnlocked") ||
+    has("miraFlatOpen") ||
+    (has("phoneBroken") && !has("phoneRepaired"))
+  );
+}
 
 /**
  * Drei kanonische Mira-States für Akt II.

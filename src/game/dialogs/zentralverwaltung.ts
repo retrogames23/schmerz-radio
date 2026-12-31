@@ -240,7 +240,7 @@ const sasseDialog: DialogTree = {
     nothingNew: {
       id: "nothingNew",
       speaker: "SASSE",
-      text: "Dann steht heute nichts da. Auch das ist eine Auskunft.",
+      text: "Dann bleibt es bei dem, was hier steht. Auch das ist eine Auskunft.",
       end: true,
     },
     pause: {

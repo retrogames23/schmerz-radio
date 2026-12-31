@@ -1,3 +1,4 @@
+import { miraIsHome } from "../miraState";
 import { clickCanteenTube } from "../dialogs/raetselAkt2";
 import commonRoomBg from "@/assets/scene-common-room.jpg";
 import commonRoomNoPosterBg from "@/assets/scene-common-room-noposter.jpg";
@@ -325,7 +326,7 @@ export const communalE67Scenes: Record<string, Scene> = {
         kind: "talk",
         // Heizungspfad: Mira steht im Korridor, nicht in der Wohnung.
         visible: (api) =>
-          !api.hasFlag("miraFlatOpen") || api.hasFlag("miraConfrontedTrespass"),
+          miraIsHome(api.hasFlag),
         onUse: (api) => startMiraEncounter(api, { atHome: true }),
       },
       {
@@ -342,14 +343,29 @@ export const communalE67Scenes: Record<string, Scene> = {
             api.hasFlag("miraFlatOpen")
           ) {
             // Heizungspfad: Mira steht im Korridor, die Tür ist angelehnt.
+            if (miraIsHome(api.hasFlag)) {
+              // Sie weiß Bescheid (Aussprache in Akt I) oder sitzt selbst davor.
+              if (!api.hasFlag("miraConfrontedTrespass")) {
+                api.startDialog("miraDoorBlock");
+                return;
+              }
+              api.showText(["„Mach“, sagt Mira. „Du weißt ja, wie er angeht.“"], () =>
+                api.openTerminal({ mira: true }),
+              );
+              return;
+            }
+            const open = () => api.openTerminal({ mira: true });
+            if (api.hasFlag("miraTerminalTrespass")) return open();
             api.setFlag("miraTerminalTrespass");
-            api.showText([
-              "Der Login-Prompt blinkt. Niemand hat Layard hierher gebeten.",
-              "Er setzt sich trotzdem. Die Sitzung läuft noch — sie ist nur",
-              "kurz raus, weil ihre Wohnung glüht.",
-              "[ Layard benutzt Miras Maschine ohne Erlaubnis. ]",
-            ]);
-            api.openTerminal({ mira: true });
+            api.showText(
+              [
+                "Der Login-Prompt blinkt. Niemand hat Layard hierher gebeten.",
+                "Er setzt sich trotzdem. Die Sitzung läuft noch, sie ist nur",
+                "kurz raus, weil ihre Wohnung glüht.",
+                "[ Layard benutzt Miras Maschine ohne Erlaubnis. ]",
+              ],
+              open,
+            );
             return;
           }
           if (!api.hasFlag("miraTerminalUnlocked")) {

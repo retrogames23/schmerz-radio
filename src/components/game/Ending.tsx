@@ -251,53 +251,60 @@ export function Ending() {
  */
 interface FloatingMsg {
   id: number;
-  top: number; // %
-  left: number; // %
-  align: "left" | "right" | "center";
+  slot: string;
   header: string;
   body: string;
 }
 
+/** Vier feste Plätze rund um den Block in der Mitte: nichts überlagert sich. */
+const CHATTER_SLOTS = [
+  "left-[4%] top-[6%] text-left",
+  "right-[4%] top-[6%] text-right",
+  "bottom-[6%] left-[4%] text-left",
+  "bottom-[6%] right-[4%] text-right",
+];
+/** Längere Nachrichten passen nicht in einen Platz. */
+const SHORT_CHATTER = SECTOR_CHATTER.filter((m) => m.text.length <= 160);
+
 function ChatterAtmosphere({ burned }: { burned: boolean }) {
   const [msgs, setMsgs] = useState<FloatingMsg[]>([]);
+  const nextId = useRef(1);
 
   useEffect(() => {
-    let nextId = 1;
-    const order = [...SECTOR_CHATTER].sort(() => Math.random() - 0.5);
+    const order = [...SHORT_CHATTER].sort(() => Math.random() - 0.5);
     let i = 0;
-    const FADE_LIFE = 9000; // wie lange eine Nachricht sichtbar bleibt
-    // Nach burn ist 104,6 in E67 still — der Chatter-Strom dünnt aus.
-    // Spawn-Takt halbiert und ~30 % der Nachrichten erscheinen zerhackt.
-    const SPAWN_EVERY = burned ? 4400 : 2200;
+    // Dauer der Animation .chatter-fade in styles.css.
+    const FADE_LIFE = 9000;
+    // Nach burn ist 104,6 in E67 still: Der Strom dünnt aus,
+    // ~30 % der Nachrichten erscheinen zerhackt.
+    const SPAWN_EVERY = burned ? 4400 : 2400;
 
     const spawn = () => {
       const m = order[i % order.length];
+      // Reihum: Bis ein Platz wieder dran ist, ist seine Nachricht verblasst.
+      const slot = CHATTER_SLOTS[(i * 3) % CHATTER_SLOTS.length];
       i += 1;
-      // Vermeide den mittleren Block (40–65% vertikal), da steht der Button.
-      const topBands = [8, 16, 24, 72, 80, 88];
-      const top = topBands[Math.floor(Math.random() * topBands.length)];
-      const align: "left" | "right" | "center" =
-        Math.random() < 0.5 ? "left" : Math.random() < 0.7 ? "right" : "center";
-      const left =
-        align === "left"
-          ? 4 + Math.random() * 10
-          : align === "right"
-            ? 60 + Math.random() * 8
-            : 25 + Math.random() * 15;
-      const id = nextId++;
       const garbled = burned && Math.random() < 0.3;
-      const header = `[${chatterTimestamp()}]  ${m.from}  →  ${m.to}`;
-      const body = garbled ? ENDING_UI_TEXT.garbledChatter : `» ${m.text} «`;
-      setMsgs((prev) => [...prev, { id, top, left, align, header, body }]);
-      window.setTimeout(() => {
-        setMsgs((prev) => prev.filter((x) => x.id !== id));
-      }, FADE_LIFE);
+      const msg: FloatingMsg = {
+        id: nextId.current++,
+        slot,
+        header: `[${chatterTimestamp(21)}]  ${m.from}  →  ${m.to}`,
+        body: garbled ? ENDING_UI_TEXT.garbledChatter : `»${m.text}«`,
+      };
+      setMsgs((prev) => [...prev.filter((x) => x.slot !== slot), msg]);
+      timers.push(
+        window.setTimeout(() => setMsgs((prev) => prev.filter((x) => x.id !== msg.id)), FADE_LIFE),
+      );
     };
 
-    // Erstes Paket sofort, danach gleichmäßig.
+    const timers: number[] = [];
     spawn();
     const t = window.setInterval(spawn, SPAWN_EVERY);
-    return () => window.clearInterval(t);
+    return () => {
+      window.clearInterval(t);
+      timers.forEach((x) => window.clearTimeout(x));
+      setMsgs([]);
+    };
   }, [burned]);
 
   return (
@@ -308,12 +315,7 @@ function ChatterAtmosphere({ burned }: { burned: boolean }) {
       {msgs.map((m) => (
         <div
           key={m.id}
-          className="chatter-fade absolute max-w-xs font-mono-crt text-[10px] leading-relaxed text-amber-glow/60 sm:text-xs"
-          style={{
-            top: `${m.top}%`,
-            left: `${m.left}%`,
-            textAlign: m.align,
-          }}
+          className={`chatter-fade absolute max-w-[42%] font-mono-crt text-[10px] leading-relaxed text-amber-glow/60 sm:max-w-xs sm:text-xs ${m.slot}`}
         >
           <div className="opacity-70">{m.header}</div>
           <div>{m.body}</div>

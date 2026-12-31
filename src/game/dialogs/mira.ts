@@ -166,6 +166,7 @@ export function startMiraEncounter(
     api.hasFlag("phoneBroken") && !api.hasFlag("phoneRepaired");
   if (
     api.hasFlag("miraFlatOpen") &&
+    !api.hasFlag("act2Started") &&
     !api.hasFlag("miraTerminalTrespass") &&
     !phoneStillBroken
   ) {
@@ -1327,7 +1328,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       mtc1: {
         id: "mtc1",
         speaker: "MIRA",
-        text: "Meine Maschine schreibt mit. Nicht aus Misstrauen — aus Gewohnheit. Elf Minuten auf leitstelle.e67, während ich hier an der Wand stand.",
+        text: "Meine Maschine schreibt mit. Nicht aus Misstrauen — aus Gewohnheit. Elf Minuten auf leitstelle.e67, während ich draußen an der Wand stand.",
         subtext: "Sie sieht ihn nicht an. Das ist schlimmer, als wenn sie es täte.",
         choices: [
           { text: "Ich war das. Ich brauchte den Code.", next: "mtc2" },
@@ -1353,7 +1354,7 @@ export const miraDialogs: Record<string, DialogTree> = {
         id: "mtc3",
         speaker: "MIRA",
         text: "Der Strang geht seit zwei Jahren nicht von allein hoch. Aber schön, dann war es niemand. Davon gibt es hier ja viele.",
-        subtext: "Sie schiebt sich von der Wand ab und geht zurück in die Hitze.",
+        subtext: "Sie wendet sich ab. Das Gespräch ist damit vorbei.",
         choices: [
           {
             text: "[ Beenden ]",

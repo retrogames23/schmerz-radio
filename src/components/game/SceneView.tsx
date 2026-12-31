@@ -293,7 +293,7 @@ export function SceneView() {
   return (
     <div
       ref={stageRef}
-      className={`relative mx-auto h-full max-h-full w-full max-w-full overflow-hidden border border-border bg-black scanlines ${
+      className={`relative mx-auto h-full max-h-full w-full max-w-full overflow-clip border border-border bg-black scanlines ${
         shakeActive ? "resonance-shake" : ""
       } ${paused ? "scene-paused" : ""}`}
     >

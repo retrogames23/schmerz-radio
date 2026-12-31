@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useGame } from "@/game/GameContext";
 import { getDialog } from "@/game/dialogs/lookup";
+import { isDialogHub, visibleLineId } from "@/game/dialogs/hub";
+import type { DialogLine } from "@/game/types";
 import { useSettings } from "@/audio/SettingsContext";
 import { speak, stopSpeech } from "@/audio/speech";
 import { CloseButton } from "./CloseButton";
@@ -76,9 +78,37 @@ export function DialogOverlay() {
     }
   });
 
+  // Kommt ein Gespräch zu seinem Verteiler zurück, bleibt die letzte Antwort
+  // stehen und die Auswahl erscheint darunter. Die Begrüßung steht so nur
+  // einmal da, und der Klick auf „Weiter“ dazwischen entfällt.
+  const session = useRef<{ tree: string | null; seen: Set<string>; spoken: DialogLine | null }>({
+    tree: null,
+    seen: new Set(),
+    spoken: null,
+  });
+  if (session.current.tree !== dialogId)
+    session.current = { tree: dialogId, seen: new Set(), spoken: null };
+  const seenHubs = session.current.seen;
+  const atSeenHub = !!line && !editing && seenHubs.has(line.id);
+  const shown = atSeenHub ? (session.current.spoken ?? line) : line;
+  useEffect(() => {
+    if (!tree || !line || editing) return;
+    const s = session.current;
+    if (!s.seen.has(line.id)) s.spoken = line;
+    if (line.choices || line.choicesFn) return;
+    const next = line.next ? visibleLineId(tree, line.next, api.hasFlag) : null;
+    if (next && s.seen.has(next)) advanceDialog(next);
+  }, [tree, line, editing, api, advanceDialog]);
+  // Erst beim Verlassen merken, damit der erste Besuch unverändert bleibt.
+  useEffect(() => {
+    if (!tree || !line || !isDialogHub(tree, line.id)) return;
+    const seen = session.current.seen;
+    return () => void seen.add(line.id);
+  }, [tree, line]);
+
   // Speak the line whenever it changes
   useEffect(() => {
-    if (!line) {
+    if (!shown) {
       stopSpeech();
       return;
     }
@@ -91,9 +121,9 @@ export function DialogOverlay() {
       stopSpeech();
       return;
     }
-    speak(line.speaker, line.text);
+    speak(shown.speaker, shown.text);
     return () => stopSpeech();
-  }, [line, ttsEnabled, editing]);
+  }, [shown, ttsEnabled, editing]);
 
   // Tastatur: Space/Enter → weiter (wenn keine Auswahl ansteht)
   useEffect(() => {
@@ -119,7 +149,7 @@ export function DialogOverlay() {
     return () => window.removeEventListener("keydown", onKey);
   }, [line, radioActive, advanceDialog, editing, effectiveChoices]);
 
-  if (!line || !tree) return null;
+  if (!line || !tree || !shown) return null;
 
   const visibleChoices =
     effectiveChoices?.filter((c) => {
@@ -135,7 +165,7 @@ export function DialogOverlay() {
   // Baum eine Persona hinterlegt hat (DialogTree.npcId).
   const npcId = tree.npcId ?? null;
   const persona =
-    tree.npcId === null ? undefined : (getPersona(npcId) ?? getPersonaBySpeaker(line.speaker));
+    tree.npcId === null ? undefined : (getPersona(npcId) ?? getPersonaBySpeaker(shown.speaker));
   // Free-Chat läuft standardmäßig über die Cloud-Runtime und ist damit
   // auch auf Touch-/Mobilgeräten nutzbar.
   const showFreeMode = !!persona;
@@ -286,7 +316,7 @@ export function DialogOverlay() {
   const speakerAlign: Record<string, "start" | "center" | "end"> = {
     KOWALK: "end",
   };
-  const align = speakerAlign[line.speaker] ?? "center";
+  const align = speakerAlign[shown.speaker] ?? "center";
   const justifyClass =
     align === "end" ? "justify-end" : align === "start" ? "justify-start" : "justify-center";
 
@@ -386,10 +416,10 @@ export function DialogOverlay() {
           ) : (
             <span
               className={`font-mono-crt text-sm uppercase tracking-[0.3em] ${
-                speakerColor[line.speaker] ?? "text-foreground"
+                speakerColor[shown.speaker] ?? "text-foreground"
               }`}
             >
-              {line.speaker}
+              {shown.speaker}
             </span>
           )}
           {showFreeMode && persona && (
@@ -499,11 +529,11 @@ export function DialogOverlay() {
         ) : (
           <>
             <p className="font-display text-lg leading-relaxed text-foreground text-shadow-hard">
-              {line.text}
+              {shown.text}
             </p>
-            {line.subtext && (
+            {shown.subtext && (
               <p className="slow-fade-in mt-3 font-mono-crt text-base italic text-amber-glow amber-glow">
-                ◉ {line.subtext}
+                ◉ {shown.subtext}
               </p>
             )}
           </>

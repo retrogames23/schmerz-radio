@@ -75,8 +75,8 @@ export function HelpOverlay({ open, onClose, initialTab = "cheatsheet" }: Props)
         inputRef.current?.focus();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [open, onClose, tab]);
 
   const sections = useMemo(() => filterHelp(query), [query]);
@@ -91,7 +91,7 @@ export function HelpOverlay({ open, onClose, initialTab = "cheatsheet" }: Props)
 
   return (
     <div
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 px-3 py-4 phone:p-0"
+      className="absolute inset-0 z-[65] flex items-center justify-center bg-black/75 px-3 py-4 phone:p-0"
       onClick={onClose}
       role="dialog"
       aria-label="Spielehilfe"

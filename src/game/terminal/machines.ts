@@ -424,8 +424,12 @@ export function helpLines(m: Machine, has: HasFlag, remote: boolean): Line[] {
 }
 
 /** Kalendertag und Laufzeit des Netzes, passend zum Stand der Geschichte. */
-export function gameDay(has: (f: StoryFlag) => boolean): { date: string; up: number } {
-  if (has("act3Started")) return { date: "Sam 08 Nov", up: 4014 };
-  if (has("act2Started")) return { date: "Fre 07 Nov", up: 4013 };
-  return { date: "Don 06 Nov", up: 4012 };
+export function gameDay(has: (f: StoryFlag) => boolean): {
+  date: string;
+  up: number;
+  time: string;
+} {
+  if (has("act3Started")) return { date: "Sam 08 Nov", up: 4014, time: "11:14:42" };
+  if (has("act2Started")) return { date: "Fre 07 Nov", up: 4013, time: "09:14:42" };
+  return { date: "Don 06 Nov", up: 4012, time: "16:14:42" };
 }

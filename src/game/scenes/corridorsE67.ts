@@ -168,7 +168,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       api.hasFlag("calledForCode") &&
       api.hasFlag("port2611Locked") &&
       !api.hasFlag("readTagescodeViaMira")
-        ? "Wie zuhause, nur eine Etage höher. Ein Plakat „RESONANZ-HYGIENE“ blättert ab. — Layards Post liegt seit heute Morgen bei der Leitstelle, und dort kommt nur rein, wer im Wartungsnetz hängt. Hinter einer dieser Türen steht so ein Anschluss."
+        ? "Wie zuhause, nur eine Etage höher. Ein Plakat „RESONANZ-HYGIENE“ blättert ab. — Layards Post liegt seit heute bei der Leitstelle, und dort kommt nur rein, wer im Wartungsnetz hängt. Hinter einer dieser Türen steht so ein Anschluss."
         : api.hasFlag("act2Started")
           ? "Wie zuhause, nur eine Etage höher. Morgenlicht aus dem Treppenhaus. Ein Plakat „RESONANZ-HYGIENE“ blättert ab."
           : "Wie zuhause, nur eine Etage höher. Ein Plakat „RESONANZ-HYGIENE“ blättert ab.",
@@ -337,6 +337,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         w: 10.5,
         h: 55,
         label: "Junge Frau an der Wand",
+        labelFn: (api) => (api.hasFlag("metMira") ? "Mira" : "Junge Frau an der Wand"),
         kind: "talk",
         visible: (api) => api.getMiraFloors().includes(4),
         onUse: (api) => {
@@ -478,24 +479,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
             api.goTo("serverRoom5610");
             return;
           }
-          // (1) Bodos Wartungs-Reset hebt den Magnetriegel mit auf —
-          //     gleicher Sammelvorgang 4711.
-          if (api.hasFlag("elevatorMaintCleared")) {
-            api.setFlag("serverRoom5610Open");
-            api.setFlag("saw5610Door");
-            api.showText(
-              [
-                "Layard tritt an die Tür. Das blaue Wartungs-LED",
-                "schaltet auf Grün — von ganz alleine.",
-                "Ein dumpfes Klacken in der Wand: die Magnetriegel geben nach.",
-                "Der Hausmeister-Reset von vorhin hat hier mit aufgeräumt.",
-                "Hinter der Tür: kein Korridor. Ein Raum.",
-              ],
-              () => api.goTo("serverRoom5610"),
-            );
-            return;
-          }
-          // (2) Wartungskarte im Inventar (Bodo / Mira / Philippe-Spur).
+          // (1) Wartungskarte im Inventar (Bodo / Mira / Philippe-Spur).
           if (api.hasItem("wartungsnotiz5610")) {
             api.setFlag("serverRoom5610Open");
             api.setFlag("saw5610Door");
@@ -507,6 +491,23 @@ export const corridorsE67Scenes: Record<string, Scene> = {
                 "Layard hält die abgegriffene Wartungskarte an den Leser.",
                 "Ein kurzes Surren. Das blaue LED schaltet auf Grün.",
                 "Klacken im Schloss. Die Magnetriegel geben nach.",
+                "Hinter der Tür: kein Korridor. Ein Raum.",
+              ],
+              () => api.goTo("serverRoom5610"),
+            );
+            return;
+          }
+          // (2) Bodos Wartungs-Reset hebt den Magnetriegel mit auf —
+          //     gleicher Sammelvorgang 4711.
+          if (api.hasFlag("elevatorMaintCleared")) {
+            api.setFlag("serverRoom5610Open");
+            api.setFlag("saw5610Door");
+            api.showText(
+              [
+                "Layard tritt an die Tür. Das blaue Wartungs-LED",
+                "schaltet auf Grün — von ganz alleine.",
+                "Ein dumpfes Klacken in der Wand: die Magnetriegel geben nach.",
+                "Der Hausmeister-Reset von vorhin hat hier mit aufgeräumt.",
                 "Hinter der Tür: kein Korridor. Ein Raum.",
               ],
               () => api.goTo("serverRoom5610"),

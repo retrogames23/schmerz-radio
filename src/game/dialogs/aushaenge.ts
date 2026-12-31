@@ -105,7 +105,7 @@ export const aushangDialogs: Record<string, DialogTree> = {
         description:
           "„RUHE IST TEIL DER STATIK.“ Belegungsdichte, Ruhezeiten 22–06. Am Fuß der Verweis auf die Sektorärztin. Handschriftlich dazu: „und ihr Käfig.“",
         lines: [
-          "Niemand im Korridor. Layard löst die Reißnägel und faltet das Blatt ein.",
+          "Layard löst die Reißnägel und faltet das Blatt ein.",
           "[ Plakat „Resonanz-Hygiene“ (Korridor 46) eingesteckt. ]",
         ],
       }),

@@ -606,6 +606,9 @@ export type StoryFlag =
   | "forgedQuittung4317"
   | "sentForgedQuittung"
   | "receivedTillaTransfer"
+  | "gaveTillaTransfer"
+  | "okwuAct2Asked"
+  | "mikaelAct2Asked"
   // Wartungskarte 5610 — Bodo übergibt sie als Gefälligkeitsauftrag,
   // bevor er zum B3-Holen aufbricht.
   | "bodoGaveWartungskarte"
@@ -783,6 +786,8 @@ export interface Hotspot {
   w: number;
   h: number;
   label: string;
+  /** Beschriftung, die sich mit dem Wissen ändert (z. B. ein Name). */
+  labelFn?: (api: GameApi) => string;
   /**
    * Welche Art von Interaktion bietet dieser Hotspot? Bestimmt den
    * kontext-sensitiven Mauszeiger (Broken-Sword-Stil):

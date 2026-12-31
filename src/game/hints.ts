@@ -274,14 +274,12 @@ export const HINT_QUESTS: HintQuest[] = [
     id: "act1.send4317K",
     title: "Tillas Quittung 4317-K abschicken (optional)",
     priority: 55,
-    isActive: (a) =>
-      a.hasFlag("gotTillaTransferInfo") &&
-      !a.hasItem("tillaTransfer"),
-    isResolved: (a) => a.hasItem("tillaTransfer"),
+    isActive: (a) => a.hasFlag("gotTillaTransferInfo"),
+    isResolved: (a) => a.hasFlag("gaveTillaTransfer"),
     hints: [
       "Tillas Akte hängt seit einem Jahr. Frau Kowalk darf die 4317-K nicht selbst abschicken — aber du kannst.",
       "Sprich Kowalk in 3602 an und wähle »schicken wir Tillas 4317-K raus?« — sie zeichnet gegen und gibt dir die Quittung.",
-      "Klick die Pneumatik-Rohrpost an der Wand der Kantine an (oder zieh die Quittung aus dem Inventar darauf). Empfänger E70-K, Code 4317-K. Antwort kommt zurück ans Rohr.",
+      "Klick die Pneumatik-Rohrpost an der Wand der Kantine an (oder zieh die Quittung aus dem Inventar darauf). Empfänger E70-K, Code 4317-K. Die Antwort kommt zurück ans Rohr. Gib den Bogen Frau Kowalk.",
     ],
   },
 
@@ -907,7 +905,8 @@ export function getActiveHints(api: GameApi): HintQuest[] {
   const court = courtDay(api);
   return HINT_QUESTS.filter(
     (q) =>
-      !(act2 && q.id.startsWith("act1.")) &&
+      // Miras Bitte um die Aushänge gilt auch am nächsten Tag noch.
+      !(act2 && q.id.startsWith("act1.") && (q.id !== "act1.miraEvidence" || act3)) &&
       // Am Samstag sind Bericht und Rechercheauftrag erledigt.
       !(act3 && q.id.startsWith("act2.")) &&
       !(court && q.id.startsWith("act3.")) &&

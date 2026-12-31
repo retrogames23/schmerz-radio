@@ -158,7 +158,7 @@ function lightTopicLines(hubIds: string[], du = false): Record<string, DialogLin
     fTeaGive: {
       id: "fTeaGive",
       speaker: "RALF",
-      text: "[ Die Hand verschwindet, kommt zurück, nimmt den Becher vorsichtig am Rand. ] — Heiß. Tatsächlich heiß. Danke, Worag. Das merke ich mir.",
+      text: "[ Die Hand verschwindet, kommt zurück, nimmt den Becher vorsichtig am Rand. ] — Tee. Tatsächlich Tee. Danke, Worag. Das merke ich mir.",
       subtext: "Kein großes Wort. Aber er klingt anders als vorher.",
       next: back(1),
     },
@@ -308,8 +308,8 @@ export const ralfDialogs: Record<string, DialogTree> = {
         next: "hubA",
       },
       hubA: { id: "hubA", speaker: "RALF", text: "Fragen Sie ruhig. Die Schachtel hält noch.", choicesFn: stage2Choices },
-      hubB: { id: "hubB", speaker: "RALF", text: "Er drückt die Kippe auf der Bank aus, sortiert sie in die Reihe. „Weiter.“", choicesFn: stage2Choices },
-      hubC: { id: "hubC", speaker: "RALF", text: "Ein Husten, kurz, geübt. Dann: „Noch was?“", choicesFn: stage2Choices },
+      hubB: { id: "hubB", speaker: "SYSTEM", text: "Er drückt die Kippe auf der Bank aus, sortiert sie in die Reihe. „Weiter.“", choicesFn: stage2Choices },
+      hubC: { id: "hubC", speaker: "SYSTEM", text: "Ein Husten, kurz, geübt. Dann: „Noch was?“", choicesFn: stage2Choices },
       ...lightTopicLines(["hubB", "hubC"]),
 
       // Ralf dreht das Gespräch um — zwei Gegenfragen öffnen Stufe 3.
@@ -416,10 +416,10 @@ export const ralfDialogs: Record<string, DialogTree> = {
         next: "hubA",
       },
       hubA: { id: "hubA", speaker: "RALF", text: "Frag. Heute halte ich auch die unangenehmen Sachen aus.", choicesFn: stage3Choices },
-      hubB: { id: "hubB", speaker: "RALF", text: "Er zündet die nächste an der alten an. „Weiter.“", choicesFn: stage3Choices },
-      hubC: { id: "hubC", speaker: "RALF", text: "Eine Pause, länger als nötig. Dann: „Und sonst?“", choicesFn: stage3Choices },
+      hubB: { id: "hubB", speaker: "SYSTEM", text: "Er zündet die nächste an der alten an. „Weiter.“", choicesFn: stage3Choices },
+      hubC: { id: "hubC", speaker: "SYSTEM", text: "Eine Pause, länger als nötig. Dann: „Und sonst?“", choicesFn: stage3Choices },
       ...lightTopicLines(["hubB", "hubC"], true),
-      afterTopic: { id: "afterTopic", speaker: "RALF", text: "Ein Nicken hinter dem Blech, vermutlich.", next: "hubB" },
+      afterTopic: { id: "afterTopic", speaker: "SYSTEM", text: "Ein Nicken hinter dem Blech, vermutlich.", next: "hubB" },
       tResonanz: {
         id: "tResonanz",
         speaker: "RALF",

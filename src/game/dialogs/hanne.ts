@@ -718,7 +718,7 @@ const rumors = {
     "ru1",
     [
       ["HANNE", "Darf ich Ihnen etwas erzählen, das kein Gedanke ist, sondern Korridorgerede? Ich erzähle es nur Leuten, die nicht sofort einen Vermerk daraus machen."],
-      ["LAYARD", "Ich bin heute nicht im Dienst. Jedenfalls nicht ganz."],
+      ["LAYARD", "Ich schreibe nicht alles auf. Das hier zum Beispiel nicht."],
       ["HANNE", "Es gibt ein altes Bastlergerät. Ein Radio, das keine Musik bringt, sondern Gefühle. Meistens schlechte. Jahrzehntelang hat es kaum jemand gewollt."],
       ["HANNE", "Und jetzt höre ich, dass ausgerechnet die Einsamen im Sektor danach suchen. Witwer. Leute, die seit Jahren mit niemandem mehr streiten. Sie sagen, es sei das Einzige, das noch wehtut."],
       ["LAYARD", "Und das wollen sie?"],
@@ -895,7 +895,7 @@ const invest = {
   ),
 };
 
-/** Nach dem Anruf bei Elsner. Von der Bestellung erzählt Layard ihr nichts. */
+/** Nach dem Anruf bei Elsner. Von der Bestellung erzählt Layard ihr erst am Samstag. */
 const elsnerGreeting = {
   ...chain(
     "kon",
@@ -904,12 +904,15 @@ const elsnerGreeting = {
       ["LAYARD", "Beim zehnten Läuten."],
       ["HANNE", "Dann hat er Besuch von einem Gedanken. Ist er wenigstens noch stolz auf sein Ding?"],
       ["LAYARD", "Er macht sich Sorgen."],
-      ["HANNE", "Das ist bei Konrad dasselbe."],
       ["SYSTEM", "Von den hundertzwanzig Geräten sagt Layard nichts. Er könnte nicht begründen, warum."],
+      ["HANNE", "Das ist bei Konrad dasselbe."],
     ],
     [back("Reden wir über etwas anderes."), bye()],
   ),
 };
+
+// Hat er ihr am Samstag schon davon erzählt, stimmt der Satz nicht mehr.
+elsnerGreeting.kon_5.hiddenWhen = ["act3HanneTold"];
 
 /** Akt III: Hanne erkennt ihr eigenes Geld (dialogs/suche.ts). */
 const bankscheck = {
