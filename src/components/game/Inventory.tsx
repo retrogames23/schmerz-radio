@@ -60,6 +60,8 @@ export function Inventory() {
       api.openParagraphenNotizbuch();
     } else if (item.id === "kantinenverordnung") {
       api.openKantinenverordnung();
+    } else if (item.id === "painRadio" && api.hasFlag("act3GateDone")) {
+      api.showText(["Das Radio liegt unten beim Wachtmeister in der Schale, bis Layard geht."]);
     } else if (item.id === "painRadio") {
       api.openRadio();
     } else {

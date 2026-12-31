@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { sector28Places, type MapPlace } from "@/game/mapSector28";
 import { CloseButton } from "./CloseButton";
+import { courtDay, leaveCourt } from "@/game/dialogs/gericht";
 import { startBusRide } from "@/game/busRideState";
 import { pickBusComposition } from "@/game/busPassengers";
 import { useDevMode } from "@/dev/devMode";
@@ -47,6 +48,8 @@ export function MapOverlay() {
   const travel = (place: MapPlace) => {
     if (!place.travelTo || place.travelTo === scene) return;
     closeMap();
+    // Am Gerichtstag führt jeder Weg über den Ausgang.
+    if (courtDay(api)) return leaveCourt(api);
     if (place.farAway) {
       beginRide(place.travelTo, place.label);
       return;

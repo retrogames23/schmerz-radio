@@ -112,26 +112,26 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 | **Beweise abgeben** | Ende 3 | Ende 1 |
 | **Beweise behalten** | Ende 2 | Ende 4 |
 
-- **[FEHLT] Ende 1 – Der pflichtbewusste Beamte:** Gerichtsprozess, Layard sagt als Zeuge aus; das System bleibt starr.
+- **[UMGESETZT] Ende 1 – Der pflichtbewusste Beamte:** Gerichtsprozess, Layard sagt als Zeuge aus; das System bleibt starr.
 - **[UMGESETZT] Ende 2 – Die stille Einigung:** Layard überzeugt die Mehrheit der Gruppe in 4603; diese wendet sich gegen den harten Kern, der Sender wird freiwillig abgeschaltet, die Gruppe löst sich auf. Kein Prozess; Layard trägt das Geheimnis allein.
-- **[TEILWEISE] Ende 3 – Die nüchterne Verhaftung** (gebaut bis zur Vorladung, der Prozess fehlt)**:** Während Layard verhandelt, klopfen zwei Beamte des Ordnungsdienstes in grauen Dienstmänteln (ausgelöst durch seine Protokolle). Kein Sturm, keine Waffen: Kennkarten vorzeigen, Hände auf den Tisch, Bänder in Kartons mit Trockensiegel, ein Elektriker klemmt die Antenne ab. Torben geht still mit, Gero verweigert das Protokoll und wird förmlich hinausgeleitet. Layard erhält nur einen Durchschlag des Sicherstellungsprotokolls. Danach Prozess; Layard steht zwischen allen Stühlen.
-- **[FEHLT] Ende 4 – Innere Emigration:** Weder Abgabe noch Suche. Layard schließt die Wohnungstür; 104,6 sendet weiter, die Zusammenbrüche häufen sich.
+- **[UMGESETZT] Ende 3 – Die nüchterne Verhaftung:** Während Layard verhandelt, klopfen zwei Beamte des Ordnungsdienstes in grauen Dienstmänteln (ausgelöst durch seine Protokolle). Kein Sturm, keine Waffen: Kennkarten vorzeigen, Hände auf den Tisch, Bänder in Kartons mit Trockensiegel, ein Elektriker klemmt die Antenne ab. Torben geht still mit, Gero verweigert das Protokoll und wird förmlich hinausgeleitet. Layard erhält nur einen Durchschlag des Sicherstellungsprotokolls. Danach Prozess; Layard steht zwischen allen Stühlen.
+- **[UMGESETZT] Ende 4 – Innere Emigration:** Weder Abgabe noch Suche. Layard schließt die Wohnungstür; 104,6 sendet weiter, die Zusammenbrüche häufen sich.
 
 ### Der Prozess (Ende 1 und 3)
-- **[FEHLT]** Undramatisch: holzgetäfelter Saal des Mandatsgerichts Sektor 28, drei ältere Beisitzer, ratternde Schreibmaschine, keine Geschworenen, keine Plädoyers.
-- **[FEHLT]** Anklage auf Verwaltungstatbestände: unbefugte Frequenzbelegung und Leistungserhöhung, Zweckentfremdung und Siegelmissbrauch an Wohnung 4603, Gefährdung der Resonanz-Hygiene durch ungenehmigte Übertragung. Keine Staatsfeindlichkeit.
-- **[FEHLT]** Layard sagt als Zeuge aus und liest ruhig aus Notizbuch und ZVS-Vermerken vor.
-- **[FEHLT]** Urteil: Geldstrafen, Arbeitsauflagen für Gero und Vera, Versetzung für Torben. Das System wankt nicht; die Akte wird abgelegt.
+- **[UMGESETZT]** Undramatisch: holzgetäfelter Saal des Mandatsgerichts Sektor 28, drei ältere Beisitzer, ratternde Schreibmaschine, keine Geschworenen, keine Plädoyers.
+- **[UMGESETZT]** Anklage auf Verwaltungstatbestände: unbefugte Frequenzbelegung und Leistungserhöhung, Zweckentfremdung und Siegelmissbrauch an Wohnung 4603, Gefährdung der Resonanz-Hygiene durch ungenehmigte Übertragung. Keine Staatsfeindlichkeit.
+- **[UMGESETZT]** Layard sagt als Zeuge aus und liest ruhig aus Notizbuch und ZVS-Vermerken vor.
+- **[UMGESETZT]** Urteil: Geldstrafen, Arbeitsauflagen für Gero und Vera, Versetzung für Torben. Das System wankt nicht; die Akte wird abgelegt.
 
 ### Schlussszene: Das Gerichtsgebäude (Ende 1 und 3)
 
 **Vorgabe**
-- **[FEHLT]** Neue Szenen: Gerichtsgebäude außen und innen. Innen Sicherheitsschleuse und Empfang wie in einem westdeutschen Gericht Ende der 80er.
-- **[FEHLT]** Am Empfang zeigt Layard seine Vorladung und erfährt die Nummer des Gerichtssaals.
-- **[FEHLT]** Sobald er das Gebäude betritt, läuft ein unsichtbarer Timer.
-- **[FEHLT]** Sein eigener Prozess beginnt erst, wenn er den richtigen Saal betritt. Zu spät kommen kann er nicht.
-- **[FEHLT]** Er kann ein halbes Dutzend andere Säle betreten: völlig andere Verfahren, völlig andere Menschen, normaler, realistischer Gerichtsalltag ohne Bezug zur Haupthandlung.
-- **[FEHLT]** Diese Verfahren beginnen alle in der Sekunde, in der der Timer startet, und laufen weiter, egal wo Layard ist. Er kann eines ganz ansehen oder mehrere in Teilen. Alles freiwillig.
+- **[UMGESETZT]** Neue Szenen: Gerichtsgebäude außen und innen. Innen Sicherheitsschleuse und Empfang wie in einem westdeutschen Gericht Ende der 80er.
+- **[UMGESETZT]** Am Empfang zeigt Layard seine Vorladung und erfährt die Nummer des Gerichtssaals.
+- **[UMGESETZT]** Sobald er das Gebäude betritt, läuft ein unsichtbarer Timer.
+- **[UMGESETZT]** Sein eigener Prozess beginnt erst, wenn er den richtigen Saal betritt. Zu spät kommen kann er nicht.
+- **[TEILWEISE, eines von sechs]** Er kann ein halbes Dutzend andere Säle betreten: völlig andere Verfahren, völlig andere Menschen, normaler, realistischer Gerichtsalltag ohne Bezug zur Haupthandlung.
+- **[UMGESETZT]** Diese Verfahren beginnen alle in der Sekunde, in der der Timer startet, und laufen weiter, egal wo Layard ist. Er kann eines ganz ansehen oder mehrere in Teilen. Alles freiwillig.
 
 **Technisch machbar** (geprüft am 30.12.2026, noch nichts gebaut)
 - Eine gemeinsame Uhr für das Gebäude. Jedes Verfahren ist eine Liste aus Zeitpunkt, Sprecher und Text; der Saal zeigt, was zu diesem Zeitpunkt dran ist. Wer später kommt, steigt mitten im Satz ein, Verpasstes wird nicht nachgeholt.

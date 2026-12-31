@@ -177,6 +177,14 @@ bei `act3SummonsReceived` (`act3Arrested`). Für den Prozess: `act3Called` heiß
 Layard hat selbst angerufen; ohne das Flag kam der Ordnungsdienst durch seinen
 Bericht. Gero nimmt in Ende 2 zwei Röhren mit.
 
+Stand Etappe 4 (`dialogs/gericht.ts`, `scenes/gericht.ts`, `court/`): Beide
+Vorladungen führen in den Gerichtstag (`act3CourtDay`), er endet mit
+`act3CourtEnd` für Ende 1 und 3. Die Gebäudeuhr liegt in `court/clock.ts`, im
+Spielstand als `courtMs`. Von den sechs Verfahren gibt es das kürzeste (Saal
+102, der Angeklagte kommt nicht) in `court/hearings.ts`; die übrigen Türen sind
+bis Etappe 5 zu. Die Bilder `scene-gericht-*.jpg` sind Platzhalter, die
+Klickflächen geschätzt.
+
 In jeder Etappe: Tipps in `hints.ts`, Prüfung mit alten Spielständen, Tests,
 dass jedes Ende aus jeder Lage von Akt II erreichbar ist.
 

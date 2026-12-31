@@ -21,6 +21,7 @@ import {
   type MarvSaveState,
   type PersistedState,
 } from "./persistence";
+import { courtTime, setCourtTime } from "./court/clock";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/auth/AuthContext";
 import { markEssentialAssetsLoaded as notifyLoaderEssentialAssets } from "@/llm/webLlmLoader";
@@ -220,6 +221,8 @@ export function GameProvider({
       ? restorePersisted(readAutosaveState(), isKnownScene)
       : null,
   );
+  // Die Gerichtsuhr liegt außerhalb von React (court/clock.ts).
+  useState(() => setCourtTime(restored?.courtMs));
   const { user } = useAuth();
   const userRef = useRef(user);
   useEffect(() => {
@@ -1001,6 +1004,7 @@ export function GameProvider({
       learnedParagraphs: Array.from(learnedParagraphsRef.current),
       brustWinStreak: brustWinStreakRef.current,
       marvState: marvStateRef.current,
+      courtMs: courtTime(),
     }),
     [],
   );
@@ -1138,6 +1142,7 @@ export function GameProvider({
     dsaCharacterRef.current = r.dsaCharacter;
     setDsaCharacterState(r.dsaCharacter);
     dsaSessionIdRef.current = r.dsaSessionId;
+    setCourtTime(r.courtMs);
     miraFloorsRef.current = [4];
     philippeFloorRef.current = 5;
     setCaption(null);

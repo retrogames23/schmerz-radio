@@ -24,6 +24,7 @@ import { ParamedicsCutscene } from "./ParamedicsCutscene";
 import { SectorThresholdCutscene } from "./SectorThresholdCutscene";
 import { Act2AssignmentCutscene } from "./Act2AssignmentCutscene";
 import { Act3Cutscene } from "./Act3Cutscene";
+import { CourtHearing } from "./CourtHearing";
 import { MiraRepairCutscene } from "./MiraRepairCutscene";
 import { Ending } from "./Ending";
 import { PauseMenu } from "./PauseMenu";
@@ -277,6 +278,7 @@ function GameStage({
         <main className="relative flex min-h-0 flex-1 items-center justify-center px-2 py-2 sm:px-4">
           <div className="relative flex h-full w-full items-center justify-center">
             <SceneView />
+            <CourtHearing paused={pauseOpen || helpOpen !== false} />
             <TextOverlay />
             <DialogOverlay />
             <RadioPanel />

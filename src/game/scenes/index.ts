@@ -21,6 +21,7 @@ import { kellerE67Scenes } from "./kellerE67";
 import { pubScenes } from "./pub";
 import { windowNicheScenes } from "./windowNiche";
 import { studio4603Scenes } from "./studio4603";
+import { gerichtScenes } from "./gericht";
 import { zentralverwaltungScenes } from "./zentralverwaltung";
 
 export const scenes: Record<string, Scene> = {
@@ -46,5 +47,6 @@ export const scenes: Record<string, Scene> = {
   ...pubScenes,
   ...windowNicheScenes,
   ...studio4603Scenes,
+  ...gerichtScenes,
   ...zentralverwaltungScenes,
 };

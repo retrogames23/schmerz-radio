@@ -29,6 +29,10 @@ export type Speaker =
   | "TORBEN"
   | "BEAMTER"
   | "BEAMTIN"
+  | "WACHTMEISTER"
+  | "PFÖRTNERIN"
+  | "VORSITZENDE"
+  | "BEISITZER"
   | "TJARK"
   | "BREM"
   | "YELVA"
@@ -201,6 +205,27 @@ export const PROFILES: Record<Speaker, VoiceProfile> = {
   },
   BEAMTIN: {
     voiceId: "Xb7hH8MSUJpSbSDYk0k2", // Alice
+    speed: 1.0,
+    settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
+  },
+  // Gericht (Akt III): vorläufig, noch nicht angehört.
+  WACHTMEISTER: {
+    voiceId: "JBFqnCBsd6RMkjVDRZzb", // George
+    speed: 1.0,
+    settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
+  },
+  PFÖRTNERIN: {
+    voiceId: "XrExE9yKIg1WjnnlVkGX", // Matilda
+    speed: 1.0,
+    settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
+  },
+  VORSITZENDE: {
+    voiceId: "Xb7hH8MSUJpSbSDYk0k2", // Alice
+    speed: 1.0,
+    settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
+  },
+  BEISITZER: {
+    voiceId: "nPczCjzI2devNBz1zQrb", // Brian
     speed: 1.0,
     settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
   },
