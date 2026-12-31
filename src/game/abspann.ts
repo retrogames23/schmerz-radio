@@ -82,11 +82,11 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
       image: "okwu",
       lines: on
         ? [
-            "Dr. Okwu hat für die Liste ein zweites Blatt gebraucht.",
+            "Dr. Okwu führt jetzt eine Liste. Sie hat schon ein zweites Blatt gebraucht.",
             "Sie schreibt gut leserlich. Irgendjemand wird es einmal lesen müssen.",
           ]
         : [
-            "Heute war einer von der Liste bei Dr. Okwu. Ihm fehlt nichts.",
+            "Heute war einer ihrer Patienten vom November bei Dr. Okwu. Ihm fehlt nichts.",
             "Er wollte nur Bescheid sagen, dass er geweint hat.",
           ],
     },
