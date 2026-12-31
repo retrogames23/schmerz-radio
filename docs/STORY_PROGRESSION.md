@@ -60,7 +60,7 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 - **[FEHLT]** Erst im Unterschlupf brechen harte Beweise (z. B. Okwus Akten) ihre Überzeugung: Konstruktionsfehler, keine Befreiung.
 
 ### Unterschlupf
-- **[FEHLT]** Improvisiertes Sendestudio hinter Tür **4603 in E67** (Korridor 46, Miras Etage). Torben Heise hat die Wohnung amtlich versiegelt („Hausschwammverdacht“); das Siegel ist die Tarnung (an der Tür schon zu sehen). Die Antenne läuft über die Steigleitung zum Dach. Damit stimmt Walters Peilung (Nordwest, 300–500 m, E67).
+- **[UMGESETZT]** Improvisiertes Sendestudio hinter Tür **4603 in E67** (Korridor 46, Miras Etage). Torben Heise hat die Wohnung amtlich versiegelt („Hausschwammverdacht“); das Siegel ist die Tarnung (an der Tür schon zu sehen). Die Antenne läuft über die Steigleitung zum Dach. Damit stimmt Walters Peilung (Nordwest, 300–500 m, E67).
 - **[FEHLT]** Mira (4601) hört 104,6 nicht, spürt aber die Nähe der Endstufe (Brummen in der Wand, Schlaflosigkeit). Das bleibt Andeutung, keine Schuldzuweisung.
 - Tür 1531 (E71) bleibt versiegelt, aber aus anderem, banalem Grund.
 
@@ -82,19 +82,19 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 - **[UMGESETZT]** Sie weiß nichts von Elsners Geräten, dem Verstärker oder den Zusammenbrüchen. Konfrontiert mit Elsners Großbestellung (Scheck) erkennt sie die Verbindung, ist erschüttert und nennt Setsuko. Die Tür 4603 kennt sie nicht, die findet der Spieler selbst.
 
 ### Mitglieder von Zero is Infinity
-- **[FEHLT]** Harter Kern (will weitermachen, eher Leistung erhöhen):
+- **[UMGESETZT]** Harter Kern (will weitermachen, eher Leistung erhöhen):
   - **Gero Malchow** (~48), ehemaliger Rundfunktechniker, strafversetzt; hat Elsners Schaltung mit einem Industrieverstärker und einer Dachantenne gekoppelt. Deutet die Zusammenbrüche als notwendiges „Erwachen".
   - **Vera Kesten** (~26), Manifest- und Textschreiberin der Gruppe (kein Bezug zu Miras Z.K.S.). Kompromisslos: „Ihr nennt es Anfall — wir nennen es Leben."
-- **[FEHLT]** Bekehrbare (wenden sich nach den Beweisen gegen den harten Kern):
-  - **Setsuko Arai**, Künstlerin, Hannes Kontakt zur Gruppe; bricht an Okwus Akten.
+- **[UMGESETZT]** Bekehrbare (wenden sich nach den Beweisen gegen den harten Kern):
+  - **Setsuko Arai**, Künstlerin, Hannes Kontakt zur Gruppe; bricht an ihrem eigenen Grundsatz.
   - **Kora Lindt** (~34), ehemalige Schulfunk-Mitarbeiterin; stellt die Tonfolgen für 104,6 zusammen (Pulse, Pausen, Atemtakt). Auf Sendung ist nie ein Wort zu hören: 104,6 überträgt keine Sprache. Sie wollte Einsamen Gesellschaft leisten.
-  - **Torben Heise** (~42), Sachbearbeiter Liegenschaften; hat 4603 (E67) amtlich versiegelt („Hausschwammverdacht") und versorgt den Strom. Kippt aus Angst vor einem Disziplinarverfahren.
+  - **Torben Heise** (~42), Sachbearbeiter Liegenschaften; hat 4603 (E67) amtlich versiegelt („Hausschwammverdacht") und versorgt den Strom. Kippt, weil sein eigenes Siegel in keinem Bestand steht und er es ordentlich aufheben kann.
 - Abgrenzung: Z.K.S. bleibt ausschließlich Miras Kürzel (Flugblatt, Graffiti, Terminal) und hat mit Zero is Infinity nichts zu tun.
 
 ### Der harte Kern (Finale in 4603, E67)
-- **[FEHLT]** Gero und Vera bilden den harten Kern; sie würden die Leistung eher erhöhen als abschalten und lassen sich von Layard nicht überzeugen.
-- **[FEHLT]** Beim Auffinden der Gruppe spaltet sie sich 3 zu 2: Setsuko, Kora und Torben wenden sich nach den Beweisen gegen Gero und Vera.
-- **[FEHLT]** Layards Schlussentscheidung: Behörden/ZVS einschalten (sichere Abschaltung, aber Verhaftung und Prozess für alle) oder außerbehördliche Lösung (das Kollektiv zerlegt das Studio selbst; die Hardliner könnten woanders neu anfangen).
+- **[UMGESETZT]** Gero und Vera bilden den harten Kern; sie würden die Leistung eher erhöhen als abschalten und lassen sich von Layard nicht überzeugen.
+- **[UMGESETZT]** Beim Auffinden der Gruppe spaltet sie sich 3 zu 2: Setsuko, Kora und Torben wenden sich nach den Beweisen gegen Gero und Vera.
+- **[UMGESETZT]** Layards Schlussentscheidung: Behörden/ZVS einschalten (sichere Abschaltung, aber Verhaftung und Prozess für alle) oder außerbehördliche Lösung (das Kollektiv zerlegt das Studio selbst; die Hardliner könnten woanders neu anfangen).
 
 ### Die zwei Entscheidungen
 - **[TEILWEISE] A – Beweise abgeben vs. behalten** (`src/game/dialogs/bericht.ts`; Folgen in Akt III fehlen)**:** Layard bringt Frau Sasse die Mappe zu 28/1194 und legt die Blätter einzeln vor. Was gestempelt ist, bleibt dort; nachreichen geht bis Akt III. Was er beim ersten Besuch nur gesagt hat, bleibt „Wahrnehmung" und zählt nicht.
@@ -113,8 +113,8 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 | **Beweise behalten** | Ende 2 | Ende 4 |
 
 - **[FEHLT] Ende 1 – Der pflichtbewusste Beamte:** Gerichtsprozess, Layard sagt als Zeuge aus; das System bleibt starr.
-- **[FEHLT] Ende 2 – Die stille Einigung:** Layard überzeugt die Mehrheit der Gruppe in 4603; diese wendet sich gegen den harten Kern, der Sender wird freiwillig abgeschaltet, die Gruppe löst sich auf. Kein Prozess; Layard trägt das Geheimnis allein.
-- **[FEHLT] Ende 3 – Die nüchterne Verhaftung:** Während Layard verhandelt, klopfen zwei Beamte des Ordnungsdienstes in grauen Dienstmänteln (ausgelöst durch seine Protokolle). Kein Sturm, keine Waffen: Kennkarten vorzeigen, Hände auf den Tisch, Bänder in Kartons mit Trockensiegel, ein Elektriker klemmt die Antenne ab. Torben geht still mit, Gero verweigert das Protokoll und wird förmlich hinausgeleitet. Layard erhält nur einen Durchschlag des Sicherstellungsprotokolls. Danach Prozess; Layard steht zwischen allen Stühlen.
+- **[UMGESETZT] Ende 2 – Die stille Einigung:** Layard überzeugt die Mehrheit der Gruppe in 4603; diese wendet sich gegen den harten Kern, der Sender wird freiwillig abgeschaltet, die Gruppe löst sich auf. Kein Prozess; Layard trägt das Geheimnis allein.
+- **[TEILWEISE] Ende 3 – Die nüchterne Verhaftung** (gebaut bis zur Vorladung, der Prozess fehlt)**:** Während Layard verhandelt, klopfen zwei Beamte des Ordnungsdienstes in grauen Dienstmänteln (ausgelöst durch seine Protokolle). Kein Sturm, keine Waffen: Kennkarten vorzeigen, Hände auf den Tisch, Bänder in Kartons mit Trockensiegel, ein Elektriker klemmt die Antenne ab. Torben geht still mit, Gero verweigert das Protokoll und wird förmlich hinausgeleitet. Layard erhält nur einen Durchschlag des Sicherstellungsprotokolls. Danach Prozess; Layard steht zwischen allen Stühlen.
 - **[FEHLT] Ende 4 – Innere Emigration:** Weder Abgabe noch Suche. Layard schließt die Wohnungstür; 104,6 sendet weiter, die Zusammenbrüche häufen sich.
 
 ### Der Prozess (Ende 1 und 3)

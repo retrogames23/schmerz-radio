@@ -133,8 +133,9 @@ export function DialogOverlay() {
 
   // Free-Mode-Einstieg: nur am Endsatz eines Baums anbieten, wenn dieser
   // Baum eine Persona hinterlegt hat (DialogTree.npcId).
-  const npcId = (tree as unknown as { npcId?: string }).npcId ?? null;
-  const persona = getPersona(npcId) ?? getPersonaBySpeaker(line.speaker);
+  const npcId = tree.npcId ?? null;
+  const persona =
+    tree.npcId === null ? undefined : (getPersona(npcId) ?? getPersonaBySpeaker(line.speaker));
   // Free-Chat läuft standardmäßig über die Cloud-Runtime und ist damit
   // auch auf Touch-/Mobilgeräten nutzbar.
   const showFreeMode = !!persona;
@@ -172,6 +173,12 @@ export function DialogOverlay() {
     "PALLASCH",
     "OKWU",
     "NACHBAR",
+    "GERO",
+    "VERA",
+    "KORA",
+    "TORBEN",
+    "BEAMTER",
+    "BEAMTIN",
     "TJARK",
     "BREM",
     "YELVA",
@@ -292,6 +299,12 @@ export function DialogOverlay() {
     PALLASCH: "text-amber-glow",
     OKWU: "text-foreground",
     NACHBAR: "text-foreground",
+    GERO: "text-foreground",
+    VERA: "text-foreground",
+    KORA: "text-foreground",
+    TORBEN: "text-foreground",
+    BEAMTER: "text-foreground",
+    BEAMTIN: "text-foreground",
     TJARK: "text-foreground",
     BREM: "text-foreground",
     YELVA: "text-foreground",

@@ -97,7 +97,7 @@ describe("Akt III: die Suche", () => {
       assert.equal(seen.filter((x) => x === "s4" || x === "s5").length, 1);
       assert.ok(g.api.hasFlag("act3SetsukoAdmitted"));
       klick(g, "corridor46", "door4603Look");
-      assert.equal(g.last(), "dialog:act3SearchEnd");
+      assert.equal(g.last(), "dialog:studioTuer");
     }
   });
 

@@ -1,6 +1,6 @@
 # Akt III — Bauplan
 
-Stand: 30.12.2026. Etappe 1 und 2 sind gebaut, die übrigen noch nicht. Die Handlung steht in
+Stand: 30.12.2026. Etappe 1 bis 3 sind gebaut, die übrigen noch nicht. Die Handlung steht in
 `STORY_PROGRESSION.md`; hier steht, wie daraus ein spielbarer Akt wird, was
 dafür noch fehlt und in welcher Reihenfolge gebaut wird.
 Stephan hat am 30.12.2026 alle vier Fragen aus Abschnitt 11 wie empfohlen
@@ -167,11 +167,15 @@ der Akt noch nicht weitergeht, steht wie bisher ein klarer Hinweis.
 
 Stand nach Etappe 2 (`dialogs/suche.ts`): Entscheidung B steht für alle fest,
 sobald Layard die Wohnung verlässt. Wer sucht, kommt bis zu Setsukos Zusage
-(`act3SetsukoAdmitted`); an Tür 4603 steht dann „Fortsetzung folgt" mit dem Weg
-zurück zum Freitagabend (`act3SearchEnd`). Dort setzt Etappe 3 an. Für die drei
-Menschen aus Abschnitt 5 kann sie fragen: Setsuko `setsukoToldRuestung`, Kora
-`act3VisitedNeighbor`, Torben `act3ClueSeal` oder `act3ClueNode`.
+(`act3SetsukoAdmitted`).
 Ende 1 endet bei `act3SummonsReceived`; dort setzt Etappe 4 an.
+
+Stand nach Etappe 3 (`dialogs/studio.ts`, `scenes/studio4603.ts`): Zwang ist nur
+der Besuch beim Nachbarn; die Sätze für Torben und Setsuko findet man auch in
+4603 selbst. Ende 2 ist vollständig (`act3SwitchedOff`), Ende 3 endet wie Ende 1
+bei `act3SummonsReceived` (`act3Arrested`). Für den Prozess: `act3Called` heißt,
+Layard hat selbst angerufen; ohne das Flag kam der Ordnungsdienst durch seinen
+Bericht. Gero nimmt in Ende 2 zwei Röhren mit.
 
 In jeder Etappe: Tipps in `hints.ts`, Prüfung mit alten Spielständen, Tests,
 dass jedes Ende aus jeder Lage von Akt II erreichbar ist.

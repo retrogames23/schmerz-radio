@@ -66,6 +66,11 @@ export const corridor11Scenes: Record<string, Scene> = {
         label: "Tür 1102",
         kind: "use",
         onUse: (api) => {
+          // Am Samstagabend ist sie in 4603, danach hier nicht mehr anzutreffen.
+          if (api.hasFlag("act3StudioEntered")) {
+            api.showText(["1102. Niemand öffnet. Der Pinselbecher steht vor der Tür, ausgespült."]);
+            return;
+          }
           if (api.hasFlag("metSetsuko")) {
             api.goTo("apt1102");
             return;

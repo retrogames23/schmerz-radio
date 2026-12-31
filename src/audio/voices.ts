@@ -23,6 +23,12 @@ export type Speaker =
   | "PALLASCH"
   | "OKWU"
   | "NACHBAR"
+  | "GERO"
+  | "VERA"
+  | "KORA"
+  | "TORBEN"
+  | "BEAMTER"
+  | "BEAMTIN"
   | "TJARK"
   | "BREM"
   | "YELVA"
@@ -165,6 +171,37 @@ export const PROFILES: Record<Speaker, VoiceProfile> = {
   NACHBAR: {
     voiceId: "nPczCjzI2devNBz1zQrb", // Brian — autoritär, ruhig
     speed: 0.85,
+    settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
+  },
+  // Das Studio in 4603 (Akt III). Alle vorläufig, noch nicht gehört.
+  GERO: {
+    voiceId: "iP95p4xoKVk53GoZ742B", // Chris
+    speed: 1.0,
+    settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
+  },
+  VERA: {
+    voiceId: "XB0fDUnXU5powFXDhCwa", // Charlotte
+    speed: 1.0,
+    settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
+  },
+  KORA: {
+    voiceId: "EXAVITQu4vr4xnSDxMaL", // Sarah
+    speed: 1.0,
+    settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
+  },
+  TORBEN: {
+    voiceId: "TX3LPaxmHKxFdv7VOQHJ", // Liam
+    speed: 1.0,
+    settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
+  },
+  BEAMTER: {
+    voiceId: "nPczCjzI2devNBz1zQrb", // Brian
+    speed: 1.0,
+    settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
+  },
+  BEAMTIN: {
+    voiceId: "Xb7hH8MSUJpSbSDYk0k2", // Alice
+    speed: 1.0,
     settings: { stability: 0.5, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
   },
   // DSA-Runde im Gemeinschaftsraum — drei Jugendliche.
