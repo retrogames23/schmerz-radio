@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import emptyStudio from "@/assets/scene-studio-4603-leer.jpg";
 import {
+  act3CourtEndFrames,
   act3Ending2Frames,
   act3Ending3Frames,
   act3Ending4Frames,
@@ -10,6 +11,7 @@ import {
   ACT3_UI_TEXT,
 } from "@/game/cutscenes";
 import { evidenceGiven } from "@/game/dialogs/bericht";
+import { beginCourtDay } from "@/game/dialogs/gericht";
 import { backToFriday } from "@/game/dialogs/samstag";
 import type { CutsceneId } from "@/game/types";
 
@@ -19,22 +21,26 @@ const FRAMES = {
   act3Summons: act3SummonsFrames,
   act3Ending2: act3Ending2Frames,
   act3Ending3: act3Ending3Frames,
+  act3CourtEnd: act3CourtEndFrames,
 } satisfies Partial<Record<CutsceneId, unknown>>;
 
 const isAct3 = (id: CutsceneId | null): id is keyof typeof FRAMES => id !== null && id in FRAMES;
 
-/** Enden, nach denen nichts mehr kommt. Die anderen führen zur Vorladung. */
-const FINAL: Partial<Record<CutsceneId, string>> = {
-  act3Ending2: ACT3_UI_TEXT.ending2Title,
-  act3Ending4: ACT3_UI_TEXT.ending4Title,
+/** Was mit einer Schlusstafel endet. Die Vorladungen führen weiter ins Gericht. */
+const endingTitle = (id: CutsceneId, arrested: boolean): string | undefined => {
+  if (id === "act3Ending2") return ACT3_UI_TEXT.ending2Title;
+  if (id === "act3Ending4") return ACT3_UI_TEXT.ending4Title;
+  if (id === "act3CourtEnd")
+    return arrested ? ACT3_UI_TEXT.ending3Title : ACT3_UI_TEXT.ending1Title;
+  return undefined;
 };
 
 /** Lesezeit je Tafel. Wer schneller liest, klickt weiter. */
 const holdFor = (lines: string[]) => 3000 + lines.join(" ").length * 70;
 
 /**
- * Texttafeln von Akt III: Samstagmorgen, Ende 2 und 4, Ende 1 und 3 bis zur
- * Vorladung. Die Enden schließen mit einer Tafel, die zum Freitagabend zurückführt.
+ * Texttafeln von Akt III: Samstagmorgen, die Vorladung (Ende 1 und 3) und die
+ * vier Enden. Sie schließen mit einer Tafel, die zum Freitagabend zurückführt.
  */
 export function Act3Cutscene() {
   const { cutscene } = useGame();
@@ -50,13 +56,17 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
         pursued: api.hasFlag("searchPursued"),
         dropped: api.hasFlag("searchDropped"),
         called: api.hasFlag("act3Called"),
+        arrested: api.hasFlag("act3Arrested"),
+        bearing: api.hasFlag("sheetBearing"),
+        order: api.hasFlag("sheetOrder"),
+        verdict: api.hasFlag("act3TrialOver"),
       }),
     // Der Spielstand ändert sich während der Tafeln nicht.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [id],
   );
   const [idx, setIdx] = useState(0);
-  const isEnding = id !== "act3Morning";
+  const title = endingTitle(id, api.hasFlag("act3Arrested"));
   const done = idx >= frames.length;
   const closedRef = useRef(false);
 
@@ -73,8 +83,11 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
     closedRef.current = true;
     if (id === "act3Morning") endCutscene();
     else if (id === "act3Ending4") api.setFlag("act3Ending4Seen");
-    else if (!(id in FINAL)) api.setFlag("act3SummonsReceived");
-  }, [api, done, endCutscene, id]);
+    else if (!title) {
+      endCutscene();
+      beginCourtDay(api);
+    }
+  }, [api, done, endCutscene, id, title]);
 
   useEffect(() => {
     if (done) return;
@@ -88,7 +101,7 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [done, frames, next]);
 
-  if (done && !isEnding) return null;
+  if (done && !title) return null;
 
   return (
     <div
@@ -99,11 +112,9 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
       {done ? (
         <div className="slow-fade-in max-w-xl space-y-4">
           <div className="font-mono-crt text-sm uppercase tracking-[0.4em] text-amber-glow amber-glow">
-            {FINAL[id] ?? ACT3_UI_TEXT.summonsTitle}
+            {title}
           </div>
-          <p className="text-sm text-muted-foreground">
-            {id in FINAL ? ACT3_UI_TEXT.ending4Note : ACT3_UI_TEXT.summonsNote}
-          </p>
+          <p className="text-sm text-muted-foreground">{ACT3_UI_TEXT.ending4Note}</p>
           <div className="pt-4">
             <button
               type="button"
@@ -124,7 +135,7 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
             onClick={endCutscene}
             className="px-3 py-2 text-xs uppercase tracking-widest text-amber-glow/70 hover:text-amber-glow"
           >
-            {ACT3_UI_TEXT.stay}
+            {id === "act3CourtEnd" ? ACT3_UI_TEXT.stayCourt : ACT3_UI_TEXT.stay}
           </button>
         </div>
       ) : (

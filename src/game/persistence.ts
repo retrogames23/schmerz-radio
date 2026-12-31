@@ -55,6 +55,8 @@ export interface PersistedState {
   brustWinStreak?: number;
   /** MARV-9 Empathie-Zustand — hängt am Save, nicht am Account. */
   marvState?: MarvSaveState;
+  /** Uhr im Gerichtsgebäude in Millisekunden (Akt III). Fehlt sie, beginnt sie bei null. */
+  courtMs?: number;
 }
 
 export interface RestoredState {
@@ -70,6 +72,7 @@ export interface RestoredState {
   marvState: MarvSaveState;
   dsaCharacter: DsaCharacterSummary | null;
   dsaSessionId: string;
+  courtMs: number;
 }
 
 export function newDsaSessionId(): string {
@@ -141,5 +144,6 @@ export function restorePersisted(
       : null,
     // Ältere Saves ohne ID bekommen ein frisches Meister-Gedächtnis.
     dsaSessionId: p.dsaSessionId || newDsaSessionId(),
+    courtMs: typeof p.courtMs === "number" ? p.courtMs : 0,
   };
 }

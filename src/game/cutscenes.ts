@@ -278,6 +278,13 @@ export interface Act3Context {
   dropped: boolean;
   /** Hat Layard aus 4603 selbst angerufen? */
   called: boolean;
+  /** Ende 3: Der Ordnungsdienst traf Layard in 4603 an. */
+  arrested: boolean;
+  /** Peilung und Bestellung liegen gestempelt in 5011. */
+  bearing: boolean;
+  order: boolean;
+  /** Hat Layard das Urteil im Saal gehört? */
+  verdict: boolean;
 }
 
 /** Freitagnacht und Samstagmorgen (früher das vorläufige Ende von Akt II). */
@@ -430,20 +437,74 @@ export const act3Ending3Frames = (c: Act3Context): string[][] => [
   SUMMONS_LETTER,
 ];
 
+/** Ende 1 und Ende 3, letzter Teil: nach dem Gericht. */
+export const act3CourtEndFrames = (c: Act3Context): string[][] => [
+  [
+    "Vor dem Gericht liegt Streusand auf dem Schnee.",
+    "Der Bus kommt pünktlich. Layard steigt hinten ein.",
+  ],
+  ...(c.verdict
+    ? []
+    : [["Das Urteil kommt mit der Post, eine Woche später. Zwei Seiten, geheftet. Er locht sie."]]),
+  ...(c.bearing
+    ? [
+        [
+          "Walters Tisch in 1103 ist leer. Man sieht auf dem Holz noch, wo die Geräte standen.",
+          "„Werden gesondert geführt“, sagt Walter. Er macht trotzdem Kaffee.",
+        ],
+      ]
+    : []),
+  ...(c.order
+    ? [
+        [
+          "Zu Weihnachten hatte Layard in Sektor 14 angerufen. Es hat lange geklingelt.",
+          "Er wollte sich nur bedanken. Konrad Elsner nimmt nicht mehr ab.",
+        ],
+      ]
+    : []),
+  [
+    "Dr. Okwus Liste ist seit November nicht länger geworden.",
+    "Das ist die Wahrheit. Layard sagt sie sich manchmal vor.",
+  ],
+  c.arrested
+    ? [
+        "In der Abteilung sind sie freundlich zu ihm, freundlicher als vorher. Keiner setzt sich dazu.",
+        "Im Korridor 11 grüßt ihn Setsuko. Sie grüßt jeden.",
+      ]
+    : [
+        "Der Vorgang 28/1194 liegt im Archiv. „Vollständig“, sagt Frau Sasse. Es ist ihr höchstes Lob.",
+        "Am nächsten Morgen liegt der nächste auf seinem Tisch. Ein anderer Betreff.",
+      ],
+  c.arrested
+    ? [
+        "Abends schaltet er das Radio ein. Auf 104,6 ist nur noch Rauschen.",
+        "Da sendet niemand mehr. Er kennt jetzt alle fünf Namen.",
+      ]
+    : [
+        "Abends schaltet er das Radio ein. Auf 104,6 ist nur noch Rauschen.",
+        "Er hört eine halbe Stunde zu. Dann isst er.",
+      ],
+];
+
 export const ACT3_UI_TEXT = {
   ending4Title: "ENDE — NICHT WEITERVERFOLGT",
   ending4Note: "Es gibt noch andere Ausgänge.",
   ending2Title: "ENDE — OHNE VORGANG",
-  summonsTitle: "FORTSETZUNG FOLGT",
-  summonsNote: "Der Prozess ist noch nicht spielbar. Dein Spielstand bleibt gültig.",
+  ending1Title: "ENDE — VOLLSTÄNDIG",
+  ending3Title: "ENDE — ALS ZEUGE",
   backToFriday: "▸ Zurück zum Freitagabend",
   /** Abgegebene Beweise bleiben abgegeben, und den Brief hat nicht jeder. */
-  backHint: (evidence: boolean, letter: boolean) =>
-    `Dort kannst du anders entscheiden: ${[
+  backHint: (evidence: boolean, letter: boolean) => {
+    const ways = [
       ...(letter ? ["am Brief auf dem Tisch"] : []),
       ...(evidence ? [] : ["mit weiteren Belegen in Zimmer 5011"]),
-    ].join(" oder ")}.`,
+    ];
+    return ways.length
+      ? `Dort kannst du anders entscheiden: ${ways.join(" oder ")}.`
+      : "Von dort kannst du den Samstag noch einmal erleben.";
+  },
   stay: "Am Samstag bleiben",
+  stayCourt: "Noch im Gericht bleiben",
   skipHint: "Klick oder Enter · weiter",
   skip: "Überspringen ⏵⏵",
 } as const;

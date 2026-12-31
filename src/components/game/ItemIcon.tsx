@@ -443,6 +443,7 @@ const ICON_MAP: Record<InventoryItemId, () => React.ReactElement> = {
   erhebungsmappe: ErhebungsmappeIcon,
   miraEinkauf: EinkaufstueteIcon,
   okwuListe: VorgangsstreifenIcon,
+  vorladung: VorgangsstreifenIcon,
   residentId: ResidentIdIcon,
   e67Handbook: E67HandbookIcon,
   b3Authorization: B3AuthorizationIcon,

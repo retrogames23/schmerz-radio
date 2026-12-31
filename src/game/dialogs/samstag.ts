@@ -2,6 +2,7 @@ import type { DialogTree, GameApi, StoryFlag } from "../types";
 import { evidenceGiven } from "./bericht";
 import { STUDIO_FLAGS, studioOver } from "./studio";
 import { SEARCH_FLAGS } from "./suche";
+import { clearCourt } from "./gericht";
 
 /**
  * Akt III, Etappe 1: Samstag, 8. November 1997 (docs/AKT_III_PLAN.md).
@@ -32,6 +33,7 @@ export const searchLocked = (api: GameApi): boolean => api.hasFlag("act3LeftHome
 
 export function backToFriday(api: GameApi) {
   [...ACT3_FLAGS, ...SEARCH_FLAGS, ...STUDIO_FLAGS].forEach((f) => api.clearFlag(f));
+  clearCourt(api);
   api.removeItem("miraEinkauf");
   api.removeItem("okwuListe");
   api.goTo("apartment");

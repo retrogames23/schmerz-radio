@@ -18,6 +18,12 @@ export type SceneId =
   | "room1532"
   | "room1536"
   | "studio4603"
+  // Mandatsgericht (Akt III, Januar 1998)
+  | "courtExterior"
+  | "courtHall"
+  | "courtCorridor"
+  | "courtMain"
+  | "courtSmall"
   | "apt2613"
   | "apt2612"
   | "elevator"
@@ -58,6 +64,7 @@ export type InventoryItemId =
   // Vergessene Einkaufstüte aus dem Konbini (Akt III)
   | "miraEinkauf"
   | "okwuListe"
+  | "vorladung"
   | "residentId"
   | "e67Handbook"
   | "b3Authorization"
@@ -162,6 +169,7 @@ export type CutsceneId =
   | "act3Summons"
   | "act3Ending2"
   | "act3Ending3"
+  | "act3CourtEnd"
   | "miraRepair";
 
 export type StoryFlag =
@@ -694,7 +702,20 @@ export type StoryFlag =
   /** Ende 4 gesehen. */
   | "act3Ending4Seen"
   /** Ende 1: Die Vorladung zum 13. Januar 1998 ist da. */
-  | "act3SummonsReceived";
+  | "act3SummonsReceived"
+  // ── Akt III, das Gericht (dialogs/gericht.ts) ──
+  /** Es ist Dienstag, der 13. Januar 1998. */
+  | "act3CourtDay"
+  | "act3GateDone"
+  | "act3RoomKnown"
+  /** Aufgerufen und belehrt, Layard wartet draußen. */
+  | "act3TrialOpened"
+  | "act3TalkedHanneCourt"
+  | "act3Testified"
+  /** Das Urteil ist gehört. */
+  | "act3TrialOver"
+  /** Der Mann, der zu spät zu Saal 102 kam. */
+  | "act3LateSeen";
 
 export interface InventoryItem {
   id: InventoryItemId;
@@ -859,6 +880,10 @@ export interface DialogLine {
     | "TORBEN"
     | "BEAMTER"
     | "BEAMTIN"
+    | "WACHTMEISTER"
+    | "PFÖRTNERIN"
+    | "VORSITZENDE"
+    | "BEISITZER"
     | "TJARK"
     | "BREM"
     | "YELVA"

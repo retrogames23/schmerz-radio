@@ -514,6 +514,10 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
   Tonbandmaschinen geben im Wechsel Takt und Pausen vor, daher der
   Dauerbetrieb ohne Lücke; auf den Bändern ist Koras Atem, nie eine Stimme.
   Geros quarzstabile Endstufe und die Dachantenne vergrößern nur die Reichweite.
+  **Prozess (13.1.1998):** Mandatsgericht Sektor 28, Saal 105, eine Vorsitzende
+  und zwei Beisitzer, nur Verwaltungstatbestände. Geldstrafen für vier, dazu je
+  200 Stunden Arbeit für Gero (Haustechnik) und Vera (Poststelle); Torben wird
+  versetzt und führt keine Siegel mehr. Nur in Ende 1 und 3.
 - **Der Nachbar aus 2615** — um die vierzig, hager, dunkles Haar, Bartstoppeln,
   grüne Augen (wie in der Sanitäter-Sequenz von Akt I). Bleibt ohne Namen. Liegt seit dem
   6. November 1997 in E71, Zimmer 1536. Er hat auf den Atemtakt der Sendung

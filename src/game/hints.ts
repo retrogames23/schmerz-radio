@@ -12,6 +12,7 @@
 
 import type { GameApi } from "./types";
 import { canConfrontSetsuko, doorKnown, searching } from "./dialogs/suche";
+import { courtDay } from "./dialogs/gericht";
 import { allConvinced, studioOver } from "./dialogs/studio";
 import { searchDecided, warnbriefWaiting } from "./dialogs/warnbrief";
 
@@ -757,6 +758,41 @@ export const HINT_QUESTS: HintQuest[] = [
     ],
   },
 
+  // ── Akt III, das Gericht ─────────────────────────────────────────
+  {
+    id: "court.find",
+    title: "Die Vorladung",
+    priority: 30.2,
+    isActive: courtDay,
+    isResolved: (a) => a.hasFlag("act3TrialOpened"),
+    hints: [
+      "Du bist als Zeuge geladen. In welchen Saal, steht nicht auf dem Papier.",
+      "Geh durch die Schleuse und frag am Empfang. Beeilen musst du dich nicht: Ohne dich fängt dein Prozess nicht an, und die anderen Verfahren darfst du dir ansehen.",
+      "Saal 105 ist im ersten Stock die rechte der drei Türen in der Rückwand.",
+    ],
+  },
+  {
+    id: "court.wait",
+    title: "Draußen warten",
+    priority: 30.2,
+    isActive: (a) => courtDay(a) && a.hasFlag("act3TrialOpened"),
+    isResolved: (a) => a.hasFlag("act3Testified"),
+    hints: [
+      "Gerufen wirst du erst, wenn du auf der Bank neben Saal 105 sitzt. Bis dahin kannst du in Saal 102 zusehen.",
+    ],
+  },
+  {
+    id: "court.verdict",
+    title: "Das Urteil",
+    priority: 30.2,
+    isActive: (a) => courtDay(a) && a.hasFlag("act3Testified"),
+    isResolved: () => false,
+    hints: [
+      "In Saal 105 kannst du dich in die letzte Reihe setzen und das Urteil hören. Du musst nicht.",
+      "Nach Hause geht es unten durch den Ausgang der Halle.",
+    ],
+  },
+
   {
     id: "act1.phoneRepair",
     title: "Das Telefon ist tot",
@@ -806,11 +842,13 @@ export function getActiveHints(api: GameApi): HintQuest[] {
   // die aktuelle.
   const act2 = api.hasFlag("act2Started");
   const act3 = api.hasFlag("act3Started");
+  const court = courtDay(api);
   return HINT_QUESTS.filter(
     (q) =>
       !(act2 && q.id.startsWith("act1.")) &&
       // Am Samstag sind Bericht und Rechercheauftrag erledigt.
       !(act3 && q.id.startsWith("act2.")) &&
+      !(court && q.id.startsWith("act3.")) &&
       open(q.isActive(api), q.isResolved(api)),
   ).sort(
     (a, b) => a.priority - b.priority,

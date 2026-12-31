@@ -19,6 +19,8 @@ import plazaForegroundMask from "@/assets/sprites/zvs-walker-foreground-v3.png.a
 import { DecalLayer } from "./scene/DecalLayer";
 import { HotspotLayer } from "./scene/HotspotLayer";
 import { CinemaProjection } from "./CinemaProjection";
+import { useCourt } from "@/game/court/clock";
+import { courtPhase } from "@/game/scenes/gericht";
 import { useEditActive } from "@/dev/dialogPatchState";
 import {
   applyTextPatch,
@@ -59,6 +61,8 @@ export function SceneView() {
     setScenePaused(paused);
     return () => setScenePaused(false);
   }, [paused]);
+  // Die Säle wechseln ihr Bild mit der Gerichtsuhr, nicht mit einem Flag.
+  useCourt((ms) => courtPhase(scene, ms));
   const current = scenes[scene];
   const backgroundSrc =
     typeof current.background === "function"
