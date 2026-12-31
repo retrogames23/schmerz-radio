@@ -74,7 +74,7 @@ describe("Akt III: der Samstag", () => {
           const g = game([...friday, ...given, ...b, ...old]);
           playSaturday(g);
           saturdayBed(g.api);
-          if (b.includes("searchPursued")) assert.match(g.last()!, /noch nicht spielbar/);
+          if (b.includes("searchPursued")) assert.match(g.last()!, /Im Liegen/);
           else
             assert.equal(
               g.last(),
@@ -91,7 +91,7 @@ describe("Akt III: der Samstag", () => {
     g.api.setFlag("act3LeftHome");
     assert.equal(choices(g), 1);
     g.api.setFlag("searchPursued");
-    assert.equal(choices(g), 3);
+    assert.equal(choices(g), 1);
   });
 
   it("schließt am Samstag die Ämter und bringt keinen Brief mehr", () => {
@@ -113,7 +113,6 @@ describe("Akt III: der Samstag", () => {
       ["act3Started", "act3.shopping"],
       ["act3Shopped", "act3.bag"],
       ["act3BagDelivered", "act3.evening"],
-      ["searchPursued", "act3.searchSoon"],
     ] as [StoryFlag, string][]) {
       g.api.setFlag(flag);
       assert.deepEqual(main(), [id]);

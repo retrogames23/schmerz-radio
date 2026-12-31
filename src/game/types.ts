@@ -16,6 +16,7 @@ export type SceneId =
   | "apt1104"
   | "room1534"
   | "room1532"
+  | "room1536"
   | "apt2613"
   | "apt2612"
   | "elevator"
@@ -55,6 +56,7 @@ export type InventoryItemId =
   | "erhebungsmappe"
   // Vergessene Einkaufstüte aus dem Konbini (Akt III)
   | "miraEinkauf"
+  | "okwuListe"
   | "residentId"
   | "e67Handbook"
   | "b3Authorization"
@@ -653,6 +655,19 @@ export type StoryFlag =
   | "act3Shopped"
   | "act3BagDelivered"
   | "act3TalkedPhilippe"
+  // ── Akt III, die Suche (dialogs/suche.ts) ──
+  /** Spuren zu Tür 4603, zwei genügen. */
+  | "act3ClueSeal"
+  | "act3ClueNode"
+  | "act3ClueHeat"
+  | "act3ClueHeise"
+  /** Hanne hat ihr eigenes Geld erkannt und Setsuko genannt. */
+  | "act3HanneTold"
+  | "act3OkwuList"
+  | "act3VisitedNeighbor"
+  /** Setsuko gibt zu, dass sie dazugehört, und will ihm abends öffnen. */
+  | "act3SetsukoAdmitted"
+  | "ralfToldPaint"
   /** Ende 4 gesehen. */
   | "act3Ending4Seen"
   /** Ende 1: Die Vorladung zum 13. Januar 1998 ist da. */
@@ -814,6 +829,7 @@ export interface DialogLine {
     | "STEGMANN"
     | "PALLASCH"
     | "OKWU"
+    | "NACHBAR"
     | "TJARK"
     | "BREM"
     | "YELVA"

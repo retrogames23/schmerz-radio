@@ -1,4 +1,5 @@
 import type { DialogChoice, DialogLine, DialogTree, GameApi, StoryFlag } from "../types";
+import { searching } from "./suche";
 
 /**
  * Hanne Brodersen — Wohnung 1104, Gebäude E71, Etage 1.
@@ -910,7 +911,27 @@ const elsnerGreeting = {
   ),
 };
 
+/** Akt III: Hanne erkennt ihr eigenes Geld (dialogs/suche.ts). */
+const bankscheck = {
+  ...chain(
+    "scheck",
+    [
+      ["HANNE", "Hundertzwanzig? Konrad hat nie mehr als drei auf einmal gelötet."],
+      ["LAYARD", "Alte Kisten aus seinem Schuppen. Bezahlt mit einem Bankscheck, im September. Ohne Namen."],
+      ["SYSTEM", "Hanne legt das Brotmesser hin. Sie legt es sehr gerade hin."],
+      ["HANNE", "Ich habe im August einen Bankscheck ausstellen lassen. Das Geld lag seit zweiundsiebzig herum, hier kann man ja nichts davon kaufen. Für ein Gemeinschaftsprojekt gegen die Entfremdung."],
+      ["LAYARD", "Haben Sie gefragt, was damit gekauft wird?"],
+      ["HANNE", "Werkzeuge, hat sie gesagt. Damit die Leute wieder etwas spüren. Ich fand das schön. Ich habe ihr sogar Fuller mitgegeben."],
+      ["HANNE", "Und jetzt fallen sie um.", "Sie sagt es nicht zu ihm."],
+      ["LAYARD", "Wem haben Sie das Geld gegeben?"],
+      ["HANNE", "Setsuko, in 1102. Sie meint es gut, Layard. Das ist ja das Schlimme. — Wo das Ding steht, weiß ich nicht. Ich wusste bis eben nicht, dass es eins gibt."],
+    ],
+    [back("Sie konnten das nicht wissen."), bye("Danke. Ich rede mit ihr.")],
+  ),
+};
+
 const strands: Record<string, DialogLine> = weave({
+  ...bankscheck,
   ...elsnerGreeting,
   ...invest,
   ...usa,
@@ -932,6 +953,11 @@ function hubLine(text: string): DialogLine {
       const choices: DialogChoice[] = [];
       const pending = pendingHubChoice(api);
       if (pending) choices.push(pending);
+      if (searching(api) && api.hasFlag("elsnerOrderTold") && !api.hasFlag("act3HanneTold")) {
+        choices.push(
+          go("Jemand hat Konrad hundertzwanzig Radios auf einmal abgekauft.", "scheck", "act3HanneTold"),
+        );
+      }
       if (api.hasFlag("elsnerCalled") && !api.hasFlag("hanneElsnerGreeting")) {
         choices.push(
           go("Ich soll Sie von Konrad grüßen. Die Platte gehört ihm.", "kon", "hanneElsnerGreeting"),

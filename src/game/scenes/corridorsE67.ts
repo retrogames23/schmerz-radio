@@ -7,6 +7,7 @@ import serverRoom5610Bg from "@/assets/scene-server-room-5610.jpg";
 import miraSprite from "@/assets/npc-mira.png";
 import { startMiraEncounter } from "../dialogs/mira";
 import { deliverBag, isSaturday } from "../dialogs/samstag";
+import { searchDoor4603, searching } from "../dialogs/suche";
 import philippeSprite from "@/assets/npc-philippe.png";
 import oilCanSprite from "@/assets/item-oil-can-scene.png";
 import bodoThermosSprite from "@/assets/sprite-bodo-thermos.png";
@@ -310,19 +311,18 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         h: 38,
         label: "Tür 4603",
         kind: "look",
-        onUse: (api) =>
+        onUse: (api) => {
+          if (searching(api)) return searchDoor4603(api);
           api.showText([
             "Tür 4603. Am Rahmen klebt ein kleines Siegel der Abteilung Liegenschaften: „Hausschwammverdacht. Betreten untersagt.“",
             ...(isSaturday(api)
               ? [
                   "Auf dem Boden davor: ein Graubrot in der Tüte, frisch von heute. Jemand hat es ordentlich an den Rahmen gerückt.",
-                  // Wer sucht, bekommt den nächsten Schritt mit Etappe 2.
-                  api.hasFlag("searchPursued")
-                    ? "Layard sieht das Brot an, dann das Siegel. Eine Vorgangsnummer steht nicht darauf."
-                    : "Layard sieht es an. Dann geht er weiter. Es ist nicht seine Tür.",
+                  "Layard sieht es an. Dann geht er weiter. Es ist nicht seine Tür.",
                 ]
               : ["Auf dem Boden davor: ein vertrocknetes Stück Brot."]),
-          ]),
+          ]);
+        },
       },
       {
         id: "back46",

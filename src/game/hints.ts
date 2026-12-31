@@ -11,6 +11,7 @@
  */
 
 import type { GameApi } from "./types";
+import { canConfrontSetsuko, doorKnown, searching } from "./dialogs/suche";
 import { searchDecided, warnbriefWaiting } from "./dialogs/warnbrief";
 
 export interface HintQuest {
@@ -646,13 +647,59 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: ["Mehr steht heute nicht an. Geh nach Hause in Wohnung 2611 und leg dich ins Bett."],
   },
   {
-    id: "act3.searchSoon",
-    title: "Akt III — Fortsetzung folgt",
+    id: "act3.door",
+    title: "Akt III — Wo steht der Sender?",
+    priority: 30.5,
+    isActive: searching,
+    isResolved: doorKnown,
+    hints: [
+      "Der Sender steht irgendwo in E67. Zwei Spuren zur selben Tür genügen.",
+      "Vor einer versiegelten Tür in Korridor 46 liegt frisches Brot. Sieh dir das Siegel an 4603 an.",
+      "Bodo in Wohnung 2612 bekommt von jedem Siegel im Haus einen Durchschlag. Frag ihn. Wenn du den Serverraum 5610 oder den Keller schon kennst: Auch dort gibt es je eine Spur.",
+    ],
+  },
+  {
+    id: "act3.money",
+    title: "Akt III — Wer hat die Radios bezahlt?",
+    priority: 31.5,
+    isActive: (a) => searching(a) && a.hasFlag("elsnerOrderTold"),
+    isResolved: (a) => a.hasFlag("act3HanneTold") || a.hasFlag("act3SetsukoAdmitted"),
+    hints: [
+      "Hundertzwanzig Radios, bezahlt mit einem Bankscheck. Wer kennt den Mann, der sie verkauft hat?",
+      "Sprich mit Hanne Brodersen in Wohnung 1104, Gebäude E71.",
+    ],
+  },
+  {
+    id: "act3.setsuko",
+    title: "Akt III — Jemand muss aufmachen",
+    priority: 32,
+    isActive: canConfrontSetsuko,
+    isResolved: (a) => a.hasFlag("act3SetsukoAdmitted"),
+    hints: [
+      "Du kennst die Tür. Jetzt brauchst du jemanden, der sie von innen öffnet.",
+      "Setsuko Arai in Wohnung 1102, Gebäude E71, weiß mehr, als sie gesagt hat. Sprich sie auf Tür 4603 an.",
+    ],
+  },
+  {
+    id: "act3.okwu",
+    title: "Akt III — Was die Sendung anrichtet",
     priority: 33,
-    isActive: (a) => a.hasFlag("act3BagDelivered") && a.hasFlag("searchPursued"),
+    isActive: searching,
+    isResolved: (a) => a.hasFlag("act3VisitedNeighbor"),
+    hints: [
+      "Wer den Sender betreibt, wird nach Beweisen fragen. Eine Ärztin könnte welche haben.",
+      "Dr. Okwu sitzt in Praxis 1532, Korridor 15, Gebäude E71.",
+      "Der Nachbar aus 2615 liegt in Zimmer 1536, zweite Tür links. Dr. Okwu erlaubt den Besuch.",
+    ],
+  },
+  {
+    id: "act3.tonight",
+    title: "Akt III — Fortsetzung folgt",
+    priority: 34,
+    isActive: (a) => a.hasFlag("act3SetsukoAdmitted"),
     isResolved: () => false,
     hints: [
-      "Layard will den Sender suchen. Dieser Teil der Geschichte ist noch nicht spielbar. Am Brief auf dem Tisch in 2611 kannst du dich noch umentscheiden und das Ende ohne Suche sehen.",
+      "Setsuko will dir heute Abend Tür 4603 öffnen. Was dahinter geschieht, ist noch nicht spielbar. An der Tür kannst du zum Freitagabend zurück und anders entscheiden.",
     ],
   },
 

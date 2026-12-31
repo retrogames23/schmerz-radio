@@ -1,6 +1,7 @@
 import { elsnerCallId } from "../dialogs/elsner";
 import { evening, folderWaiting, takeFolder } from "../dialogs/bericht";
 import { isSaturday, saturdayBed, saturdayDone, saturdayDoor } from "../dialogs/samstag";
+import { searching } from "../dialogs/suche";
 import { warnbriefWaiting } from "../dialogs/warnbrief";
 import apartmentBg from "@/assets/scene-apartment.jpg";
 import apartmentNoRadioBg from "@/assets/scene-apartment-no-radio.jpg";
@@ -48,7 +49,9 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
     intro: (api) => {
       if (isSaturday(api)) {
         return saturdayDone(api)
-          ? "Layards Wohnung, Samstagabend. Der Regen läuft am Fenster herunter. Auf dem Tisch liegt ein halbes Graubrot, und sonst steht heute nichts mehr an."
+          ? api.hasFlag("searchPursued")
+            ? "Layards Wohnung, Samstag. Auf dem Tisch liegt der Umschlag. „Wird weiterverfolgt“, steht darauf, in seiner Schrift."
+            : "Layards Wohnung, Samstagabend. Der Regen läuft am Fenster herunter. Auf dem Tisch liegt ein halbes Graubrot, und sonst steht heute nichts mehr an."
           : api.hasFlag("act3Shopped")
             ? "Layards Wohnung, Samstag. Brot und Milch stehen auf dem Tisch. Miras Tüte ist noch in seiner Hand."
             : "Layards Wohnung, Samstag, 8. November. Kein Auftrag, keine Frist. Das Brotfach ist leer.";
@@ -693,15 +696,12 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         label: "Bodo Marschke",
         kind: "talk",
         // Wenn Bodo gerade unterwegs zum B3 holen ist, ist er nicht da.
-        visible: (api) => {
-          const away1 =
-            api.hasFlag("bodoLeftForB3") && !api.hasFlag("bodoBackAfterB3");
-          const away2 =
-            api.hasFlag("bodoLeftForB3Twice") &&
-            !api.hasFlag("bodoBackAfterB3Twice");
-          return !away1 && !away2;
-        },
+        visible: (api) => !bodoIsAway(api),
         onUse: (api) => {
+          if (searching(api) && api.hasFlag("metBodo") && !api.hasFlag("act3ClueHeise")) {
+            api.startDialog("bodoHeise");
+            return;
+          }
           if (
             api.hasFlag("metBodo") &&
             tryPhoneRefusal(
@@ -790,11 +790,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         kind: "look",
         requires: ["bodoLeftForB3"],
         hiddenWhen: ["bodoBackAfterB3Twice"],
-        visible: (api) =>
-          // Sichtbar während Anlauf 1 ODER während Anlauf 2.
-          (api.hasFlag("bodoLeftForB3") && !api.hasFlag("bodoBackAfterB3")) ||
-          (api.hasFlag("bodoLeftForB3Twice") &&
-            !api.hasFlag("bodoBackAfterB3Twice")),
+        visible: bodoIsAway,
         onUse: (api) =>
           api.showText([
             "Bodos Sessel ist leer. Die Tasse Tee dampft noch.",

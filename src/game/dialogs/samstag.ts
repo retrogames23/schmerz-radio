@@ -1,5 +1,6 @@
 import type { DialogTree, GameApi, StoryFlag } from "../types";
 import { evidenceGiven } from "./bericht";
+import { SEARCH_FLAGS } from "./suche";
 
 /**
  * Akt III, Etappe 1: Samstag, 8. November 1997 (docs/AKT_III_PLAN.md).
@@ -25,16 +26,13 @@ export const isSaturday = (api: GameApi): boolean => api.hasFlag("act3Started");
 export const saturdayDone = (api: GameApi): boolean =>
   isSaturday(api) && api.hasFlag("act3BagDelivered");
 
-/**
- * Steht Entscheidung B fest? Ab dem ersten Verlassen der Wohnung. Wer sucht,
- * darf umentscheiden, solange die Suche (Etappe 2) noch nicht gebaut ist.
- */
-export const searchLocked = (api: GameApi): boolean =>
-  api.hasFlag("act3LeftHome") && !api.hasFlag("searchPursued");
+/** Steht Entscheidung B fest? Ab dem ersten Verlassen der Wohnung. */
+export const searchLocked = (api: GameApi): boolean => api.hasFlag("act3LeftHome");
 
 export function backToFriday(api: GameApi) {
-  ACT3_FLAGS.forEach((f) => api.clearFlag(f));
+  [...ACT3_FLAGS, ...SEARCH_FLAGS].forEach((f) => api.clearFlag(f));
   api.removeItem("miraEinkauf");
+  api.removeItem("okwuListe");
   api.goTo("apartment");
 }
 
@@ -49,9 +47,9 @@ export function saturdayBed(api: GameApi) {
   }
   if (api.hasFlag("searchPursued")) {
     api.showText([
-      "Er hat laut gesagt, dass er der Sache nachgeht. Im Liegen geht man keiner Sache nach.",
-      "[ Die Suche nach dem Sender ist noch nicht spielbar, sie folgt als Nächstes. Dein Spielstand bleibt gültig. ]",
-      "[ Wenn du schon jetzt sehen willst, wie es ohne Suche ausgeht: Am Brief auf dem Tisch kannst du dich noch umentscheiden. ]",
+      api.hasFlag("act3SetsukoAdmitted")
+        ? "Heute Abend macht ihm jemand die Tür 4603 auf. Vorher schläft er nicht."
+        : "Er hat laut gesagt, dass er der Sache nachgeht. Im Liegen geht man keiner Sache nach.",
     ]);
     return;
   }

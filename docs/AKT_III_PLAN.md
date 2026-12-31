@@ -1,6 +1,6 @@
 # Akt III — Bauplan
 
-Stand: 30.12.2026. Etappe 1 ist gebaut, die übrigen noch nicht. Die Handlung steht in
+Stand: 30.12.2026. Etappe 1 und 2 sind gebaut, die übrigen noch nicht. Die Handlung steht in
 `STORY_PROGRESSION.md`; hier steht, wie daraus ein spielbarer Akt wird, was
 dafür noch fehlt und in welcher Reihenfolge gebaut wird.
 Stephan hat am 30.12.2026 alle vier Fragen aus Abschnitt 11 wie empfohlen
@@ -165,11 +165,12 @@ der Akt noch nicht weitergeht, steht wie bisher ein klarer Hinweis.
    Ende 1 und 3 vollständig.
 5. **Die sechs Verfahren.** Rund 390 Zeilen, Saal für Saal nachrüstbar.
 
-Stand nach Etappe 1: Wer sucht, kann bis Etappe 2 am Brief noch umentscheiden
-(`searchLocked`), weil sein Weg noch nicht spielbar ist. Mit Etappe 2 gilt die
-Sperre für alle. Neue Spuren, die Etappe 2 aufgreifen soll: Ein Mann im grauen
-Kittel hat bei Kroll fünf Brote gekauft (Torben), Mira misst nichts und liegt
-trotzdem wach, das Siegel an 4603 trägt keine Vorgangsnummer.
+Stand nach Etappe 2 (`dialogs/suche.ts`): Entscheidung B steht für alle fest,
+sobald Layard die Wohnung verlässt. Wer sucht, kommt bis zu Setsukos Zusage
+(`act3SetsukoAdmitted`); an Tür 4603 steht dann „Fortsetzung folgt" mit dem Weg
+zurück zum Freitagabend (`act3SearchEnd`). Dort setzt Etappe 3 an. Für die drei
+Menschen aus Abschnitt 5 kann sie fragen: Setsuko `setsukoToldRuestung`, Kora
+`act3VisitedNeighbor`, Torben `act3ClueSeal` oder `act3ClueNode`.
 Ende 1 endet bei `act3SummonsReceived`; dort setzt Etappe 4 an.
 
 In jeder Etappe: Tipps in `hints.ts`, Prüfung mit alten Spielständen, Tests,
