@@ -42,7 +42,8 @@ export function SectorThresholdCutscene() {
   const { cutscene, endCutscene, api, scene } = useGame();
   const active = cutscene === "sectorThreshold";
   const dev = useDevMode();
-  const paused = dev && usePaused();
+  const playbackPaused = usePaused();
+  const paused = dev && playbackPaused;
   const { setOverride } = useMusic();
 
   const beats = SECTOR_THRESHOLD_BEATS;

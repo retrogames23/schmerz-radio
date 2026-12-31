@@ -38,7 +38,8 @@ export function Ending() {
   const dev = useDevMode();
   const editActiveRaw = useEditActive();
   const editing = dev && editActiveRaw;
-  const paused = dev && usePaused();
+  const playbackPaused = usePaused();
+  const paused = dev && playbackPaused;
   useTextPatchTick();
 
   // Zähle, mit wie vielen verschiedenen Personen Layard tatsächlich

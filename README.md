@@ -1,6 +1,6 @@
 # SCHMERZ·RADIO – on 104.6
 
-A classic cozypunk point-&-click adventure set in Quadrant E67.
+A classic cozypunk point-&-click adventure set in building E67, Sector 28.
 
 > **⚠️ Pre-Alpha — actively under development.**
 > Story, scenes, dialogue, art and mechanics change frequently and may break
@@ -21,6 +21,19 @@ Cozypunk in spirit, oppressive in its corridors.
 
 The game's world, background and lore are documented in [LORE.md](./LORE.md).
 
+## Current state
+
+The story is playable from start to finish, in German:
+
+- **Act I** — building E67, a sealed door and a broken telephone.
+- **Act II** — a research assignment that leads to the neighbouring building
+  E71 and to the administration.
+- **Act III** — the search for the source of 104.6. Four endings, two of them
+  in the courthouse, followed by photo-style end credits.
+
+There is also a **DSA mode** (solo and group play with an AI game master) at
+[schmerz-radio.com/dsa](https://schmerz-radio.com/dsa).
+
 The game is being built **publicly and iteratively** with [Lovable](https://lovable.dev/invite/LN0I260),
 an AI-assisted full-stack development environment. If you're curious about
 how the sausage is made, that invite link gets you started (and gives me a
@@ -31,12 +44,57 @@ small credit bonus that helps fund further development — see below).
 - **TanStack Start** (React 19, file-based routing, SSR)
 - **Vite 7** + **Tailwind CSS v4**
 - **Lovable Cloud** (Supabase under the hood) for save games and persistence
-- **@mlc-ai/web-llm** for local in-browser LLM dialogues (with cloud fallback)
+- **OpenRouter** for free-form chats and the DSA game master; the models are
+  chosen in one place, `src/lib/aiModel.ts`
+- **@mlc-ai/web-llm** as a local in-browser fallback for free-form chats when
+  the free cloud quota is used up (needs WebGPU)
+- Spoken lines are played from stored recordings, see
+  [docs/vertonung.md](./docs/vertonung.md)
 - Deployed on **Cloudflare Workers**
 
 A full list of third-party open-source components and their licenses is
 shown in-game on the title screen under
 *"Verwendete Freie-Software-Komponenten und Lizenzen"*.
+
+## Development
+
+You need [Bun](https://bun.sh).
+
+```bash
+bun install
+bun run dev
+```
+
+The story runs without any server secrets. Free-form chats, the DSA game
+master, donations and voice recording need keys that only exist on the server.
+
+Checks before a change is merged:
+
+| Command | What it checks |
+|---|---|
+| `bunx tsc --noEmit` | Types |
+| `bun test src` | Unit tests |
+| `bun run build` | Production build |
+| `bun run quest:solve` | Plays the story automatically and reports dead ends |
+| `bun run lore:check` | Texts against the rules in `LORE.md` |
+| `bun run quest:check` | Static search for unused or unreachable story flags. Reports known false alarms and therefore always exits with an error; compare the counts before and after a change |
+| `bun scripts/hints-check.mjs` | Hint system (one known false alarm, `act3.money`) |
+
+The last four write their reports to `/mnt/documents`, so that folder has to
+be writable.
+
+### Documentation
+
+Mostly in German.
+
+| File | Content |
+|---|---|
+| [LORE.md](./LORE.md) | The world; the source of truth for all texts |
+| [AGENTS.md](./AGENTS.md) | Architecture rules |
+| [docs/STORY_PROGRESSION.md](./docs/STORY_PROGRESSION.md) | Story and what is implemented (spoilers) |
+| [docs/AKT_III_PLAN.md](./docs/AKT_III_PLAN.md) | Design of Act III (spoilers) |
+| [docs/vertonung.md](./docs/vertonung.md) | Voice recordings |
+| [scripts/DIALOGS.md](./scripts/DIALOGS.md) | Where dialogue lives and how to edit it |
 
 ## License
 
