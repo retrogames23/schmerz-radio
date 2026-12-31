@@ -41,7 +41,8 @@ describe("Entscheidung A: Bericht 28/1194", () => {
 
   it("nimmt den Bericht auch ohne ein einziges Blatt an", () => {
     const a = api([], ["erhebungsmappe"]);
-    assert.equal(reportChoices(a)[0].next, "m0");
+    a.setFlag("reportReceived");
+    assert.equal(reportChoices(a)[0].next, "mStamped");
     const yes = reportLines.mAsk.choicesFn!(a)[0];
     assert.equal(yes.next, "end_none");
     yes.action!(a);

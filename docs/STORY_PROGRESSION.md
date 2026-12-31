@@ -33,6 +33,11 @@
 - **[UMGESETZT]** Ralf: Vertrauen über kleine Gefallen (Tee aus 3602, Laufband vorlesen); Akt-II-Begrüßung; Beobachtungen im Verbindungsgang.
 - **[UMGESETZT]** Ralfs Warnbrief-Beobachtung (nach `gotWarnbrief`).
 
+### Rätsel in Akt II (`src/game/dialogs/raetselAkt2.ts`)
+- **[UMGESETZT]** Eingangsstempel (Pflicht): Frau Sasse nimmt die Mappe 28/1194 nur mit Eingangsstempel. Gestempelt wird nur, was die Rohrpost gebracht hat. Layard schickt sich die Mappe in der Kantine 3602 selbst, Brust stempelt sie (`reportReceived`).
+- **[UMGESETZT]** Die Kasse (optional): Layard schreibt ihren Satz nach Gehör auf, Setsuko übersetzt („Fach vier ist voll.“) und verrät sich beinahe. In Fach vier liegen ein Radio und ein Lieferschein („Stück 71 von 120“), ein Blatt für den Bericht (`sheetSlip`, führt weder zu Ort noch Person). In 4603 erkennt Layard die Schreibmaschine wieder.
+- **[UMGESETZT]** Eilpost (optional, auch schon in Akt I): Rohrpostbüchse von 1991 hinter Klappe 26 im Keller. Das Kondom aus dem Automaten ersetzt den Filzring, Klappe 36 führt in die Kantine. Der Brief ist von Karsten an Helka Vint; der Abspann nimmt ihn auf (`eilpostDelivered`).
+
 ### Sektor 28 / E71
 - **[UMGESETZT]** Gemeinschaftsraum, Bibliothek, Kino, Nerds.
 - **[UMGESETZT]** 1102 Setsuko Arai: Künstlerin, Punkte, Scham/Ekel, Osho; nennt bei Nachbohren „Zero is Infinity" („Ein Name, kein Ort, keine Leute").

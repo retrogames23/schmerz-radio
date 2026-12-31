@@ -1,3 +1,4 @@
+import { brustStampChoice } from "./raetselAkt2";
 import type { DialogTree } from "../types";
 import { pickTrainingFallId, standingDialogId } from "./bureaucracyDuel";
 
@@ -698,6 +699,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             requires: ["vossbeckSummoned"],
             hiddenWhen: ["duelEndgameWon"],
           },
+          brustStampChoice,
           {
             text: "Welcher Aushang gilt jetzt eigentlich?",
             next: "bHyg1",

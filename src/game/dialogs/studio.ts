@@ -511,7 +511,14 @@ export const studioDialogs: Record<string, DialogTree> = {
   studioVera: tree(
     "studioVera",
     [
-      l("v1", "VERA", "Kesten. Ich schreibe.", "v2", { hiddenWhen: ["act3MetVera"] }),
+      l("v1", "VERA", "Kesten. Ich schreibe.", "v1b", { hiddenWhen: ["act3MetVera"] }),
+      l(
+        "v1b",
+        "SYSTEM",
+        "Neben ihr liegt ein getippter Bogen. Das e sitzt überall ein wenig zu hoch. Layard kennt dieses e, es lag in Fach vier unter einem Radio.",
+        "v2",
+        { requires: ["fachVierOpened"], hiddenWhen: ["act3MetVera"] },
+      ),
       l(
         "v2",
         "SYSTEM",

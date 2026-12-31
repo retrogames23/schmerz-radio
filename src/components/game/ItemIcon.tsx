@@ -441,6 +441,9 @@ const ICON_MAP: Record<InventoryItemId, () => React.ReactElement> = {
   wartungsnotiz5610: WartungsnotizIcon,
   vorgangsstreifen5610: VorgangsstreifenIcon,
   erhebungsmappe: ErhebungsmappeIcon,
+  kasseNotiz: VorgangsstreifenIcon,
+  lieferschein: Aushang71Icon,
+  eilpostBuechse: RohrpostbuechseIcon,
   miraEinkauf: EinkaufstueteIcon,
   okwuListe: VorgangsstreifenIcon,
   vorladung: VorgangsstreifenIcon,
@@ -501,6 +504,22 @@ const ICON_MAP: Record<InventoryItemId, () => React.ReactElement> = {
 };
 
 /* ─── Akt-I-Pflichträtsel: Zusatz-Icons ─────────────────── */
+
+/** Rohrpostbüchse aus Messing, mit Resten des Filzrings. */
+function RohrpostbuechseIcon() {
+  return (
+    <>
+      <rect x="8" y="3" width="8" height="2" fill={ICON_HI} />
+      <rect x="7" y="5" width="10" height="14" fill={ICON_FG} />
+      <rect x="8" y="6" width="1" height="12" fill={ICON_HI} opacity="0.6" />
+      <rect x="9" y="9" width="7" height="4" fill={ICON_BG} />
+      <rect x="10" y="10" width="5" height="1" fill={ICON_HI} />
+      <rect x="7" y="17" width="3" height="1" fill={ICON_DK} />
+      <rect x="13" y="17" width="2" height="1" fill={ICON_DK} />
+      <rect x="8" y="19" width="8" height="2" fill={ICON_DK} />
+    </>
+  );
+}
 
 /** Papiertüte aus dem Konbini, oben umgeschlagen. */
 function EinkaufstueteIcon() {

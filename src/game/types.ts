@@ -66,6 +66,10 @@ export type InventoryItemId =
   | "vorgangsstreifen5610"
   // Mappe zum Rechercheauftrag 28/1194 (Entscheidung A, Akt II)
   | "erhebungsmappe"
+  // Rätsel Akt II (dialogs/raetselAkt2.ts)
+  | "kasseNotiz"
+  | "lieferschein"
+  | "eilpostBuechse"
   // Vergessene Einkaufstüte aus dem Konbini (Akt III)
   | "miraEinkauf"
   | "okwuListe"
@@ -540,6 +544,17 @@ export type StoryFlag =
   | "sheetLetter"
   | "sheetName"
   | "sheetStrip"
+  | "sheetSlip"
+  /** Rätsel Akt II (dialogs/raetselAkt2.ts). */
+  | "reportStampAsked"
+  | "reportReceived"
+  | "kasseNoted"
+  | "kasseTranslated"
+  | "fachVierOpened"
+  | "eilpostSeen"
+  | "eilpostSent"
+  | "eilpostFetched"
+  | "eilpostDelivered"
   /** Entscheidung B: Gruppe suchen oder nicht. Schließen einander aus. */
   | "searchPursued"
   | "searchDropped"

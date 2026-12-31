@@ -112,10 +112,15 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
       id: "helka",
       image: "helka",
       optional: 5,
-      lines: [
-        "Helka Vint hat ihre Tür heute eine Handbreit weiter aufgemacht als sonst.",
-        "Es war niemand da. Sie hat trotzdem kurz gewartet.",
-      ],
+      lines: has("eilpostDelivered")
+        ? [
+            "Helka Vint hat ihren guten Mantel angezogen. Es ist Donnerstag.",
+            "Auf dem Amt hat sie zwanzig Minuten gesessen, dann ist sie wieder gegangen.",
+          ]
+        : [
+            "Helka Vint hat ihre Tür heute eine Handbreit weiter aufgemacht als sonst.",
+            "Es war niemand da. Sie hat trotzdem kurz gewartet.",
+          ],
     },
     has("metBodo") && {
       id: "bodo",

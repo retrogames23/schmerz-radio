@@ -1,4 +1,5 @@
 import type { DialogChoice, DialogLine, GameApi, StoryFlag } from "../types";
+import { reportEntry, stampLines } from "./raetselAkt2";
 import { warnbriefWaiting } from "./warnbrief";
 
 /**
@@ -76,6 +77,16 @@ export const SHEETS: Sheet[] = [
     stamped:
       "Das sind ja unsere. — Bestandsauszüge gehen zurück an die Stelle, die sie betreffen. Die Stelle legt sie ab.",
   },
+  {
+    id: "slip",
+    flag: "sheetSlip",
+    has: (a) => a.hasItem("lieferschein"),
+    label: "Der Lieferschein aus Fach vier",
+    thought:
+      "Einundsiebzig von hundertzwanzig. Jemand hat das einzeln abgetippt und sich nicht verzählt. Wer so ordentlich zählt, will niemandem etwas tun.",
+    stamped:
+      "„Wer nicht schläft“ ist keine zulässige Anschrift. — Einundsiebzig. Dann fehlen uns noch neunundvierzig.",
+  },
 ];
 
 /** Blätter, die Layard hat und noch nicht abgegeben hat. */
@@ -111,11 +122,11 @@ export function takeFolder(api: GameApi) {
     id: "erhebungsmappe",
     name: "Mappe 28/1194",
     description:
-      "Eine graue Dienstmappe. „Rechercheauftrag 28/1194, Erhebungsbericht, fällig 07.11.1997“. Darin liegt, was Layard herausgefunden und aufgeschrieben hat. Der Bericht selbst ist eine Seite lang und lässt viel Platz.",
+      "Eine graue Dienstmappe. „Rechercheauftrag 28/1194, Erhebungsbericht, fällig 07.11.1997“. Darin liegt, was Layard herausgefunden und aufgeschrieben hat. Der Bericht selbst ist eine Seite lang und lässt viel Platz. Oben rechts ist ein Feld frei: „Eingangsstempel“.",
   });
   const sheets = openSheets(api);
   api.showText([
-    "Die Mappe zu 28/1194. Der Bericht ist heute fällig. Das Deckblatt hat Layard schon ausgefüllt, das kann er im Schlaf.",
+    "Die Mappe zu 28/1194. Der Bericht ist heute fällig. Das Deckblatt hat Layard schon ausgefüllt, das kann er im Schlaf. Nur das Feld „Eingangsstempel“ ist leer.",
     sheets.length
       ? `Was er dazulegen könnte: ${sheets.map((s) => s.label).join(" · ")}`
       : "Dazulegen könnte er nichts. Er hat nur, was er gesagt hat.",
@@ -127,7 +138,7 @@ export function takeFolder(api: GameApi) {
 export function reportChoices(api: GameApi): DialogChoice[] {
   if (!api.hasItem("erhebungsmappe")) return [];
   if (!api.hasFlag("reportFiled"))
-    return [{ text: "Ich bringe den Bericht zu 28/1194.", next: "m0" }];
+    return [{ text: "Ich bringe den Bericht zu 28/1194.", next: reportEntry(api) }];
   return openSheets(api).length
     ? [{ text: "Ich möchte zu 28/1194 etwas nachreichen.", next: "mMore" }]
     : [];
@@ -159,6 +170,7 @@ function sheetLines(): Record<string, DialogLine> {
           action: (a) => {
             a.setFlag(s.flag);
             if (s.id === "strip") a.removeItem("vorgangsstreifen5610");
+            if (s.id === "slip") a.removeItem("lieferschein");
           },
         },
         { text: "[ In der Mappe lassen. ]", next: "mHub" },
@@ -225,6 +237,7 @@ export const reportLines: Record<string, DialogLine> = {
     ]),
   ),
   ...sheetLines(),
+  ...Object.fromEntries(stampLines.map((x) => [x.id, x])),
 
   end_solved: {
     id: "end_solved",

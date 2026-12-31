@@ -1,4 +1,5 @@
 import type { DialogTree } from "../types";
+import { krollFachVierChoice } from "./raetselAkt2";
 
 /**
  * Uwe Kroll — Versorgungswart im Konbini E67 (Typ K-4). 58, Nachtschicht,
@@ -24,6 +25,7 @@ export const krollDialogs: Record<string, DialogTree> = {
           { text: "Warum sitzen Sie hier, wenn der Laden doch zu ist?", next: "w1", hiddenWhen: ["act2Started"] },
           { text: "Sie sind immer noch da?", next: "w1", requires: ["act2Started"] },
           { text: "Was sagt die Kasse da immer?", next: "j1" },
+          krollFachVierChoice,
           { text: "Woher kommen die ganzen Geräte?", next: "g1" },
           { text: "Und wenn es ein Notfall ist?", next: "n1" },
           { text: "Sie haben ein Funkgerät gefunden?", next: "fs1", requires: ["act2Started"], hiddenWhen: ["askedKrollFundsache"], action: (a) => a.setFlag("askedKrollFundsache") },

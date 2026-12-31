@@ -1103,6 +1103,10 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         label: "Tür 2610 (Helka Vint)",
         kind: "talk",
         onUse: (api) => {
+          if (api.hasFlag("metHelka") && api.hasItem("eilpostBuechse")) {
+            api.startDialog("helkaEilpost");
+            return;
+          }
           if (
             api.hasFlag("metHelka") &&
             tryPhoneRefusal(

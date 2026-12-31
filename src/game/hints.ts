@@ -10,6 +10,7 @@
  * `HINTS_UI_TEXT`. Keine String-Konkatenation in der Komponente.
  */
 
+import { stampMissing } from "./dialogs/raetselAkt2";
 import type { GameApi } from "./types";
 import { canConfrontSetsuko, doorKnown, searching } from "./dialogs/suche";
 import { courtDay } from "./dialogs/gericht";
@@ -613,12 +614,48 @@ export const HINT_QUESTS: HintQuest[] = [
     id: "act2.report",
     title: "Akt II — Der Bericht zu 28/1194",
     priority: 23.7,
-    isActive: (a) => a.hasFlag("zvsIntakeDone"),
+    isActive: (a) => a.hasFlag("zvsIntakeDone") && !stampMissing(a),
     isResolved: (a) => a.hasFlag("reportFiled"),
     hints: [
       "Frau Sasse will den Bericht heute noch. Deine Unterlagen liegen zu Hause.",
-      "Nimm in Wohnung 2611 die graue Mappe vom Schreibtisch und bring sie in Zimmer 5011. Je mehr du vorher herausgefunden hast, desto mehr Blätter kannst du vorlegen.",
+      "Nimm in Wohnung 2611 die graue Mappe vom Schreibtisch und bring sie in Zimmer 5011. Vorher braucht sie einen Eingangsstempel. Je mehr du vorher herausgefunden hast, desto mehr Blätter kannst du vorlegen.",
       "Leg Frau Sasse in Zimmer 5011 die Blätter vor, die du abgeben willst, und schließ den Bericht mit „Das ist alles“ ab. Du musst nichts vorlegen. Gestempeltes bekommst du nicht zurück.",
+    ],
+  },
+  {
+    id: "act2.stamp",
+    title: "Akt II — Der Eingangsstempel",
+    priority: 23.7,
+    isActive: stampMissing,
+    isResolved: (a) => a.hasFlag("reportReceived") || a.hasFlag("reportFiled"),
+    hints: [
+      "Auf der Mappe zu 28/1194 ist das Feld für den Eingangsstempel leer. Einen Stempel gibt es nur dort, wo noch Rohrpost ankommt.",
+      "In der Kantine 3602 in E67 hängt ein Rohr, und Herr Brust hat einen Stempel. Er stempelt aber nur, was im Auffangkorb liegt.",
+      "Benutz die Pneumatik-Rohrpost in der Kantine 3602 und schick die Mappe an Kantine 3602, also an dich selbst.",
+    ],
+  },
+  {
+    id: "act2.kasse",
+    title: "Akt II — Was die Kasse sagt (optional)",
+    priority: 25.1,
+    isActive: (a) => a.hasFlag("kasseNoted"),
+    isResolved: (a) => a.hasFlag("fachVierOpened"),
+    hints: [
+      "Du hast den Satz der Kasse nach Gehör aufgeschrieben. Jetzt fehlt jemand, der Japanisch kann.",
+      "Setsuko Arai in Wohnung 1102, E71, spricht Japanisch. Danach weiß Herr Kroll im Konbini, was zu tun ist.",
+      "Zeig Setsuko in 1102 den Satz. Geh dann in den Konbini E67 und sag Herrn Kroll, was die Kasse sagt.",
+    ],
+  },
+  {
+    id: "act2.eilpost",
+    title: "Akt II — Eine Büchse im Rohr (optional)",
+    priority: 25.2,
+    isActive: (a) => a.hasFlag("act2Started") && a.hasFlag("eilpostSeen"),
+    isResolved: (a) => a.hasFlag("eilpostDelivered"),
+    hints: [
+      "Die Büchse im Keller steckt fest, weil ihr Dichtring zerfallen ist. Es braucht etwas Dünnes, Dehnbares.",
+      "Der Automat auf der Toilette der Kneipe „Zum stillen Funk“ verkauft Hygieneartikel aus Gummi. Und die Büchse muss an einer Station ankommen, die noch in Betrieb ist.",
+      "Zieh im Keller das Kondom über die Büchse und öffne Klappe 36. Hol sie in der Kantine 3602 aus der Rohrpost und bring sie Helka Vint in Tür 2610.",
     ],
   },
   {

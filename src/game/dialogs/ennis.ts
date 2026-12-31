@@ -93,7 +93,7 @@ export const ennisDialogs: Record<string, DialogTree> = {
           {
             text: "[ Kondom hinhalten ]",
             requires: ["tookCondomFromAutomat"],
-            hiddenWhen: ["showedEnnisCondom"],
+            hiddenWhen: ["showedEnnisCondom", "eilpostSent"],
             next: "ennisCondom",
             action: (api) => api.setFlag("showedEnnisCondom"),
           },
