@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useToiletWall } from "@/multiplayer/useToiletWall";
 import { ArrowLeft } from "lucide-react";
+import { useBackToClose } from "@/hooks/useBackButton";
 import { ensureAuthSession, getDisplayName, getShiftNumber } from "@/multiplayer/identity";
 import { useDonationStatus } from "@/hooks/useDonationStatus";
 import { useQA } from "@/dev/overlayQAState";
@@ -19,6 +20,7 @@ export function ToiletWallOverlay() {
   const [input, setInput] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useBackToClose(() => game.api.goTo("pub"), active);
 
   if (!active) return null;
   // Während die Dev-Overlay-QA läuft, blendet sich das Toiletten-

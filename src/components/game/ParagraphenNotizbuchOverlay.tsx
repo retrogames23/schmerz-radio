@@ -29,7 +29,7 @@ export function ParagraphenNotizbuchOverlay() {
       role="dialog"
       aria-label="Phrasenbuch"
     >
-      <div className="relative w-full max-w-2xl rounded-sm border-2 border-amber-glow/60 bg-[#1f1505] p-5 text-amber-glow shadow-[0_20px_80px_rgba(0,0,0,0.7)]">
+      <div className="relative flex max-h-full w-full max-w-2xl flex-col rounded-sm border-2 border-amber-glow/60 bg-[#1f1505] p-5 text-amber-glow shadow-[0_20px_80px_rgba(0,0,0,0.7)]">
         <CloseButton
           onClick={closeNotizbuch}
           tone="amber"
@@ -44,7 +44,7 @@ export function ParagraphenNotizbuchOverlay() {
           nicht steht, kann er im Duell nicht aus der Hüfte zitieren.
         </p>
 
-        <div className="mt-4 max-h-[60vh] space-y-3 overflow-y-auto pr-1">
+        <div className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
           {ordered.length === 0 && (
             <div className="rounded-sm border border-amber-glow/20 bg-black/30 px-3 py-4 font-mono-crt text-sm italic text-amber-glow/60">
               Noch leer. Layard hat noch keinen Konter gelernt. Im

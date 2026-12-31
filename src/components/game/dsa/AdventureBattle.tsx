@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useSettings } from "@/audio/SettingsContext";
+import { useBackToClose } from "@/hooks/useBackButton";
 import { createAdventureBattle, heroFigure, outcomeOf, placeFor, potionsIn, type BattleOutcome } from "@/game/dsa/battleSetup";
 import type { BattleState } from "@/game/dsa/battle";
 import type { Combatant } from "@/game/dsa/combat";
@@ -32,6 +33,8 @@ export function AdventureBattle({ heroes, foes, intent, hero, sceneTag, askIdea,
   onDone: (r: BattleOutcome) => void;
 }) {
   const { sfxVolume } = useSettings();
+  // „Zurück" soll einen laufenden Kampf nicht abbrechen.
+  useBackToClose(() => {});
   const [explained, setExplained] = useState(wasExplained);
   // Ort und Aufstellung gelten für den ganzen Kampf.
   const [place] = useState(() => placeFor(sceneTag));

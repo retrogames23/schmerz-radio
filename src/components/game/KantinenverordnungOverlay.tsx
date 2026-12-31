@@ -24,7 +24,7 @@ export function KantinenverordnungOverlay() {
       role="dialog"
       aria-label={KANTINENVERORDNUNG_TITLE}
     >
-      <div className="relative w-full max-w-2xl rounded-sm border-2 border-amber-glow/60 bg-[#1f1505] p-5 text-amber-glow shadow-[0_20px_80px_rgba(0,0,0,0.7)]">
+      <div className="relative flex max-h-full w-full max-w-2xl flex-col rounded-sm border-2 border-amber-glow/60 bg-[#1f1505] p-5 text-amber-glow shadow-[0_20px_80px_rgba(0,0,0,0.7)]">
         <CloseButton
           onClick={closeKantinenverordnung}
           tone="amber"
@@ -41,7 +41,7 @@ export function KantinenverordnungOverlay() {
           {KANTINENVERORDNUNG_PREFACE}
         </p>
 
-        <div className="mt-4 max-h-[70vh] space-y-4 overflow-y-auto pr-1">
+        <div className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
           {KANTINENVERORDNUNG_SECTIONS.map((section) => (
             <section key={section.title}>
               <h3 className="font-display text-base uppercase tracking-wider text-amber-glow">

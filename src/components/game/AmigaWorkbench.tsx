@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useGame } from "@/game/GameContext";
 import { useMusic } from "@/audio/MusicPlayer";
+import { useBackToClose } from "@/hooks/useBackButton";
 import { setExternalGameAudio } from "@/audio/externalGameAudio";
 import "./amiga/amiga.css";
 import type { Amiga, Menu, Request } from "./amiga/api";
@@ -87,6 +88,7 @@ export function AmigaWorkbench() {
 }
 
 function Machine({ visible, onLeave }: { visible: boolean; onLeave: () => void }) {
+  useBackToClose(onLeave, visible);
   const [disks, setDisks] = useState<Disks>(freshDisks);
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   useEffect(() => setPrefs(loadPrefs()), []);

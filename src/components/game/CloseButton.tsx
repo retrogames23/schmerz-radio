@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { useBackToClose } from "@/hooks/useBackButton";
 
 interface Props {
   onClick: () => void;
@@ -12,7 +13,8 @@ interface Props {
 
 /**
  * Einheitlicher Schließen-Button rechts oben in jedem Overlay.
- * Klein, dezent, klar als Wegklick-Element erkennbar.
+ * Klein, dezent, klar als Wegklick-Element erkennbar. Die Zurück-Taste
+ * des Handys löst ihn ebenfalls aus.
  */
 export function CloseButton({
   onClick,
@@ -20,6 +22,7 @@ export function CloseButton({
   label = "Schließen",
   className = "",
 }: Props) {
+  useBackToClose(onClick);
   const palette =
     tone === "phosphor"
       ? "border-phosphor/40 text-phosphor hover:border-phosphor hover:bg-phosphor/15 hover:text-phosphor"

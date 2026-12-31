@@ -205,7 +205,7 @@ export function RadioPanel() {
   return (
     <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/80 px-4">
       <div
-        className={`fade-in relative w-full max-w-2xl rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.8)] ${
+        className={`fade-in relative max-h-full w-full max-w-2xl overflow-y-auto rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.8)] ${
           overloading ? "resonance-overload" : ""
         }`}
       >

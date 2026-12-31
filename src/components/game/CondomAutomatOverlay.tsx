@@ -103,13 +103,13 @@ export function CondomAutomatOverlay() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md rounded-sm border-2 border-emerald-400/60 bg-[#142a1a] p-5 text-emerald-100 shadow-[0_20px_80px_rgba(0,0,0,0.7)]"
+        className="relative max-h-full w-full max-w-md overflow-y-auto rounded-sm border-2 border-emerald-400/60 bg-[#142a1a] p-5 text-emerald-100 shadow-[0_20px_80px_rgba(0,0,0,0.7)]"
       >
         <CloseButton
           onClick={closeCondomAutomat}
           tone="amber"
           label="Automat schließen"
-          className="absolute right-2 top-2"
+          className="sticky top-0 z-10 float-right -mr-3 -mt-3 ml-2"
         />
         <div className="font-display text-[10px] uppercase tracking-[0.3em] text-emerald-300/70">
           Mintgrüner Automat · „Zum stillen Funk“

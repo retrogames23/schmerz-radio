@@ -38,6 +38,7 @@ import { CondomAutomatOverlay } from "./CondomAutomatOverlay";
 import { ParagraphenNotizbuchOverlay } from "./ParagraphenNotizbuchOverlay";
 import { KantinenverordnungOverlay } from "./KantinenverordnungOverlay";
 import { PubOverlay } from "./PubOverlay";
+import { useBackButton } from "@/hooks/useBackButton";
 import { MapOverlay } from "./MapOverlay";
 import { BusRide } from "./BusRide";
 import { RoomSwitcher } from "@/dev/RoomSwitcher";
@@ -178,8 +179,6 @@ export default function GameShell({ resume = false }: { resume?: boolean }) {
               setHelpOpen={setHelpOpen}
             />
             <DragCursorLayer />
-            <ActiveItemBanner />
-            <FocusSheet />
             <DonationGate />
           </InventoryDragProvider>
         </GameProvider>
@@ -225,6 +224,7 @@ function GameStage({
     (tab?: HelpTab) => setHelpOpen(tab ?? "cheatsheet"),
     [setHelpOpen],
   );
+  useBackButton(pauseOpen, handleOpenPause);
   const handleClosePause = useCallback(
     () => setPauseOpen(false),
     [setPauseOpen],
@@ -269,7 +269,15 @@ function GameStage({
     !!freeChatNpcId;
   return (
     <>
-    <MobileStage uprightOnPortrait={consoleOpen}>
+    <MobileStage
+      uprightOnPortrait={consoleOpen}
+      overlay={
+        <>
+          <ActiveItemBanner />
+          <FocusSheet />
+        </>
+      }
+    >
       <div className="flex h-full flex-col overflow-hidden bg-bureaucracy mobile-stage-host">
         <TopBar
           onOpenPause={handleOpenPause}

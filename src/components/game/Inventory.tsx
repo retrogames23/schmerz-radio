@@ -1,10 +1,11 @@
 import { libraryBookByItemId } from "@/game/libraryE71Books";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useInventoryDrag } from "@/game/InventoryDragContext";
 import { combineItem } from "@/game/combine";
 import { ItemIcon, BriefcaseIcon } from "./ItemIcon";
 import { useCoarsePointer } from "@/hooks/useCoarsePointer";
+import { useBackToClose } from "@/hooks/useBackButton";
 import type { InventoryItem } from "@/game/types";
 
 /**
@@ -29,6 +30,9 @@ export function Inventory() {
     // Absichtlich nur auf `scene` reagieren.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene]);
+
+  const longPressed = useRef(false);
+  useBackToClose(() => setOpen(false), open);
 
   // Lesbare/aufschlagbare Items: Auf Touch-Geräten öffnet ein kurzer Tap
   // diese direkt (statt sie nur für „Verwenden mit" zu selektieren).
@@ -69,8 +73,9 @@ export function Inventory() {
     }
   };
 
-  // Touch-/Mobile-Pfad: kurzer Tap = selektieren (oder ab-selektieren),
-  // Long-Press = ansehen. Kein Drag.
+  // Touch-Pfad: langes Drücken = ansehen. Den kurzen Tipp wertet erst der
+  // Klick aus (handleItemTap): Würde sich die Tasche schon beim Loslassen
+  // schließen, träfe derselbe Tipp noch die Klickzone dahinter.
   const handleItemPointerDownTouch = (
     e: React.PointerEvent<HTMLButtonElement>,
     item: InventoryItem,
@@ -78,55 +83,41 @@ export function Inventory() {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     const startX = e.clientX;
     const startY = e.clientY;
-    let longPressed = false;
-    let cancelled = false;
+    longPressed.current = false;
 
+    // Länger als die Schwelle der Browser (500 ms): danach folgt kein Klick.
     const timer = window.setTimeout(() => {
-      longPressed = true;
+      longPressed.current = true;
+      cleanup();
       examineItem(item);
-    }, 450);
+    }, 550);
 
     const cleanup = () => {
       window.clearTimeout(timer);
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("pointerup", cleanup);
+      window.removeEventListener("pointercancel", cleanup);
     };
-
     const onMove = (ev: PointerEvent) => {
       const dx = Math.abs(ev.clientX - startX);
       const dy = Math.abs(ev.clientY - startY);
-      if (dx > 8 || dy > 8) {
-        // Bewegung → Long-Press abbrechen, kein Tap.
-        cancelled = true;
-        cleanup();
-      }
-    };
-    const onUp = () => {
-      cleanup();
-      if (longPressed || cancelled) return;
-      // Kurzer Tap auf lesbare Items: direkt öffnen/lesen.
-      if (isReadableItem(item)) {
-        drag.clearSelection();
-        setOpen(false);
-        examineItem(item);
-        return;
-      }
-      // Kurzer Tap: Toggle-Selektion.
-      if (drag.selectedItem?.id === item.id) {
-        drag.clearSelection();
-      } else {
-        drag.selectItem(item);
-        setOpen(false);
-      }
-    };
-    const onCancel = () => {
-      cancelled = true;
-      cleanup();
+      if (dx > 8 || dy > 8) cleanup();
     };
     window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("pointerup", cleanup);
+    window.addEventListener("pointercancel", cleanup);
+  };
+
+  const handleItemTap = (item: InventoryItem) => {
+    if (longPressed.current) {
+      longPressed.current = false;
+      return;
+    }
+    // Ist schon etwas in der Hand, ist dieses Item das Ziel.
+    if (handleItemTapAsTarget(item)) return;
+    setOpen(false);
+    if (isReadableItem(item)) examineItem(item);
+    else drag.selectItem(item);
   };
 
   // Pointerdown auf einem Item: Drag erst nach kleiner Bewegung starten
@@ -257,11 +248,6 @@ export function Inventory() {
                       title={`${item.name} — ${item.description}`}
                       onPointerDown={(e) => {
                         if (isCoarse) {
-                          // Mobile: zuerst prüfen, ob ein Tap-Target-Drop fällig ist.
-                          if (drag.selectedItem && drag.selectedItem.id !== item.id) {
-                            // Wird im onClick-Pfad behandelt — hier nichts tun.
-                            return;
-                          }
                           handleItemPointerDownTouch(e, item);
                         } else {
                           handleItemPointerDown(e, item);
@@ -272,12 +258,7 @@ export function Inventory() {
                         handleItemPointerUp(e, item);
                       }}
                       onClick={() => {
-                        if (!isCoarse) return;
-                        // Wenn ein anderes Item bereits selektiert ist:
-                        // dieses hier ist das Ziel der Kombination.
-                        if (drag.selectedItem && drag.selectedItem.id !== item.id) {
-                          handleItemTapAsTarget(item);
-                        }
+                        if (isCoarse) handleItemTap(item);
                       }}
                       className={`group relative flex aspect-square items-center justify-center rounded-sm border bg-secondary/30 p-1 transition ${
                         isDragging

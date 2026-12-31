@@ -240,7 +240,7 @@ export function LobbyGate() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-[min(440px,94vw)] rounded-md border-2 border-amber-glow/50 bg-zinc-950 p-5 shadow-[0_0_50px_rgba(240,180,80,0.25)]"
+        className="relative max-h-full w-[min(440px,94vw)] overflow-y-auto rounded-md border-2 border-amber-glow/50 bg-zinc-950 p-5 shadow-[0_0_50px_rgba(240,180,80,0.25)]"
       >
         <CloseButton
           onClick={() => {
@@ -249,7 +249,7 @@ export function LobbyGate() {
           }}
           tone="amber"
           label="Zurück in den Aufzug"
-          className="absolute right-2 top-2"
+          className="sticky top-0 z-10 float-right -mr-3 -mt-3 ml-2"
         />
 
         {/* Kopfzeile */}
