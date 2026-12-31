@@ -194,13 +194,10 @@ for (const [file, src] of Object.entries(files)) {
 // die generischen setFlag/hasFlag-Helper nicht mit der Story-Engine.
 const DSA_FILES = new Set([
   "src/game/adventureGame.ts",
-  "src/game/dsa/adventure.ts",
   "src/game/dsa/chatter.ts",
   "src/game/dsa/classes.ts",
   "src/game/dsa/combat.ts",
   "src/game/dsa/dice.ts",
-  "src/components/game/DsaAdventureScene.tsx",
-  "src/components/game/DsaCombatOverlay.tsx",
   "src/components/game/DsaCharacterCreator.tsx",
   "src/components/game/DsaCharacterSheet.tsx",
 ]);
@@ -251,7 +248,6 @@ const FLAG_NO_READER_OK = new Set([
   "askedEnnisPhone",
   "askedHelkaPhone",
   "tookMedMaskFromAutomat",
-  "dsaAdventureScene2Done",
   "duelTrainingWon1",
   "duelTrainingWon2",
   "duelTrainingWon3",

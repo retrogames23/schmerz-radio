@@ -241,7 +241,6 @@ export type StoryFlag =
   | "askedEnnisPhone"
   | "askedHelkaPhone"
   | "tookMedMaskFromAutomat"
-  | "dsaAdventureScene2Done"
   | "duelTrainingWon1"
   | "duelTrainingWon2"
   | "duelTrainingWon3"
@@ -387,7 +386,6 @@ export type StoryFlag =
   // ── DSA-Runde im Gemeinschaftsraum (Erdgeschoss-Lobby) ──
   | "metRpgGroup"
   | "dsaCharacterRolled"
-  | "dsaCampaignFinished"
   | "tjarkSmalltalkDone"
   | "askedTjarkAboutDsa"
   | "askedTjarkAboutGroup"

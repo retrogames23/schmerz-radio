@@ -62,8 +62,7 @@ function readEnterSubmits(): boolean {
   return v === null ? true : v === "1";
 }
 /**
- * LLM-Tafelrunde im Gemeinschaftsraum E67. Ersetzt das alte gescriptete
- * `DsaAdventureScene`. Drei Modi:
+ * LLM-Tafelrunde im Gemeinschaftsraum E67. Drei Modi:
  *   - "loading"    : Initiales Laden vom Server.
  *   - "picker"     : Setting wählen (neues Abenteuer).
  *   - "play"       : Transkript + Bild + Composer.

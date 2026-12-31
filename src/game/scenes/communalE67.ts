@@ -68,12 +68,6 @@ export const communalE67Scenes: Record<string, Scene> = {
           api.setFlag("metRpgGroup");
           if (!api.getDsaCharacter()) {
             api.openDsaCreator();
-          } else if (api.hasFlag("dsaCampaignFinished")) {
-            api.showText([
-              "Tjark klappt das Buch zu. „Das war's für heute. Gute Runde.“",
-              "Brem reckt sich, Yelva sammelt die Würfel ein.",
-              "Ein anderes Mal vielleicht weiter.",
-            ]);
           } else {
             api.openDsaAdventure();
           }

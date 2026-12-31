@@ -44,7 +44,8 @@ export function Act2AssignmentCutscene() {
   const { cutscene, endCutscene, api } = useGame();
   const active = cutscene === "act2Assignment";
   const dev = useDevMode();
-  const paused = dev && usePaused();
+  const playbackPaused = usePaused();
+  const paused = dev && playbackPaused;
   const { setOverride } = useMusic();
 
   // Während der Cutscene läuft ausschließlich "The Morning Directive";

@@ -39,7 +39,8 @@ export function MiraRepairCutscene() {
   const { cutscene, endCutscene, api } = useGame();
   const active = cutscene === "miraRepair";
   const dev = useDevMode();
-  const paused = dev && usePaused();
+  const playbackPaused = usePaused();
+  const paused = dev && playbackPaused;
 
   const beats = MIRA_REPAIR_BEATS;
   const { setOverride } = useMusic();
