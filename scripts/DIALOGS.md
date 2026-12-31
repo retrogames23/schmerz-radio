@@ -1,45 +1,23 @@
 # Dialoge bearbeiten
 
-Alle Dialogtexte des Spiels lassen sich als YAML-Datei exportieren,
-offline editieren und anschließend wieder zurückspielen — ohne dass
-die Spiellogik kaputtgeht.
+Die Dialoge liegen in `src/game/dialogs/`, je Figur oder Schauplatz eine Datei
+(zum Beispiel `hanne.ts`, `gericht.ts`). `src/game/dialogs/index.ts` führt sie
+zusammen. Sie werden direkt dort bearbeitet.
 
-## Export
+- Ändern darf man frei `text`, `subtext` und die Texte in `choices`.
+- `id`, `next`, `requires`, `hiddenWhen` und `action` steuern den Ablauf. Wer
+  sie ändert, sollte danach `bun run quest:solve` laufen lassen.
+- Flags immer als festen Text setzen (`setFlag("…")`), sonst erkennt
+  `quest:check` sie nicht.
+- Ein geänderter Satz verliert seine Sprachaufnahme, siehe
+  `docs/vertonung.md`.
+- Begriffe und Fakten richten sich nach `LORE.md`.
 
-```bash
-node scripts/export-dialogs.mjs            # → /mnt/documents/dialogs.yaml
-node scripts/export-dialogs.mjs out.yaml   # eigener Pfad
-```
+Danach: `bun test src` und `bun run lore:check`.
 
-## Bearbeiten
+## Export und Import als YAML (außer Betrieb)
 
-Öffne die YAML-Datei in einem Texteditor.
-
-| Feld | Bearbeitbar? |
-|---|---|
-| `text` | Ja |
-| `subtext` (Schmerz-Radio-Einblendung) | Ja |
-| `speaker` | Ja, nur aus erlaubter Liste (siehe `src/game/types.ts → DialogLine.speaker`) |
-| `choices[].text` | Ja |
-| `id`, `__next`, `__requires`, `__hiddenWhen`, `__end`, `__hasAction`, `__hasOnEnd`, `__requiresRadio`, `index` | **Nein** — werden ignoriert, dienen nur als Kontext |
-
-Felder mit `__`-Präfix werden beim Re-Import nicht angefasst. Lass sie
-drin, damit du beim nächsten Export weiterhin den Kontext siehst (z.B.
-„diese Zeile zeigt sich nur, wenn `metPhilippeBefore` gesetzt ist“).
-
-## Re-Import
-
-```bash
-node scripts/import-dialogs.mjs dialogs.yaml
-```
-
-Das Skript meldet:
-- wie viele Zeilen / Felder geändert wurden
-- Warnungen für Bäume oder Zeilen-IDs, die im Code nicht (mehr) existieren
-
-`src/game/dialogs.ts` wird in-place überschrieben. Anschließend einmal
-den Build laufen lassen, um sicherzugehen:
-
-```bash
-bun run build
-```
+`export-dialogs.mjs` und `import-dialogs.mjs` stammen aus der Zeit, als alle
+Dialoge in einer einzigen Datei standen. Der Export findet die Dialoge seit der
+Aufteilung nicht mehr und bricht ab; ohne ihn ist auch der Import nicht
+brauchbar.

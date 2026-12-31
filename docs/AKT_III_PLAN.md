@@ -1,8 +1,9 @@
 # Akt III — Bauplan
 
-Stand: 30.12.2026. Etappe 1 bis 3 sind gebaut, die übrigen noch nicht. Die Handlung steht in
-`STORY_PROGRESSION.md`; hier steht, wie daraus ein spielbarer Akt wird, was
-dafür noch fehlt und in welcher Reihenfolge gebaut wird.
+Stand: 31.12.2026. Alle fünf Etappen und der Abspann sind gebaut. Die Handlung
+steht in `STORY_PROGRESSION.md`; hier steht der Bauplan, nach dem der Akt
+entstanden ist. Die Abschnitte 2 bis 9 zeigen die Planung, die Stand-Absätze in
+Abschnitt 10 das Gebaute.
 Stephan hat am 30.12.2026 alle vier Fragen aus Abschnitt 11 wie empfohlen
 entschieden; was im Text noch „Vorschlag" heißt, gilt damit als beschlossen.
 
@@ -188,6 +189,10 @@ gleichzeitig, zusammen gut 42 Minuten. 101 Wasserschaden, 102 der Angeklagte
 fehlt, 103 Kneipe, 104 Auffahrunfall, 106 Bäcker, 107 Ladendiebstahl. Die Säle
 101 und 104 teilen sich einen leeren Raum, ebenso 103 und 106; 107 nutzt den von
 102.
+
+Danach kam der Abspann (`abspann.ts`, `components/game/Abspann.tsx`): ein Abend
+am 17. März 1998, je Figur ein Foto und zwei Sätze, dazu das Lied „Almost
+Freedom“. Er läuft nach allen vier Enden, vor der Endtafel.
 
 In jeder Etappe: Tipps in `hints.ts`, Prüfung mit alten Spielständen, Tests,
 dass jedes Ende aus jeder Lage von Akt II erreichbar ist.

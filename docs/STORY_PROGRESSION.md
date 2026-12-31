@@ -38,8 +38,8 @@
 - **[UMGESETZT]** 1102 Setsuko Arai: Künstlerin, Punkte, Scham/Ekel, Osho; nennt bei Nachbohren „Zero is Infinity" („Ein Name, kein Ort, keine Leute").
 - **[UMGESETZT]** 1103 Walter: Peilung von 104,6.
 - **[UMGESETZT]** 1104 Hanne Brodersen: Fuller/Mumford/WEC/Beats, Fuller-Zettel, drei Gerüchte nach Vertrauensaufbau, Plattenhüllen-Rätsel → Erfinder Konrad Elsner (Sektor 14, 014 / 30 72 19).
-- **[TEILWEISE]** Flur 15: Dr. Okwu (1532) und Stegmann (1534) mit Dialogen, aber ohne Questverknüpfung.
-- **[TEILWEISE]** Tür 1531: versiegelt, nicht betretbar.
+- **[UMGESETZT]** Flur 15: Stegmann (1534) gehört zum Ende von Akt I, Dr. Okwu (1532) zur Suche in Akt III (Liste der Erkrankten).
+- **[UMGESETZT]** Tür 1531: versiegelt und bewusst nicht betretbar.
 
 ### ZVS, Zimmer 5011
 - **[UMGESETZT]** Frau Sasse nimmt Wissen auf (`shared` / `withheld`). Danach verlangt sie den Bericht zu 28/1194 (Entscheidung A, s. u.).
@@ -50,14 +50,14 @@
 Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 
 ### Wahrheit hinter 104,6
-- **[UMGESETZT (Lore)] / [FEHLT (Spiel)]** Zero is Infinity erzeugt 104,6 mit einem Emotions-Verstärker, um den Sektor aus der Lethargie zu wecken. Die Zusammenbrüche sind eine unbeabsichtigte Nebenwirkung, von der die Gruppe nichts weiß.
+- **[UMGESETZT]** Zero is Infinity erzeugt 104,6 mit einem Emotions-Verstärker, um den Sektor aus der Lethargie zu wecken. Die Zusammenbrüche sind eine unbeabsichtigte Nebenwirkung, von der die Gruppe nichts weiß.
 - **[UMGESETZT (Lore)]** Gerüchte: (1, wahr) Zulauf, weil Menschen wieder fühlen; (2, wahr) Sucht nach 104,6; (3, falsch) Verwaltung/fremde Macht sediert den Sektor.
 
 ### Setsukos Doppelrolle
 - **[UMGESETZT]** Setsuko gehört zum inneren Zirkel; ihre bisherige Aussage war gelogen.
 - **[UMGESETZT]** Konfrontiert mit den Zusammenbrüchen, deutet sie diese als Katharsis („Entzug von der Taubheit, das vergeht").
-- **[FEHLT]** Sie ist nicht die Technikerin; der harte Kern würde eher die Leistung erhöhen als abschalten. Deshalb löst sich die Gruppe nicht vorzeitig auf.
-- **[FEHLT]** Erst im Unterschlupf brechen harte Beweise (z. B. Okwus Akten) ihre Überzeugung: Konstruktionsfehler, keine Befreiung.
+- **[UMGESETZT]** Sie ist nicht die Technikerin; der harte Kern würde eher die Leistung erhöhen als abschalten. Deshalb löst sich die Gruppe nicht vorzeitig auf.
+- **[UMGESETZT]** Erst im Unterschlupf brechen harte Beweise (Okwus Liste, der Nachbar aus 2615) ihre Überzeugung: Konstruktionsfehler, keine Befreiung.
 
 ### Unterschlupf
 - **[UMGESETZT]** Improvisiertes Sendestudio hinter Tür **4603 in E67** (Korridor 46, Miras Etage). Torben Heise hat die Wohnung amtlich versiegelt („Hausschwammverdacht“); das Siegel ist die Tarnung (an der Tür schon zu sehen). Die Antenne läuft über die Steigleitung zum Dach. Damit stimmt Walters Peilung (Nordwest, 300–500 m, E67).
@@ -70,10 +70,10 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 - **[UMGESETZT]** Der Brief ist der konkrete Auslöser für Entscheidung B: Layard wählt aktiv zwischen „Ich gehe der Sache auf den Grund" und „Das geht zu weit. Ich bin Rechercheur, kein Ermittler."
 
 ### Verbreitung der Schmerz-Radios (schließt das Reichweiten-Loch)
-- **[FEHLT]** Schmerz-Radios sind obskure Einzelstücke. Elsner hat über zehn Jahre nur etwa 30–40 Geräte gelötet (Bastler, Phantomschmerz-Patienten).
+- **[UMGESETZT]** Schmerz-Radios sind obskure Einzelstücke. Elsner hat über zehn Jahre nur etwa 30–40 Geräte gelötet (Bastler, Phantomschmerz-Patienten).
 - **[UMGESETZT]** Elsner-Anruf (Nummer aus Hannes Plattenhülle): Er erzählt verblüfft von einer anonymen Großbestellung über 120 Geräte vor etwa zwei Monaten, bezahlt per gedecktem Bankscheck, Lieferung an eine Laderampe in Sektor 28. Das ist eine Spur zur Gruppe.
 - **[UMGESETZT]** Die 120 Geräte sind kein Neubau: Nach der Pleite der Vertriebsfirma Mitte der 80er blieben Elsner mehrere Kisten unverkaufter Restbestände und Bausätze im Schuppen. Er war froh, sie loszuwerden. Deshalb sehen alle verteilten Geräte gleich aus (80er-Gehäuse, gleiche Festquarze).
-- **[FEHLT]** Zero is Infinity verteilt die Geräte kostenlos und anonym („Für schlaflose Nächte. Einfach einschalten."): in Postfächern, Gemeinschaftsräumen, Kantinenecken. Erst dadurch erreicht 104,6 eine relevante Zahl von Menschen; das erklärt, warum die Zusammenbrüche erst seit wenigen Wochen gehäuft auftreten.
+- **[UMGESETZT]** Zero is Infinity verteilt die Geräte kostenlos und anonym („Für schlaflose Nächte. Einfach einschalten."): in Postfächern, Gemeinschaftsräumen, Kantinenecken. Erst dadurch erreicht 104,6 eine relevante Zahl von Menschen; das erklärt, warum die Zusammenbrüche erst seit wenigen Wochen gehäuft auftreten.
 
 - **[UMGESETZT]** Leise Hinweise in Akt II (optional): „Zu verschenken“-Kiste im Gemeinschaftsraum 1530 mit Gerät und Zettel (Sigi/Ruven kommentieren); Fundsache-Meldung auf dem Laufband im Konbini E67 und Krolls Bemerkung („Schon das zweite diesen Monat“); Ralf erinnert sich an einen Lieferwagen ohne Aufschrift mit gleich großen Kartons an der Rampe (nach einem Gefallen).
 
@@ -97,11 +97,11 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 - **[UMGESETZT]** Layards Schlussentscheidung: Behörden/ZVS einschalten (sichere Abschaltung, aber Verhaftung und Prozess für alle) oder außerbehördliche Lösung (das Kollektiv zerlegt das Studio selbst; die Hardliner könnten woanders neu anfangen).
 
 ### Die zwei Entscheidungen
-- **[TEILWEISE] A – Beweise abgeben vs. behalten** (`src/game/dialogs/bericht.ts`; Folgen in Akt III fehlen)**:** Layard bringt Frau Sasse die Mappe zu 28/1194 und legt die Blätter einzeln vor. Was gestempelt ist, bleibt dort; nachreichen geht bis Akt III. Was er beim ersten Besuch nur gesagt hat, bleibt „Wahrnehmung" und zählt nicht.
+- **[UMGESETZT] A – Beweise abgeben vs. behalten** (`src/game/dialogs/bericht.ts`)**:** Layard bringt Frau Sasse die Mappe zu 28/1194 und legt die Blätter einzeln vor. Was gestempelt ist, bleibt dort; nachreichen geht bis Akt III. Was er beim ersten Besuch nur gesagt hat, bleibt „Wahrnehmung" und zählt nicht.
   - **Regel (im Spiel nie ausgesprochen):** Die Verwaltung braucht einen Ort und eine Person. Ort: Walters Peilung. Person: Elsners Bestellung (Bankscheck) oder der Warnbrief (Handschrift). Ort und Person zusammen gelten als „Beweise abgegeben" (`evidenceGiven`).
   - Nur Ort: Termin zur Nachmessung Mitte Januar. Nur Person: höfliche Nachfrage, die Gruppe ist gewarnt. Der Name „Zero is Infinity" und der Vorgangsstreifen führen zu niemandem. All das gilt als „Beweise behalten".
   - Danach Feierabend in 2611 (Bett) als Ausklang von Akt II, je nach A und B verschieden.
-- **[TEILWEISE] B – Gruppe suchen vs. nicht suchen** (`searchPursued` / `searchDropped`, bis Akt III am Brief auf dem Tisch änderbar; Folgen fehlen)**:** Ausgelöst durch Setsukos Warnbrief (s. o.), innerer Monolog mit expliziter Wahl:
+- **[UMGESETZT] B – Gruppe suchen vs. nicht suchen** (`searchPursued` / `searchDropped`, am Brief auf dem Tisch änderbar, bis Layard am Samstag die Wohnung verlässt)**:** Ausgelöst durch Setsukos Warnbrief (s. o.), innerer Monolog mit expliziter Wahl:
   - „Ich gehe der Sache auf den Grund."
   - „Das geht zu weit. Ich bin Rechercheur, kein Ermittler."
   Wählt er Letzteres, wird die Spur auf dem Umschlag als „nicht weiterverfolgt" vermerkt. Kein Zeitdruck.
@@ -133,15 +133,11 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 - **[UMGESETZT]** Er kann ein halbes Dutzend andere Säle betreten: völlig andere Verfahren, völlig andere Menschen, normaler, realistischer Gerichtsalltag ohne Bezug zur Haupthandlung.
 - **[UMGESETZT]** Diese Verfahren beginnen alle in der Sekunde, in der der Timer startet, und laufen weiter, egal wo Layard ist. Er kann eines ganz ansehen oder mehrere in Teilen. Alles freiwillig.
 
-**Technisch machbar** (geprüft am 30.12.2026, noch nichts gebaut)
+**Technik** (gebaut, siehe `src/game/court/`)
 - Eine gemeinsame Uhr für das Gebäude. Jedes Verfahren ist eine Liste aus Zeitpunkt, Sprecher und Text; der Saal zeigt, was zu diesem Zeitpunkt dran ist. Wer später kommt, steigt mitten im Satz ein, Verpasstes wird nicht nachgeholt.
-- Die Texte laufen von selbst weiter, ohne „Weiter"-Knopf. Der Dialog, den das Spiel bisher hat, wartet auf Klicks und eignet sich dafür nicht; es braucht eine eigene Zuschaueranzeige.
+- Die Texte laufen von selbst weiter, ohne „Weiter"-Knopf. Der normale Dialog wartet auf Klicks und eignet sich dafür nicht; deshalb gibt es eine eigene Zuschaueranzeige.
 - Vorbild ist die Uhr der Passanten auf dem Vorplatz (`src/game/ambientWalk.ts`): Sie hält bei Pause an. Dasselbe gilt hier für Menü und verdeckten Tab.
-- Neu nötig: Die abgelaufene Zeit muss in den Spielstand, sonst fangen nach dem Laden alle Verfahren von vorn an.
-
-**Aufwand (Schätzung)**
-- Bilder: außen, Halle mit Schleuse und Empfang, Flur mit Saaltüren, der eigene Saal, dazu zwei bis drei Säle für die übrigen Verfahren (mehrfach nutzbar) und die Beteiligten.
-- Text: Bei etwa sechs Sekunden je Zeile sind die sechs Verfahren (zusammen 39 Minuten) rund 390 Zeilen, dazu Layards eigener Prozess.
+- Die abgelaufene Zeit steht im Spielstand (`courtMs`), sonst fingen nach dem Laden alle Verfahren von vorn an.
 
 **Entschieden am 30.12.2026** (alles **[UMGESETZT]**)
 - **Die sechs Verfahren**, alle öffentlich, alle gleichzeitig ab Betreten des Gebäudes:
@@ -161,3 +157,7 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
   - Ende 2: Wochen später ist das Siegel an 4603 weg, es riecht nach frischer Farbe. Layard schaltet das Radio ein und hört auf 104,6 nur Rauschen. Er lässt es an.
   - Ende 4: Wie am Anfang des Spiels ein Zusammenbruch, Schritte, Sanitäter im Flur. Diesmal bleibt Layard hinter seiner Tür. Am Terminal liegt ein neuer Rechercheauftrag, gleicher Betreff, höhere Nummer.
 - Bewusst in Kauf genommen: Die Gerichtsszene sieht nur, wer Ende 1 oder 3 erreicht.
+
+## Abspann
+
+- **[UMGESETZT]** Nach allen vier Enden, vor der Endtafel: ein Abend, Dienstag, 17. März 1998 (`src/game/abspann.ts`). Zu jeder Figur, der Layard begegnet ist, ein Foto mit Datumsstempel und zwei Sätze, dazu das Lied „Almost Freedom". Je nach Ende ist es ein anderer Abend.
