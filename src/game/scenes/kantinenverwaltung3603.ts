@@ -63,6 +63,16 @@ export const kantinenverwaltung3603Scenes: Record<string, Scene> = {
             );
             return;
           }
+          // Kowalk und Brust verweisen mit der Vollmacht 4317 hierher.
+          if (
+            api.hasFlag("duelEndgameWon") &&
+            api.hasFlag("gotB3Authorization") &&
+            !api.hasFlag("gotB3Ration") &&
+            !api.hasFlag("knowsAushangNotRevoked")
+          ) {
+            api.startDialog("vossbeckVollmacht");
+            return;
+          }
           // Akt II: Vossbecks Persona hängt am Mira-State.
           if (api.hasFlag("act2Started") && api.hasFlag("duelEndgameWon")) {
             const state = getMiraEndState(api);

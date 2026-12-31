@@ -170,7 +170,9 @@ export const HANDBOOK_CHAPTERS: HandbookChapter[] = [
     title: "§7.1 Aushang — Bewohnervertretung E67, Schicht A",
     body: [
       "Auf der Innenseite eingeklebt: ein **vergilbtes, dünnes Aushangblatt**, an drei Stellen mit Tesafilm fixiert. Ecke oben rechts: Trockensiegel »BEWOHNERVERTRETUNG E67 / SCHICHT A«. Format: ein halbes A5, Carbon-Durchschlag (zweite Lage).",
-      "**Aushang 7.1 — Verfahren bei Verlegung in Folgeeinrichtung.**",
+      "**Aushang 7.1 vom 02. August 1991 — Ausgabe, Gegenzeichnung, Verlegung.**",
+      "- Handschuhe sind nur bei flüssigen Rationen vorgeschrieben.",
+      "- Gegenzeichnungen aus benachbarten Schichten gelten als gleichwertig, sofern Identität und Anliegen unstrittig sind.",
       "- Vor Einleitung einer Verlegung ist eine **Quittung Schicht B** auszufüllen (Code, Schichtkürzel, Gegenzeichnung).",
       "- Quittung samt Identifikator (Code-K) per **Pneumatik-Rohrpost** an Ausgabestelle E70-K übermitteln.",
       "- E70-K antwortet mit dem **Transferbogen** (Bewohnernummer der Folgeeinrichtung). Erst dieser gilt als Verlegungsnachweis.",

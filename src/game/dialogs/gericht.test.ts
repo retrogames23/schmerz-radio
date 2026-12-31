@@ -7,11 +7,12 @@ import { getActiveHints } from "../hints";
 import { restorePersisted } from "../persistence";
 import { scenes } from "../scenes";
 import { courtPhase, hearingIn } from "../scenes/gericht";
-import type { DialogLine, GameApi, SceneId } from "../types";
-import { beginCourtDay, COURT_FLAGS, gerichtDialogs } from "./gericht";
+import type { DialogLine, GameApi, KnowledgeFlag, SceneId } from "../types";
+import { KNOWLEDGE_ENTRIES } from "../knowledge";
+import { beginCourtDay, COURT_FLAGS, gerichtDialogs, SASSE_RECORD } from "./gericht";
 import { backToFriday } from "./samstag";
 
-function game(flags: string[] = []) {
+function game(flags: string[] = [], told: Partial<Record<KnowledgeFlag, string>> = {}) {
   const f = new Set<string>(flags);
   const items = new Set<string>();
   const texts: string[] = [];
@@ -35,6 +36,7 @@ function game(flags: string[] = []) {
       assert.ok(scenes[id], id);
       scene = id;
     },
+    getDisclosure: (k: KnowledgeFlag) => told[k] ?? null,
     getMiraFloors: () => [],
     getPhilippeFloor: () => 3,
   } as unknown as GameApi;
@@ -66,8 +68,9 @@ function game(flags: string[] = []) {
         assert.ok(seen.length < 120, t.id);
         if (at === closeAt) break;
         const line: DialogLine = t.lines[at];
-        if (line.choices) {
-          const cs = line.choices.filter((c) => (c.requires ?? []).every((x) => f.has(x)));
+        const choices = line.choices ?? line.choicesFn?.(api);
+        if (choices) {
+          const cs = choices.filter((c) => (c.requires ?? []).every((x) => f.has(x)));
           const c = cs.find((x) => picks.some((p) => p.test(x.text))) ?? cs[0];
           c.action?.(api);
           if (c.nextDialog) {
@@ -311,5 +314,53 @@ describe("Gerichtsuhr", () => {
     assert.equal(g.at(), "courtCorridor");
     g.use("court102");
     assert.equal(g.at(), "courtSmall");
+  });
+});
+
+describe("Frau Sasses Kladde vor Gericht", () => {
+  const testify = (told: Partial<Record<KnowledgeFlag, string>>, flags: string[] = []) => {
+    const g = game([...ENDING1, ...flags], told);
+    beginCourtDay(g.api);
+    g.use("courtEntrance");
+    g.use("courtStairs"); // erst die Schleuse
+    g.use("courtStairs");
+    g.use("court105");
+    return g.use("courtBench", [/Sitzen bleiben/]).filter((x) => /^p/.test(x));
+  };
+  const done = ["zvsIntakeDone"];
+
+  it("ohne Vorsprache in 5011 wird nichts vorgelesen", () => {
+    assert.deepEqual(testify({ walterBearing: "shared" }), []);
+  });
+  it("liest eine Aussage und einen Strich vor", () => {
+    assert.deepEqual(testify({ walterBearing: "shared", radioOrigin: "withheld" }, done), [
+      "p1",
+      "pv_walterBearing",
+      "p2",
+      "ps_radioOrigin",
+      "p4",
+      "p5",
+      "p7",
+    ]);
+  });
+  it("alles gesagt, alles verschwiegen", () => {
+    assert.deepEqual(testify({ collapse2615: "shared" }, done), [
+      "p1",
+      "pv_collapse2615",
+      "p2",
+      "p8",
+    ]);
+    assert.deepEqual(testify({ collapse2615: "withheld" }, done).slice(0, 2), [
+      "p1",
+      "ps_collapse2615",
+    ]);
+  });
+  it("kennt jede Frage aus 5011", () => {
+    assert.deepEqual(
+      SASSE_RECORD.map((e) => e.id).sort(),
+      KNOWLEDGE_ENTRIES.filter((e) => e.askedAt5011)
+        .map((e) => e.id)
+        .sort(),
+    );
   });
 });

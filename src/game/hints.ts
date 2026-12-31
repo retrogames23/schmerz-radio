@@ -464,7 +464,7 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Philippe hat dich um seine B3-Ration gebeten und dir seine Vollmacht 4317 mitgegeben. In der Kantine 3602 ist man sich über die Zuständigkeit nicht einig. Das kann ein Vorteil sein.",
       "Leg die Vollmacht bei Frau Kowalk vor. Erst sagt Brust nein. Dann hilft entweder etwas Persönliches (frag Kowalk vorher nach ihrer Tochter) oder Brusts eigenes Regelwerk (frag ihn vorher, welcher Aushang gilt).",
-      "Frag Kowalk nach ihrer Tochter oder Brust nach dem geltenden Aushang. Sag dann bei Kowalk „Ich habe eine Vollmacht“ und wähl am Ende die neue Antwort. Bring die Dose anschließend zu Philippe in 2613.",
+      "Frag Kowalk nach ihrer Tochter oder Brust nach dem geltenden Aushang. Sag dann bei Kowalk „Ich habe eine Vollmacht“ und wähl am Ende die neue Antwort. Hast du das Duell gegen Vossbeck schon gewonnen, hilft auch ein Besuch bei ihm in 3603. Bring die Dose anschließend zu Philippe in 2613.",
     ],
   },
   // ── Optional: Trockensiegel-Abdruck aus der Vollmacht 4317 reiben ─
@@ -824,12 +824,11 @@ export const HINT_QUESTS: HintQuest[] = [
     title: "Miras Vertrauen gewinnen (optional)",
     priority: 60,
     isActive: (a) => a.hasFlag("metMira"),
-    isResolved: (a) =>
-      a.hasFlag("miraTrustEarned") || a.hasFlag("miraTrustWithheld"),
+    isResolved: (a) => a.hasFlag("miraTrustEarned"),
     hints: [
       "Mira testet dich, ohne es zu sagen. Es geht darum, ob du liest, was an den Wänden hängt.",
       "Auf ihrem Rechner liegt ein Text, „manifest.txt“. Und zum Thema Resonanz hängen im ganzen Haus Aushänge.",
-      "Lies „manifest.txt“ auf Miras Rechner und sieh dir einen Aushang zur Resonanz-Hygiene an, zum Beispiel im Korridor 46. Sprich Mira danach in 4601 noch einmal an. Erst das Gespräch entscheidet.",
+      "Lies „manifest.txt“ auf Miras Rechner und sieh dir einen Aushang zur Resonanz-Hygiene an, zum Beispiel im Korridor 46. Sprich Mira danach in 4601 noch einmal an. Erst das Gespräch entscheidet. War deine Antwort auf ihre Frage die falsche, kannst du sie dir dann noch einmal stellen lassen.",
     ],
   },
 

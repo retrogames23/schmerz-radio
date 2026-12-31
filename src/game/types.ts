@@ -456,6 +456,7 @@ export type StoryFlag =
   | "miraEvidenceDelivered"
   | "miraTrustEarned"
   | "miraTrustWithheld"
+  | "miraWallHum"
   | "miraAtHomeMet"
   | "miraEncounterAtHome"
   // Akt-I-Pflichträtsel „Kaputtes Telefon" (Mira / Etagenwartung)

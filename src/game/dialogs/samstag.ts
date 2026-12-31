@@ -244,12 +244,27 @@ export const samstagDialogs: Record<string, DialogTree> = {
         id: "m5",
         speaker: "MIRA",
         text: "Wem? Zuständig für den Korridor bin ich.",
-        next: "m7",
+        next: "m6b",
       },
       m6: {
         id: "m6",
         speaker: "MIRA",
         text: "Du siehst aus, als wäre das bei dir schon immer so. Bei mir ist es neu.",
+        next: "m6b",
+      },
+      // Wer in Akt II nach ihr gefragt hat, kennt die Wand schon.
+      m6b: {
+        id: "m6b",
+        speaker: "MIRA",
+        text: "Wenn ich liege, brummt die Wand. Nicht zu hören, nur zu merken. Die Heizung ist es nicht, die habe ich abgedreht.",
+        hiddenWhen: ["miraWallHum"],
+        next: "m6c",
+      },
+      m6c: {
+        id: "m6c",
+        speaker: "MIRA",
+        text: "Die Wand ist übrigens nicht leiser geworden.",
+        requires: ["miraWallHum"],
         next: "m7",
       },
       m7: {

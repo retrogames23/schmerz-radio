@@ -158,7 +158,7 @@ export function HandbookOverlay({ open, onClose }: Props) {
                           id: "aushang71Original",
                           name: "Aushang 7.1 (Original)",
                           description:
-                            "Das aus dem Handbuch herausgelöste, vergilbte Aushangblatt §7.1 — Verfahren bei Verlegung. Trägt den Trockensiegel-Stempel »BEWOHNERVERTRETUNG E67 / SCHICHT A« in der oberen rechten Ecke. Carbon-Durchschlag, zweite Lage.",
+                            "Das aus dem Handbuch herausgelöste, vergilbte Aushangblatt 7.1 vom 2. August 1991: Ausgabe, Gegenzeichnung, Verlegung. Trägt den Trockensiegel-Stempel »BEWOHNERVERTRETUNG E67 / SCHICHT A« in der oberen rechten Ecke. Carbon-Durchschlag, zweite Lage.",
                         });
                         onClose();
                         setTimeout(() => {

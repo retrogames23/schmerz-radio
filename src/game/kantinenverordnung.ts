@@ -42,7 +42,7 @@ export const KANTINENVERORDNUNG_SECTIONS: VerordnungsSection[] = [
         shortLabel: "Aushang 7.1 (1991)",
         fullText:
           "Aushang 7.1 vom 02. August 1991: »Gegenzeichnungen aus benachbarten Schichten gelten als gleichwertig, sofern Identität und Anliegen unstrittig sind.« — Niemals ausdrücklich widerrufen.",
-        marginNote: "Älter, aber nie widerrufen. Kowalks stilles Schwert.",
+        marginNote: "Älter, aber nie widerrufen. Kowalks stilles Schwert. Das Original klebt im Bewohnerhandbuch.",
       },
       {
         shortLabel: "Hausordnung §1a (Übersagung)",
