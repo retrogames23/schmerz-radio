@@ -27,9 +27,12 @@ const PHONE_SHORT_SIDE = 500;
  */
 export function MobileStage({
   children,
+  overlay,
   uprightOnPortrait = false,
 }: {
   children: ReactNode;
+  /** Liegt über der Bühne: dreht sich mit, wird aber nicht verkleinert. */
+  overlay?: ReactNode;
   uprightOnPortrait?: boolean;
 }) {
   const [enabled, setEnabled] = useState(false);
@@ -38,6 +41,7 @@ export function MobileStage({
   const [passthrough, setPassthrough] = useState(false);
   const [stageH, setStageH] = useState(STAGE_H);
   const [stageW, setStageW] = useState(STAGE_W);
+  const [view, setView] = useState({ w: 0, h: 0 });
   const wrapRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -47,7 +51,8 @@ export function MobileStage({
       // auf iPhones vollständig aus.
       const w = document.documentElement.clientWidth;
       const h = document.documentElement.clientHeight;
-      const isMobile = 
+      setView((v) => (v.w === w && v.h === h ? v : { w, h }));
+      const isMobile =
         w < MOBILE_BREAKPOINT ||
         Math.min(window.screen.width, window.screen.height) < PHONE_SHORT_SIDE;
       setEnabled(isMobile);
@@ -94,7 +99,12 @@ export function MobileStage({
 
   if (!enabled) {
     // Desktop-Pfad: unverändert, kein Wrapper-Effekt.
-    return <>{children}</>;
+    return (
+      <>
+        {children}
+        {overlay}
+      </>
+    );
   }
 
   // WICHTIG: Die DOM-Struktur ist in allen Modi identisch (fixed-Wrapper +
@@ -132,6 +142,22 @@ export function MobileStage({
         }
       >
         {children}
+      </div>
+      <div
+        // Dieselben Lesegrößen wie auf der Bühne (styles.css).
+        data-mobile-stage="true"
+        className="pointer-events-none"
+        style={{
+          ["--stage-scale" as string]: "1",
+          position: "absolute",
+          left: "50%",
+          top: "50%",
+          width: rotate ? view.h : view.w,
+          height: rotate ? view.w : view.h,
+          transform: `translate(-50%, -50%) rotate(${rotate ? -90 : 0}deg)`,
+        }}
+      >
+        {overlay}
       </div>
     </div>
   );

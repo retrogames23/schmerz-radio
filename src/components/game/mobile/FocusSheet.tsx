@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useGame } from "@/game/GameContext";
 import { useInventoryDrag } from "@/game/InventoryDragContext";
 import { useCoarsePointer } from "@/hooks/useCoarsePointer";
+import { useBackToClose } from "@/hooks/useBackButton";
 import { combineItem } from "@/game/combine";
 import type { InventoryItemId } from "@/game/types";
 import { ItemIcon } from "../ItemIcon";
@@ -26,21 +27,7 @@ export function FocusSheet() {
   const { api, inventory, setCaption } = useGame();
   const hotspot = drag.focusHotspot;
 
-  // History-Eintrag, damit Hardware-Back das Sheet schließt statt die App
-  // zu verlassen (gleiches Muster wie DialogOverlay).
-  useEffect(() => {
-    if (!hotspot || !isCoarse) return;
-    const onPop = () => drag.closeFocus();
-    window.history.pushState({ focusSheet: true }, "");
-    window.addEventListener("popstate", onPop);
-    return () => {
-      window.removeEventListener("popstate", onPop);
-      // Eintrag wieder zurückrollen, wenn das Sheet auf anderem Weg schließt.
-      if (window.history.state?.focusSheet) {
-        window.history.back();
-      }
-    };
-  }, [hotspot, isCoarse, drag]);
+  useBackToClose(drag.closeFocus, isCoarse && !!hotspot);
 
   // Escape schließt das Sheet (Tastaturen an Tablets).
   useEffect(() => {
@@ -92,14 +79,14 @@ export function FocusSheet() {
         type="button"
         aria-label="Schließen"
         onClick={() => drag.closeFocus()}
-        className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-[2px] animate-in fade-in duration-150"
+        className="pointer-events-auto fixed inset-0 z-[60] bg-black/55 backdrop-blur-[2px] animate-in fade-in duration-150"
       />
 
       {/* Sheet — fixiert am unteren Rand, in der Daumen-Zone. */}
       <div
         role="dialog"
         aria-label={`Fokus: ${hotspot.label}`}
-        className="fixed inset-x-0 bottom-0 z-[61] border-t-2 border-amber-glow/70 bg-background/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(0,0,0,0.7)] animate-in slide-in-from-bottom duration-200"
+        className="pointer-events-auto fixed inset-x-0 bottom-0 z-[61] max-h-full overflow-y-auto border-t-2 border-amber-glow/70 bg-background/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(0,0,0,0.7)] animate-in slide-in-from-bottom duration-200"
       >
         <div className="mb-2 flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -141,7 +128,7 @@ export function FocusSheet() {
                   className="flex h-20 w-20 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-sm border border-border bg-secondary/30 p-1 active:border-amber-glow active:bg-amber-glow/15"
                 >
                   <ItemIcon id={item.id} size={28} title={item.name} count={item.count} />
-                  <span className="w-full truncate text-center font-mono-crt text-[10px] leading-none text-amber-glow/90">
+                  <span className="w-full truncate text-center font-mono-crt text-[10px] leading-tight text-amber-glow/90">
                     {item.name}
                   </span>
                 </button>
