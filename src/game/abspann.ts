@@ -9,25 +9,31 @@ import type { StoryFlag } from "./types";
 /** 1 vollständig · 2 ohne Vorgang · 3 als Zeuge · 4 nicht weiterverfolgt */
 export type EndingNo = 1 | 2 | 3 | 4;
 
+/** Schlüssel eines Bildes. Welche Datei dahinter steckt, sagt Abspann.tsx. */
 export type AbspannImage =
-  | "passage"
-  | "leitstelle"
+  | "haeuser"
+  | "insa"
   | "okwu"
   | "philippe"
-  | "korridor26"
+  | "philippeTuer"
+  | "helka"
   | "bodo"
-  | "mira"
   | "runde"
-  | "bibliothek"
-  | "mikael"
-  | "hanne"
-  | "walter"
-  | "korridor11"
+  | "mira"
+  | "gero"
+  | "vera"
+  | "torben"
+  | "kora"
   | "setsuko"
-  | "korridor46"
-  | "studio"
+  | "walter"
+  | "werkbank"
+  | "hanne"
+  | "herbert"
+  | "mikael"
   | "ralf"
-  | "wohnung";
+  | "layard"
+  | "brot"
+  | "studio";
 
 export interface AbspannPanel {
   id: string;
@@ -52,7 +58,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
   const all: (AbspannPanel | false)[] = [
     {
       id: "abend",
-      image: "passage",
+      image: "haeuser",
       lines: [
         "Ein Dienstagabend im März 1998.",
         on ? "Auf 104,6 ist alles wie immer." : "Auf 104,6 ist nur noch Rauschen.",
@@ -60,7 +66,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
     },
     {
       id: "insa",
-      image: "leitstelle",
+      image: "insa",
       lines: on
         ? [
             "In der Leitstelle hat Insa Bauerfeind Spätdienst.",
@@ -87,7 +93,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
     on
       ? {
           id: "philippe",
-          image: "korridor26",
+          image: "philippeTuer",
           lines: [
             "Die Tür von 2613 ist zu. Layard hat sich vorgenommen zu fragen, wie es Philippe geht.",
             "Morgen vielleicht.",
@@ -103,7 +109,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
         },
     has("metHelka") && {
       id: "helka",
-      image: "korridor26",
+      image: "helka",
       optional: 5,
       lines: [
         "Helka Vint hat ihre Tür heute eine Handbreit weiter aufgemacht als sonst.",
@@ -146,7 +152,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
     (end === 2 || end === 3) &&
       has("act3MetKora") && {
         id: "kora",
-        image: "studio",
+        image: "kora",
         lines:
           end === 2
             ? [
@@ -180,7 +186,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
       (court && has("sheetBearing")
         ? {
             id: "walter",
-            image: "korridor11",
+            image: "werkbank",
             lines: [
               "Walter Grewe hat seine Geräte nicht zurückbekommen. Er baut einen neuen Empfänger.",
               "Aus Teilen, die niemand gesondert führt.",
@@ -215,7 +221,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
     },
     has("metHerbert") && {
       id: "herbert",
-      image: "bibliothek",
+      image: "herbert",
       optional: 2,
       lines: [
         "Herbert Aumann hat schon geschlossen. Heute ist ein alter Fahrplan zurückgekommen, nach Jahren.",
@@ -244,7 +250,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
         "Einen davon hat er heute jemandem mitgegeben.",
       ],
     },
-    { id: "layard", image: "wohnung", lines: LAYARD[end] },
+    { id: "layard", image: "layard", lines: LAYARD[end] },
   ];
 
   let panels = all.filter((p): p is AbspannPanel => p !== false);
@@ -265,7 +271,7 @@ function studioPanels(end: EndingNo, has: (f: StoryFlag) => boolean): AbspannPan
     return [
       {
         id: "brot",
-        image: "korridor46",
+        image: "brot",
         lines: [
           "Auf Korridor 46 liegt vor einer versiegelten Tür ein frisches Brot.",
           "Morgen früh ist es weg.",
@@ -287,7 +293,7 @@ function studioPanels(end: EndingNo, has: (f: StoryFlag) => boolean): AbspannPan
   return [
     {
       id: "gero",
-      image: "korridor46",
+      image: "gero",
       lines: free
         ? [
             "Gero Malchow geht manchmal noch an 4603 vorbei.",
@@ -300,6 +306,7 @@ function studioPanels(end: EndingNo, has: (f: StoryFlag) => boolean): AbspannPan
     },
     {
       id: "vera",
+      image: "vera",
       lines: free
         ? [
             "Vera Kesten schreibt jetzt Briefe, mit ihrem Namen darunter.",
@@ -312,6 +319,7 @@ function studioPanels(end: EndingNo, has: (f: StoryFlag) => boolean): AbspannPan
     },
     {
       id: "torben",
+      image: "torben",
       lines: free
         ? [
             "Torben Heise hat das Siegel ordentlich ausgetragen.",
@@ -354,6 +362,8 @@ export function abspannHolds(panels: AbspannPanel[]): number[] {
 }
 
 export const ABSPANN_UI_TEXT = {
+  /** Der orange Datumsstempel der Kompaktkamera auf jedem Foto. */
+  stamp: "17  3 '98",
   title: "SCHMERZ-RADIO",
   song: "Musik: „Almost Freedom“",
   thanks: "Danke fürs Zuhören.",

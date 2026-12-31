@@ -2,24 +2,29 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMusic } from "@/audio/MusicPlayer";
 import { useSettings } from "@/audio/SettingsContext";
 import songUrl from "@/assets/music/almost-freedom.mp3";
-import passage from "@/assets/scene-passage.jpg";
-import leitstelle from "@/assets/scene-leitstelle-e67.jpg";
-import okwu from "@/assets/scene-room-1532.jpg";
-import philippe from "@/assets/scene-apt-2613.jpg";
-import korridor26 from "@/assets/scene-hallway.jpg";
-import bodo from "@/assets/scene-apt-2612-bodo.jpg";
-import mira from "@/assets/scene-apt-mira-4601.jpg";
-import runde from "@/assets/scene-common-room-noposter.jpg";
-import bibliothek from "@/assets/scene-library-1101.jpg";
-import mikael from "@/assets/scene-room-1534.jpg";
-import hanne from "@/assets/scene-apt-1104.jpg";
+import haeuser from "@/assets/abspann/01-haeuser.jpg";
+import insa from "@/assets/abspann/02-insa.jpg";
+import okwu from "@/assets/abspann/03-okwu.jpg";
+import philippe from "@/assets/abspann/04a-philippe-kaffee.jpg";
+import philippeTuer from "@/assets/abspann/04b-philippe-tuer.jpg";
+import helka from "@/assets/abspann/05-helka.jpg";
+import bodo from "@/assets/abspann/06-bodo.jpg";
+import runde from "@/assets/abspann/07-runde.jpg";
+import mira from "@/assets/abspann/08-mira.jpg";
+import gero from "@/assets/abspann/09-gero.jpg";
+import vera from "@/assets/abspann/10-vera.jpg";
+import torben from "@/assets/abspann/11-torben.jpg";
+import kora from "@/assets/abspann/12-kora.jpg";
+import setsuko from "@/assets/abspann/13-setsuko.jpg";
 import walter from "@/assets/scene-apt-1103.jpg";
-import korridor11 from "@/assets/scene-corridor-11.jpg";
-import setsuko from "@/assets/scene-apt-1102.jpg";
-import korridor46 from "@/assets/scene-corridor-46-noposter.jpg";
-import studio from "@/assets/scene-studio-4603-leer.jpg";
+import werkbank from "@/assets/scene-corridor-11.jpg";
+import hanne from "@/assets/scene-apt-1104.jpg";
+import herbert from "@/assets/scene-library-1101.jpg";
+import mikael from "@/assets/scene-room-1534.jpg";
 import ralf from "@/assets/scene-window-niche.jpg";
-import wohnung from "@/assets/scene-apartment.jpg";
+import layard from "@/assets/scene-apartment.jpg";
+import brot from "@/assets/scene-corridor-46-noposter.jpg";
+import studio from "@/assets/scene-studio-4603-leer.jpg";
 import {
   ABSPANN_UI_TEXT,
   abspannHolds,
@@ -29,26 +34,38 @@ import {
 } from "@/game/abspann";
 import type { StoryFlag } from "@/game/types";
 
-const IMAGES: Record<AbspannImage, string> = {
-  passage,
-  leitstelle,
+/** Echte Fotos: mit weißem Rand und Datumsstempel. */
+const PHOTOS = {
+  haeuser,
+  insa,
   okwu,
   philippe,
-  korridor26,
+  philippeTuer,
+  helka,
   bodo,
-  mira,
   runde,
-  bibliothek,
-  mikael,
-  hanne,
-  walter,
-  korridor11,
+  mira,
+  gero,
+  vera,
+  torben,
+  kora,
   setsuko,
-  korridor46,
-  studio,
-  ralf,
-  wohnung,
 };
+
+/** Gemalte Räume, solange es das Foto noch nicht gibt. */
+const PAINTINGS = {
+  walter,
+  werkbank,
+  hanne,
+  herbert,
+  mikael,
+  ralf,
+  layard,
+  brot,
+  studio,
+};
+
+const IMAGES: Record<AbspannImage, string> = { ...PHOTOS, ...PAINTINGS };
 
 const TITLE_HOLD_MS = 9000;
 const FADE_MS = 2500;
@@ -149,13 +166,24 @@ export function Abspann({
       {panel ? (
         <div key={panel.id} className="abspann-fade flex w-full flex-col items-center">
           {panel.image && (
-            <div className="abspann-frame mb-5 max-w-full overflow-hidden sm:mb-7">
-              <img
-                src={IMAGES[panel.image]}
-                alt=""
-                className="abspann-drift block max-h-[52cqh] w-auto max-w-full"
+            <div
+              className={`${panel.image in PHOTOS ? "abspann-photo" : "abspann-frame"} mb-5 max-w-full overflow-hidden sm:mb-7`}
+            >
+              <div
+                className="abspann-drift relative"
                 style={{ animationDuration: `${holds[idx] + 2000}ms` }}
-              />
+              >
+                <img
+                  src={IMAGES[panel.image]}
+                  alt=""
+                  className="block max-h-[56cqh] w-auto max-w-full"
+                />
+                {panel.image in PHOTOS && (
+                  <span aria-hidden className="abspann-stamp">
+                    {ABSPANN_UI_TEXT.stamp}
+                  </span>
+                )}
+              </div>
             </div>
           )}
           <div className="max-w-2xl space-y-2 text-balance sm:space-y-3">

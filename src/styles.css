@@ -422,9 +422,29 @@
 .abspann-frame {
   mask-image: radial-gradient(ellipse at center, black 62%, transparent 100%);
 }
+.abspann-frame img {
+  filter: brightness(0.85) saturate(0.8);
+}
+/* Papierabzug: schmaler, leicht vergilbter Rand. */
+.abspann-photo {
+  border: 0.45rem solid #e9e4d6;
+  box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.8);
+}
+.abspann-stamp {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  white-space: pre;
+  font-family: var(--font-mono);
+  font-size: clamp(0.85rem, 3.2cqh, 1.5rem);
+  letter-spacing: 0.08em;
+  color: #ff8a3c;
+  text-shadow:
+    0 0 2px #ff5a1f,
+    0 0 7px rgb(255 80 20 / 0.7);
+}
 .abspann-drift {
   animation: abspann-drift 14s linear both;
-  filter: brightness(0.85) saturate(0.8);
 }
 @keyframes abspann-drift {
   from {
