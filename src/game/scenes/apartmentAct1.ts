@@ -808,6 +808,20 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         label: "Lotti (Katze)",
         kind: "talk",
         onUse: (api) => {
+          // Beobachtung für das Gespräch mit Bodo (bodoConvinceLeave).
+          if (
+            api.hasFlag("knowsLotti") &&
+            !api.hasFlag("sawLottiHungry") &&
+            !api.hasFlag("bodoLeftForB3")
+          ) {
+            api.setFlag("sawLottiHungry");
+            api.showText([
+              "Lotti schläft nicht. Sie tut nur so. Ihre Schwanzspitze zuckt.",
+              "Alle paar Atemzüge öffnet sie ein Auge und schaut hinter den Hocker.",
+              "Dort steht ihr Napf. Er ist leer geleckt.",
+            ]);
+            return;
+          }
           if (
             (api.hasFlag("noticedTransferCode") ||
               api.hasFlag("kowalkOfferedForgery")) &&
@@ -833,6 +847,43 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
               "Auf dem Hocker: eine schwarze Katze, eingerollt auf einer Strickdecke. Sie schaut Layard nicht an. Sie weiß genau, dass er da ist.",
             ]);
           }
+        },
+      },
+      {
+        // Unterer Teil des Hockers. Napf und Dosen stehen dahinter — im Bild
+        // nicht zu sehen, Layard muss sich dafür bücken.
+        id: "lottiStool",
+        x: 40.3,
+        y: 81.5,
+        w: 24,
+        h: 16,
+        label: "Hinter den Hocker schauen",
+        kind: "look",
+        onUse: (api) => {
+          if (bodoIsAway(api)) {
+            api.showText([
+              "Napf, Wasser, Dosen. Alles an seinem Platz.",
+              "Lotti beobachtet, wie Layard nachsieht. Sie zählt mit.",
+            ]);
+            return;
+          }
+          if (api.hasFlag("bodoBackAfterB3Twice")) {
+            api.showText(["Frisches Wasser, voller Napf. Lotti fehlt nichts."]);
+            return;
+          }
+          if (api.hasFlag("bodoBackAfterB3")) {
+            api.setFlag("sawLottiWater");
+            api.showText([
+              "Der Futternapf ist wieder voll. Daneben der Wassernapf: halb leer, und was noch darin ist, sieht trübe aus.",
+              "Lotti hat das Futter angerührt. Das Wasser nicht.",
+            ]);
+            return;
+          }
+          api.setFlag("sawLottiCans");
+          api.showText([
+            "Hinter dem Hocker steht ein leerer Napf. Daneben zwei Dosen B3, beide Rind.",
+            "Im Staub sind noch die Ringe von vier weiteren Dosen zu sehen.",
+          ]);
         },
       },
       {

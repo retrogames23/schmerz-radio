@@ -1,5 +1,5 @@
 import type { DialogTree } from "../types";
-import { pickTrainingFallId } from "./bureaucracyDuel";
+import { pickTrainingFallId, standingDialogId } from "./bureaucracyDuel";
 
 export const cafeteriaDialogs: Record<string, DialogTree> = {
   cafeteriaKowalk: {
@@ -660,7 +660,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             action: (api) => {
               api.setFlag("duelStarted");
             },
-            nextDialog: () => pickTrainingFallId(),
+            nextDialog: (api) => pickTrainingFallId(api),
             requires: ["knowsVossbeckPath"],
             hiddenWhen: ["duelStarted", "vossbeckSummoned", "duelEndgameWon"],
           },
@@ -677,13 +677,19 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             action: (api) => {
               api.setFlag("duelStarted");
             },
-            nextDialog: () => pickTrainingFallId(),
+            nextDialog: (api) => pickTrainingFallId(api),
             // Erst sichtbar, sobald Layard weiß, warum er im Behörden-Ton
             // schlagfertig werden muss (Vossbeck-Pfad über Kowalk/Brust erfahren).
             // NICHT an der B3-Ration festmachen: Wer sie zuerst holt, käme
             // sonst nie an Formblatt 17/V und Tagescode.
             requires: ["knowsVossbeckPath"],
             hiddenWhen: ["duelEndgameWon"],
+          },
+          {
+            text: "Wie viele Fälle habe ich bisher bestanden?",
+            nextDialog: (api) => standingDialogId(api),
+            requires: ["duelStarted"],
+            hiddenWhen: ["vossbeckSummoned", "duelEndgameWon"],
           },
           {
             // Erst sichtbar nach 3-Streak — Brust verweist explizit auf Vossbeck.
@@ -715,7 +721,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       bAuth2: {
         id: "bAuth2",
         speaker: "BRUST",
-        text: "Vorgang Vollmacht 4317 ist seit zwei Wochen Vossbeck-Sache. Bewohnervertretung E67, Bürokratiemeisterschaft. Sitzt nebenan in 3603 — Kantinenverwaltung.",
+        text: "Vorgang Vollmacht 4317 ist seit zwei Wochen Vossbeck-Sache. Kantinenverwaltung. Sitzt nebenan in 3603.",
         next: "bAuth3",
       },
       bAuth3: {
@@ -731,7 +737,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
               api.setFlag("knowsVossbeckPath");
               api.setFlag("duelStarted");
             },
-            nextDialog: () => pickTrainingFallId(),
+            nextDialog: (api) => pickTrainingFallId(api),
           },
           {
             text: "Verstanden.",

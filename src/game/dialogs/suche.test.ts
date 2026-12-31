@@ -84,7 +84,7 @@ describe("Akt III: die Suche", () => {
       assert.match(g.last()!, /Zwei Spuren/);
       if (way.includes("elsnerOrderTold")) {
         assert.ok(!canConfrontSetsuko(g.api));
-        const c = hanneDialogs.hanneHub.lines[hanneDialogs.hanneHub.start].choicesFn!(g.api).find(
+        const c = hanneDialogs.hanneHub.lines.hb.choicesFn!(g.api).find(
           (x) => /hundertzwanzig/.test(x.text),
         )!;
         c.action!(g.api);

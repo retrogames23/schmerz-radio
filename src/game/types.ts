@@ -331,6 +331,12 @@ export type StoryFlag =
   | "bodoToldCarrierTruth"
   | "bodoSawFlyer"
   // Bodo verlässt für 15 Min die Wohnung, damit Layard ans Terminal kommt
+  // Was Layard in 2612 gesehen und Bodo gesagt hat (überzeugt ihn zu gehen)
+  | "sawLottiHungry"
+  | "sawLottiCans"
+  | "sawLottiWater"
+  | "toldBodoBowl"
+  | "toldBodoCans"
   | "bodoLeftForB3"
   | "bodoBackAfterB3"
   // Zweiter Anlauf: Bodo geht ein weiteres Mal los (Lotti-Wasser-Argument).

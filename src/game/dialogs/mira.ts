@@ -678,7 +678,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       ma3: {
         id: "ma3",
         speaker: "MIRA",
-        text: "Da drin liegt Papier, das nicht im Verzeichnis steht — Umläufe, Fassungen, Entwürfe. Wenn ich recht habe, findest du dort eine ältere Version desselben Merkblatts. Wenn ich falsch liege, ist es ein Abstellraum mit Kabeln.",
+        text: "Ich hab dieses Jahr elf Beschwerden geschrieben. Alle beantwortet, keine bearbeitet. Irgendwo muss stehen, was danach mit ihnen passiert. Wenn ich recht habe, steht es da drin. Wenn ich falsch liege, ist es ein Abstellraum mit Kabeln.",
         hiddenWhen: ["saw5610Door"],
         next: "ma4",
       },

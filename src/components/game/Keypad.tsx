@@ -19,6 +19,10 @@ interface LockConfig {
   openFlag: import("@/game/types").StoryFlag;
   /** onUnlock — wird ausgeführt, wenn Code stimmt UND noch nicht offen. */
   onUnlock: (api: import("@/game/types").GameApi) => void;
+  /** Erzähltext, sobald das Tastenfeld nach dem Entriegeln schließt. */
+  unlockedText: string[];
+  /** Steht nach zwei falschen Eingaben unter der Anzeige. */
+  reminder: string;
 }
 
 export function Keypad() {
@@ -26,6 +30,7 @@ export function Keypad() {
   const { sfxVolume } = useSettings();
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<Status>("idle");
+  const [misses, setMisses] = useState(0);
 
   const config: LockConfig = {
     label: "Quadrantenschleuse · E67/E71",
@@ -35,6 +40,11 @@ export function Keypad() {
     onUnlock: (a) => {
       a.setFlag("sectorDoorOpen");
     },
+    unlockedText: [
+      "Die LED springt von Rot auf Grün. Ein Klacken in der Tür — die Verriegelung gibt nach.",
+      "Der Code war das Datum von heute. Das hätte jeder raten können. Es hat nur niemand versucht.",
+    ],
+    reminder: "Acht Ziffern, ohne Punkte. Sie stehen in der Nachricht der Leitstelle.",
   };
 
   const MAX_LEN = config.length;
@@ -45,6 +55,7 @@ export function Keypad() {
     if (keypadOpen) {
       setCode("");
       setStatus("idle");
+      setMisses(0);
     }
   }, [keypadOpen]);
 
@@ -94,6 +105,7 @@ export function Keypad() {
   }
 
   function submit() {
+    if (status === "ok") return;
     if (alreadyOpen) {
       closeKeypad();
       return;
@@ -101,6 +113,7 @@ export function Keypad() {
     if (code.length !== MAX_LEN) {
       playBeep(0.4 * sfxVolume);
       setStatus("err");
+      setMisses((n) => n + 1);
       return;
     }
     if (config.codes.includes(code)) {
@@ -109,10 +122,12 @@ export function Keypad() {
       config.onUnlock(api);
       setTimeout(() => {
         closeKeypad();
+        api.showText(config.unlockedText);
       }, 1400);
     } else {
       playBeep(0.5 * sfxVolume);
       setStatus("err");
+      setMisses((n) => n + 1);
       setTimeout(() => {
         setCode("");
         setStatus("idle");
@@ -131,22 +146,25 @@ export function Keypad() {
         ? "bg-destructive shadow-[0_0_12px_rgba(255,80,80,0.9)] animate-pulse"
         : "bg-amber-glow/30";
 
-  const screenText = alreadyOpen
-    ? "ENTRIEGELT"
-    : status === "ok"
-      ? "ACCESS GRANTED"
+  const screenText =
+    alreadyOpen || status === "ok"
+      ? "ENTRIEGELT"
       : status === "err"
-        ? "ACCESS DENIED"
-        : "ENTER CODE";
+        ? code.length < MAX_LEN
+          ? "ACHT ZIFFERN"
+          : "CODE UNGÜLTIG"
+        : "TAGESCODE EINGEBEN";
 
   return (
     <div
       className="absolute inset-0 z-40 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+      // Auf dem Handy ist die Bühne flach: dann Anzeige links, Tasten rechts.
+      style={{ containerType: "size" }}
       onClick={closeKeypad}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-[min(360px,92vw)] rounded-md border-2 border-amber-glow/50 bg-zinc-950 p-5 shadow-[0_0_40px_rgba(240,180,80,0.25)]"
+        className="relative w-[min(360px,92%)] [@container(max-height:480px)]:flex [@container(max-height:480px)]:w-[min(600px,92%)] [@container(max-height:480px)]:items-center [@container(max-height:480px)]:gap-5 rounded-md border-2 border-amber-glow/50 bg-zinc-950 p-5 shadow-[0_0_40px_rgba(240,180,80,0.25)]"
       >
         <CloseButton
           onClick={closeKeypad}
@@ -155,43 +173,54 @@ export function Keypad() {
           className="absolute right-2 top-2"
         />
 
-        {/* Kopfzeile */}
-        <div className="mb-3 flex items-center gap-2">
-          <span className={`h-2.5 w-2.5 rounded-full transition-all ${ledClass}`} />
-          <span className="font-mono-crt text-[0.65rem] uppercase tracking-[0.3em] text-amber-glow/80">
-            {config.label}
-          </span>
-        </div>
+        <div className="[@container(max-height:480px)]:flex-1">
+          {/* Kopfzeile */}
+          <div className="mb-3 flex items-center gap-2">
+            <span className={`h-2.5 w-2.5 rounded-full transition-all ${ledClass}`} />
+            <span className="font-mono-crt text-[0.65rem] uppercase tracking-[0.3em] text-amber-glow/80">
+              {config.label}
+            </span>
+          </div>
 
-        {/* Display */}
-        <div className="mb-4 rounded-sm border border-amber-glow/30 bg-black p-3">
-          <div className="font-mono-crt text-[0.6rem] uppercase tracking-[0.3em] text-phosphor/70">
-            {screenText}
+          {/* Display */}
+          <div className="mb-4 rounded-sm border border-amber-glow/30 bg-black p-3">
+            <div className="font-mono-crt text-[0.6rem] uppercase tracking-[0.3em] text-phosphor/70">
+              {screenText}
+            </div>
+            <div className="mt-2 flex justify-between gap-1">
+              {displaySlots.map((d, i) => (
+                <div
+                  key={i}
+                  className={`flex h-9 w-7 items-center justify-center rounded-sm border font-mono-crt text-lg ${
+                    d
+                      ? "border-amber-glow/70 bg-amber-glow/10 text-amber-glow phosphor-glow"
+                      : "border-amber-glow/20 text-amber-glow/30"
+                  }`}
+                >
+                  {d || "·"}
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="mt-2 flex justify-between gap-1">
-            {displaySlots.map((d, i) => (
-              <div
-                key={i}
-                className={`flex h-9 w-7 items-center justify-center rounded-sm border font-mono-crt text-lg ${
-                  d
-                    ? "border-amber-glow/70 bg-amber-glow/10 text-amber-glow phosphor-glow"
-                    : "border-amber-glow/20 text-amber-glow/30"
-                }`}
-              >
-                {d || "·"}
-              </div>
-            ))}
-          </div>
+
+          {misses >= 2 && status !== "ok" && (
+            <p className="mb-3 text-center text-sm italic text-foreground/80">{config.reminder}</p>
+          )}
         </div>
 
         {/* Tastatur 1–9 */}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 [@container(max-height:480px)]:w-52 [@container(max-height:480px)]:pr-6">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
             <KeypadButton key={n} onClick={() => pressDigit(String(n))} disabled={alreadyOpen}>
               {n}
             </KeypadButton>
           ))}
-          <KeypadButton onClick={backspace} disabled={alreadyOpen} variant="muted" ariaLabel="Löschen">
+          <KeypadButton
+            onClick={backspace}
+            disabled={alreadyOpen}
+            variant="muted"
+            ariaLabel="Löschen"
+          >
             <Delete className="h-5 w-5" />
           </KeypadButton>
           <KeypadButton onClick={() => pressDigit("0")} disabled={alreadyOpen}>
@@ -214,13 +243,7 @@ interface BtnProps {
   ariaLabel?: string;
 }
 
-function KeypadButton({
-  children,
-  onClick,
-  variant = "default",
-  disabled,
-  ariaLabel,
-}: BtnProps) {
+function KeypadButton({ children, onClick, variant = "default", disabled, ariaLabel }: BtnProps) {
   const base =
     "flex h-12 items-center justify-center rounded-sm border-2 font-mono-crt text-lg uppercase transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-40 disabled:cursor-not-allowed";
   const palette =
