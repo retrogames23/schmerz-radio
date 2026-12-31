@@ -1,3 +1,4 @@
+import { clickCanteenTube } from "../dialogs/raetselAkt2";
 import commonRoomBg from "@/assets/scene-common-room.jpg";
 import commonRoomNoPosterBg from "@/assets/scene-common-room-noposter.jpg";
 import cafeteriaBg from "@/assets/scene-cafeteria-e67.jpg";
@@ -236,7 +237,7 @@ export const communalE67Scenes: Record<string, Scene> = {
         x: 8,
         y: 1.9,
         w: 82.5,
-        h: 18,
+        h: 25,
         label: "Pneumatik-Rohrpost",
         kind: (() => "use" as const)(),
         onUse: (api) => {
@@ -263,6 +264,7 @@ export const communalE67Scenes: Record<string, Scene> = {
             ]);
             return;
           }
+          if (clickCanteenTube(api)) return;
           // Vor der Fälschung: das Overlay öffnet sich nur, wenn Layard
           // wirklich versuchen kann, etwas zu verschicken (Trigger gesetzt).
           // Sonst nur der alte Beobachtungs-Text.

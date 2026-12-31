@@ -1,5 +1,6 @@
 import type { GameApi } from "../types";
 import type { DialogTree } from "../types";
+import { setsukoKasseChoice } from "./raetselAkt2";
 import { setsukoLetterChoice, setsukoLetterLines } from "./warnbrief";
 
 /**
@@ -79,6 +80,7 @@ export const setsukoDialogs: Record<string, DialogTree> = {
               ]
             : []),
           ...setsukoLetterChoice(api),
+          ...setsukoKasseChoice(api),
           { text: "Ich lasse Sie arbeiten. Danke." },
         ],
       },
@@ -417,6 +419,7 @@ export const setsukoDialogs: Record<string, DialogTree> = {
             ? [{ text: "Noch mal zu Zero is Infinity.", next: "shZero" }]
             : []),
           ...setsukoLetterChoice(api),
+          ...setsukoKasseChoice(api),
           { text: "Ich wollte nur Hallo sagen.", endsDialog: true },
         ],
       },

@@ -1,3 +1,4 @@
+import { clickRegister } from "../dialogs/raetselAkt2";
 import konbiniBg from "@/assets/scene-konbini-e67.jpg";
 import { isSaturday } from "../dialogs/samstag";
 import type { Scene } from "../types";
@@ -106,6 +107,7 @@ export const konbiniE67Scenes: Record<string, Scene> = {
         label: "Kasse und Münzzählwerk",
         kind: "look",
         onUse: (api) =>
+          clickRegister(api) ||
           api.showText([
             "Ein bulliges Gerät aus beigem und braunem Hartplastik, verchromte Tasten. Das Typenschild ist japanisch. Darüber Dymo-Streifen: SUMME, STORNO, FACH 4.",
             "Daneben der Münzzähler: Schächte für jede Münzgröße, ein kleines grünes Zählfenster. Er zeigt 0000. Nachts wird nicht gezählt.",

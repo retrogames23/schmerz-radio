@@ -1,3 +1,4 @@
+import { clickDistributor } from "../dialogs/raetselAkt2";
 import kellerBg from "@/assets/scene-keller-e67.jpg";
 import { searchHeating } from "../dialogs/suche";
 import type { Scene } from "../types";
@@ -84,13 +85,8 @@ export const kellerE67Scenes: Record<string, Scene> = {
         w: 12,
         h: 16,
         label: "Rohrpost-Verteiler",
-        kind: "look",
-        onUse: (api) =>
-          api.showText([
-            "Ein Verteilerblock aus Messing, sechzehn Klappen, jede mit einem",
-            "Nummernschild. Vier davon sind mit Blech zugeschraubt.",
-            "Auf einer Klappe klebt ein Zettel: „geht nicht mehr hoch. seit 94.“",
-          ]),
+        kind: "use",
+        onUse: clickDistributor,
       },
       {
         id: "kellerLaundry",

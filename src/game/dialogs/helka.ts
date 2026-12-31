@@ -97,7 +97,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
           {
             text: "[ Kondom rüberreichen ]",
             requires: ["tookCondomFromAutomat"],
-            hiddenWhen: ["showedHelkaCondom"],
+            hiddenWhen: ["showedHelkaCondom", "eilpostSent"],
             next: "helkaCondom1",
             action: (api) => {
               api.setFlag("showedHelkaCondom");

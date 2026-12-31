@@ -207,7 +207,10 @@ gesehen hat. Das ist die Perspektive, aus der die Welt im Spiel sichtbar wird.
   und teuer.
 - Kommunikation: **Festnetztelefon, Rohrpost, ZENTRAL.NETZ-Terminals.**
   Mobiltelefone existieren nicht. Briefe gibt es noch, gehen aber meist über
-  die Rohrpost-Knoten.
+  die Rohrpost-Knoten. Ein Schriftstück gilt erst als **eingegangen**, wenn
+  die Rohrpost es gebracht hat; dann bekommt es den Eingangsstempel. In E67
+  ist noch die Station in der Kantine 3602 in Betrieb, in Zimmer 5011 seit
+  1989 keine mehr.
 - **Schichten** A/B/C im Verwaltungsapparat. Layards Generation kennt nichts
   anderes.
 - **Bewohnervertretung** auf Gebäudeebene mit eigenen Trockensiegeln. Eher
