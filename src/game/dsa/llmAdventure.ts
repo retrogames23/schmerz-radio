@@ -4,6 +4,7 @@ import { TALENTS } from "./rules/talents";
 import { FLAWS } from "./flaws";
 import { DSA_SCENE_TAGS } from "./sceneImages";
 import { ENEMY_STATS } from "./combat";
+import { healMarkers } from "./replyCleanup";
 import { DSA_MOODS, isDsaMood, type DsaMood } from "@/audio/dsaMusic";
 
 /**
@@ -250,12 +251,12 @@ function stripMarkers(s: string): string {
     // Sicherheitsnetz: alle übrigen Pseudo-Marker à la [NPC_PRIEST],
     // [SZENE_TEMPEL], [FOO_BAR] aus dem Sprechtext entfernen — die LLM
     // erfindet sie gelegentlich und sie brechen die Immersion.
-    .replace(/\[[A-Z][A-Z0-9_]*(?::[^\]]*)?\]/g, "")
+    .replace(/\[[A-Z][A-Z0-9_]*(?:[A-Z0-9_ ]*:[^\]]*)?\]/g, "")
     .trim();
 }
 
 export function parseMasterTurn(raw: string): ParsedMasterTurn {
-  const text = raw.trim();
+  const text = healMarkers(raw.trim());
 
   // Globale Marker (irgendwo im Text)
   const sceneMatch = SCENE_RE.exec(text);

@@ -37,6 +37,7 @@ export function sanitizeReply(reply: string): string {
     /^\s*(?:Hier ist (?:die|meine) (?:Fortsetzung|Antwort|nächste Szene)[^\n]*:|Gerne!?[^\n]{0,40}:|Natürlich!?[^\n]{0,40}:)\s*/i,
     "",
   );
+  out = healMarkers(out);
   // 6) Abgebrochene Marker ohne schließende Klammer am Zeilenende verwerfen
   out = out.replace(/\[(?:CHECK|SCENE|MOOD|COMBAT|LE|AE|ITEM|END|AP)[^\]\n]*$/gim, "");
   // 7) Whitespace glätten
@@ -83,4 +84,17 @@ export function cutParaphrasedRestart(text: string): string {
     if (shared / Math.min(a.size, b.size) >= 0.55) return paras.slice(0, i).join("\n\n").trimEnd();
   }
   return text;
+}
+
+const MARKER_NAMES = new Set([
+  "SCENE", "MOOD", "COMBAT", "CHECK", "END", "AP", "LE", "AE", "WUNDE", "WUNDEN",
+  "ITEM+", "ITEM-", "GELD", "OUTTIME_WARN", "TJARK", "BREM", "YELVA",
+]);
+
+/** Die KI zerreißt Marker manchmal: aus „[M OOD: dread]“ wird wieder „[MOOD: dread]“. */
+export function healMarkers(text: string): string {
+  return text.replace(/\[([A-Z_+\- \t]{2,24})([:\]])/gi, (whole, name: string, end: string) => {
+    const tight = name.replace(/\s+/g, "").toUpperCase();
+    return MARKER_NAMES.has(tight) ? `[${tight}${end}` : whole;
+  });
 }

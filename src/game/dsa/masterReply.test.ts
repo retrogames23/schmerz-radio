@@ -15,6 +15,13 @@ test("Eine geforderte Probe geht nie verloren", () => {
   assert.deepEqual(check("Bierdeckel stapeln"), { attr: "IN", label: "IN", modifier: 3, stake: "Es geht schief" });
 });
 
+test("Zerrissene Marker wirken und stehen nie im Text", () => {
+  const t = parseMasterTurn("[T JARK] Es regnet. [M OOD: dread] [ITEM -: Dolch] [LICHT AUS: ja] Er sagt [leise]: Komm.");
+  assert.equal(t.mood, "dread");
+  assert.deepEqual(t.itemsRemoved, ["Dolch"]);
+  assert.equal(t.lines[0].text.replace(/ +/g, " "), "Es regnet. Er sagt [leise]: Komm.");
+});
+
 test("Sprecherwechsel mitten in der Zeile", () => {
   const { lines } = parseMasterTurn("[TJARK] Es ist dunkel. [BREM] *röchelt* Lebend. [TJARK] Der Bewacher pfeift.");
   assert.deepEqual(lines.map((l) => l.speaker), ["TJARK", "BREM", "TJARK"]);
@@ -35,5 +42,8 @@ test("Erzählter Verlust wird erkannt, bloße Erwähnung nicht", () => {
     "Du erwachst. Dein Kettenhemd ist fort — ebenso der Schild, das Langschwert und die Geldkatze. Der Dolch im Gürtel drückt.";
   assert.deepEqual(lostInStory(story, g).sort(), ["Geldbeutel", "Kettenhemd", "Langschwert", "Rundschild"]);
   assert.deepEqual(lostInStory("Das Kettenhemd drückt. Der Weg ist frei.", g), []);
+  const real = "Dein Kettenhemd ist fort, das Langschwert, der Schild, der Dolch — alles. Am Rand brennt ein Feuer.";
+  assert.ok(lostInStory(real, g).includes("Geldbeutel"));
+  assert.ok(!lostInStory("Dein Schwert ist fort. Alles ist still.", g).includes("Geldbeutel"));
   assert.equal(lostInStory("Sie haben dir alles abgenommen, eure Sachen sind weg.", g).length, carriedNames(g).length);
 });
