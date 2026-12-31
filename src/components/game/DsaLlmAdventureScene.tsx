@@ -290,7 +290,7 @@ export function DsaLlmAdventureScene() {
   // Nach dem Laden eines bestehenden Abenteuers einmal ans Ende springen,
   // damit der Spieler dort weiterliest, wo er aufgehört hat.
   const scrollToEndPendingRef = useRef(false);
-  const followRollRef = useRef(false);
+  const followRef = useRef(false);
 
   // Vollbild (Desktop) – analog zur Stammspiel-TopBar.
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -438,17 +438,19 @@ export function DsaLlmAdventureScene() {
     };
   }, [dsaAdventureOpen, authLoading, sidForLoad, heroSlot, expectsSignedInUser, loadAttempt]);
 
-  // Bewusst kein Auto-Scroll: der Spieler bleibt an der zuletzt gelesenen
-  // Stelle und scrollt nach unten, wenn er die Reaktion sehen will.
-  // Ausnahme Würfeln: Der Wurf rückt nach oben, die Antwort steht darunter.
+  // Die eigene Zeile rückt nach oben, Tjarks Antwort steht darunter. So liest
+  // man immer von der richtigen Stelle weiter. Nach einem Kampf gibt es keine
+  // eigene Zeile, dann rückt die Antwort selbst nach oben.
   useEffect(() => {
-    if (!followRollRef.current) return;
+    if (!followRef.current) return;
     const box = scrollRef.current;
-    const rolls = box?.querySelectorAll<HTMLElement>("[data-dsa-roll]");
-    const last = rolls?.[rolls.length - 1];
-    if (!box || !last) return;
-    box.scrollTop += last.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
-    if (turns[turns.length - 1]?.kind === "master") followRollRef.current = false;
+    const answered = turns[turns.length - 1]?.kind === "master";
+    const own = turns.length - (answered ? 2 : 1);
+    const at = turns[own]?.kind === "player" ? own : turns.length - 1;
+    const row = box?.children[at];
+    if (!box || !row) return;
+    box.scrollTop += row.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+    if (answered) followRef.current = false;
   }, [turns]);
 
   // Ausnahme: beim erneuten Öffnen eines fortgeschrittenen Abenteuers
@@ -612,7 +614,7 @@ export function DsaLlmAdventureScene() {
     // Gesammelte Heldenbogen-Änderungen mitschicken (kostet keine eigene Wende).
     const notes = opts?.outtime ? "" : drainMasterNotes();
     const text = (notes ? `${notes}\n${spoken}` : spoken).slice(0, 500);
-    followRollRef.current = raw.startsWith("[PROBE]");
+    followRef.current = true;
     const failed = (message: string, again: boolean) => {
       setError(message);
       // Eingabe, Wurf und Bogen-Notizen aufheben, damit nichts verloren geht.
@@ -744,6 +746,7 @@ export function DsaLlmAdventureScene() {
   }
 
   async function sendCombatResult(body: Record<string, unknown>) {
+    followRef.current = true;
     setBusy(true);
     setError(null);
     setRetry(null);

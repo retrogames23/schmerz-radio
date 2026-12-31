@@ -8,7 +8,8 @@ import { useMusic } from "@/audio/MusicPlayer";
 /**
  * Lichtspielsaal 5 (Etage 5, Gebäude E71).
  * Beim ersten Betreten läuft der Lehrfilm „Mandatsgebiet Mitteleuropa"
- * einmal automatisch. Danach lässt er sich nur noch über die Leinwand
+ * einmal automatisch, sobald der Einleitungstext gelesen sein kann. In Akt II
+ * ist keine Vorstellung, dort startet er nur über die Leinwand. Danach lässt er sich nur noch über die Leinwand
  * erneut starten (Flag `cinemaFilmSeen`).
  */
 export function CinemaProjection() {
@@ -34,16 +35,17 @@ export function CinemaProjection() {
   }, []);
   const inScene = scene === "cinemaE71";
   const seen = flags.has("cinemaFilmSeen");
+  const closed = flags.has("act2Started");
 
   // Automatischer Anspieler beim Betreten — genau einmal pro Spielstand.
   useEffect(() => {
-    if (!inScene || seen || qa.active || qa.editorForced) return;
+    if (!inScene || seen || closed || qa.active || qa.editorForced) return;
     const t = window.setTimeout(() => {
       api.setFlag("cinemaFilmSeen");
       setPlaying(true);
-    }, 900);
+    }, 5000);
     return () => window.clearTimeout(t);
-  }, [inScene, seen, qa.active, qa.editorForced, api]);
+  }, [inScene, seen, closed, qa.active, qa.editorForced, api]);
 
   // Verlässt man den Saal, stoppt die Vorführung.
   useEffect(() => {
@@ -52,10 +54,18 @@ export function CinemaProjection() {
 
   // Manuelles Erneut-Abspielen über die Leinwand.
   useEffect(() => {
-    const onReplay = () => setPlaying(true);
+    const onReplay = () => {
+      api.setFlag("cinemaFilmSeen");
+      setPlaying(true);
+    };
     window.addEventListener("cinema:play", onReplay);
     return () => window.removeEventListener("cinema:play", onReplay);
-  }, []);
+  }, [api]);
+
+  // Der Einleitungstext der Szene liegt genau über der Leinwand.
+  useEffect(() => {
+    if (playing) window.dispatchEvent(new Event("scene:hideIntro"));
+  }, [playing]);
 
   // Während der Vorführung wird die Hintergrundmusik stummgeschaltet,
   // damit der Filmton hörbar ist (besonders auf Mobilgeräten).

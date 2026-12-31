@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useAuth } from "@/auth/AuthContext";
-import { getPersona } from "@/game/npcPersonas";
+import { getPersona, playedDialogIds } from "@/game/npcPersonas";
 import { buildSystemPrompt } from "@/game/promptBuilder";
 import { getFewshotMetaDeflection } from "@/game/promptBuilder";
 import {
@@ -257,7 +257,7 @@ function FreeChatInner({
       sceneTitle,
       resonance: game.resonance,
       activeFlags,
-      playedDialogIds: persona.staticDialogIds.filter(() => true),
+      playedDialogIds: playedDialogIds(persona, (f) => game.flags.has(f)),
     });
     if (!isTjark) return base;
     // Tjark-Zusatzblock: Heldenakte aus den DSA-Abenteuern.
@@ -371,7 +371,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
         sceneTitle,
         resonance: game.resonance,
         activeFlags,
-        playedDialogIds: persona.staticDialogIds.filter(() => true),
+        playedDialogIds: playedDialogIds(persona, (f) => game.flags.has(f)),
         runId: game.api.getDsaSessionId(),
         marvState: isMarv
           ? {

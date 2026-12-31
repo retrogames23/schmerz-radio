@@ -206,7 +206,9 @@ export function addItem(
     };
   } else {
     if (items.length >= MAX_GEAR_ITEMS) return gear;
-    const weaponId = matchWeaponId(name) ?? undefined;
+    // Rüstung und Schild wieder anlegbar machen, wenn man sie zurückbekommt.
+    const worn = Object.values(ARMORS).find((a) => a.id !== "keine" && a.name.toLowerCase() === name.toLowerCase());
+    const weaponId = worn ? undefined : matchWeaponId(name) ?? undefined;
     const w = weaponId ? WEAPONS[weaponId] : null;
     items.push({
       id,
@@ -214,6 +216,7 @@ export function addItem(
       description: description ?? (w ? `Waffe · TP ${w.tp}` : undefined),
       count: count > 1 ? count : undefined,
       ...(weaponId ? { weaponId } : {}),
+      ...(worn ? (worn.kind === "shield" ? { shieldId: worn.id } : { armorId: worn.id }) : {}),
     });
   }
   return { ...gear, items };
@@ -247,6 +250,50 @@ export function withWeaponIds(gear: HeroGear): HeroGear {
   return changed ? { ...gear, items } : gear;
 }
 
+const PURSE_RE = /geldkatze|geldbeutel|geldb(ö|oe)rse|m(ü|ue)nzbeutel|(alles|gesamtes?|ganzes?) geld/i;
+
+/** Alles, was der Held bei sich hat, mit den Namen, unter denen man es streichen kann. */
+export function carriedNames(gear: HeroGear): string[] {
+  const worn = [gear.weaponId && WEAPONS[gear.weaponId]?.name, gear.armorId && gear.armorId !== "keine" && ARMORS[gear.armorId]?.name, gear.shieldId && ARMORS[gear.shieldId]?.name];
+  return [
+    ...worn.filter((n): n is string => !!n),
+    ...gear.items.filter((it) => !coinFor(it.id)).map((it) => it.name),
+    ...(purseKreuzer(gear) > 0 ? ["Geldbeutel"] : []),
+  ];
+}
+
+/**
+ * Notnagel nach Gefangennahme oder Raub: Nennt die Erzählung Verlorenes, ohne
+ * es zu streichen, liefert dies die Namen. Es zählen nur Sätze, die einen
+ * Verlust aussprechen.
+ */
+export function lostInStory(story: string, gear: HeroGear): string[] {
+  const sentences = story
+    .split(/(?<=[.!?…“"])\s+/)
+    .filter((s) => /\b(fort|weg|verschwunden|geraubt|gestohlen|abgenommen|weggenommen|fehlt|fehlen|entwaffnet)\b/i.test(s))
+    .map((s) => s.toLowerCase());
+  if (sentences.length === 0) return [];
+  const said = (re: RegExp) => sentences.some((s) => re.test(s));
+  const all = said(/(alles|gesamte|ganze|eure|deine) (ausrüstung|habe|sachen)|alles, was (du|ihr)/);
+  return carriedNames(gear).filter((name) => {
+    if (all) return true;
+    if (name === "Geldbeutel") return said(PURSE_RE);
+    const n = name.toLowerCase();
+    if (sentences.some((s) => s.includes(n))) return true;
+    if (name === (gear.shieldId && ARMORS[gear.shieldId]?.name)) return said(/\bschild\b/);
+    if (name === (gear.armorId && ARMORS[gear.armorId]?.name)) return said(/\brüstung\b/);
+    if (name === (gear.weaponId && WEAPONS[gear.weaponId]?.name)) return said(/\b(waffen?|schwert|klinge)\b/);
+    return false;
+  });
+}
+
+/** Erinnert den Meister nach Gefangennahme oder Raub daran, Verlorenes auch zu streichen. */
+export function gearLossNote(gear: HeroGear): string {
+  const names = carriedNames(gear);
+  if (names.length === 0) return "";
+  return `VERLUST VERBUCHEN: Der Held trägt gerade: ${names.join(", ")}. Setze für JEDES davon, das er laut deiner Erzählung verliert, eine eigene Zeile [ITEM-: <Name>] mit genau diesem Namen. Was du nicht streichst, hat er noch — erzähle es dann nicht als verloren.`;
+}
+
 /** Streicht ein Item per ID oder Name (case-insensitive, Teilstring erlaubt). */
 export function removeItem(gear: HeroGear, idOrName: string): HeroGear {
   let raw = (idOrName || "").trim();
@@ -275,7 +322,15 @@ export function removeItem(gear: HeroGear, idOrName: string): HeroGear {
       it.name.toLowerCase() === needle ||
       it.name.toLowerCase().includes(needle),
   );
-  if (idx < 0) return gear;
+  if (idx < 0) {
+    if (PURSE_RE.test(needle)) return applyMoneyDelta(gear, -purseKreuzer(gear));
+    // Nicht im Gepäck: dann ist das gemeint, was der Held gerade trägt.
+    const is = (name: string | undefined) => !!name && name.toLowerCase().includes(needle);
+    if (gear.weaponId && is(WEAPONS[gear.weaponId]?.name)) return { ...gear, weaponId: null };
+    if (gear.shieldId && is(ARMORS[gear.shieldId]?.name)) return { ...gear, shieldId: null };
+    if (gear.armorId && is(ARMORS[gear.armorId]?.name)) return { ...gear, armorId: null };
+    return gear;
+  }
   const items = [...gear.items];
   const cur = items[idx];
   const have = cur.count ?? 1;

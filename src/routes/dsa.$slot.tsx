@@ -46,7 +46,9 @@ function SlotPage() {
     returnTo
       ? navigate({ to: returnTo })
       : navigate({ to: "/dsa/helden" });
-  const onCharacterCreated = returnTo
+  // Nur aus dem Gruppenraum geht es nach dem Unterschreiben zurück;
+  // sonst startet gleich das Abenteuer.
+  const onCharacterCreated = returnTo.startsWith("/dsa/gruppe")
     ? () => navigate({ to: returnTo })
     : undefined;
 

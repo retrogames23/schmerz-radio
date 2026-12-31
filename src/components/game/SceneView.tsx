@@ -238,6 +238,12 @@ export function SceneView() {
     return () => clearTimeout(t);
   }, [scene, editing]);
 
+  useEffect(() => {
+    const hide = () => setShowIntro(false);
+    window.addEventListener("scene:hideIntro", hide);
+    return () => window.removeEventListener("scene:hideIntro", hide);
+  }, []);
+
   // Sicherheitsnetz: Captions beim Szenenwechsel immer zurücksetzen, falls
   // ein onMouseLeave nicht gefeuert hat (z. B. weil der Hotspot beim Klick
   // zur Szenen-Transition geführt hat und das DOM-Element direkt unmountet

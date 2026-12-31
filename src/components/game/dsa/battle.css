@@ -1,5 +1,5 @@
-@font-face{font-family:"Grenze Gotisch";src:url("https://fonts.gstatic.com/s/grenzegotisch/v20/Fh4hPjjqNDz1osh_jX9YfjudpBJBNV5y5wf_k1i58Thkd4qc.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:Almendra;src:url("https://fonts.gstatic.com/s/almendra/v28/H4cjBXKAlMnTn0Cskx6G7au_oqM.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Grenze Gotisch";src:url("../../../assets/fonts/grenze-gotisch.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Almendra;src:url("../../../assets/fonts/almendra.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 /* Die Bögen und Knöpfe sind Bilder mit gerissenem bzw. getuschtem Rand, die sich als Rahmen auf jede Größe legen. */
 .bk{--gotisch:"Grenze Gotisch",Georgia,serif;--feder:Almendra,Georgia,serif;
 position:fixed;inset:0;z-index:55;overflow:hidden;display:flex;flex-direction:column;background:#0d0a06;color:#f3e6c6;font-family:Georgia,"Times New Roman",serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
