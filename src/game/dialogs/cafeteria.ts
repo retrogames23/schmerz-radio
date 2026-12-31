@@ -877,6 +877,46 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       },
     },
   },
+  // Kowalk und Brust schicken Layard mit Philippes Vollmacht hierher. Vossbeck
+  // unterschreibt nichts, sagt aber, womit man Brust überzeugt (Lösungsweg B).
+  vossbeckVollmacht: {
+    id: "vossbeckVollmacht",
+    start: "vm1",
+    onEnd: (api) => api.setFlag("knowsAushangNotRevoked"),
+    lines: {
+      vm1: {
+        id: "vm1",
+        speaker: "LAYARD",
+        text: "Eine Vollmacht. 4317, Marteau. Nebenan heißt es, das entscheiden Sie.",
+        next: "vm2",
+      },
+      vm2: {
+        id: "vm2",
+        speaker: "VOSSBECK",
+        text: "Nebenan heißt es das seit zwei Wochen. Schicht A hat gegengezeichnet, heute ist Schicht B. Da gibt es nichts zu entscheiden.",
+        subtext: "Er dreht das Blatt um, sieht die leere Rückseite an und dreht es wieder zurück.",
+        next: "vm3",
+      },
+      vm3: {
+        id: "vm3",
+        speaker: "VOSSBECK",
+        text: "Aushang sieben Punkt eins lässt die Nachbarschicht gelten. Er ist nie widerrufen worden. Fragen Sie Herrn Brust danach, wenn Frau Kowalk danebensteht.",
+        next: "vm4",
+      },
+      vm4: {
+        id: "vm4",
+        speaker: "LAYARD",
+        text: "Könnten Sie das einfach unterschreiben?",
+        next: "vm5",
+      },
+      vm5: {
+        id: "vm5",
+        speaker: "VOSSBECK",
+        text: "Dann wäre es ein Vorgang. So ist es nur eine Dose.",
+        end: true,
+      },
+    },
+  },
   // Vossbeck winkt jeden Bewohner ab, der sich nicht vorher bei Brust
   // qualifiziert hat — Tür 3603 ist offen, der Vorgang aber nicht.
   // Solange Layard noch keinen freigegebenen Vorgang hat (drei Trainingssiege

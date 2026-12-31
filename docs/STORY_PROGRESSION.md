@@ -61,7 +61,7 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 
 ### Unterschlupf
 - **[UMGESETZT]** Improvisiertes Sendestudio hinter Tür **4603 in E67** (Korridor 46, Miras Etage). Torben Heise hat die Wohnung amtlich versiegelt („Hausschwammverdacht“); das Siegel ist die Tarnung (an der Tür schon zu sehen). Die Antenne läuft über die Steigleitung zum Dach. Damit stimmt Walters Peilung (Nordwest, 300–500 m, E67).
-- **[FEHLT]** Mira (4601) hört 104,6 nicht, spürt aber die Nähe der Endstufe (Brummen in der Wand, Schlaflosigkeit). Das bleibt Andeutung, keine Schuldzuweisung.
+- **[UMGESETZT]** Mira (4601) hört 104,6 nicht, spürt aber die Nähe der Endstufe (Brummen in der Wand, Schlaflosigkeit). Das bleibt Andeutung, keine Schuldzuweisung.
 - Tür 1531 (E71) bleibt versiegelt, aber aus anderem, banalem Grund.
 
 ### Setsukos Warnbrief (Katalysator für die Nichtsuche)

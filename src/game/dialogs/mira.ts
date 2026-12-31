@@ -1,4 +1,4 @@
-import type { DialogChoice, DialogTree, GameApi } from "../types";
+import type { DialogChoice, DialogLine, DialogTree, GameApi } from "../types";
 import { deliverBag } from "./samstag";
 
 /**
@@ -89,6 +89,24 @@ function miraHubChoices(api: GameApi): DialogChoice[] {
       nextDialog: "miraTrustProbe",
     });
   }
+  // Falsch geantwortet: Wer seitdem ihr Manifest oder einen Aushang gelesen
+  // hat, kann es noch einmal versuchen.
+  if (
+    api.hasFlag("miraTrustWithheld") &&
+    !api.hasFlag("miraTrustEarned") &&
+    (api.hasFlag("readMiraManifest") || api.hasFlag("sawResonanzAushang"))
+  ) {
+    choices.push({
+      text: "Stell mir deine Frage noch mal.",
+      nextDialog: "miraTrustRetry",
+    });
+  }
+  if (api.hasFlag("act2Started") && !api.hasFlag("miraWallHum")) {
+    choices.push({
+      text: "Du siehst müde aus.",
+      nextDialog: "miraWandbrummen",
+    });
+  }
   // Hinweis auf 5610 — nur solange Layard die Tür nicht kennt.
   if (api.hasFlag("tookFlyer") && !api.hasFlag("saw5610Door")) {
     choices.push({
@@ -162,6 +180,52 @@ export function startMiraEncounter(
   }
   api.startDialog("miraHub");
 }
+
+/** Schluss der Vertrauensprobe, für den ersten wie den zweiten Anlauf. */
+const trustTail: Record<string, DialogLine> = {
+  mtpCheck: {
+    id: "mtpCheck",
+    speaker: "SYSTEM",
+    text: "[ Mira mustert ihn kurz. ]",
+    requires: ["readMiraManifest", "sawResonanzAushang"],
+    next: "mtpReveal",
+  },
+  mtpReveal: {
+    id: "mtpReveal",
+    speaker: "MIRA",
+    text: "Beides erledigt. Ich seh's an dir. — Also gut. 4601. Vierte Etage, gleich hier um die Ecke. Klopf nicht. Tür ist offen, wenn ich da bin.",
+    requires: ["readMiraManifest", "sawResonanzAushang"],
+    next: "mtpReveal2",
+  },
+  mtpReveal2: {
+    id: "mtpReveal2",
+    speaker: "SYSTEM",
+    text: "[ Sie drückt Layard einen kleinen, gefalteten Zettel in die Hand. ]",
+    next: "mtpHold",
+    requires: ["readMiraManifest", "sawResonanzAushang"],
+    choices: [
+      {
+        text: "[ Annehmen ]",
+        action: (api) => {
+          api.setFlag("miraTrustEarned");
+          api.addItem({
+            id: "miraDoorNote",
+            name: "Zettel von Mira",
+            description:
+              "Karierter Schnipsel, eckige Schrift: »4601. nicht klopfen. wenn ich da bin, ist offen. — m.« Auf der Rückseite ein winzig gemaltes Fragezeichen in einem Kasten.",
+          });
+        },
+      },
+    ],
+  },
+  mtpHold: {
+    id: "mtpHold",
+    speaker: "MIRA",
+    text: "Komm wieder, wenn du beides hast. Du weißt, was zu tun ist.",
+    hiddenWhen: ["miraTrustEarned"],
+    end: true,
+  },
+};
 
 /**
  * Mira — skeptisch, nicht paranoid.
@@ -801,46 +865,85 @@ export const miraDialogs: Record<string, DialogTree> = {
           },
         ],
       },
-      mtpCheck: {
-        id: "mtpCheck",
-        speaker: "SYSTEM",
-        text: "[ Mira mustert ihn kurz. ]",
-        requires: ["readMiraManifest", "sawResonanzAushang"],
-        next: "mtpReveal",
+      ...trustTail,
+    },
+  },
+  // Zweite Chance nach einer falschen Antwort: Wer inzwischen gelesen hat,
+  // darf sich die Frage noch einmal stellen lassen.
+  miraTrustRetry: {
+    id: "miraTrustRetry",
+    npcId: "mira",
+    start: "mtr1",
+    lines: {
+      mtr1: {
+        id: "mtr1",
+        speaker: "LAYARD",
+        text: "Der Tag ohne Durchsagen. Frag mich noch mal.",
+        next: "mtr2",
       },
-      mtpReveal: {
-        id: "mtpReveal",
+      mtr2: {
+        id: "mtr2",
         speaker: "MIRA",
-        text: "Beides erledigt. Ich seh's an dir. — Also gut. 4601. Vierte Etage, gleich hier um die Ecke. Klopf nicht. Tür ist offen, wenn ich da bin.",
-        requires: ["readMiraManifest", "sawResonanzAushang"],
-        next: "mtpReveal2",
+        text: "Du hast gelesen. Sonst würdest du nicht fragen. — Also: kein Merkblatt, kein Aushang, keine Durchsage. Was tust du als Erstes?",
+        subtext: "Diesmal legt sie den Stift hin.",
+        choices: [
+          { text: "Ich gehe raus. Ohne Meldung.", next: "mtrGood" },
+          { text: "Ich rufe die Leitstelle und frage, was los ist.", next: "mtrBad" },
+          { text: "Nichts. Ich sitze und höre, was übrig ist.", next: "mtrGood" },
+        ],
       },
-      mtpReveal2: {
-        id: "mtpReveal2",
-        speaker: "SYSTEM",
-        text: "[ Sie drückt Layard einen kleinen, gefalteten Zettel in die Hand. ]",
-        next: "mtpHold",
-        requires: ["readMiraManifest", "sawResonanzAushang"],
+      mtrGood: {
+        id: "mtrGood",
+        speaker: "MIRA",
+        text: "Hm. Beim ersten Mal hast du geantwortet wie am Schalter. Das eben war eine Antwort.",
         choices: [
           {
-            text: "[ Annehmen ]",
-            action: (api) => {
-              api.setFlag("miraTrustEarned");
-              api.addItem({
-                id: "miraDoorNote",
-                name: "Zettel von Mira",
-                description:
-                  "Karierter Schnipsel, eckige Schrift: »4601. nicht klopfen. wenn ich da bin, ist offen. — m.« Auf der Rückseite ein winzig gemaltes Fragezeichen in einem Kasten.",
-              });
-            },
+            text: "Hat gedauert.",
+            action: (api) => api.clearFlag("miraTrustWithheld"),
+            next: "mtpCheck",
           },
         ],
       },
-      mtpHold: {
-        id: "mtpHold",
+      mtrBad: {
+        id: "mtrBad",
         speaker: "MIRA",
-        text: "Komm wieder, wenn du beides hast. Du weißt, was zu tun ist.",
-        hiddenWhen: ["miraTrustEarned"],
+        text: "Die Leitstelle hat an dem Tag auch nichts. Das ist ja der Witz. — Frag mich wieder, wenn dir was Eigenes einfällt.",
+        end: true,
+      },
+      ...trustTail,
+    },
+  },
+  // Akt II: Der Sender steht zwei Türen weiter. Mira merkt nur die Wand.
+  miraWandbrummen: {
+    id: "miraWandbrummen",
+    npcId: "mira",
+    start: "mwb1",
+    onEnd: (api) => api.setFlag("miraWallHum"),
+    lines: {
+      mwb1: {
+        id: "mwb1",
+        speaker: "MIRA",
+        text: "Ich schlafe schlecht, seit ein paar Wochen. Leg mal die Hand an die Wand. Nein, höher.",
+        next: "mwb2",
+      },
+      mwb2: {
+        id: "mwb2",
+        speaker: "SYSTEM",
+        text: "Die Wand brummt, so schwach, dass Layard es erst für den eigenen Puls hält.",
+        next: "mwb3",
+      },
+      mwb3: { id: "mwb3", speaker: "LAYARD", text: "Die Heizung?", next: "mwb4" },
+      mwb4: {
+        id: "mwb4",
+        speaker: "MIRA",
+        text: "Hab ich abgedreht. Den Drucker auch. Zu hören ist nichts, das Messgerät zeigt nichts. Ich merke es nur, wenn ich liege.",
+        subtext: "Sie nimmt die Hand als Letzte weg.",
+        next: "mwb5",
+      },
+      mwb5: {
+        id: "mwb5",
+        speaker: "MIRA",
+        text: "Wird das Haus sein. Irgendwas ist hier immer das Haus.",
         end: true,
       },
     },

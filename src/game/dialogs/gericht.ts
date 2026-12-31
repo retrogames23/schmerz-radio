@@ -1,4 +1,4 @@
-import type { DialogTree, GameApi, StoryFlag } from "../types";
+import type { DialogLine, DialogTree, GameApi, KnowledgeFlag, StoryFlag } from "../types";
 import { setCourtTime } from "../court/clock";
 import { l, tree as plainTree } from "./zeilen";
 
@@ -86,6 +86,140 @@ export const hanneWaits = (api: GameApi): boolean =>
 
 const tree: typeof plainTree = (id, lines, rest = {}) =>
   plainTree(id, lines, { npcId: null, ...rest });
+
+/**
+ * Was aus Zimmer 5011 vor Gericht vorgelesen wird: Frau Sasses Vermerk, wenn
+ * Layard geantwortet hat, sonst die Frage, hinter der ein Strich steht. Das
+ * Heikelste steht oben, vorgelesen wird von jedem höchstens eines.
+ */
+export const SASSE_RECORD: { id: KnowledgeFlag; vermerk: string; frage: string }[] = [
+  {
+    id: "miraNetwork",
+    vermerk: "Bewohnerin mit eigenem Rechner. Etage und Nummer: später.",
+    frage: "ob sich in E67 jemand über den Bestand hinaus mit Technik befasst",
+  },
+  {
+    id: "walterBearing",
+    vermerk: "Privatmessung in E71, Gerät nicht anerkannt. Name fehlt.",
+    frage: "ob Ihnen private Messungen bekannt sind",
+  },
+  {
+    id: "vorgangsspur5610",
+    vermerk: "Bestandsauszug behauptet. Einundvierzig Meldungen, vierunddreißig geschlossen.",
+    frage: "was aus den Meldungen in E67 geworden ist",
+  },
+  {
+    id: "radioOrigin",
+    vermerk: "Gerät ohne Zuteilungsnachweis. Gesondert zu klären.",
+    frage: "ob Sie ein Gerät haben, das die Belastung hörbar macht",
+  },
+  {
+    id: "philippeProbing",
+    vermerk: "Wird vom Nachbarn befragt. Geführt unter Nachbarschaft.",
+    frage: "ob sich im Haus jemand für Ihre Angaben interessiert",
+  },
+  {
+    id: "carrierTruth",
+    vermerk: "Belastung liegt angeblich auf der Hausversorgung. Technisch nicht vorgesehen.",
+    frage: "woher die Belastung Ihrer Meinung nach kommt",
+  },
+  {
+    id: "wordControl",
+    vermerk: "Hält die Belastung nicht für ein technisches Problem.",
+    frage: "ob Sie die Belastung für ein technisches Problem halten",
+  },
+  {
+    id: "protocolContent",
+    vermerk: "Schriftstück vorhanden. Widersprüchliche Eintragung.",
+    frage: "ob Ihnen etwas Schriftliches vorliegt",
+  },
+  {
+    id: "e71Denial",
+    vermerk: "Nichtannahme in E71.",
+    frage: "ob Ihnen an anderer Stelle schon etwas abgelehnt wurde",
+  },
+  {
+    id: "responsibilityE67",
+    vermerk: "Bearbeitungsweg in E67 unklar.",
+    frage: "wie die Bearbeitung vor Ort gelaufen ist",
+  },
+  {
+    id: "collapse2615",
+    vermerk: "2615. Aufgebrochen. Klopfen vorlaufend.",
+    frage: "ob in E67 etwas vorgefallen ist",
+  },
+];
+
+/** Die nächste Stelle aus Frau Sasses Kladde, oder zurück in die Vernehmung. */
+const sasseEntry = (api: GameApi, choice: "shared" | "withheld"): string | undefined => {
+  const hit = SASSE_RECORD.find((e) => api.getDisclosure(e.id) === choice);
+  return hit && `${choice === "shared" ? "pv" : "ps"}_${hit.id}`;
+};
+
+function sasseLines(): DialogLine[] {
+  const toDash = (text: string) => ({
+    end: undefined,
+    choicesFn: (api: GameApi) => [{ text, next: sasseEntry(api, "withheld") ?? "p8" }],
+  });
+  return [
+    // Ohne abgeschlossene Vorsprache springt die Vernehmung direkt zu v1.
+    l(
+      "p1",
+      "VORSITZENDE",
+      "Sie waren im November auch in der Zentralverwaltungsstelle, Zimmer 5011. Frau Sasse hat mitgeschrieben.",
+      "v1",
+      {
+        requires: ["zvsIntakeDone"],
+        choicesFn: (api) => [
+          {
+            text: "Ja.",
+            next: sasseEntry(api, "shared") ?? sasseEntry(api, "withheld") ?? "v1",
+          },
+        ],
+      },
+    ),
+    ...SASSE_RECORD.flatMap((e) => [
+      l(
+        `pv_${e.id}`,
+        "VORSITZENDE",
+        `Hier steht: „${e.vermerk}“ Haben Sie das so gesagt?`,
+        undefined,
+        {
+          end: undefined,
+          choices: [
+            { text: "Ja.", next: "p2" },
+            { text: "Ich habe es länger gesagt.", next: "p3" },
+          ],
+        },
+      ),
+      l(
+        `ps_${e.id}`,
+        "VORSITZENDE",
+        `Sie wurden auch gefragt, ${e.frage}. Dahinter steht ein Strich. Was heißt der Strich?`,
+        undefined,
+        {
+          end: undefined,
+          choices: [
+            { text: "Dass ich es wusste und nicht sagen wollte.", next: "p4" },
+            { text: "Das müssen Sie Frau Sasse fragen.", next: "p6" },
+          ],
+        },
+      ),
+    ]),
+    l("p2", "VORSITZENDE", "Dann gilt es als Ihre Aussage.", undefined, toDash("[ Nicken. ]")),
+    l("p3", "VORSITZENDE", "Das tun die meisten. Es gilt, was dasteht.", undefined, {
+      subtext: "Sie blättert um.",
+      ...toDash("[ Nicken. ]"),
+    }),
+    l("p4", "VORSITZENDE", "Und heute?", "p5"),
+    l("p5", "LAYARD", "Heute auch nicht.", "p7"),
+    l("p6", "BEISITZER", "Frau Sasse ist nicht geladen.", "p7"),
+    l("p7", "VORSITZENDE", "Dann bleibt der Strich ein Strich. Er kommt mit zu den Akten.", "v1"),
+    l("p8", "BEISITZER", "Kein einziger Strich. Das sieht man hier selten.", "v1", {
+      subtext: "Es klingt nicht wie ein Lob.",
+    }),
+  ];
+}
 
 export const gerichtDialogs: Record<string, DialogTree> = {
   gerichtSchleuse: tree(
@@ -377,13 +511,14 @@ export const gerichtDialogs: Record<string, DialogTree> = {
         ],
       }),
       l("u1", "SYSTEM", "Die Schreibmaschine setzt aus. Links hebt jemand den Kopf.", "u2"),
-      l("u2", "VORSITZENDE", "Das nehmen wir nicht auf. Danach war auch nicht gefragt.", "v1"),
+      l("u2", "VORSITZENDE", "Das nehmen wir nicht auf. Danach war auch nicht gefragt.", "p1"),
       l("u3", "BEISITZER", "Also keine Veränderung.", "u4"),
       l("u4", "LAYARD", "Das habe ich nicht gesagt.", "u5"),
-      l("u5", "BEISITZER", "„Keine Veränderung.“ Haben Sie das?", "v1", {
+      l("u5", "BEISITZER", "„Keine Veränderung.“ Haben Sie das?", "p1", {
         subtext: "Er fragt die Frau an der Schreibmaschine, nicht Layard.",
       }),
-      l("u6", "VORSITZENDE", "Dann brauchen wir es nicht.", "v1"),
+      l("u6", "VORSITZENDE", "Dann brauchen wir es nicht.", "p1"),
+      ...sasseLines(),
       l("v1", "VORSITZENDE", "Möchten Sie noch etwas hinzufügen?", undefined, {
         end: undefined,
         choices: [
