@@ -24,6 +24,11 @@ export type SceneId =
   | "courtCorridor"
   | "courtMain"
   | "courtSmall"
+  | "court101"
+  | "court103"
+  | "court104"
+  | "court106"
+  | "court107"
   | "apt2613"
   | "apt2612"
   | "elevator"
@@ -715,7 +720,9 @@ export type StoryFlag =
   /** Das Urteil ist gehört. */
   | "act3TrialOver"
   /** Der Mann, der zu spät zu Saal 102 kam. */
-  | "act3LateSeen";
+  | "act3LateSeen"
+  /** Frau Tiedemann und Herr Grabow auf der Treppe, nach Saal 101. */
+  | "act3NeighboursSeen";
 
 export interface InventoryItem {
   id: InventoryItemId;

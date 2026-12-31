@@ -778,7 +778,7 @@ export const HINT_QUESTS: HintQuest[] = [
     isActive: (a) => courtDay(a) && a.hasFlag("act3TrialOpened"),
     isResolved: (a) => a.hasFlag("act3Testified"),
     hints: [
-      "Gerufen wirst du erst, wenn du auf der Bank neben Saal 105 sitzt. Bis dahin kannst du in Saal 102 zusehen.",
+      "Gerufen wirst du erst, wenn du auf der Bank neben Saal 105 sitzt. Bis dahin kannst du in den anderen Sälen zusehen. Dort läuft alles gleichzeitig und wartet nicht auf dich.",
     ],
   },
   {

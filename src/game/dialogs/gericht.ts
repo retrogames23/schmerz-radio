@@ -23,6 +23,7 @@ export const COURT_FLAGS: StoryFlag[] = [
   "act3Testified",
   "act3TrialOver",
   "act3LateSeen",
+  "act3NeighboursSeen",
 ];
 
 export function clearCourt(api: GameApi) {

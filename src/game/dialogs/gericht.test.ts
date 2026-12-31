@@ -1,12 +1,12 @@
 import { beforeEach, describe, test as it } from "node:test";
 import assert from "node:assert/strict";
-import { courtTime, setCourtTime, tickCourt, wallClock } from "../court/clock";
-import { ABSENT, HEARINGS, lineAt, readingTime } from "../court/hearings";
+import { COURT_ROOMS, courtTime, setCourtTime, tickCourt, wallClock } from "../court/clock";
+import { ABSENT, HEARINGS, lineAt, readingTime, WATER } from "../court/hearings";
 import { act3CourtEndFrames, ACT3_UI_TEXT } from "../cutscenes";
 import { getActiveHints } from "../hints";
 import { restorePersisted } from "../persistence";
 import { scenes } from "../scenes";
-import { courtPhase } from "../scenes/gericht";
+import { courtPhase, hearingIn } from "../scenes/gericht";
 import type { DialogLine, GameApi, SceneId } from "../types";
 import { beginCourtDay, COURT_FLAGS, gerichtDialogs } from "./gericht";
 import { backToFriday } from "./samstag";
@@ -248,8 +248,50 @@ describe("Gerichtsuhr", () => {
       });
       assert.equal(lineAt(h, h.endsAt), -1);
     }
-    const minutes = ABSENT.endsAt / 60000;
-    assert.ok(minutes > 3.5 && minutes < 5, `${minutes} Minuten`);
+    // Geplante Dauer je Saal in Minuten (docs/STORY_PROGRESSION.md).
+    const plan: Record<string, number> = { 101: 9, 102: 4, 103: 8, 104: 7, 106: 6, 107: 5 };
+    assert.deepEqual(
+      HEARINGS.map((h) => h.room),
+      Object.keys(plan),
+    );
+    for (const h of HEARINGS) {
+      const minutes = h.endsAt / 60000;
+      assert.ok(Math.abs(minutes - plan[h.room]) < 1.5, `Saal ${h.room}: ${minutes} Minuten`);
+    }
+  });
+
+  it("hat für jedes Verfahren einen Saal mit Tür hin und zurück", () => {
+    const rooms = COURT_ROOMS.filter((r) => hearingIn(r));
+    assert.deepEqual(new Set(rooms.map((r) => hearingIn(r))), new Set(HEARINGS));
+    for (const r of rooms) {
+      const g = game();
+      setCourtTime(0);
+      g.api.goTo("courtCorridor");
+      g.use(`court${hearingIn(r)!.room}`);
+      assert.equal(g.at(), r);
+      const bg = scenes[r].background as (api: GameApi) => string;
+      const busy = bg(g.api);
+      const looks = scenes[r].hotspots.filter((h) => h.kind === "look");
+      looks.forEach((h) => g.use(h.id));
+      const before = g.texts.splice(0);
+      setCourtTime(hearingIn(r)!.endsAt);
+      looks.forEach((h) => g.use(h.id));
+      assert.notEqual(g.texts[0], before[0], `${r} sieht nach dem Ende gleich aus`);
+      assert.equal(typeof busy, "string");
+      g.use(scenes[r].hotspots.find((h) => h.kind === "exit")!.id);
+      assert.equal(g.at(), "courtCorridor");
+    }
+  });
+
+  it("zeigt die beiden Nachbarn nach Saal 101 einmal auf der Treppe", () => {
+    const g = game();
+    g.api.goTo("courtCorridor");
+    setCourtTime(WATER.endsAt);
+    g.use("court101");
+    assert.match(g.texts.at(-1)!, /Terpentin/);
+    assert.equal(g.at(), "courtCorridor");
+    g.use("court101");
+    assert.equal(g.at(), "court101");
   });
 
   it("schließt Saal 102, und ein Mann kommt zu spät", () => {

@@ -180,9 +180,14 @@ Bericht. Gero nimmt in Ende 2 zwei Röhren mit.
 Stand Etappe 4 (`dialogs/gericht.ts`, `scenes/gericht.ts`, `court/`): Beide
 Vorladungen führen in den Gerichtstag (`act3CourtDay`), er endet mit
 `act3CourtEnd` für Ende 1 und 3. Die Gebäudeuhr liegt in `court/clock.ts`, im
-Spielstand als `courtMs`. Von den sechs Verfahren gibt es das kürzeste (Saal
-102, der Angeklagte kommt nicht) in `court/hearings.ts`; die übrigen Türen sind
-bis Etappe 5 zu.
+Spielstand als `courtMs`. Die sechs fremden Verfahren stehen in
+`court/hearings.ts`.
+
+Stand Etappe 5 (`court/cases/`, `scenes/gericht.ts`): Alle sechs laufen
+gleichzeitig, zusammen gut 42 Minuten. 101 Wasserschaden, 102 der Angeklagte
+fehlt, 103 Kneipe, 104 Auffahrunfall, 106 Bäcker, 107 Ladendiebstahl. Die Säle
+101 und 104 teilen sich einen leeren Raum, ebenso 103 und 106; 107 nutzt den von
+102.
 
 In jeder Etappe: Tipps in `hints.ts`, Prüfung mit alten Spielständen, Tests,
 dass jedes Ende aus jeder Lage von Akt II erreichbar ist.

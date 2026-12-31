@@ -11,7 +11,17 @@ import { useSyncExternalStore } from "react";
 import type { SceneId } from "../types";
 
 /** Räume, in denen die Uhr läuft. Vor dem Gebäude läuft sie noch nicht. */
-export const COURT_ROOMS: SceneId[] = ["courtHall", "courtCorridor", "courtMain", "courtSmall"];
+export const COURT_ROOMS: SceneId[] = [
+  "courtHall",
+  "courtCorridor",
+  "courtMain",
+  "courtSmall",
+  "court101",
+  "court103",
+  "court104",
+  "court106",
+  "court107",
+];
 
 /** Mehr zählt ein einzelner Schritt nicht, etwa nach dem Ruhezustand. */
 const MAX_STEP = 2000;
