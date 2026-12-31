@@ -13,7 +13,9 @@ import {
 import { evidenceGiven } from "@/game/dialogs/bericht";
 import { beginCourtDay } from "@/game/dialogs/gericht";
 import { backToFriday } from "@/game/dialogs/samstag";
+import type { EndingNo } from "@/game/abspann";
 import type { CutsceneId } from "@/game/types";
+import { Abspann, useAbspannSong } from "./Abspann";
 
 const FRAMES = {
   act3Morning: act3MorningFrames,
@@ -35,12 +37,21 @@ const endingTitle = (id: CutsceneId, arrested: boolean): string | undefined => {
   return undefined;
 };
 
+/** Welches der vier Enden läuft. Die übrigen Tafeln führen nur weiter. */
+const endingNo = (id: CutsceneId, arrested: boolean): EndingNo | undefined => {
+  if (id === "act3Ending2") return 2;
+  if (id === "act3Ending4") return 4;
+  if (id === "act3CourtEnd") return arrested ? 3 : 1;
+  return undefined;
+};
+
 /** Lesezeit je Tafel. Wer schneller liest, klickt weiter. */
 const holdFor = (lines: string[]) => 3000 + lines.join(" ").length * 70;
 
 /**
  * Texttafeln von Akt III: Samstagmorgen, die Vorladung (Ende 1 und 3) und die
- * vier Enden. Sie schließen mit einer Tafel, die zum Freitagabend zurückführt.
+ * vier Enden. Auf ein Ende folgt der Abspann, danach eine Tafel, die zum
+ * Freitagabend zurückführt.
  */
 export function Act3Cutscene() {
   const { cutscene } = useGame();
@@ -68,7 +79,11 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
   );
   const [idx, setIdx] = useState(0);
   const title = endingTitle(id, api.hasFlag("act3Arrested"));
+  const end = endingNo(id, api.hasFlag("act3Arrested"));
   const done = idx >= frames.length;
+  const [credits, setCredits] = useState(end !== undefined);
+  // Das Lied läuft unter der Schlusstafel zu Ende.
+  useAbspannSong(done && end !== undefined);
   const closedRef = useRef(false);
 
   const next = useCallback(() => setIdx((i) => Math.min(i + 1, frames.length)), [frames]);
@@ -103,6 +118,12 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
   }, [done, frames, next]);
 
   if (done && !title) return null;
+  if (done && end && credits)
+    return (
+      <div className="fixed inset-0 z-[200] bg-black">
+        <Abspann end={end} has={api.hasFlag} onDone={() => setCredits(false)} />
+      </div>
+    );
 
   return (
     <div

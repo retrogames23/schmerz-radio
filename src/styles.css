@@ -415,6 +415,45 @@
   animation: fade-in 1.6s ease-out both;
 }
 
+/* Abspann nach Akt III: langsames Einblenden, kaum merkliche Fahrt ins Bild. */
+.abspann-fade {
+  animation: fade-in 2.2s ease-out both;
+}
+/* Papierabzug: schmaler, leicht vergilbter Rand. */
+.abspann-photo {
+  border: 0.45rem solid #e9e4d6;
+  box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.8);
+}
+.abspann-stamp {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  white-space: pre;
+  font-family: var(--font-mono);
+  font-size: clamp(0.85rem, 3.2cqh, 1.5rem);
+  letter-spacing: 0.08em;
+  color: #ff8a3c;
+  text-shadow:
+    0 0 2px #ff5a1f,
+    0 0 7px rgb(255 80 20 / 0.7);
+}
+.abspann-drift {
+  animation: abspann-drift 14s linear both;
+}
+@keyframes abspann-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .abspann-drift {
+    animation: none;
+  }
+}
+
 /* Atmosphärisches Ein-/Ausblenden für die Sektor-Chatter im Abspann.
    Lange Lebensdauer (9s) mit weichem Fade in/out und ganz ruhig
    schwebender Vertikal-Bewegung. */
