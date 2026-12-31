@@ -711,7 +711,7 @@ const DEEP: Record<string, StoryFlag> = {
 export function hanneTrust(api: { hasFlag: (f: StoryFlag) => boolean }): number {
   return [...STRAND_FLAGS, ...Object.values(DEEP)].filter((f) => api.hasFlag(f)).length;
 }
-export const HANNE_RUMOR_THRESHOLDS = { rumor1: 4, rumor2: 6, rumor3: 8, inventor: 10 } as const;
+export const HANNE_RUMOR_THRESHOLDS = { rumor1: 3, rumor2: 4, rumor3: 5, inventor: 6 } as const;
 
 const rumors = {
   ...chain(
@@ -1114,8 +1114,24 @@ export const hanneDialogs: Record<string, DialogTree> = {
   },
   hanneHub: {
     id: "hanneHub",
-    start: HUB,
+    start: "tease1",
     lines: {
+      // Andeutung, dass sie noch etwas zu erzählen hat — bis zum Erfinder.
+      tease1: {
+        id: "tease1",
+        speaker: "SYSTEM",
+        text: "Hanne sieht Layard an, als wollte sie ihm etwas erzählen. Dann schiebt sie ihm doch erst das Brot hin. Ganz traut sie ihm noch nicht.",
+        hiddenWhen: ["hanneRumor1"],
+        next: "tease2",
+      },
+      tease2: {
+        id: "tease2",
+        speaker: "SYSTEM",
+        text: "Hanne wirft einen Blick zur Tür, bevor sie etwas sagt. Die Geschichte mit dem Radio ist für sie noch nicht zu Ende.",
+        requires: ["hanneRumor1"],
+        hiddenWhen: ["hanneSleeveHint"],
+        next: HUB,
+      },
       [HUB]: hubLine("Da sind Sie wieder. Setzen Sie sich, oder bleiben Sie stehen. Wir müssen nicht schneller reden, nur weil der Korridor lang ist."),
       ...strands,
     },

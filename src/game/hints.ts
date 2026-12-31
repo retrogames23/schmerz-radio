@@ -585,6 +585,19 @@ export const HINT_QUESTS: HintQuest[] = [
     ],
   },
   {
+    id: "act2.hanne",
+    title: "Akt II — Was Hanne noch weiß (optional)",
+    priority: 25,
+    isActive: (a) =>
+      a.hasFlag("act2Started") && a.hasFlag("metHanne") && !a.hasFlag("hanneInventor"),
+    isResolved: (a) => a.hasFlag("hanneInventor"),
+    hints: [
+      "Hanne Brodersen in 1104 erzählt nicht jedem alles. Sie will erst wissen, ob du zuhörst.",
+      "Sprich mit ihr über die Dinge in ihrer Wohnung und frag nach, wenn sie ins Erzählen kommt. Mit der Zeit kommt sie von selbst auf das Radio.",
+      "Führ sechs Gespräche mit Hanne: Jedes ihrer Themen zählt, manche Nachfragen auch. Dazwischen erzählt sie drei Gerüchte. Frag danach, woher das Gerät kommt, und such im Plattenregal „Bringing It All Back Home“.",
+    ],
+  },
+  {
     id: "act2.elsner",
     title: "Akt II — Die Nummer in der Plattenhülle (optional)",
     priority: 25,
