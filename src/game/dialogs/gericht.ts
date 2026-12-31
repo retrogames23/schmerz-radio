@@ -439,7 +439,7 @@ export const gerichtDialogs: Record<string, DialogTree> = {
       l(
         "j4",
         "VORSITZENDE",
-        "Gero Malchow und Vera Kesten zahlen eine Geldstrafe und leisten je zweihundert Stunden Arbeit. Herr Malchow in der Haustechnik, Frau Kesten in der Poststelle.",
+        "Gero Malchow und Vera Kesten zahlen eine Geldbuße. Beide haben beantragt, sie abzuarbeiten. Dem gibt das Gericht statt: Herr Malchow in der Haustechnik, Frau Kesten in der Poststelle.",
         "j5",
       ),
       l("j5", "VERA", "In der Poststelle.", "j6", {
@@ -448,7 +448,7 @@ export const gerichtDialogs: Record<string, DialogTree> = {
       l(
         "j6",
         "VORSITZENDE",
-        "Kora Lindt und Setsuko Arai zahlen eine Geldstrafe, auf Antrag in Raten. Torben Heise wird versetzt. Siegel führt er dort nicht.",
+        "Kora Lindt und Setsuko Arai zahlen eine Geldbuße, auf Antrag in Raten. Torben Heise wird versetzt. Siegel führt er dort nicht.",
         "j7",
       ),
       l("j7", "TORBEN", "Danke. Entschuldigung.", "j8"),
