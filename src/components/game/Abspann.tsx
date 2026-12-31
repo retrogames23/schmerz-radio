@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMusic } from "@/audio/MusicPlayer";
 import { useSettings } from "@/audio/SettingsContext";
-import songAsset from "@/assets/music/rain-against-the-pane.mp3.asset.json";
+import songUrl from "@/assets/music/almost-freedom.mp3";
 import passage from "@/assets/scene-passage.jpg";
 import leitstelle from "@/assets/scene-leitstelle-e67.jpg";
 import okwu from "@/assets/scene-room-1532.jpg";
@@ -54,7 +54,7 @@ const TITLE_HOLD_MS = 9000;
 const FADE_MS = 2500;
 
 /**
- * Spielt das Abspannlied einmal, solange die Komponente steht, und hält die
+ * Spielt „Almost Freedom“ einmal, solange die Komponente steht, und hält die
  * Spielmusik so lange an. Beim Verlassen klingt das Lied aus.
  */
 export function useAbspannSong(active: boolean) {
@@ -65,7 +65,7 @@ export function useAbspannSong(active: boolean) {
   useEffect(() => {
     if (!active) return;
     pause();
-    const a = new Audio(songAsset.url);
+    const a = new Audio(songUrl);
     audioRef.current = a;
     return () => {
       audioRef.current = null;

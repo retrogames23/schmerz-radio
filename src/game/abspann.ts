@@ -38,8 +38,8 @@ export interface AbspannPanel {
   optional?: number;
 }
 
-/** Länge des Abspannlieds „Rain Against the Pane“. */
-export const SONG_MS = 174_700;
+/** Länge des Abspannlieds „Almost Freedom“. */
+export const SONG_MS = 166_800;
 /** So lange bleibt am Schluss der Titel stehen, bevor das Lied aus ist. */
 const TITLE_MS = 9_000;
 
@@ -329,7 +329,7 @@ export function abspannHolds(panels: AbspannPanel[]): number[] {
 
 export const ABSPANN_UI_TEXT = {
   title: "SCHMERZ-RADIO",
-  song: "Musik: „Rain Against the Pane“",
+  song: "Musik: „Almost Freedom“",
   thanks: "Danke fürs Zuhören.",
   skip: "Überspringen ⏵⏵",
 } as const;
