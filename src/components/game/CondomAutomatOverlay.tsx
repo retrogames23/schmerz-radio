@@ -103,7 +103,7 @@ export function CondomAutomatOverlay() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-full w-full max-w-md overflow-y-auto rounded-sm border-2 border-emerald-400/60 bg-[#142a1a] p-5 text-emerald-100 shadow-[0_20px_80px_rgba(0,0,0,0.7)]"
+        className="relative max-h-full w-full max-w-md phone:max-w-3xl overflow-y-auto rounded-sm border-2 border-emerald-400/60 bg-[#142a1a] p-5 text-emerald-100 shadow-[0_20px_80px_rgba(0,0,0,0.7)]"
       >
         <CloseButton
           onClick={closeCondomAutomat}
@@ -151,7 +151,7 @@ export function CondomAutomatOverlay() {
                   type="button"
                   onClick={() => buy(row)}
                   disabled={disabled}
-                  className="mt-2 w-full rounded-sm border border-emerald-400/60 bg-emerald-500/15 px-3 py-1.5 font-display text-xs uppercase tracking-widest text-emerald-100 hover:bg-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="tap mt-2 w-full rounded-sm border border-emerald-400/60 bg-emerald-500/15 px-3 py-1.5 font-display text-xs uppercase tracking-widest text-emerald-100 hover:bg-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {taken
                     ? `▸ Reihe ${row.rowNumber} ist leer`

@@ -72,12 +72,12 @@ export const HELP_SECTIONS: HelpSection[] = [
         label: "Gegenstand verwenden / kombinieren",
         keys: ["Drag & Drop", "Mobile: Tippen → Tippen"],
         description:
-          "Desktop: Ziehe einen Gegenstand aus der Aktentasche auf ein Hotspot oder eine Person. Mobile: Tippe einmal auf den Gegenstand (Aktentasche schließt sich, Gegenstand ist in der Hand), tippe dann auf das Ziel.",
+          "Desktop: Ziehe einen Gegenstand aus der Aktentasche auf ein Hotspot oder eine Person. Mobile: Tippe auf den Gegenstand, dann auf „Benutzen mit …“ und danach auf das Ziel. Das Ziel kann auch ein anderer Gegenstand in der Aktentasche sein.",
         tags: ["drag", "drop", "ziehen", "tap", "kombinieren", "verwenden", "use-with"],
       },
       {
         label: "Gegenstand ansehen / lesen",
-        keys: ["Rechtsklick auf Item", "Mobile: Lange drücken (~0,5 s)"],
+        keys: ["Rechtsklick auf Item", "Mobile: Tippen"],
         description:
           "Zeigt die ausführliche Beschreibung eines Gegenstands. Bei Briefen, Zetteln und Büchern öffnet sich der Lesemodus.",
         tags: ["ansehen", "lesen", "long press", "rechtsklick", "beschreibung"],
@@ -176,15 +176,15 @@ export const HELP_SECTIONS: HelpSection[] = [
         label: "Tap-to-Use statt Drag & Drop",
         keys: ["Tippen → Tippen"],
         description:
-          "Statt Gegenstände zu ziehen, tippst du erst auf das Item in der Aktentasche und dann auf das Ziel in der Szene. Ein Banner oben zeigt dir, was du gerade in der Hand hältst.",
+          "Statt Gegenstände zu ziehen, tippst du in der Aktentasche auf den Gegenstand, dann auf „Benutzen mit …“ und zuletzt auf das Ziel. Oben steht, was du gerade in der Hand hältst.",
         tags: ["mobile", "tap", "use-with", "drag", "drop"],
       },
       {
         label: "Ansehen statt Verwenden",
-        keys: ["Lange drücken (~0,5 s)"],
+        keys: ["Tippen"],
         description:
-          "Halte den Finger länger auf einem Item in der Aktentasche, um seine Beschreibung zu sehen, ohne es zu verwenden.",
-        tags: ["mobile", "long press", "halten", "ansehen", "lesen"],
+          "Ein Tipp auf einen Gegenstand in der Aktentasche zeigt seine Beschreibung. Bücher, Ausweis und Radio öffnest du mit dem Knopf darunter.",
+        tags: ["mobile", "ansehen", "lesen"],
       },
     ],
   },

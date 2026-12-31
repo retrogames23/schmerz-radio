@@ -7,8 +7,11 @@ import {
 } from "@/game/autosave";
 import { useSettings } from "@/audio/SettingsContext";
 import { stopSpeech } from "@/audio/speech";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { registeredUser, useAuth } from "@/auth/AuthContext";
 import { AuthDialog } from "@/auth/AuthDialog";
+import { useFullscreen } from "@/hooks/useFullscreen";
+import { useTrackSwitch } from "@/hooks/useTrackSwitch";
 import { CloseButton } from "./CloseButton";
 
 interface Props {
@@ -37,6 +40,8 @@ export function PauseMenu({ open, onClose }: Props) {
   const { saveGame, loadGame, listSaves, deleteSave } = useGame();
   const settings = useSettings();
   const { user, signOut } = useAuth();
+  const track = useTrackSwitch();
+  const fullscreen = useFullscreen();
   const [slots, setSlots] = useState<Array<SaveSummary | null>>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [autosave, setAutosave] = useState<AutosaveMeta | null>(null);
@@ -72,12 +77,12 @@ export function PauseMenu({ open, onClose }: Props) {
   };
 
   return (
-    <div className="absolute inset-0 z-[70] flex items-center justify-center bg-black/85 px-4">
-      <div className="fade-in relative max-h-[92%] w-full max-w-2xl overflow-y-auto rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.85)]">
+    <div className="absolute inset-0 z-[70] flex items-center justify-center bg-black/85 px-4 phone:px-0">
+      <div className="fade-in relative max-h-[92%] phone:h-full phone:max-h-full phone:max-w-none w-full max-w-2xl overflow-y-auto rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.85)]">
         <CloseButton
           onClick={onClose}
           label="Fortsetzen"
-          className="absolute right-3 top-3"
+          className="sticky top-0 z-10 float-right"
         />
         <div className="mb-5 flex items-center justify-between pr-10">
           <h2 className="font-display text-xl uppercase tracking-[0.3em] text-amber-glow amber-glow">
@@ -103,6 +108,31 @@ export function PauseMenu({ open, onClose }: Props) {
             onChange={(v) => settings.set({ musicVolume: v })}
           />
 
+          {/* Auf dem Handy statt in der Kopfleiste. */}
+          {track.available && settings.musicEnabled && (
+            <div className="hidden items-center gap-3 phone:flex">
+              <span className="min-w-0 flex-1 truncate text-sm text-foreground">
+                Titel: {track.title}
+              </span>
+              <button
+                type="button"
+                onClick={track.prev}
+                aria-label="Vorheriger Titel"
+                className="tap flex items-center justify-center rounded-sm border border-amber-glow/50 text-amber-glow"
+              >
+                <ChevronLeft aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={track.next}
+                aria-label="Nächster Titel"
+                className="tap flex items-center justify-center rounded-sm border border-amber-glow/50 text-amber-glow"
+              >
+                <ChevronRight aria-hidden />
+              </button>
+            </div>
+          )}
+
           <ToggleRow
             label="Vertonte Dialoge"
             checked={settings.ttsEnabled}
@@ -119,6 +149,16 @@ export function PauseMenu({ open, onClose }: Props) {
           />
         </section>
 
+        {fullscreen.supported && (
+          <button
+            type="button"
+            onClick={fullscreen.toggle}
+            className="tap mb-6 hidden w-full rounded-sm border border-amber-glow/50 px-3 text-xs uppercase tracking-widest text-amber-glow phone:block"
+          >
+            {fullscreen.active ? "Vollbild verlassen" : "Vollbild einschalten"}
+          </button>
+        )}
+
         {/* Save slots */}
         <section className="space-y-2">
           <div className="flex items-center justify-between">
@@ -131,7 +171,7 @@ export function PauseMenu({ open, onClose }: Props) {
                 <button
                   type="button"
                   onClick={() => signOut()}
-                  className="rounded-sm border border-border px-2 py-1 hover:border-destructive hover:text-destructive"
+                  className="tap rounded-sm border border-border px-2 py-1 hover:border-destructive hover:text-destructive"
                 >
                   Abmelden
                 </button>
@@ -140,7 +180,7 @@ export function PauseMenu({ open, onClose }: Props) {
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="rounded-sm border border-amber-glow/60 px-2 py-1 text-[10px] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
+                className="tap rounded-sm border border-amber-glow/60 px-2 py-1 text-[10px] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
               >
                 Anmelden
               </button>
@@ -206,7 +246,7 @@ export function PauseMenu({ open, onClose }: Props) {
                       setBusySlot(null);
                     }
                   }}
-                  className="rounded-sm border border-amber-glow/50 px-3 py-1 text-xs uppercase tracking-widest text-amber-glow transition hover:bg-amber-glow/10 disabled:cursor-not-allowed disabled:opacity-30"
+                  className="tap rounded-sm border border-amber-glow/50 px-3 py-1 text-xs uppercase tracking-widest text-amber-glow transition hover:bg-amber-glow/10 disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   Speichern
                 </button>
@@ -227,7 +267,7 @@ export function PauseMenu({ open, onClose }: Props) {
                       setBusySlot(null);
                     }
                   }}
-                  className="rounded-sm border border-phosphor/50 px-3 py-1 text-xs uppercase tracking-widest text-phosphor transition hover:bg-phosphor/10 disabled:cursor-not-allowed disabled:opacity-30"
+                  className="tap rounded-sm border border-phosphor/50 px-3 py-1 text-xs uppercase tracking-widest text-phosphor transition hover:bg-phosphor/10 disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   Laden
                 </button>
@@ -244,7 +284,7 @@ export function PauseMenu({ open, onClose }: Props) {
                       setBusySlot(null);
                     }
                   }}
-                  className="rounded-sm border border-border px-2 py-1 text-xs uppercase tracking-widest text-muted-foreground transition hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-30"
+                  className="tap rounded-sm border border-border px-2 py-1 text-xs uppercase tracking-widest text-muted-foreground transition hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   ✕
                 </button>
@@ -259,7 +299,7 @@ export function PauseMenu({ open, onClose }: Props) {
           </div>
         )}
 
-        <p className="mt-5 text-center text-xs italic text-muted-foreground">
+        <p className="mt-5 text-center text-xs italic text-muted-foreground phone:hidden">
           ESC schließt das Menü.
         </p>
 
@@ -288,13 +328,13 @@ function ToggleRow({
   onChange: () => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4">
+    <label className="tap flex cursor-pointer items-center justify-between gap-4">
       <span className="text-sm text-foreground">{label}</span>
       <button
         type="button"
         onClick={onChange}
         aria-pressed={checked}
-        className={`relative h-6 w-12 rounded-full border transition ${
+        className={`relative h-6 w-12 origin-right rounded-full phone:[transform:scale(var(--tb))] border transition ${
           checked
             ? "border-amber-glow bg-amber-glow/30"
             : "border-border bg-black/40"
@@ -334,7 +374,7 @@ function SliderRow({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="flex-1 accent-amber-glow"
+        className="tap flex-1 accent-amber-glow"
       />
       <span className="w-10 text-right font-mono-crt text-xs text-amber-glow">
         {Math.round(value * 100)}

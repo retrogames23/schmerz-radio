@@ -1154,9 +1154,9 @@ export function Terminal() {
   void knowledge;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-black/85 sm:items-center sm:px-4">
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-black/85 sm:items-center sm:px-4 phone:px-0">
       <div
-        className={`fade-in relative flex h-full w-full flex-col overflow-hidden rounded-none border-0 bg-black shadow-[0_0_60px_rgba(0,0,0,0.85)] scanlines sm:h-auto sm:max-w-4xl sm:rounded-sm sm:border ${tone.frame}`}
+        className={`fade-in relative flex h-full w-full flex-col overflow-hidden rounded-none border-0 bg-black shadow-[0_0_60px_rgba(0,0,0,0.85)] scanlines sm:h-auto sm:max-w-4xl phone:h-full phone:max-w-none sm:rounded-sm sm:border ${tone.frame}`}
       >
         <div
           className={`flex items-center justify-between border-b bg-black px-4 py-2 ${tone.rule}`}
@@ -1174,7 +1174,7 @@ export function Terminal() {
         </div>
 
         {ircOn ? (
-          <div className="relative min-h-0 flex-1 overflow-hidden bg-black sm:h-[60vh] sm:flex-none">
+          <div className="relative min-h-0 flex-1 overflow-hidden bg-black sm:h-[60vh] sm:flex-none phone:h-auto phone:flex-1">
             <FastWebChatRoom roomId="gfa" />
             <button
               type="button"
@@ -1187,7 +1187,7 @@ export function Terminal() {
                 ]);
                 setTimeout(() => inputRef.current?.focus(), 30);
               }}
-              className="absolute right-2 top-1 border border-phosphor/60 bg-black px-2 py-0.5 font-mono-crt text-[11px] text-phosphor hover:bg-phosphor/10"
+              className="tap absolute right-2 top-1 border border-phosphor/60 bg-black px-2 py-0.5 font-mono-crt text-[11px] text-phosphor hover:bg-phosphor/10"
             >
               /quit
             </button>
@@ -1342,7 +1342,7 @@ export function Terminal() {
                 playBeep(0.2 * sfxVolume);
               }
             }}
-            className={`flex-1 bg-transparent font-mono-crt text-base outline-none disabled:opacity-40 ${tone.input}`}
+            className={`tap-row flex-1 bg-transparent font-mono-crt text-base outline-none disabled:opacity-40 ${tone.input}`}
             placeholder={
               auskunftBusy
                 ? "… Anfrage wird bearbeitet …"

@@ -240,7 +240,7 @@ export function LobbyGate() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-full w-[min(440px,94vw)] overflow-y-auto rounded-md border-2 border-amber-glow/50 bg-zinc-950 p-5 shadow-[0_0_50px_rgba(240,180,80,0.25)]"
+        className="relative max-h-full w-[min(440px,94vw)] phone:flex phone:w-[min(1240px,100%)] phone:items-center phone:gap-6 overflow-y-auto rounded-md border-2 border-amber-glow/50 bg-zinc-950 p-5 shadow-[0_0_50px_rgba(240,180,80,0.25)]"
       >
         <CloseButton
           onClick={() => {
@@ -249,9 +249,10 @@ export function LobbyGate() {
           }}
           tone="amber"
           label="Zurück in den Aufzug"
-          className="sticky top-0 z-10 float-right -mr-3 -mt-3 ml-2"
+          className="sticky top-0 z-10 float-right -mr-3 -mt-3 ml-2 phone:absolute phone:right-2 phone:top-2 phone:m-0"
         />
 
+        <div className="phone:min-w-0 phone:flex-1">
         {/* Kopfzeile */}
         <div className="mb-3 flex items-center gap-2">
           <span className={`h-2.5 w-2.5 rounded-full transition-all ${ledClass}`} />
@@ -272,7 +273,7 @@ export function LobbyGate() {
             {displaySlots.map((d, i) => (
               <div
                 key={i}
-                className={`flex h-10 w-10 items-center justify-center rounded-sm border font-mono-crt text-xl ${
+                className={`flex h-10 w-10 phone:h-[calc(30px*var(--tb))] phone:w-[calc(30px*var(--tb))] items-center justify-center rounded-sm border font-mono-crt text-xl ${
                   d
                     ? "border-amber-glow/70 bg-amber-glow/10 text-amber-glow phosphor-glow"
                     : "border-amber-glow/20 text-amber-glow/30"
@@ -296,7 +297,7 @@ export function LobbyGate() {
                 : "border-amber-glow/40 bg-zinc-900/50"
           }`}
         >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-amber-glow/40 bg-black">
+          <div className="flex h-12 w-12 phone:h-[calc(40px*var(--tb))] phone:w-[calc(40px*var(--tb))] shrink-0 items-center justify-center rounded-sm border border-amber-glow/40 bg-black">
             {cardSlotted ? (
               <ItemIcon id="residentId" size={32} title="Eingelegt" />
             ) : (
@@ -316,14 +317,17 @@ export function LobbyGate() {
             <button
               type="button"
               onClick={ejectCard}
-              className="rounded-sm border border-amber-glow/50 bg-zinc-900 px-2 py-1 font-mono-crt text-[0.6rem] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/15"
+              className="tap rounded-sm border border-amber-glow/50 bg-zinc-900 px-2 py-1 font-mono-crt text-[0.6rem] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/15"
             >
               Auswerfen
             </button>
           )}
         </div>
 
+        </div>
+
         {/* Tastatur 1–9 */}
+        <div className="phone:mr-[calc(48px*var(--tb))] phone:w-[calc(180px*var(--tb))]">
         <div className="grid grid-cols-3 gap-2">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
             <KeypadButton key={n} onClick={() => pressDigit(String(n))} disabled={!cardSlotted}>
@@ -349,6 +353,7 @@ export function LobbyGate() {
         <div className="mt-3 text-center font-mono-crt text-[0.6rem] uppercase tracking-widest text-amber-glow/60">
           §2 Abs. 7 — Code = Wohnung mod 10 000
         </div>
+        </div>
       </div>
     </div>
   );
@@ -364,7 +369,7 @@ interface BtnProps {
 
 function KeypadButton({ children, onClick, variant = "default", disabled, ariaLabel }: BtnProps) {
   const base =
-    "flex h-12 items-center justify-center rounded-sm border-2 font-mono-crt text-lg uppercase transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-40 disabled:cursor-not-allowed";
+    "tap flex h-12 items-center justify-center rounded-sm border-2 font-mono-crt text-lg uppercase transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-40 disabled:cursor-not-allowed";
   const palette =
     variant === "ok"
       ? "border-phosphor/60 bg-phosphor/10 text-phosphor shadow-[0_2px_0_rgba(120,255,160,0.35)] hover:bg-phosphor/20"

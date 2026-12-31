@@ -1,5 +1,5 @@
 import { libraryBookByItemId } from "@/game/libraryE71Books";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useInventoryDrag } from "@/game/InventoryDragContext";
 import { combineItem } from "@/game/combine";
@@ -11,6 +11,7 @@ import type { InventoryItem } from "@/game/types";
 /**
  * Klassisches 16-Bit-Adventure-Inventar:
  * - Aktentaschen-Button rechts unten öffnet das kompakte Floating-Panel.
+ * - Tipp auf ein Item (Touch): Name, Beschreibung, „Benutzen mit …“.
  * - Linksklick auf ein Item: anschauen (Beschreibung).
  * - Linksklick + halten + ziehen: Item kombinieren mit Hotspot/NPC oder
  *   einem anderen Item (Drop-Ziele sind die Hotspots und die anderen
@@ -31,11 +32,11 @@ export function Inventory() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene]);
 
-  const longPressed = useRef(false);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detail = isCoarse ? inventory.find((i) => i.id === detailId) : undefined;
   useBackToClose(() => setOpen(false), open);
 
-  // Lesbare/aufschlagbare Items: Auf Touch-Geräten öffnet ein kurzer Tap
-  // diese direkt (statt sie nur für „Verwenden mit" zu selektieren).
+  // Lesbare/aufschlagbare Items bekommen auf Touch-Geräten einen eigenen Knopf.
   const isReadableItem = (item: InventoryItem) =>
     Boolean(libraryBookByItemId(item.id)) ||
     item.id === "gfaManifest" ||
@@ -46,8 +47,7 @@ export function Inventory() {
     item.id === "kantinenverordnung" ||
     item.id === "painRadio";
 
-  // Hilfsfunktion: „ansehen" / lesen (geteilt zwischen Tap-Pfad-Long-Press
-  // und Desktop-Klick).
+  // Hilfsfunktion: „ansehen" / lesen.
   const examineItem = (item: InventoryItem) => {
     const libraryBook = libraryBookByItemId(item.id);
     if (libraryBook) {
@@ -73,51 +73,10 @@ export function Inventory() {
     }
   };
 
-  // Touch-Pfad: langes Drücken = ansehen. Den kurzen Tipp wertet erst der
-  // Klick aus (handleItemTap): Würde sich die Tasche schon beim Loslassen
-  // schließen, träfe derselbe Tipp noch die Klickzone dahinter.
-  const handleItemPointerDownTouch = (
-    e: React.PointerEvent<HTMLButtonElement>,
-    item: InventoryItem,
-  ) => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
-    const startX = e.clientX;
-    const startY = e.clientY;
-    longPressed.current = false;
-
-    // Länger als die Schwelle der Browser (500 ms): danach folgt kein Klick.
-    const timer = window.setTimeout(() => {
-      longPressed.current = true;
-      cleanup();
-      examineItem(item);
-    }, 550);
-
-    const cleanup = () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", cleanup);
-      window.removeEventListener("pointercancel", cleanup);
-    };
-    const onMove = (ev: PointerEvent) => {
-      const dx = Math.abs(ev.clientX - startX);
-      const dy = Math.abs(ev.clientY - startY);
-      if (dx > 8 || dy > 8) cleanup();
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", cleanup);
-    window.addEventListener("pointercancel", cleanup);
-  };
-
+  // Touch-Pfad: Ein Tipp zeigt Name, Beschreibung und die Knöpfe dazu.
   const handleItemTap = (item: InventoryItem) => {
-    if (longPressed.current) {
-      longPressed.current = false;
-      return;
-    }
     // Ist schon etwas in der Hand, ist dieses Item das Ziel.
-    if (handleItemTapAsTarget(item)) return;
-    setOpen(false);
-    if (isReadableItem(item)) examineItem(item);
-    else drag.selectItem(item);
+    if (!handleItemTapAsTarget(item)) setDetailId(item.id);
   };
 
   // Pointerdown auf einem Item: Drag erst nach kleiner Bewegung starten
@@ -198,18 +157,24 @@ export function Inventory() {
       {/* Aktentaschen-Button rechts unten */}
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setDetailId(null);
+          setOpen((v) => !v);
+        }}
         title={open ? "Aktentasche schließen" : "Aktentasche öffnen"}
         aria-label="Inventar"
-        className={`pointer-events-auto fixed bottom-4 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-sm border-2 transition-all duration-200 ${
+        className={`tap pointer-events-auto fixed bottom-4 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-sm border-2 transition-all duration-200 ${
           open
             ? "border-amber-glow bg-amber-glow/20 shadow-[0_0_18px_rgba(255,170,60,0.45)]"
             : "border-amber-glow/50 bg-background/85 hover:-translate-y-0.5 hover:border-amber-glow hover:shadow-[0_0_14px_rgba(255,170,60,0.35)]"
         }`}
       >
-        <BriefcaseIcon size={32} />
+        <BriefcaseIcon
+          size={32}
+          className="phone:!h-[calc(28px*var(--tb))] phone:!w-[calc(28px*var(--tb))]"
+        />
         {inventory.length > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-sm border border-amber-glow bg-background font-mono-crt text-xs text-amber-glow">
+          <span className="absolute -right-1 -top-1 flex h-5 w-5 phone:h-[calc(18px*var(--tb))] phone:w-[calc(18px*var(--tb))] items-center justify-center rounded-sm border border-amber-glow bg-background font-mono-crt text-xs text-amber-glow">
             {inventory.length}
           </span>
         )}
@@ -218,7 +183,7 @@ export function Inventory() {
       {/* Floating-Panel */}
       {open && (
         <div
-          className="pointer-events-auto fixed bottom-24 right-4 z-40 w-72 rounded-sm border-2 border-amber-glow/60 bg-background/95 p-3 shadow-[0_8px_30px_rgba(0,0,0,0.7)] backdrop-blur"
+          className="pointer-events-auto fixed bottom-24 right-4 z-40 flex max-h-[calc(100%-7rem)] w-72 flex-col rounded-sm phone:bottom-4 phone:left-4 phone:right-[calc(60px*var(--tb))] phone:h-[calc(min(260px*var(--tb),100%-2rem))] phone:max-h-none phone:w-auto border-2 border-amber-glow/60 bg-background/95 p-3 shadow-[0_8px_30px_rgba(0,0,0,0.7)] backdrop-blur"
           role="dialog"
           aria-label="Aktentasche"
         >
@@ -236,8 +201,8 @@ export function Inventory() {
               — leer —
             </div>
           ) : (
-            <>
-              <div className="grid grid-cols-4 gap-2">
+            <div className="flex min-h-0 flex-1 flex-col phone:flex-row phone:gap-4">
+              <div className="grid min-h-0 grid-cols-4 content-start gap-2 overflow-y-auto phone:w-1/2 phone:grid-cols-3">
                 {inventory.map((item) => {
                   const isDragging = drag.dragItem?.id === item.id;
                   const isSelected = drag.selectedItem?.id === item.id;
@@ -247,11 +212,7 @@ export function Inventory() {
                       type="button"
                       title={`${item.name} — ${item.description}`}
                       onPointerDown={(e) => {
-                        if (isCoarse) {
-                          handleItemPointerDownTouch(e, item);
-                        } else {
-                          handleItemPointerDown(e, item);
-                        }
+                        if (!isCoarse) handleItemPointerDown(e, item);
                       }}
                       onPointerUp={(e) => {
                         if (isCoarse) return;
@@ -260,15 +221,18 @@ export function Inventory() {
                       onClick={() => {
                         if (isCoarse) handleItemTap(item);
                       }}
-                      className={`group relative flex aspect-square items-center justify-center rounded-sm border bg-secondary/30 p-1 transition ${
+                      className={`group relative flex aspect-square flex-col items-center justify-center rounded-sm border bg-secondary/30 p-1 phone:aspect-auto phone:min-h-[calc(76px*var(--tb))] phone:gap-1 phone:[&>svg]:h-[calc(30px*var(--tb))] phone:[&>svg]:w-[calc(30px*var(--tb))] phone:[&>svg]:shrink-0 transition ${
                         isDragging
                           ? "border-amber-glow/30 opacity-30"
-                          : isSelected
+                          : isSelected || detail?.id === item.id
                             ? "border-amber-glow bg-amber-glow/15 shadow-[0_0_14px_rgba(255,170,60,0.45)]"
                             : "border-border hover:border-amber-glow/70 hover:bg-amber-glow/10"
                       }`}
                     >
                       <ItemIcon id={item.id} size={28} title={item.name} count={item.count} />
+                      <span className="hidden w-full text-center font-mono-crt text-[10px] text-amber-glow/90 phone:line-clamp-2 phone:break-words phone:hyphens-auto">
+                        {item.name}
+                      </span>
                       {(item.count ?? 1) > 1 && item.id !== "reichsmark" && (
                         <span className="pointer-events-none absolute -bottom-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-sm border border-amber-glow bg-background px-1 font-mono-crt text-[10px] leading-none text-amber-glow">
                           {item.count}
@@ -276,7 +240,7 @@ export function Inventory() {
                       )}
                       {/* Custom Hover-Tooltip mit Kurzinfo zum Item. */}
                       <span
-                        className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden w-44 -translate-x-1/2 rounded-sm border border-amber-glow/60 bg-background/95 px-2 py-1.5 text-left font-mono-crt text-[10px] leading-snug text-amber-glow/90 shadow-[0_4px_18px_rgba(0,0,0,0.7)] group-hover:block"
+                        className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden w-44 -translate-x-1/2 rounded-sm border border-amber-glow/60 bg-background/95 px-2 py-1.5 text-left font-mono-crt text-[10px] leading-snug text-amber-glow/90 shadow-[0_4px_18px_rgba(0,0,0,0.7)] pointer-fine:group-hover:block"
                       >
                         <span className="block font-display text-[10px] uppercase tracking-[0.15em] text-amber-glow">
                           {item.name}
@@ -289,13 +253,44 @@ export function Inventory() {
                   );
                 })}
               </div>
-              <div className="mt-3 border-t border-border/60 pt-2 font-mono-crt text-[10px] leading-relaxed text-muted-foreground">
-                {isCoarse ? (
+              <div className="mt-3 flex min-h-0 flex-col border-t border-border/60 pt-2 font-mono-crt text-[10px] leading-relaxed text-muted-foreground phone:mt-0 phone:w-1/2 phone:border-l phone:border-t-0 phone:pl-4 phone:pt-0">
+                {detail ? (
                   <>
-                    Ziel antippen → Aktion oder Gegenstand wählen.
-                    <br />
-                    Item antippen → direkt anwenden.
+                    <div className="min-h-0 flex-1 overflow-y-auto">
+                      <div className="text-sm text-amber-glow">{detail.name}</div>
+                      <p className="mt-1 text-xs text-foreground">{detail.description}</p>
+                    </div>
+                    <div className="mt-2 flex shrink-0 flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpen(false);
+                          drag.selectItem(detail);
+                        }}
+                        className="tap min-h-11 flex-1 rounded-sm border-2 border-amber-glow/70 bg-amber-glow/15 px-2 text-xs text-amber-glow active:bg-amber-glow/30"
+                      >
+                        Benutzen mit …
+                      </button>
+                      {isReadableItem(detail) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpen(false);
+                            examineItem(detail);
+                          }}
+                          className="tap min-h-11 flex-1 rounded-sm border-2 border-amber-glow/70 bg-amber-glow/15 px-2 text-xs text-amber-glow active:bg-amber-glow/30"
+                        >
+                          {detail.id === "painRadio" ? "Öffnen" : "Ansehen"}
+                        </button>
+                      )}
+                    </div>
                   </>
+                ) : isCoarse ? (
+                  <p className="text-xs">
+                    {drag.selectedItem
+                      ? `${drag.selectedItem.name} ist in der Hand. Womit benutzen?`
+                      : "Tippe auf einen Gegenstand."}
+                  </p>
                 ) : (
                   <>
                     Klick: ansehen.
@@ -304,7 +299,7 @@ export function Inventory() {
                   </>
                 )}
               </div>
-            </>
+            </div>
           )}
         </div>
       )}

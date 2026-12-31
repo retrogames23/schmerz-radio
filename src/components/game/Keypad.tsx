@@ -164,7 +164,7 @@ export function Keypad() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-[min(360px,92%)] [@container(max-height:480px)]:flex [@container(max-height:480px)]:w-[min(600px,92%)] [@container(max-height:480px)]:items-center [@container(max-height:480px)]:gap-5 rounded-md border-2 border-amber-glow/50 bg-zinc-950 p-5 shadow-[0_0_40px_rgba(240,180,80,0.25)]"
+        className="relative phone:!w-auto w-[min(360px,92%)] [@container(max-height:480px)]:flex [@container(max-height:480px)]:w-[min(600px,92%)] [@container(max-height:480px)]:items-center phone:flex phone:items-center phone:gap-5 [@container(max-height:480px)]:gap-5 rounded-md border-2 border-amber-glow/50 bg-zinc-950 p-5 shadow-[0_0_40px_rgba(240,180,80,0.25)]"
       >
         <CloseButton
           onClick={closeKeypad}
@@ -209,7 +209,7 @@ export function Keypad() {
         </div>
 
         {/* Tastatur 1–9 */}
-        <div className="grid grid-cols-3 gap-2 [@container(max-height:480px)]:w-52 [@container(max-height:480px)]:pr-6">
+        <div className="grid grid-cols-3 gap-2 [@container(max-height:480px)]:w-52 [@container(max-height:480px)]:pr-6 phone:mr-[calc(44px*var(--tb))] phone:!w-[calc(170px*var(--tb))] phone:!pr-0">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
             <KeypadButton key={n} onClick={() => pressDigit(String(n))} disabled={alreadyOpen}>
               {n}
@@ -245,7 +245,7 @@ interface BtnProps {
 
 function KeypadButton({ children, onClick, variant = "default", disabled, ariaLabel }: BtnProps) {
   const base =
-    "flex h-12 items-center justify-center rounded-sm border-2 font-mono-crt text-lg uppercase transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-40 disabled:cursor-not-allowed";
+    "tap flex h-12 items-center justify-center rounded-sm border-2 font-mono-crt text-lg uppercase transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-40 disabled:cursor-not-allowed";
   const palette =
     variant === "ok"
       ? "border-phosphor/60 bg-phosphor/10 text-phosphor shadow-[0_2px_0_rgba(120,255,160,0.35)] hover:bg-phosphor/20"

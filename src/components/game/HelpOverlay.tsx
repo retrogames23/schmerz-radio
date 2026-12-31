@@ -91,14 +91,14 @@ export function HelpOverlay({ open, onClose, initialTab = "cheatsheet" }: Props)
 
   return (
     <div
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 px-3 py-4"
+      className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 px-3 py-4 phone:p-0"
       onClick={onClose}
       role="dialog"
       aria-label="Spielehilfe"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex h-full max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-sm border-2 border-amber-glow/60 bg-background/95 text-foreground shadow-[0_20px_80px_rgba(0,0,0,0.7)] backdrop-blur"
+        className="relative flex h-full max-h-[92vh] w-full max-w-3xl phone:max-h-full phone:max-w-none flex-col overflow-hidden rounded-sm border-2 border-amber-glow/60 bg-background/95 text-foreground shadow-[0_20px_80px_rgba(0,0,0,0.7)] backdrop-blur"
       >
         <CloseButton
           onClick={onClose}
@@ -108,15 +108,15 @@ export function HelpOverlay({ open, onClose, initialTab = "cheatsheet" }: Props)
         />
 
         {/* Kopf */}
-        <header className="border-b border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent px-5 py-3 pr-12">
-          <div className="flex items-center gap-2 font-mono-crt text-[10px] uppercase tracking-[0.3em] text-amber-glow/70">
+        <header className="border-b border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent px-5 py-3 pr-12 phone:py-1.5">
+          <div className="flex items-center gap-2 font-mono-crt text-[10px] uppercase tracking-[0.3em] text-amber-glow/70 phone:hidden">
             <HelpCircle className="h-3.5 w-3.5" strokeWidth={2.25} />
             Spielehilfe
           </div>
           <div className="mt-0.5 font-display text-lg uppercase tracking-[0.2em] text-amber-glow amber-glow">
             {tab === "cheatsheet" ? "Spickzettel" : "Tipps"}
           </div>
-          <div className="mt-1 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground">
+          <div className="mt-1 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground phone:hidden">
             {tab === "cheatsheet"
               ? "Tastatur, Maus & Touch — keine Spoiler"
               : "Gestaffelte Hinweise zu deinen offenen Aufgaben"}
@@ -172,7 +172,7 @@ function TabButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`relative -mb-px flex items-center gap-2 border-b-2 px-3 py-2 font-display text-xs uppercase tracking-[0.2em] transition-colors ${
+      className={`tap relative -mb-px flex items-center gap-2 border-b-2 px-3 py-2 font-display text-xs uppercase tracking-[0.2em] transition-colors ${
         active
           ? "border-amber-glow text-amber-glow"
           : "border-transparent text-muted-foreground hover:text-amber-glow/80"
@@ -215,7 +215,7 @@ function CheatsheetPane({
             onChange={(e) => setQuery(e.target.value)}
             type="search"
             placeholder="Suchen: z. B. Leertaste, Inventar, ESC, Mobile …"
-            className="w-full bg-transparent font-mono-crt text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+            className="w-full bg-transparent font-mono-crt text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none phone:h-[calc(34px*var(--tb))]"
             aria-label="Hilfe durchsuchen"
           />
           {query && (
@@ -225,7 +225,7 @@ function CheatsheetPane({
                 setQuery("");
                 inputRef.current?.focus();
               }}
-              className="rounded-sm border border-border px-1.5 py-0.5 font-mono-crt text-[10px] uppercase text-muted-foreground hover:border-amber-glow/60 hover:text-amber-glow"
+              className="tap-row rounded-sm border border-border px-1.5 py-0.5 font-mono-crt text-[10px] uppercase text-muted-foreground hover:border-amber-glow/60 hover:text-amber-glow"
             >
               Leeren
             </button>
@@ -235,7 +235,7 @@ function CheatsheetPane({
           <span>
             {query ? `${shownEntries} / ${totalEntries} Treffer` : `${totalEntries} Einträge`}
           </span>
-          <span className="hidden sm:inline">
+          <span className="hidden sm:inline phone:hidden">
             Tipp: <kbd className="rounded border border-border px-1">/</kbd>{" "}
             fokussiert die Suche, <kbd className="rounded border border-border px-1">ESC</kbd> schließt.
           </span>
@@ -379,7 +379,7 @@ function HintsPane() {
                   type="button"
                   onClick={() => setSelectedId(q.id)}
                   aria-pressed={q.id === selectedId}
-                  className={`rounded-sm border px-2.5 py-1 text-left font-display text-xs transition-colors ${
+                  className={`tap-row rounded-sm border px-2.5 py-1 text-left font-display text-xs transition-colors ${
                     q.id === selectedId
                       ? "border-amber-glow bg-amber-glow/15 text-amber-glow"
                       : "border-border bg-secondary/30 text-foreground/80 hover:border-amber-glow/50 hover:text-amber-glow"
@@ -455,7 +455,7 @@ function HintLevels({
           <button
             type="button"
             onClick={() => onReveal(revealed + 1)}
-            className="inline-flex items-center gap-2 rounded-sm border border-amber-glow/60 bg-amber-glow/10 px-3 py-1.5 font-display text-xs uppercase tracking-[0.2em] text-amber-glow transition-colors hover:bg-amber-glow/20"
+            className="tap inline-flex items-center gap-2 rounded-sm border border-amber-glow/60 bg-amber-glow/10 px-3 py-1.5 font-display text-xs uppercase tracking-[0.2em] text-amber-glow transition-colors hover:bg-amber-glow/20"
           >
             <Lightbulb className="h-3.5 w-3.5" strokeWidth={2.25} />
             {HINTS_UI_TEXT.revealNext}
@@ -469,7 +469,7 @@ function HintLevels({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-border px-2.5 py-1 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-amber-glow/50 hover:text-amber-glow"
+            className="tap inline-flex items-center gap-1.5 rounded-sm border border-border px-2.5 py-1 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-amber-glow/50 hover:text-amber-glow"
           >
             <RotateCcw className="h-3 w-3" strokeWidth={2.25} />
             {HINTS_UI_TEXT.reset}

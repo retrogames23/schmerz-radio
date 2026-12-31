@@ -205,7 +205,7 @@ export function RadioPanel() {
   return (
     <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/80 px-4">
       <div
-        className={`fade-in relative max-h-full w-full max-w-2xl overflow-y-auto rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.8)] ${
+        className={`fade-in relative max-h-full w-full max-w-2xl phone:max-w-4xl overflow-y-auto rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.8)] ${
           overloading ? "resonance-overload" : ""
         }`}
       >
@@ -213,7 +213,7 @@ export function RadioPanel() {
         <CloseButton
           onClick={handleClose}
           label="Radio schließen"
-          className="absolute right-3 top-3"
+          className="sticky top-0 z-10 float-right"
         />
         <div className="mb-4 flex items-center justify-between pr-10">
           <h2 className="font-display text-xl uppercase tracking-[0.3em] text-amber-glow amber-glow">
@@ -222,7 +222,7 @@ export function RadioPanel() {
         </div>
 
         {/* Frequency display */}
-        <div className="mb-4 rounded-sm border border-border bg-black/60 p-4 text-center">
+        <div className="clear-both mb-4 rounded-sm border border-border bg-black/60 p-4 text-center">
           <div className="font-mono-crt text-5xl text-amber-glow amber-glow">
             {freq.toFixed(1)}
           </div>
@@ -250,7 +250,7 @@ export function RadioPanel() {
           step={0.1}
           value={freq}
           onChange={handleFreqChange}
-          className="mb-4 w-full accent-amber-glow"
+          className="tap-row mb-4 w-full accent-amber-glow phone:mb-1"
         />
 
         <div className="mb-4 flex flex-wrap gap-2">
@@ -259,7 +259,7 @@ export function RadioPanel() {
               key={f}
               type="button"
               onClick={() => setFreq(f)}
-              className={`rounded-sm border px-2 py-1 font-mono-crt text-xs transition ${
+              className={`tap rounded-sm border px-2 py-1 font-mono-crt text-xs transition ${
                 Math.abs(freq - f) < 0.05
                   ? "border-amber-glow text-amber-glow"
                   : "border-border text-muted-foreground hover:border-amber-glow/60 hover:text-foreground"
@@ -280,7 +280,7 @@ export function RadioPanel() {
           step={0.01}
           value={volume}
           onChange={handleVolumeChange}
-          className="mb-4 w-full accent-amber-glow"
+          className="tap-row mb-4 w-full accent-amber-glow phone:mb-1"
         />
 
         <Waveform

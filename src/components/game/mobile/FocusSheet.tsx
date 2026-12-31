@@ -11,10 +11,10 @@ import { ItemIcon } from "../ItemIcon";
  * Mobiles Fokus-Sheet (Bottom-Sheet) für Hotspot-Interaktion.
  *
  * Aktiviert nur auf Coarse-Pointer-Geräten. Sobald der Spieler einen
- * Hotspot antippt, slidet dieses Sheet aus der Thumb-Zone hoch und
+ * Hotspot antippt (außer Ausgängen und reinem Ansehen), slidet dieses Sheet aus der Thumb-Zone hoch und
  * zeigt:
  *  - die Hotspot-Bezeichnung (Fokus)
- *  - eine kontextuelle Primär-Aktion (Ansehen / Benutzen / Sprechen),
+ *  - eine kontextuelle Primär-Aktion (Benutzen / Sprechen),
  *    abgeleitet aus `hotspot.kind`
  *  - einen horizontal scrollbaren Inventar-Strip, sofern Items
  *    vorhanden sind, mit dem ein Item auf das Ziel angewandt wird.
@@ -46,11 +46,7 @@ export function FocusSheet() {
   if (!isCoarse || !hotspot) return null;
 
   const primaryLabel =
-    hotspot.kind === "look"
-      ? "Ansehen"
-      : hotspot.kind === "talk"
-        ? "Sprechen"
-        : "Benutzen";
+    hotspot.kind === "talk" ? "Sprechen" : "Benutzen";
 
   const handlePrimary = () => {
     setCaption(null);
@@ -100,7 +96,7 @@ export function FocusSheet() {
           <button
             type="button"
             onClick={() => drag.closeFocus()}
-            className="shrink-0 rounded-sm border border-border bg-secondary/40 px-3 py-1.5 font-mono-crt text-[11px] uppercase tracking-wider text-muted-foreground active:border-amber-glow/60 active:text-amber-glow"
+            className="tap shrink-0 rounded-sm border border-border bg-secondary/40 px-3 py-1.5 font-mono-crt text-[11px] uppercase tracking-wider text-muted-foreground active:border-amber-glow/60 active:text-amber-glow"
           >
             Abbrechen
           </button>
@@ -125,10 +121,10 @@ export function FocusSheet() {
                   key={item.id}
                   type="button"
                   onClick={() => handleItem(item.id)}
-                  className="flex h-20 w-20 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-sm border border-border bg-secondary/30 p-1 active:border-amber-glow active:bg-amber-glow/15"
+                  className="flex h-24 w-24 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-sm border border-border bg-secondary/30 p-1 active:border-amber-glow active:bg-amber-glow/15"
                 >
                   <ItemIcon id={item.id} size={28} title={item.name} count={item.count} />
-                  <span className="w-full truncate text-center font-mono-crt text-[10px] leading-tight text-amber-glow/90">
+                  <span className="line-clamp-2 w-full hyphens-auto break-words text-center font-mono-crt text-[10px] leading-tight text-amber-glow/90">
                     {item.name}
                   </span>
                 </button>

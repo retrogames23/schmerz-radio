@@ -1,9 +1,8 @@
-import { memo, useEffect, useState } from "react";
+import { memo } from "react";
 import { useGame } from "@/game/GameContext";
-import { useMusic } from "@/audio/MusicPlayer";
-import { useExternalGameAudio } from "@/audio/externalGameAudio";
 import { useSettings } from "@/audio/SettingsContext";
-import { useBusRide } from "@/game/busRideState";
+import { useFullscreen } from "@/hooks/useFullscreen";
+import { useTrackSwitch } from "@/hooks/useTrackSwitch";
 import { scenes } from "@/game/scenes";
 import { Radio, Menu, ChevronLeft, ChevronRight, Music2, ScrollText, HelpCircle, Lightbulb, Maximize2, Minimize2, Map as MapIcon } from "lucide-react";
 
@@ -17,48 +16,21 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
   const { scene, radioActive, flags, ending, dsaCharacter, dsaSheetOpen, toggleDsaSheet, inventory, mapOpen, openMap, closeMap } = game;
   const hasPainRadio = inventory.some((i) => i.id === "painRadio");
   const hasMap = flags.has("sectorMapUnlocked");
-  const music = useMusic();
   const { musicEnabled } = useSettings();
-  const busRide = useBusRide();
-  const currentTrack = music.tracks[music.currentIndex];
-  // Während „The City Forgets" als Override an der E67-Schleuse läuft,
-  // soll der Track-Switcher verschwinden (Song darf in Ruhe auslaufen).
-  // Auch in den Aufzügen wird der Switcher ausgeblendet, da dort die
-  // Fahrstuhl-Musik in Dauerschleife läuft.
-  const externalGameAudio = useExternalGameAudio();
-  const hideMusicSwitcher = externalGameAudio || music.activeOverride === "sectorThreshold" || scene === "elevator" || scene === "elevatorE71" || scene === "konbiniE67" || scene === "konbiniE71" || !!busRide;
-
-  // Vollbild-Status (Desktop). Synchronisiert mit der Browser-API,
-  // damit ESC-Verlassen den Button korrekt zurücksetzt.
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  useEffect(() => {
-    const onChange = () => setIsFullscreen(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
-  }, []);
-  const toggleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch {
-      // Browser hat Vollbild verweigert – stillschweigend ignorieren.
-    }
-  };
+  const track = useTrackSwitch();
+  const fullscreen = useFullscreen();
 
   return (
     <>
-    <header className="shrink-0 border-b border-border bg-background/95 px-4 py-2 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 md:max-w-none">
-        <div className="flex items-center gap-3 text-xs uppercase tracking-[0.25em] text-muted-foreground">
-          <span className="text-foreground/80">{scenes[scene]?.title ?? scene}</span>
+    <header className="shrink-0 border-b border-border bg-background/95 px-4 py-2 backdrop-blur phone:py-1">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 md:max-w-none phone:max-w-none">
+        <div className="flex items-center gap-3 min-w-0 text-xs uppercase tracking-[0.25em] text-muted-foreground">
+          <span className="text-foreground/80 phone:truncate phone:tracking-[0.12em]">{scenes[scene]?.title ?? scene}</span>
         </div>
 
-        <div className="flex items-center gap-2">
-          {!ending && !hideMusicSwitcher && scene !== "commonRoomE67" && scene !== "pub" && scene !== "pubToilet" && scene !== "commonRoomE71" && <div
-            className={`group inline-flex items-center gap-1 rounded-sm border px-1.5 py-1 text-[10px] uppercase tracking-[0.2em] transition-all duration-200 ${
+        <div className="flex shrink-0 items-center gap-2">
+          {track.available && <div
+            className={`group inline-flex phone:hidden items-center gap-1 rounded-sm border px-1.5 py-1 text-[10px] uppercase tracking-[0.2em] transition-all duration-200 ${
               musicEnabled
                 ? "border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent text-amber-glow/80 hover:border-amber-glow/60"
                 : "border-border/60 bg-secondary/30 text-muted-foreground/60"
@@ -67,7 +39,7 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
           >
             <button
               type="button"
-              onClick={music.prev}
+              onClick={track.prev}
               className="rounded-sm p-0.5 transition-colors hover:text-amber-glow disabled:opacity-40"
               disabled={!musicEnabled}
               aria-label="Vorheriger Track"
@@ -80,11 +52,11 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
               aria-hidden
             />
             <span className="font-mono-crt min-w-[7rem] max-w-[10rem] truncate text-center text-[10px] tracking-[0.1em] normal-case">
-              {currentTrack?.title ?? "—"}
+              {track.title}
             </span>
             <button
               type="button"
-              onClick={music.next}
+              onClick={track.next}
               className="rounded-sm p-0.5 transition-colors hover:text-amber-glow disabled:opacity-40"
               disabled={!musicEnabled}
               aria-label="Nächster Track"
@@ -96,7 +68,8 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
             type="button"
             onClick={() => game.api.openRadio()}
             title="Schmerz-Radio öffnen (R)"
-            className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-sm border px-3 py-1.5 text-xs uppercase tracking-[0.2em] transition-all duration-200 ${
+            aria-label="Schmerz-Radio öffnen"
+            className={`tap group relative inline-flex items-center gap-2 overflow-hidden phone:justify-center phone:p-0 rounded-sm border px-3 py-1.5 text-xs uppercase tracking-[0.2em] transition-all duration-200 ${
               radioActive
                 ? "border-amber-glow bg-amber-glow/15 text-amber-glow shadow-[0_0_14px_rgba(255,170,60,0.35)]"
                 : "border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent text-amber-glow/85 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow hover:shadow-[0_0_12px_rgba(255,170,60,0.25)]"
@@ -106,7 +79,7 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
               className={`h-3.5 w-3.5 ${radioActive ? "animate-pulse" : ""}`}
               strokeWidth={2.25}
             />
-            <span className="font-display">Radio</span>
+            <span className="font-display phone:hidden">Radio</span>
             {radioActive && (
               <span
                 aria-hidden
@@ -119,14 +92,15 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
               type="button"
               onClick={() => (mapOpen ? closeMap() : openMap())}
               title="Karte von Sektor 28"
-              className={`group inline-flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs uppercase tracking-[0.2em] transition-all duration-200 ${
+              aria-label="Karte von Sektor 28"
+              className={`tap group inline-flex items-center gap-2 phone:justify-center phone:p-0 rounded-sm border px-3 py-1.5 text-xs uppercase tracking-[0.2em] transition-all duration-200 ${
                 mapOpen
                   ? "border-amber-glow bg-amber-glow/15 text-amber-glow shadow-[0_0_14px_rgba(255,170,60,0.35)]"
                   : "border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent text-amber-glow/85 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow"
               }`}
             >
               <MapIcon className="h-3.5 w-3.5" strokeWidth={2.25} />
-              <span className="font-display">Karte</span>
+              <span className="font-display phone:hidden">Karte</span>
             </button>
           )}
           {dsaCharacter && (
@@ -134,15 +108,16 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
               type="button"
               onClick={toggleDsaSheet}
               title={`Charakterbogen ${dsaSheetOpen ? "schließen" : "öffnen"} (C)`}
-              className={`group inline-flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs uppercase tracking-[0.2em] transition-all duration-200 ${
+              aria-label={`Charakterbogen ${dsaSheetOpen ? "schließen" : "öffnen"}`}
+              className={`tap group inline-flex items-center gap-2 phone:justify-center phone:p-0 rounded-sm border px-3 py-1.5 text-xs uppercase tracking-[0.2em] transition-all duration-200 ${
                 dsaSheetOpen
                   ? "border-amber-glow bg-amber-glow/15 text-amber-glow shadow-[0_0_14px_rgba(255,170,60,0.35)]"
                   : "border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent text-amber-glow/85 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow"
               }`}
             >
               <ScrollText className="h-3.5 w-3.5" strokeWidth={2.25} />
-              <span className="font-display hidden sm:inline">Bogen</span>
-              <span className="font-mono-crt text-[10px] opacity-80 hidden md:inline">
+              <span className="font-display hidden sm:inline phone:hidden">Bogen</span>
+              <span className="font-mono-crt text-[10px] opacity-80 hidden md:inline phone:hidden">
                 {dsaCharacter.name.split(" ")[0]} · LE {dsaCharacter.le}
               </span>
             </button>
@@ -151,19 +126,20 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
             type="button"
             onClick={onOpenPause}
             title="Menü (ESC)"
-            className="group inline-flex items-center gap-2 rounded-sm border border-border bg-secondary/40 px-3 py-1.5 text-xs uppercase tracking-[0.2em] text-foreground/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/60 hover:text-amber-glow"
+            aria-label="Menü öffnen"
+            className="tap group inline-flex items-center gap-2 phone:justify-center phone:p-0 rounded-sm border border-border bg-secondary/40 px-3 py-1.5 text-xs uppercase tracking-[0.2em] text-foreground/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/60 hover:text-amber-glow"
           >
             <Menu className="h-3.5 w-3.5" strokeWidth={2.25} />
-            <span className="font-display">Menü</span>
+            <span className="font-display phone:hidden">Menü</span>
           </button>
           <button
             type="button"
-            onClick={toggleFullscreen}
-            title={isFullscreen ? "Vollbild verlassen" : "Vollbild"}
-            aria-label={isFullscreen ? "Vollbild verlassen" : "Vollbild aktivieren"}
-            className="group hidden h-8 w-8 items-center justify-center rounded-sm border border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent text-amber-glow/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow hover:shadow-[0_0_12px_rgba(255,170,60,0.25)] sm:inline-flex"
+            onClick={fullscreen.toggle}
+            title={fullscreen.active ? "Vollbild verlassen" : "Vollbild"}
+            aria-label={fullscreen.active ? "Vollbild verlassen" : "Vollbild aktivieren"}
+            className="group hidden h-8 w-8 items-center justify-center rounded-sm border border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent text-amber-glow/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow hover:shadow-[0_0_12px_rgba(255,170,60,0.25)] sm:inline-flex phone:hidden"
           >
-            {isFullscreen ? (
+            {fullscreen.active ? (
               <Minimize2 className="h-4 w-4" strokeWidth={2.25} />
             ) : (
               <Maximize2 className="h-4 w-4" strokeWidth={2.25} />
@@ -174,7 +150,7 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
             onClick={() => onOpenHelp("cheatsheet")}
             title="Spielehilfe (F1)"
             aria-label="Spielehilfe öffnen"
-            className="group inline-flex h-8 w-8 items-center justify-center rounded-sm border border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent text-amber-glow/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow hover:shadow-[0_0_12px_rgba(255,170,60,0.25)]"
+            className="tap group inline-flex h-8 w-8 items-center phone:justify-center phone:p-0 justify-center rounded-sm border border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent text-amber-glow/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow hover:shadow-[0_0_12px_rgba(255,170,60,0.25)]"
           >
             <HelpCircle className="h-4 w-4" strokeWidth={2.25} />
           </button>
@@ -183,10 +159,10 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
             onClick={() => onOpenHelp("hints")}
             title="Stuck? Tipps anzeigen"
             aria-label="Tipps anzeigen — wenn du nicht weiterkommst"
-            className="group inline-flex h-8 items-center gap-1.5 rounded-sm border border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent px-2 text-amber-glow/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow hover:shadow-[0_0_12px_rgba(255,170,60,0.25)]"
+            className="tap group inline-flex h-8 items-center gap-1.5 phone:justify-center phone:p-0 rounded-sm border border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent px-2 text-amber-glow/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow hover:shadow-[0_0_12px_rgba(255,170,60,0.25)]"
           >
             <Lightbulb className="h-4 w-4" strokeWidth={2.25} />
-            <span className="font-display text-[10px] uppercase tracking-[0.2em] hidden sm:inline">
+            <span className="font-display text-[10px] uppercase tracking-[0.2em] hidden sm:inline phone:hidden">
               Stuck?
             </span>
           </button>

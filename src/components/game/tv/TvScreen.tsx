@@ -24,14 +24,14 @@ function TvScreenImpl({
 }: Props) {
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden bg-[oklch(0.16_0.02_120)] scanlines">
-      <div className="flex items-start justify-between px-5 pt-5">
+      <div className="flex items-start justify-between px-5 pt-5 phone:pt-2 phone:pr-[calc(60px*var(--tb))]">
         <div>
           <div
             className={`font-mono-crt text-2xl amber-glow ${channel.accentClass}`}
           >
             {channel.name}
           </div>
-          <div className="mt-1 font-display text-sm uppercase tracking-widest text-muted-foreground">
+          <div className="mt-1 font-display text-sm uppercase tracking-widest text-muted-foreground phone:hidden">
             {channel.tag}
           </div>
         </div>
@@ -43,7 +43,7 @@ function TvScreenImpl({
         </div>
       </div>
 
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden px-5 py-4">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-5 py-4 phone:py-2">
         <video
           key={channel.id}
           src={channel.videoUrl}

@@ -91,7 +91,7 @@ export function PneumaticTubeOverlay() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-full w-full max-w-md overflow-y-auto rounded-sm border-2 border-amber-glow/60 bg-[#2a1a08] p-5 text-amber-glow shadow-[0_20px_80px_rgba(0,0,0,0.7)]"
+        className="relative max-h-full w-full max-w-md phone:max-w-3xl overflow-y-auto rounded-sm border-2 border-amber-glow/60 bg-[#2a1a08] p-5 text-amber-glow shadow-[0_20px_80px_rgba(0,0,0,0.7)]"
       >
         <CloseButton
           onClick={closePneumatic}
@@ -126,7 +126,7 @@ export function PneumaticTubeOverlay() {
             <input
               value={target}
               onChange={(e) => setTarget(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-amber-glow/30 bg-black/40 px-2 py-1 text-amber-glow"
+              className="tap-row mt-1 w-full rounded-sm border border-amber-glow/30 bg-black/40 px-2 py-1 text-amber-glow"
             />
           </div>
           <div>
@@ -137,7 +137,7 @@ export function PneumaticTubeOverlay() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="z. B. 4317-K"
-              className="mt-1 w-full rounded-sm border border-amber-glow/30 bg-black/40 px-2 py-1 text-amber-glow"
+              className="tap-row mt-1 w-full rounded-sm border border-amber-glow/30 bg-black/40 px-2 py-1 text-amber-glow"
             />
           </div>
           {error && (
@@ -148,7 +148,7 @@ export function PneumaticTubeOverlay() {
           <button
             type="button"
             onClick={onSend}
-            className="w-full rounded-sm border border-amber-glow/60 bg-amber-glow/15 px-3 py-2 font-display uppercase tracking-widest hover:bg-amber-glow/25"
+            className="tap w-full rounded-sm border border-amber-glow/60 bg-amber-glow/15 px-3 py-2 font-display uppercase tracking-widest hover:bg-amber-glow/25"
           >
             ▸ Hülse abschicken
           </button>

@@ -456,7 +456,7 @@ export function SceneView() {
         <button
           type="button"
           onClick={() => setTouchReveal((v) => !v)}
-          className="absolute bottom-3 left-3 z-30 inline-flex h-10 w-10 items-center justify-center rounded-sm border border-amber-glow/40 bg-background/85 text-amber-glow amber-glow"
+          className="absolute bottom-3 left-3 z-30 tap inline-flex h-10 w-10 items-center justify-center rounded-sm border border-amber-glow/40 bg-background/85 text-amber-glow amber-glow"
           aria-label={touchReveal ? "Hotspots ausblenden" : "Hotspots einblenden"}
           aria-pressed={touchReveal}
         >

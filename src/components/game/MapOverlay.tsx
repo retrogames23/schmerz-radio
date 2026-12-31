@@ -59,14 +59,14 @@ export function MapOverlay() {
 
   return (
     <div
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black/85 px-3 py-4"
+      className="absolute inset-0 z-50 flex items-center justify-center bg-black/85 px-3 py-4 phone:p-0"
       onClick={closeMap}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex h-full w-full max-w-5xl flex-col overflow-hidden rounded-sm border border-amber-glow/30 bg-[#0d0e0c]"
+        className="relative flex h-full w-full max-w-5xl phone:max-w-none flex-col overflow-hidden rounded-sm border border-amber-glow/30 bg-[#0d0e0c]"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-amber-glow/20 px-4 py-2">
+        <div className="flex items-center justify-between gap-3 border-b border-amber-glow/20 px-4 py-2 phone:py-0">
           <div className="font-display text-xs uppercase tracking-[0.28em] text-amber-glow/85">
             Sektor 28 — Lageplan
           </div>
@@ -76,16 +76,16 @@ export function MapOverlay() {
           <CloseButton onClick={closeMap} tone="amber" label="Karte schließen" />
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row phone:flex-row phone:overflow-hidden">
           {/* Karte */}
-          <div className="relative shrink-0 md:flex-1">
+          <div className="relative shrink-0 md:flex-1 phone:aspect-video phone:h-full phone:flex-none">
             <img
               src={mapBg}
               alt="Lageplan von Sektor 28 aus der Vogelperspektive"
               width={1920}
               height={1080}
               loading="lazy"
-              className="block w-full select-none"
+              className="block w-full select-none phone:h-full"
             />
             {/* Nordpfeil */}
             <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-center text-amber-glow/70">
@@ -103,12 +103,14 @@ export function MapOverlay() {
                   onDoubleClick={() => travel(p)}
                   title={p.label}
                   style={{ left: `${p.x}%`, top: `${p.y}%` }}
-                  className="group absolute -translate-x-1/2 -translate-y-1/2"
+                  className={`group absolute -translate-x-1/2 -translate-y-1/2 phone:p-[calc(9px*var(--tb))] ${
+                    p.travelTo ? "z-10" : ""
+                  }`}
                 >
                   <span
                     aria-hidden
                     className={`block rounded-full border transition-all duration-150 ${
-                      p.travelTo ? "h-3 w-3 sm:h-3.5 sm:w-3.5" : "h-2 w-2 sm:h-2.5 sm:w-2.5"
+                      p.travelTo ? "h-3 w-3 sm:h-3.5 sm:w-3.5 phone:h-[calc(13px*var(--tb))] phone:w-[calc(13px*var(--tb))]" : "h-2 w-2 sm:h-2.5 sm:w-2.5 phone:h-[calc(9px*var(--tb))] phone:w-[calc(9px*var(--tb))]"
                     } ${
                       active
                         ? "border-amber-glow bg-amber-glow shadow-[0_0_12px_rgba(255,170,60,0.6)]"
@@ -131,7 +133,7 @@ export function MapOverlay() {
           </div>
 
           {/* Detailspalte */}
-          <div className="flex shrink-0 flex-col gap-3 border-t border-amber-glow/20 p-4 md:w-80 md:border-l md:border-t-0">
+          <div className="flex shrink-0 flex-col gap-3 border-t border-amber-glow/20 p-4 md:w-80 md:border-l md:border-t-0 phone:w-auto phone:flex-1 phone:overflow-y-auto phone:border-l phone:border-t-0">
             {selected ? (
               <>
                 <div>
@@ -151,7 +153,7 @@ export function MapOverlay() {
                   <button
                     type="button"
                     onClick={() => travel(selected)}
-                    className="mt-auto inline-flex items-center justify-center rounded-sm border border-amber-glow/60 bg-gradient-to-b from-amber-glow/15 to-transparent px-3 py-2 text-xs uppercase tracking-[0.2em] text-amber-glow transition-all hover:-translate-y-px hover:border-amber-glow"
+                    className="tap mt-auto inline-flex shrink-0 items-center justify-center rounded-sm border border-amber-glow/60 bg-gradient-to-b from-amber-glow/15 to-transparent px-3 py-2 text-xs uppercase tracking-[0.2em] text-amber-glow transition-all hover:-translate-y-px hover:border-amber-glow"
                   >
                     {selected.farAway ? "Mit der Linie 28 fahren" : "Dorthin gehen"}
                   </button>
@@ -169,8 +171,7 @@ export function MapOverlay() {
               </>
             ) : (
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Punkt auf dem Plan überfahren, um den Ort zu benennen, und
-                anklicken für Einzelheiten. Größere, hell gefüllte Punkte sind
+                Punkt auf dem Plan wählen für Einzelheiten. Größere, hell gefüllte Punkte sind
                 begehbar.
               </p>
             )}
