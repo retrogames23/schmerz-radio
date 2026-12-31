@@ -50,6 +50,7 @@ import {
   rememberAdventure,
   type HeroMemory,
 } from "@/game/dsa/heroMemory";
+import { askWhatIsLost } from "@/game/dsa/lossCheck.server";
 import { summarizeOlderHalf } from "@/game/dsa/summarize.server";
 import { sanitizeReply } from "@/game/dsa/replyCleanup";
 import { DSA_FEW_SHOT_EXAMPLES } from "@/game/dsa/lore/fewShot";
@@ -1251,11 +1252,13 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           // (Hauptspiel, Gast) übernimmt der Client das Ergebnis.
           let appliedGear: HeroGear | null = null;
           if (robbed) {
-            const told = lostInStory(parsed.lines.map((l) => l.text).join(" "), gearNow);
+            const story = parsed.lines.map((l) => l.text).join("\n");
             // Hat Tjark selbst gestrichen, fehlt höchstens noch das Geld.
-            const missing = told.filter((n) =>
-              n === "Geldbeutel" ? parsed.moneyDelta === 0 : parsed.itemsRemoved.length === 0,
-            );
+            const missing = (
+              parsed.itemsRemoved.length === 0
+                ? await askWhatIsLost(apiKey, story, gearNow)
+                : lostInStory(story, gearNow).filter((n) => n === "Geldbeutel")
+            ).filter((n) => n !== "Geldbeutel" || parsed.moneyDelta === 0);
             parsed = { ...parsed, itemsRemoved: [...parsed.itemsRemoved, ...missing] };
           }
           if (parsed.itemsAdded.length > 0 || parsed.itemsRemoved.length > 0 || parsed.moneyDelta !== 0) {
