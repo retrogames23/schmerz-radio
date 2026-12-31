@@ -42,7 +42,8 @@ export const studio4603Scenes: Record<string, Scene> = {
           : "Die Schrift ist eine andere als auf den Bändern.",
       ]),
       thing("amp4603", "Verstärker", [41, 33, 7, 42], () => [
-        "Ein Industrieverstärker in einem Stahlgestell. Zwei Röhren glühen. Das Kabel führt neben dem Heizungsrohr in die Decke.",
+        "Ein Industrieverstärker, so hoch wie ein Mensch. Zwei Röhren glühen. Das Kabel führt neben dem Heizungsrohr in die Decke.",
+        "Obenauf steht ein kleines graues Gerät mit offenem Deckel. Dieselbe Schaltung wie in Layards Radio. Alles andere ist nur dazu da, dass man sie im ganzen Sektor empfängt.",
         "Die Zeiger stehen still. Layard hat es sich lauter vorgestellt.",
       ]),
       thing("tapes4603", "Bandmaschinen", [53, 43, 8, 13], (api) => [

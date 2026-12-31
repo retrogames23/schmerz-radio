@@ -228,7 +228,14 @@ export const studioDialogs: Record<string, DialogTree> = {
         "Mir auch, am Anfang. Danach ist es, als hätte jemand ein Fenster aufgemacht. Kennen Sie das nicht?",
         "k5",
       ),
-      l("k5", "LAYARD", "Ich höre es jeden Abend. Es ist das Einzige, was durchkommt.", "k6"),
+      l("k5", "LAYARD", "Ich höre es jeden Abend. Es ist das Einzige, was durchkommt.", "k5b"),
+      // Akt I, am Radio: „Wer auch immer dieses Gefühl sendet, er sollte diese Person treffen.“
+      l(
+        "k5b",
+        "SYSTEM",
+        "Am Donnerstag wollte er den Menschen treffen, der da sendet. Er hatte jemanden erwartet, der um etwas sehr Großes trauert.",
+        "k6",
+      ),
       l("k6", "SYSTEM", "Sie nickt, als wäre das ein Argument. Für sie ist es eines.", "k1"),
 
       l("n1", "KORA", "Was heißt geantwortet?", "n2"),
@@ -468,7 +475,7 @@ export const studioDialogs: Record<string, DialogTree> = {
       l(
         "g3",
         "GERO",
-        "Tiefe Pulse, Pausen. Ich habe es vor der Endstufe gemessen und dahinter. Da ist nichts drin, was einen Menschen umwirft.",
+        "Das kleine Gerät da oben macht die Pulse, die Bänder geben den Takt vor, und ich sorge dafür, dass es ankommt. Gemessen habe ich es auch. Da ist nichts drin, was einen Menschen umwirft.",
         "g4",
       ),
       l("g4", "LAYARD", "Elsner sagt: leise, und nur eine halbe Stunde.", "g5", {
