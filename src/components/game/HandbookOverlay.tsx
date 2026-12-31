@@ -52,14 +52,14 @@ export function HandbookOverlay({ open, onClose }: Props) {
 
   return (
     <div
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 px-3 py-4"
+      className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 px-3 py-4 phone:p-0"
       onClick={onClose}
       role="dialog"
       aria-label="E67-Handbuch"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex h-full max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-sm border-2 border-amber-glow/60 bg-[#f4e8c8] text-[#2a1c0a] shadow-[0_20px_80px_rgba(0,0,0,0.7)]"
+        className="relative flex h-full max-h-[92vh] w-full max-w-5xl phone:max-h-full phone:max-w-none overflow-hidden rounded-sm border-2 border-amber-glow/60 bg-[#f4e8c8] text-[#2a1c0a] shadow-[0_20px_80px_rgba(0,0,0,0.7)]"
         style={{
           backgroundImage:
             "linear-gradient(180deg, rgba(120,80,20,0.08) 0%, rgba(120,80,20,0.0) 8%, rgba(120,80,20,0.0) 92%, rgba(120,80,20,0.12) 100%)",
@@ -73,7 +73,7 @@ export function HandbookOverlay({ open, onClose }: Props) {
         />
 
         {/* Linke Spalte: Inhaltsverzeichnis */}
-        <aside className="hidden w-56 shrink-0 flex-col border-r-2 border-[#caa861] bg-[#ead8a8] p-4 sm:flex">
+        <aside className="hidden w-56 phone:w-[calc(190px*var(--tb))] shrink-0 flex-col border-r-2 border-[#caa861] bg-[#ead8a8] p-4 sm:flex">
           <div className="font-display text-[13px] uppercase tracking-[0.16em] text-[#6b4a16]">
             Inhalt
           </div>
@@ -89,7 +89,7 @@ export function HandbookOverlay({ open, onClose }: Props) {
                   type="button"
                   onClick={() => setChapterId(c.id)}
                   aria-current={active ? "true" : undefined}
-                  className={`group flex items-center justify-between rounded-sm border px-2 py-1.5 text-left font-mono-crt text-sm leading-snug transition ${
+                  className={`tap group flex shrink-0 items-center justify-between rounded-sm border px-2 py-1.5 text-left font-mono-crt text-sm leading-snug transition ${
                     active
                       ? "border-[#6b4a16] bg-[#f4e8c8] text-[#2a1c0a] shadow-[inset_0_0_0_1px_rgba(107,74,22,0.4)]"
                       : "border-transparent text-[#5a4015] hover:border-[#caa861] hover:bg-[#f0dfb0]"
@@ -111,7 +111,7 @@ export function HandbookOverlay({ open, onClose }: Props) {
           <select
             value={chapter.id}
             onChange={(e) => setChapterId(e.target.value)}
-            className="rounded-sm border border-[#6b4a16] bg-[#f4e8c8] px-2 py-1 font-mono-crt text-xs text-[#2a1c0a]"
+            className="tap-row rounded-sm border border-[#6b4a16] bg-[#f4e8c8] px-2 py-1 font-mono-crt text-xs text-[#2a1c0a]"
             aria-label="Kapitel"
           >
             {HANDBOOK_CHAPTERS.map((c) => (
@@ -124,7 +124,7 @@ export function HandbookOverlay({ open, onClose }: Props) {
 
         {/* Rechte Spalte: Inhalt */}
         <div className="flex flex-1 flex-col">
-          <header className="border-b-2 border-[#caa861] bg-[#ead8a8] px-6 py-3 pr-12 pt-14 sm:pt-3">
+          <header className="border-b-2 border-[#caa861] bg-[#ead8a8] px-6 py-3 pr-12 phone:pr-[calc(60px*var(--tb))] pt-14 sm:pt-3">
             <div className="font-mono-crt text-[13px] uppercase tracking-[0.16em] text-[#6b4a16]">
               {HANDBOOK_TITLE}
             </div>
@@ -228,7 +228,7 @@ function ChapterPager({
           <button
             type="button"
             onClick={() => onPick(prev.id)}
-            className="rounded-sm border border-[#caa861] bg-[#f0dfb0] px-2 py-1 hover:bg-[#e6d196]"
+            className="tap rounded-sm border border-[#caa861] bg-[#f0dfb0] px-2 py-1 hover:bg-[#e6d196]"
           >
             ◂ {prev.shortTitle}
           </button>
@@ -244,7 +244,7 @@ function ChapterPager({
           <button
             type="button"
             onClick={() => onPick(next.id)}
-            className="rounded-sm border border-[#caa861] bg-[#f0dfb0] px-2 py-1 hover:bg-[#e6d196]"
+            className="tap rounded-sm border border-[#caa861] bg-[#f0dfb0] px-2 py-1 hover:bg-[#e6d196]"
           >
             {next.shortTitle} ▸
           </button>
@@ -261,7 +261,7 @@ function ChapterPager({
 function ChapterBody({ chapter }: { chapter: HandbookChapter }) {
   const blocks = groupBlocks(chapter.body);
   return (
-    <div className="space-y-3 text-[20px] leading-relaxed text-[#2a1c0a] sm:text-[15px]">
+    <div className="space-y-3 text-[20px] leading-relaxed text-[#2a1c0a] sm:text-[15px] phone:text-[calc(16px*var(--tb))]">
       {blocks.map((b, i) => {
         if (b.kind === "p") {
           return <p key={i}>{renderInline(b.lines.join(" "))}</p>;

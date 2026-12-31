@@ -345,7 +345,7 @@ export function DialogOverlay() {
       onClick={handleAdvance}
     >
       <div
-        className="fade-in relative max-h-full w-full max-w-3xl overflow-y-auto rounded-sm border border-amber-glow/40 bg-background/95 p-5 pr-12 shadow-[0_0_40px_rgba(0,0,0,0.7)]"
+        className="fade-in relative max-h-full w-full max-w-3xl phone:max-w-4xl overflow-y-auto rounded-sm border border-amber-glow/40 bg-background/95 p-5 pr-12 phone:pr-[calc(54px*var(--tb))] shadow-[0_0_40px_rgba(0,0,0,0.7)]"
         onClick={(e) => {
           // Klick auf die Bubble selbst zählt nur als „weiter“,
           // wenn keine Auswahl ansteht. Sonst stoppen wir die Propagation
@@ -531,7 +531,7 @@ export function DialogOverlay() {
                   } else if (choice.next) advanceDialog(choice.next);
                   else advanceDialog();
                 }}
-                className="group flex items-center gap-2 rounded-sm border border-border bg-secondary/60 px-3 py-2 text-left text-sm text-foreground transition hover:border-amber-glow/70 hover:bg-amber-glow/10"
+                className="tap-row group flex items-center gap-2 rounded-sm border border-border bg-secondary/60 px-3 py-2 text-left text-sm text-foreground transition hover:border-amber-glow/70 hover:bg-amber-glow/10"
               >
                 <span className="text-amber-glow opacity-60 group-hover:opacity-100">▸</span>
                 {editing ? (
@@ -561,7 +561,7 @@ export function DialogOverlay() {
                 e.stopPropagation();
                 advanceDialog();
               }}
-              className="self-end rounded-sm border border-amber-glow/40 px-3 py-1 text-xs uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
+              className="tap self-end rounded-sm border border-amber-glow/40 px-3 py-1 text-xs uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
             >
               {line.end || !line.next ? "▣ Beenden" : "▸ Weiter"}
             </button>

@@ -166,7 +166,7 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
             <img
               src={emptyStudio}
               alt="Zimmer 4603, ausgeräumt und frisch gestrichen"
-              className="slow-fade-in mb-6 max-h-[55vh] w-auto max-w-full"
+              className="slow-fade-in mb-6 max-h-[55vh] phone:max-h-[calc(var(--stage-h)*0.55)] w-auto max-w-full"
             />
           )}
           <div key={idx} className="slow-fade-in max-w-2xl space-y-4">

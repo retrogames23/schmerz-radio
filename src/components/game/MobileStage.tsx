@@ -128,6 +128,7 @@ export function MobileStage({
                 width: "100%",
                 height: "100%",
                 ["--stage-scale" as string]: "1",
+                ["--stage-h" as string]: "100dvh",
               }
             : {
                 position: "absolute",
@@ -138,6 +139,7 @@ export function MobileStage({
                 transform: `translate(-50%, -50%) rotate(${rotate ? -90 : 0}deg) scale(${scale})`,
                 transformOrigin: "center center",
                 ["--stage-scale" as string]: String(scale),
+                ["--stage-h" as string]: `${stageH}px`,
               }
         }
       >

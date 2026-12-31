@@ -3,6 +3,15 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Nur auf der Handy-Bühne (MobileStage). `sm:` und `md:` taugen dort nicht:
+   Quer gehaltene Handys sind breiter als diese Schwellen. */
+@custom-variant phone {
+  @media (max-width: 767px), (max-device-width: 499px), (max-device-height: 499px) {
+    [data-mobile-stage] & {
+      @slot;
+    }
+  }
+}
 
 /*
  * SCHMERZ-RADIO 104,6 — Design System
@@ -594,6 +603,21 @@
     --amber-deep: oklch(0.68 0.15 60);
   }
 
+  /* Tippfläche: auf dem Display mindestens 44 px, das Zeichen darin 20 px —
+     egal, wie stark die Bühne verkleinert ist. */
+  [data-mobile-stage] .tap {
+    min-width: calc(44px * var(--tb));
+    min-height: calc(44px * var(--tb));
+  }
+  /* Schmale Variante für Listen, die sonst nicht auf den Schirm passen. */
+  [data-mobile-stage] .tap-row {
+    min-height: calc(38px * var(--tb));
+  }
+  [data-mobile-stage] .tap > svg {
+    width: calc(20px * var(--tb));
+    height: calc(20px * var(--tb));
+  }
+
   [data-mobile-stage] .text-\[7px\],
   [data-mobile-stage] .text-\[8px\],
   [data-mobile-stage] .text-\[9px\],
@@ -628,6 +652,13 @@
 
   [data-mobile-stage] .text-lg {
     font-size: calc(18px * var(--tb)) !important;
+  }
+
+  [data-mobile-stage] .text-xl {
+    font-size: calc(19px * var(--tb)) !important;
+  }
+  [data-mobile-stage] .text-2xl {
+    font-size: calc(21px * var(--tb)) !important;
   }
 
   /* Sehr transparente Textfarben anheben — auf kleinen Displays sonst

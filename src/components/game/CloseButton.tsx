@@ -33,7 +33,7 @@ export function CloseButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`flex h-7 w-7 items-center justify-center rounded-sm border bg-background/70 transition ${palette} ${className}`}
+      className={`tap flex h-7 w-7 items-center justify-center rounded-sm border bg-background/70 transition ${palette} ${className}`}
     >
       <X className="h-4 w-4" strokeWidth={2.25} />
     </button>

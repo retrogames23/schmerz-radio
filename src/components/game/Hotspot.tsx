@@ -124,8 +124,10 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
         // Mobile „Context-First"-Flow: Bei coarse pointer öffnen wir
         // statt der direkten Aktion das Fokus-Sheet, in dem der Spieler
         // bequem in der Daumen-Zone die Aktion oder ein Item wählt.
-        // Exits bleiben direkt — sonst würde jeder Türklick zur Bremse.
-        if (isCoarse && hotspot.kind !== "exit" && !directInteraction) {
+        // Ausgänge und reines Ansehen bleiben direkt: Dort gibt es nichts zu
+        // wählen. Gegenstände lassen sich über die Aktentasche anwenden.
+        const direct = directInteraction || hotspot.kind === "exit" || hotspot.kind === "look";
+        if (isCoarse && !direct) {
           setCaption(null);
           drag.openFocus(hotspot);
           return;

@@ -205,11 +205,11 @@ export function PubOverlay() {
   return (
     <div
       className={`absolute inset-x-0 bottom-0 z-30 flex flex-col border-t border-amber-glow/40 bg-background/95 backdrop-blur-sm ${
-        collapsed ? "max-h-[28%]" : "max-h-[60%]"
+        collapsed ? "max-h-[28%] phone:max-h-[60%]" : "max-h-[60%] phone:max-h-[72%]"
       }`}
     >
       {/* Header */}
-      <div className="relative flex items-center justify-between gap-3 border-b border-amber-glow/20 px-4 py-2 pr-12">
+      <div className="relative flex items-center justify-between gap-3 border-b border-amber-glow/20 px-4 py-2 pr-12 phone:py-1 phone:pr-[calc(56px*var(--tb))]">
         <span className="font-mono-crt text-xs uppercase tracking-widest text-amber-glow">
           „Zum stillen Funk“ · {seatedCount}/{PUB_MAX_SEATS} besetzt
           {presence.me ? ` · du bist Schicht ${presence.me.shiftNumber}` : ""}
@@ -231,7 +231,7 @@ export function PubOverlay() {
           <button
             type="button"
             onClick={() => setMinimized((m) => !m)}
-            className="ml-2 rounded-sm border border-amber-glow/40 px-2 py-1 font-mono-crt text-[10px] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
+            className="tap-row ml-2 rounded-sm border border-amber-glow/40 px-2 py-1 font-mono-crt text-[10px] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
             title={collapsed ? "Chat-Fenster ausklappen" : "Chat-Fenster einklappen"}
           >
             {collapsed ? "▲ Chat" : "▼ Chat"}
@@ -239,12 +239,12 @@ export function PubOverlay() {
           <button
             type="button"
             onClick={() => game.api.goTo("pubToilet")}
-            className="ml-2 rounded-sm border border-amber-glow/40 px-2 py-1 font-mono-crt text-[10px] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
+            className="tap-row ml-2 rounded-sm border border-amber-glow/40 px-2 py-1 font-mono-crt text-[10px] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
           >
             Toilette →
           </button>
         </div>
-        <span className="absolute right-2 top-2">
+        <span className="absolute right-2 top-2 phone:top-0">
           <CloseButton
             onClick={() => game.api.goTo("passage")}
             label="Kneipe verlassen"
@@ -261,9 +261,9 @@ export function PubOverlay() {
       )}
 
       {/* Rechts Platz für den Inventarkoffer. */}
-      <div className="flex min-h-0 flex-1 gap-2 p-3 pr-20">
+      <div className="flex min-h-0 flex-1 gap-2 p-3 pr-20 phone:pr-[calc(60px*var(--tb))]">
         {/* Sitzplätze — links, immer sichtbar */}
-        <div className={`flex shrink-0 flex-col gap-1 ${collapsed ? "w-full flex-row flex-wrap" : "w-44"}`}>
+        <div className={`flex shrink-0 flex-col gap-1 ${collapsed ? "w-full flex-row flex-wrap phone:grid phone:grid-cols-5" : "w-44 phone:hidden"}`}>
           {presence.seats.map((occ, i) => {
             const mine = presence.mySeat === i;
             const occupied = !!occ && !mine;
@@ -276,7 +276,7 @@ export function PubOverlay() {
                   if (mine) void presence.leaveSeat();
                   else void presence.takeSeat(i);
                 }}
-                className={`rounded-sm border px-2 py-1 text-left font-mono-crt text-xs uppercase tracking-widest transition ${
+                className={`tap-row rounded-sm border px-2 py-1 text-left font-mono-crt text-xs uppercase tracking-widest transition ${
                   mine
                     ? "border-phosphor bg-phosphor/15 text-phosphor"
                     : occupied
@@ -359,12 +359,12 @@ export function PubOverlay() {
                         : "Erst auf einen Hocker setzen …"
                   }
                   disabled={!canType || isFull}
-                  className="flex-1 rounded-sm border border-border bg-background/80 px-2 py-1 font-display text-sm text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
+                  className="tap-row flex-1 rounded-sm border border-border bg-background/80 px-2 py-1 font-display text-sm text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
                 />
                 <button
                   onClick={() => void onSendBar()}
                   disabled={!canType || isFull || !barInput.trim()}
-                  className="rounded-sm border border-amber-glow/50 bg-amber-glow/10 px-3 py-1 font-mono-crt text-xs uppercase tracking-widest text-amber-glow disabled:opacity-40"
+                  className="tap-row rounded-sm border border-amber-glow/50 bg-amber-glow/10 px-3 py-1 font-mono-crt text-xs uppercase tracking-widest text-amber-glow disabled:opacity-40"
                 >
                   Senden
                 </button>
@@ -416,12 +416,12 @@ export function PubOverlay() {
                   maxLength={400}
                   placeholder="Bram leise zuwinken …"
                   disabled={bramSending}
-                  className="flex-1 rounded-sm border border-border bg-background/80 px-2 py-1 font-display text-sm text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
+                  className="tap-row flex-1 rounded-sm border border-border bg-background/80 px-2 py-1 font-display text-sm text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
                 />
                 <button
                   onClick={() => void onSendBram()}
                   disabled={bramSending || !bramInput.trim()}
-                  className="rounded-sm border border-amber-glow/50 bg-amber-glow/10 px-3 py-1 font-mono-crt text-xs uppercase tracking-widest text-amber-glow disabled:opacity-40"
+                  className="tap-row rounded-sm border border-amber-glow/50 bg-amber-glow/10 px-3 py-1 font-mono-crt text-xs uppercase tracking-widest text-amber-glow disabled:opacity-40"
                 >
                   Sagen
                 </button>
@@ -454,7 +454,7 @@ function TabButton({
   return (
     <button
       onClick={onClick}
-      className={`rounded-sm border px-2 py-1 font-mono-crt text-[10px] uppercase tracking-widest transition ${
+      className={`tap-row rounded-sm border px-2 py-1 font-mono-crt text-[10px] uppercase tracking-widest transition ${
         active
           ? "border-amber-glow bg-amber-glow/15 text-amber-glow"
           : "border-border text-muted-foreground hover:text-foreground"

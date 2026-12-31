@@ -444,8 +444,8 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
       : "☁ Cloud";
 
   return (
-    <div className="absolute inset-0 z-50 flex items-end justify-center bg-black/60 px-3 pb-4 sm:items-center sm:pb-0">
-      <div className="fade-in relative flex h-[85vh] w-full max-w-3xl flex-col rounded-sm border border-amber-glow/40 bg-background/95 shadow-[0_0_40px_rgba(0,0,0,0.7)] sm:h-[70vh]">
+    <div className="absolute inset-0 z-50 flex items-end justify-center bg-black/60 px-3 pb-4 sm:items-center sm:pb-0 phone:p-0">
+      <div className="fade-in relative flex h-[85vh] w-full max-w-3xl flex-col rounded-sm border border-amber-glow/40 bg-background/95 shadow-[0_0_40px_rgba(0,0,0,0.7)] sm:h-[70vh] phone:h-full phone:max-w-none">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-amber-glow/20 px-4 py-3 pr-12">
           <div className="flex items-center gap-3">

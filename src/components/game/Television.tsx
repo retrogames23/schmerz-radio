@@ -72,8 +72,8 @@ export function Television() {
   if (!tvOpen) return null;
 
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/85 px-4 py-6">
-      <div className="relative flex h-full max-h-[640px] w-full max-w-3xl flex-col overflow-hidden rounded-sm border border-amber-glow/40 bg-black shadow-[0_0_60px_rgba(0,0,0,0.8)]">
+    <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/85 px-4 py-6 phone:p-0">
+      <div className="relative flex h-full max-h-[640px] w-full max-w-3xl phone:max-h-full phone:max-w-none flex-col overflow-hidden rounded-sm border border-amber-glow/40 bg-black shadow-[0_0_60px_rgba(0,0,0,0.8)]">
         <CloseButton
           onClick={closeTelevision}
           label="Aus"

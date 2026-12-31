@@ -57,7 +57,7 @@ export function ToiletWallOverlay() {
         type="button"
         onClick={() => game.api.goTo("pub")}
         aria-label="Zurück zur Kneipe"
-        className="pointer-events-auto absolute right-3 top-3 z-10 flex items-center gap-2 rounded-sm border border-amber-glow/50 bg-background/85 px-3 py-2 font-mono-crt text-xs uppercase tracking-widest text-amber-glow shadow-lg hover:bg-amber-glow/15"
+        className="tap pointer-events-auto absolute right-3 top-3 z-10 flex items-center gap-2 rounded-sm border border-amber-glow/50 bg-background/85 px-3 py-2 font-mono-crt text-xs uppercase tracking-widest text-amber-glow shadow-lg hover:bg-amber-glow/15"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={2.25} />
         Zurück zur Kneipe
@@ -85,7 +85,7 @@ export function ToiletWallOverlay() {
         ))}
       </div>
       {/* Eingabe. Rechts Platz für den Inventarkoffer. */}
-      <div className="pointer-events-auto border-t border-amber-glow/30 bg-background/95 p-3 pr-20">
+      <div className="pointer-events-auto border-t border-amber-glow/30 bg-background/95 p-3 pr-20 phone:pr-[calc(60px*var(--tb))]">
         <div className="flex gap-2">
           <input
             value={input}
@@ -93,12 +93,12 @@ export function ToiletWallOverlay() {
             onKeyDown={(e) => { if (e.key === "Enter") onWrite(); }}
             maxLength={140}
             placeholder="Etwas an die Wand kritzeln (max 140) …"
-            className="flex-1 rounded-sm border border-border bg-background/80 px-2 py-1 font-display text-sm text-foreground"
+            className="tap-row flex-1 rounded-sm border border-border bg-background/80 px-2 py-1 font-display text-sm text-foreground"
           />
           <button
             onClick={onWrite}
             disabled={busy || !input.trim()}
-            className="rounded-sm border border-amber-glow/50 bg-amber-glow/10 px-3 py-1 font-mono-crt text-xs uppercase tracking-widest text-amber-glow disabled:opacity-40"
+            className="tap-row rounded-sm border border-amber-glow/50 bg-amber-glow/10 px-3 py-1 font-mono-crt text-xs uppercase tracking-widest text-amber-glow disabled:opacity-40"
           >
             Kritzeln
           </button>
