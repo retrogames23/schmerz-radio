@@ -274,7 +274,7 @@ export function lostInStory(story: string, gear: HeroGear): string[] {
     .map((s) => s.toLowerCase());
   if (sentences.length === 0) return [];
   const said = (re: RegExp) => sentences.some((s) => re.test(s));
-  const all = said(/(alles|gesamte|ganze|eure|deine) (ausrüstung|habe|sachen)|alles, was (du|ihr)/);
+  const all = said(/(alles|gesamte|ganze|eure|deine) (ausrüstung|habe|sachen)|alles, was (du|ihr)|[—–,:-]\s*alles\s*[.!]|\balles (ist |war )?(fort|weg|verschwunden)|\balles (abgenommen|weggenommen|geraubt|gestohlen)/);
   return carriedNames(gear).filter((name) => {
     if (all) return true;
     if (name === "Geldbeutel") return said(PURSE_RE);
@@ -291,7 +291,7 @@ export function lostInStory(story: string, gear: HeroGear): string[] {
 export function gearLossNote(gear: HeroGear): string {
   const names = carriedNames(gear);
   if (names.length === 0) return "";
-  return `VERLUST VERBUCHEN: Der Held trägt gerade: ${names.join(", ")}. Setze für JEDES davon, das er laut deiner Erzählung verliert, eine eigene Zeile [ITEM-: <Name>] mit genau diesem Namen. Was du nicht streichst, hat er noch — erzähle es dann nicht als verloren.`;
+  return `VERLUST VERBUCHEN: Der Held trägt gerade: ${names.join(", ")}. Setze für JEDES davon, das er laut deiner Erzählung verliert, eine eigene Zeile [ITEM-: <Name>] mit genau diesem Namen. Schreibst du, dass »alles« fort ist, gehört auch der Geldbeutel dazu. Was du nicht streichst, hat er noch — erzähle es dann nicht als verloren.`;
 }
 
 /** Streicht ein Item per ID oder Name (case-insensitive, Teilstring erlaubt). */

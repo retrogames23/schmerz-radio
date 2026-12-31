@@ -1250,8 +1250,13 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           // Item-Marker des Meisters anwenden. Ohne gespeicherten Helden
           // (Hauptspiel, Gast) übernimmt der Client das Ergebnis.
           let appliedGear: HeroGear | null = null;
-          if (robbed && parsed.itemsRemoved.length === 0) {
-            parsed = { ...parsed, itemsRemoved: lostInStory(parsed.lines.map((l) => l.text).join(" "), gearNow) };
+          if (robbed) {
+            const told = lostInStory(parsed.lines.map((l) => l.text).join(" "), gearNow);
+            // Hat Tjark selbst gestrichen, fehlt höchstens noch das Geld.
+            const missing = told.filter((n) =>
+              n === "Geldbeutel" ? parsed.moneyDelta === 0 : parsed.itemsRemoved.length === 0,
+            );
+            parsed = { ...parsed, itemsRemoved: [...parsed.itemsRemoved, ...missing] };
           }
           if (parsed.itemsAdded.length > 0 || parsed.itemsRemoved.length > 0 || parsed.moneyDelta !== 0) {
             try {
