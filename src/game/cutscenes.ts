@@ -155,7 +155,7 @@ export function buildEndingBaseFrames(npcCount: number): string[][] {
       "Auf 104,6 — heute zum ersten Mal — kein Klopfen.",
       "Nur ein Rauschen. Vielleicht trägt es etwas. Vielleicht nicht.",
       "Layard nimmt das Protokoll in die Hand.",
-      "Es ist leichter, als es heute Morgen war.",
+      "Es ist leichter, als es am Nachmittag war.",
     ],
     [
       "Leitstelle E67. Etage 3, Aufgang 5, Tür 3502.",
@@ -173,7 +173,7 @@ export function buildEndingBaseFrames(npcCount: number): string[][] {
 export const ENDING_FLYER_FRAMES: string[][] = [
   [
     "Neben dem Protokoll liegt ein gefaltetes Blatt.",
-    "Ein Mädchen auf einer Etage, deren Nummer er sich nicht gemerkt hat.",
+    "Eine junge Frau aus Korridor 46 hat es ihm in die Hand gedrückt.",
     "„Wer hält das andere Ende?“ — Z.K.S.",
   ],
   [

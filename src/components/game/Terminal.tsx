@@ -956,10 +956,10 @@ export function Terminal() {
     } else if (head === "id") {
       newLines.push({ text: machine.identity, kind: "out" });
     } else if (head === "date") {
-      newLines.push({ text: `${gameDay(hasFlag).date} 1997 09:14:42 MEZ`, kind: "out" });
+      newLines.push({ text: `${gameDay(hasFlag).date} 1997 ${gameDay(hasFlag).time} MEZ`, kind: "out" });
     } else if (head === "uptime") {
       newLines.push({
-        text: ` 09:14:42 up ${gameDay(hasFlag).up} days, 17:14,  1 user,  load average: 1.04, 1.04, 1.04`,
+        text: ` ${gameDay(hasFlag).time} up ${gameDay(hasFlag).up} days, 17:14,  1 user,  load average: 1.04, 1.04, 1.04`,
         kind: "out",
       });
     } else if (head === "history") {
@@ -996,7 +996,7 @@ export function Terminal() {
         if (flags.has("elevatorMaintBlocked") && !flags.has("elevatorMaintCleared")) {
           newLines.push(
             {
-              text: "  4711  Aufzug E67/2   GESPERRT  06.11.1997 09:42",
+              text: "  4711  Aufzug E67/2   GESPERRT  06.11.1997 15:12",
               kind: "out",
             },
             {

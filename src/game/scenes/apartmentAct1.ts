@@ -497,7 +497,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             return;
           }
           if (api.hasFlag("ending")) {
-            api.startDialog("philippeSmalltalk");
+            api.startDialog("philippeNachher");
           } else if (!api.hasFlag("talkedPhilippeAfter")) {
             api.setFlag("talkedPhilippeAfter");
             if (!api.hasFlag("protocolReceived")) {
@@ -536,10 +536,10 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
               api.setFlag("philippeThema5");
               api.startDialog("philippeThema5");
             } else {
-              api.startDialog("philippeSmalltalk");
+              api.startDialog("philippeNachher");
             }
           } else {
-            api.startDialog("philippeSmalltalk");
+            api.startDialog("philippeNachher");
           }
         },
       },

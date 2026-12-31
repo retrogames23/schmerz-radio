@@ -98,6 +98,18 @@ export function TextOverlay() {
     return () => clearTimeout(t);
   }, [textOverlay, idx, closeText, editing, paused, stepCount]);
 
+  // Esc schließt den Text, nicht das ganze Spiel ins Pausenmenü.
+  useEffect(() => {
+    if (!textOverlay || editing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      closeText();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [textOverlay, editing, closeText]);
+
   // Dev: Schritt zurück / vor über das Wiedergabe-Panel.
   useDevStep((dir) => {
     if (!textOverlay) return;

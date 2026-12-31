@@ -24,7 +24,7 @@ function TvScreenImpl({
 }: Props) {
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden bg-[oklch(0.16_0.02_120)] scanlines">
-      <div className="flex items-start justify-between px-5 pt-5 phone:pt-2 phone:pr-[calc(60px*var(--tb))]">
+      <div className="flex items-start justify-between px-5 pr-20 pt-5 phone:pt-2 phone:pr-[calc(60px*var(--tb))]">
         <div>
           <div
             className={`font-mono-crt text-2xl amber-glow ${channel.accentClass}`}

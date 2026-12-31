@@ -1,3 +1,4 @@
+import { miraIsHome } from "./miraState";
 import {
   createContext,
   useCallback,
@@ -650,25 +651,8 @@ export function GameProvider({
         setDialogLineId(null);
         setCutscene(id);
       },
-      getMiraFloors: () => {
-        // Heizungspfad: Strang 46 steht auf Anschlag — Mira hält es in
-        // ihrer Wohnung nicht aus und steht im Korridor 46.
-        if (
-          flagsRef.current.has("heatingStrang46Raised") &&
-          flagsRef.current.has("miraFlatOpen")
-        ) {
-          return [4];
-        }
-        // Solange das Telefon kaputt ist und Mira in Wohnung 4601
-        // anzutreffen ist, erscheint sie nicht mehr zufällig auf Korridoren.
-        if (
-          flagsRef.current.has("phoneBroken") &&
-          !flagsRef.current.has("phoneRepaired")
-        ) {
-          return [];
-        }
-        return miraFloorsRef.current ?? [4];
-      },
+      getMiraFloors: () =>
+        miraIsHome((f) => flagsRef.current.has(f)) ? [] : (miraFloorsRef.current ?? [4]),
       getPhilippeFloor: () => philippeFloorRef.current ?? 5,
       openDsaCreator: () => {
         setRadioOpen(false);

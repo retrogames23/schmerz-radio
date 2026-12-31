@@ -32,7 +32,7 @@ export const ennisDialogs: Record<string, DialogTree> = {
       e5: {
         id: "e5",
         speaker: "LAYARD",
-        text: "Verstanden. Insa hat mich heute schon dreimal —",
+        text: "Verstanden. Falls Insa von der Leitstelle nachfragt —",
         next: "e6",
       },
       e6: {
@@ -172,7 +172,7 @@ export const ennisDialogs: Record<string, DialogTree> = {
       ef9: {
         id: "ef9",
         speaker: "SYSTEM",
-        text: "[ Im Hinterkopf hört Layard das Wort noch nach. Ein Wort, drei Buchstaben mehr — laut, nüchtern, ohne Schmuck. Er wird es nicht vergessen. ]",
+        text: "[ Im Hinterkopf hört Layard das Wort noch nach. Fünf Buchstaben — laut, nüchtern, ohne Schmuck. Er wird es nicht vergessen. ]",
         end: true,
       },
     },

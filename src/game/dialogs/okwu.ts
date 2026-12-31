@@ -1,6 +1,7 @@
 import type { DialogTree } from "../types";
+import { l, tree } from "./zeilen";
 
-export const okwuDialogs: Record<string, DialogTree> = {
+const trees: Record<string, DialogTree> = {
   receptionAfter: {
     id: "receptionAfter",
     start: "ra1",
@@ -154,6 +155,27 @@ export const okwuDialogs: Record<string, DialogTree> = {
       },
     },
   },
+  // Ab Akt II: Den Weg kennt er.
+  receptionAkt2: tree("receptionAkt2", [
+    l("rk1", "RECEPTION", "Sie kennen sich ja aus. Korridor 15 ist geradeaus, der Aufzug zu den Wohnungen ist dort drüben.", undefined, {
+      subtext: "Sie sieht kurz auf und schreibt dann weiter.",
+    }),
+  ]),
+  // Akt II: der Rechercheauftrag nennt ärztliches Personal ausdrücklich.
+  okwuRecherche: tree("okwuRecherche", [
+    l("rq1", "OKWU", "Sie haben eine Mappe dabei, Herr Worag. Also dienstlich.", "rq2"),
+    l("rq2", "LAYARD", "Rechercheauftrag 28/1194. Im Sektor häufen sich die Resonanz-Überlastungen. Ich soll ärztliches Personal befragen.", "rq3"),
+    l("rq3", "OKWU", "Dann befragen Sie mich. Antworten darf ich nicht. Die Schweigepflicht gilt auch gegenüber Mappen.", undefined, {
+      end: undefined,
+      choices: [
+        { text: "Keine Namen. Werden es mehr?", next: "rq4" },
+        { text: "Woran liegt es Ihrer Meinung nach?", next: "rq5" },
+      ],
+    }),
+    l("rq4", "OKWU", "Im Sommer hatte ich nachmittags Zeit für Tee. Das ist keine Zahl, Herr Worag. Schreiben Sie es trotzdem auf.", "rq5"),
+    l("rq5", "OKWU", "Alle fragen nach den Leuten. Fragen Sie doch einmal, was bei ihnen auf dem Nachttisch steht.", "rq6"),
+    l("rq6", "SYSTEM", "Sie nimmt den Stift wieder auf. Mehr sagt sie heute nicht, aber sie sieht ihm nach."),
+  ]),
   okwu1: {
     id: "okwu1",
     start: "ok1",
@@ -217,14 +239,9 @@ export const okwuDialogs: Record<string, DialogTree> = {
         id: "ok_handoff",
         speaker: "OKWU",
         text: "Setzen Sie sich gedanklich kurz hin. Ich erklär's Ihnen.",
-        end: true,
+        next: "ok2a",
       },
-      ok_bye: {
-        id: "ok_bye",
-        speaker: "OKWU",
-        text: "Dann viel Erfolg da hinten. Rotes Licht, ganz am Ende, nicht zu übersehen.",
-        end: true,
-      },
+
     },
   },
   okwu2: {
@@ -296,14 +313,9 @@ export const okwuDialogs: Record<string, DialogTree> = {
         speaker: "OKWU",
         text: "Hahaaa. Okay. Dafür stelle ich kurz die Tasse ab.",
         subtext: "Sie schiebt die Brille wieder auf die Stirn, fast amüsiert.",
-        end: true,
+        next: "ok3a",
       },
-      ok2_bye: {
-        id: "ok2_bye",
-        speaker: "OKWU",
-        text: "Klar. Tür mit dem roten Licht, ganz hinten. Grüßen Sie Stegmann, falls er guckt.",
-        end: true,
-      },
+
     },
   },
   okwu3: {
@@ -362,15 +374,9 @@ export const okwuDialogs: Record<string, DialogTree> = {
         id: "ok3_handoff",
         speaker: "OKWU",
         text: "Hm. Gute Frage. Lassen Sie mich kurz nachdenken.",
-        end: true,
+        next: "ok4a",
       },
-      ok3_bye: {
-        id: "ok3_bye",
-        speaker: "OKWU",
-        text: "Geht klar. Und ehrlich — danke für den Plausch. Ist ein bisschen wie ein Vogel, der aus seinem Käfig in den Garten geflattert kommt. Das hat man nicht alle Tage.",
-        subtext: "Sie sagt es ohne Spott. Eher belustigt-zärtlich.",
-        end: true,
-      },
+
     },
   },
   okwu4: {
@@ -417,4 +423,14 @@ export const okwuDialogs: Record<string, DialogTree> = {
       },
     },
   },
+};
+
+// Wer weiterfragt, bekommt die Antwort sofort. Die späteren Schichten bleiben
+// eigene Bäume, damit ein abgebrochenes Gespräch dort weitergeht.
+const { okwu1, okwu2, okwu3, okwu4 } = trees;
+export const okwuDialogs: Record<string, DialogTree> = {
+  ...trees,
+  okwu1: { ...okwu1, lines: { ...okwu1.lines, ...okwu2.lines, ...okwu3.lines, ...okwu4.lines } },
+  okwu2: { ...okwu2, lines: { ...okwu2.lines, ...okwu3.lines, ...okwu4.lines } },
+  okwu3: { ...okwu3, lines: { ...okwu3.lines, ...okwu4.lines } },
 };

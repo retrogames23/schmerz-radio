@@ -6,7 +6,11 @@ import room1534Bg from "@/assets/scene-room-1534.jpg";
 import room1532Bg from "@/assets/scene-room-1532.jpg";
 import room1536Bg from "@/assets/scene-room-1536.jpg";
 import { neighborDrawer, neighborVisit, searching } from "../dialogs/suche";
-import type { Scene } from "../types";
+import type { GameApi, Scene } from "../types";
+
+/** Akt II, solange Layard im Rechercheauftrag unterwegs ist. */
+const duringResearch = (api: GameApi) =>
+  api.hasFlag("act2Started") && !api.hasFlag("act3Started") && !api.hasFlag("reportFiled");
 
 export const sectorAct1Scenes: Record<string, Scene> = {
   sectorDoor: {
@@ -245,7 +249,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
           // Nach dem Eintrittsgespräch bleibt sie ansprechbar und
           // wiederholt nur noch knapp den Weg.
           if (api.hasFlag("metReceptionist")) {
-            api.startDialog("receptionAfter");
+            api.startDialog(api.hasFlag("act2Started") ? "receptionAkt2" : "receptionAfter");
             return;
           }
           // Ohne medizinische Maske wird Layard freundlich abgewiesen
@@ -496,6 +500,11 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         onUse: (api) => {
           // Einmalig: Mikael deutet die nie verteilte Resonanz-Akte zu E67
           // an. Danach bleibt es bei der Schweigeszene.
+          if (duringResearch(api) && !api.hasFlag("mikaelAct2Asked")) {
+            api.setFlag("mikaelAct2Asked");
+            api.startDialog("mikaelRecherche");
+            return;
+          }
           if (!api.hasFlag("heardMikaelTruth")) {
             api.startDialog("mikaelResonanzAkte");
             return;
@@ -534,13 +543,22 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         label: "Aktenschränke",
         kind: "look",
         requires: ["metMikael"],
-        onUse: (api) =>
+        onUse: (api) => {
+          if (api.hasFlag("heardMikaelTruth")) {
+            api.showText([
+              "Layard zieht die Mappe „E67 — Resonanz — 1996–“ heraus. Stegmann sieht dabei auf den Tisch.",
+              "Darin liegt nur ein Zettel: „Zwei Stücke. Nicht verteilt. Einzusehen im Archivbestand am Anschluss 2611.“",
+              "2611. Das ist sein eigenes Terminal.",
+            ]);
+            return;
+          }
           api.showText([
             "Sechs Stahlschränke, jeder mit halb offenen Schubladen.",
             "Aus den Schubladen quellen Mappen — keine geschlossen, keine sortiert.",
             "Ein einziger Etikettenstreifen ist lesbar: „E67 — Resonanz — 1996–“.",
             "Der Strich am Ende ist offen. Er ist nie weitergeschrieben worden.",
-          ]),
+          ]);
+        },
       },
       {
         id: "leaveRoom",
@@ -589,6 +607,9 @@ export const sectorAct1Scenes: Record<string, Scene> = {
           if (!api.hasFlag("metOkwu")) {
             api.setFlag("metOkwu");
             api.startDialog("okwu1");
+          } else if (duringResearch(api) && !api.hasFlag("okwuAct2Asked")) {
+            api.setFlag("okwuAct2Asked");
+            api.startDialog("okwuRecherche");
           } else if (!api.hasFlag("okwuLayer2")) {
             api.startDialog("okwu1");
           } else if (!api.hasFlag("okwuLayer3")) {
@@ -612,7 +633,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         onUse: (api) =>
           api.showText([
             "Ein bernsteinfarbenes Terminal. Auf dem Schirm laufen ruhig Datenzeilen — Wartezimmer leer, drei Termine heute, alle bestätigt.",
-            "Daneben, säuberlich daneben gelegt, ein Stapel Papierformulare. Beides nebeneinander, ohne Hierarchie.",
+            "Daneben, säuberlich ausgerichtet, ein Stapel Papierformulare. Beides nebeneinander, ohne Hierarchie.",
             "„Papier ist geduldig, Terminal-Daten sind die Ruhe selbst.“ — sagt jemand hier offenbar oft.",
           ]),
       },

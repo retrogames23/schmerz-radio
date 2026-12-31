@@ -37,7 +37,7 @@ export const libraryE71Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "Ein beiger Rechner mit einem klobigen Röhrenmonitor. Der Bildschirm zeigt ein blinkendes Cursor auf grünem Grund.",
+            "Ein beiger Rechner mit einem klobigen Röhrenmonitor. Der Bildschirm zeigt einen blinkenden Cursor auf grünem Grund.",
             "Herbert tippt nur selten darauf. „Für den Katalog reicht Papier“, pflegt er zu sagen.",
           ]),
       },

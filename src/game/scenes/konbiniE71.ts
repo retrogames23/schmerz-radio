@@ -85,7 +85,7 @@ export const konbiniE71Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "Verbandskästen, OP-Masken in Zellophan, Kräutertees, Desinfektionsseife. Dazwischen, fast verloren: eine Reihe Graubrot.",
+            "Verbandskästen, ein leerer Haken mit dem Schild „OP-Masken“, Kräutertees, Desinfektionsseife. Dazwischen, fast verloren: eine Reihe Graubrot.",
             "Eine Dose trägt die Aufschrift „Tabletten gegen resonanzbedingte Schlafstörungen — nur gegen Anweisung“. Jemand hat „Anweisung“ durchgestrichen und „Rezept“ darübergeschrieben.",
           ]),
       },

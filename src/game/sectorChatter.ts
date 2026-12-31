@@ -3,7 +3,7 @@
  *
  * Pakete fliegen pausenlos: Telnet-Texte, interne Mails, Lobby-Nachrichten,
  * Lottis Kollegen aus den Wohnungen, Insas Telefon-Notizen, Bodos
- * Wartungs-Pings, sogar das, was Layard heute morgen selbst geschrieben
+ * Wartungs-Pings, sogar das, was Layard heute selbst geschrieben
  * hat. Alles, was im Sektor durchs Kabel geht, läuft über 5610.
  *
  * Format: »[zeit]  von → an   text«.
@@ -41,7 +41,7 @@ export const SECTOR_CHATTER: ChatterMessage[] = [
   { from: "kantine.e67", to: "ute.3408", text: "B2. wie immer mittwochs." },
   { from: "ute.3408", to: "kantine.e67", text: "es ist donnerstag." },
   { from: "kantine.e67", to: "ute.3408", text: "B2. wie immer donnerstags." },
-  { from: "lobby.001", to: "all.e67", text: "wartungsfenster gateway 09:00–11:30. ruhe bewahren." },
+  { from: "lobby.001", to: "all.e67", text: "wartungsfenster gateway 15:00–17:30. ruhe bewahren." },
   { from: "philippe.2613", to: "lobby.001", text: "wer bewahrt sie sonst?" },
   { from: "lobby.001", to: "philippe.2613", text: "das war eine standardansage." },
   { from: "anonym.????", to: "all.e67", text: "wenn du das liest, bist du im richtigen kabel." },
@@ -57,7 +57,7 @@ export const SECTOR_CHATTER: ChatterMessage[] = [
   { from: "philippe.2613", to: "mira.4601", text: "wir spüren es. wir sagen nur nichts." },
   { from: "leitstelle.001", to: "worag.2611", text: "wartungsfenster gateway: keine ausgehenden gespräche." },
   { from: "worag.2611", to: "leitstelle.001", text: "verstanden." },
-  { from: "leitstelle.001", to: "worag.2611", text: "(antwort um 09:14:42 protokolliert.)" },
+  { from: "leitstelle.001", to: "worag.2611", text: "(antwort um 16:14:42 protokolliert.)" },
   { from: "ralph.4607", to: "lobby.001", text: "die kakerlake aus 4608 war heute wieder im gang." },
   { from: "lobby.001", to: "ralph.4607", text: "kakerlaken sind kein zuständigkeitsbereich der lobby." },
   { from: "ralph.4607", to: "lobby.001", text: "wessen denn?" },
@@ -100,7 +100,7 @@ export const SECTOR_CHATTER: ChatterMessage[] = [
   { from: "philippe.2613", to: "ennis.2614", text: "der aus 2611 schreibt wieder was." },
   { from: "ennis.2614", to: "philippe.2613", text: "schreibt er gut?" },
   { from: "philippe.2613", to: "ennis.2614", text: "er schreibt ehrlich. das ist seltener." },
-  { from: "leitstelle.001", to: "pallasch.it", text: "schichtwechsel 09:00. notiz: bauerfeind übernimmt e67. (wieder.)" },
+  { from: "leitstelle.001", to: "pallasch.it", text: "schichtwechsel 14:00. notiz: bauerfeind übernimmt e67. (wieder.)" },
   { from: "pallasch.it", to: "leitstelle.001", text: "vermerkt." },
   { from: "bodo.2612", to: "lobby.001", text: "schlüssel zu 5610 ist nicht im hauptbund." },
   { from: "lobby.001", to: "bodo.2612", text: "5610 hat kein schloss. nur ein keypad." },
@@ -134,11 +134,11 @@ export const SECTOR_CHATTER: ChatterMessage[] = [
   { from: "tilda.3301", to: "kuno.5712", text: "macht nichts. ich auch nicht mehr ganz." },
   { from: "lobby.001", to: "bodo.2612", text: "anruf liegt vor: lotti hat heute morgen 11 minuten gemiaut." },
   { from: "bodo.2612", to: "lobby.001", text: "danke. ich gehe gleich." },
-  { from: "lobby.001", to: "bodo.2612", text: "(du gehst seit 09:11. es ist 11:42.)" },
+  { from: "lobby.001", to: "bodo.2612", text: "(du gehst seit 16:11. es ist 18:42.)" },
   { from: "bodo.2612", to: "lobby.001", text: "ich gehe gleich." },
   { from: "anonym.????", to: "all.e67", text: "wenn ihr das hier mitlest: die tür 5610 öffnet sich von innen leichter." },
   { from: "anonym.????", to: "all.e67", text: "(diese nachricht wird nicht gelöscht. das ist neu.)" },
-  { from: "leitstelle.001", to: "pallasch.it", text: "memo intern: knoten 5610 protokolliert seit 09:14 ungewöhnlich viel. anweisung: nicht reagieren, nur beobachten. bauerfeind weiß bescheid. dieses memo bitte nicht weiterleiten, auch nicht zur kenntnisnahme. dieses memo bitte nicht beantworten. dieses memo bitte nicht ausdrucken." },
+  { from: "leitstelle.001", to: "pallasch.it", text: "memo intern: knoten 5610 protokolliert seit 16:14 ungewöhnlich viel. anweisung: nicht reagieren, nur beobachten. bauerfeind weiß bescheid. dieses memo bitte nicht weiterleiten, auch nicht zur kenntnisnahme. dieses memo bitte nicht beantworten. dieses memo bitte nicht ausdrucken." },
   { from: "pallasch.it", to: "leitstelle.001", text: "verstanden. nicht reagieren ist meine spezialität." },
   { from: "philippe.2613", to: "ennis.2614", text: "das brummen von nebenan war heute drei minuten still. in den drei minuten habe ich meinen namen vergessen. als es wieder anging, hieß ich wieder philippe. ich glaube das ist gut. ich weiß nur nicht, wer in der zwischenzeit hier in der wohnung war." },
   { from: "ennis.2614", to: "philippe.2613", text: "vielleicht der, den du jetzt heißt." },
@@ -150,7 +150,7 @@ export const SECTOR_CHATTER: ChatterMessage[] = [
   { from: "anonym.????", to: "all.e67", text: "wer das hier liest, ist nicht alleine." },
   { from: "anonym.????", to: "all.e67", text: "selbst die leitstelle liest mit. selbst die ist nicht alleine." },
   { from: "lobby.001", to: "all.e67", text: "gute nacht, e67. licht im korridor 56 wird gleich gedimmt." },
-  { from: "philippe.2613", to: "lobby.001", text: "es ist 11:43 vormittags." },
+  { from: "philippe.2613", to: "lobby.001", text: "es ist 18:43." },
   { from: "lobby.001", to: "philippe.2613", text: "vermerkt." },
   { from: "ralph.4607", to: "uschi.4605", text: "frage." },
   { from: "uschi.4605", to: "ralph.4607", text: "ja." },
@@ -189,10 +189,10 @@ export function chatterDelayMs(): number {
   return 3000 + Math.floor(Math.random() * 4001);
 }
 
-/** Liefert eine Zeitstempel-Annotation im 24h-Format, sektor-stilisiert. */
-export function chatterTimestamp(): string {
+/** Zeitstempel im 24h-Format. Die Stunde gibt die Geschichte vor, nicht die echte Uhr. */
+export function chatterTimestamp(hour = 18): string {
   const d = new Date();
-  const hh = d.getHours().toString().padStart(2, "0");
+  const hh = hour.toString().padStart(2, "0");
   const mm = d.getMinutes().toString().padStart(2, "0");
   const ss = d.getSeconds().toString().padStart(2, "0");
   return `${hh}:${mm}:${ss}`;

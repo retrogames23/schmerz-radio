@@ -51,7 +51,11 @@ export const bodoDialogs: Record<string, DialogTree> = {
         speaker: "BODO",
         text: "Messgänge. Körperschall, Verstärker, Klemmen. Wenn die Stadt knirschte, war meistens eine Spule kalt — oder eine Wand, die weitergab, was sie nicht sollte. Resonanz-Hygiene hieß das schon damals. — Ich rede nicht gern darüber. Es war ein anderer Beruf, in einer anderen Stadt.",
         choices: [
-          { text: "Da bewegt sich etwas auf dem Hocker.", next: "bodoLottiReveal" },
+          {
+            text: "Da bewegt sich etwas auf dem Hocker.",
+            next: "bodoLottiReveal",
+            hiddenWhen: ["knowsLotti"],
+          },
           { text: "[ Beenden ]" },
         ],
       },
@@ -146,6 +150,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
           {
             text: "Da bewegt sich etwas auf dem Hocker.",
             next: "bodoLottiReveal",
+            hiddenWhen: ["knowsLotti"],
           },
           {
             text: "Hatten Sie bei den Stadtwerken mit Resonanz-Hygiene zu tun?",
@@ -472,7 +477,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bc10c: {
         id: "bc10c",
         speaker: "BODO",
-        text: "Wenn Sie eh hier sitzen, Worag — tun Sie mir einen Gefallen. 5610, Tech-Knoten Korridor 56. Ich war gestern dran und hab' meine Thermoskanne stehenlassen. Grüne, mit Delle. Holen Sie die nur raus, wenn Sie sowieso an 5610 vorbeikommen.",
+        text: "Wenn Sie eh hier sitzen, Worag — tun Sie mir einen Gefallen. 5610, Tech-Knoten Korridor 56. Ich war am Sonntag dran und hab' meine Thermoskanne stehenlassen. Grüne, mit Delle. Holen Sie die nur raus, wenn Sie sowieso an 5610 vorbeikommen.",
         subtext: "Er sagt es beiläufig. Wie etwas, das er sich nicht abringen muss.",
         next: "bc10d",
       },
@@ -629,7 +634,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bm3: {
         id: "bm3",
         speaker: "BODO",
-        text: "Wartung 4711. Storniert. Heute Mittag, von meinem Hostnamen aus. Hm.",
+        text: "Wartung 4711. Storniert. Heute Nachmittag, von meinem Hostnamen aus. Hm.",
         subtext: "Keine Frage. Eine Feststellung.",
         next: "bm4",
       },
@@ -821,7 +826,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bs5: {
         id: "bs5",
         speaker: "BODO",
-        text: "Kaputtmachen. Hm. — Da steht draußen ein Aufzug, der seit heute Mittag nichts mehr tut. Wartung 4711.",
+        text: "Kaputtmachen. Hm. — Da steht draußen ein Aufzug, der seit heute Nachmittag nichts mehr tut. Wartung 4711.",
         next: "bs6",
       },
       bs6: {

@@ -157,7 +157,8 @@ export default function GameShell({ resume = false }: { resume?: boolean }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPauseOpen((v) => !v);
+      // Offene Hilfe schließt sich selbst (preventDefault), dann kein Pausenmenü.
+      if (e.key === "Escape" && !e.defaultPrevented) setPauseOpen((v) => !v);
       if (e.key === "F1") {
         e.preventDefault();
         setHelpOpen((v) => (v ? false : "cheatsheet"));

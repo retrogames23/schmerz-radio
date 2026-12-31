@@ -2,6 +2,7 @@ import { libraryBookByItemId } from "@/game/libraryE71Books";
 import { useEffect, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useInventoryDrag } from "@/game/InventoryDragContext";
+import { useBusRide } from "@/game/busRideState";
 import { combineItem } from "@/game/combine";
 import { ItemIcon, BriefcaseIcon } from "./ItemIcon";
 import { useCoarsePointer } from "@/hooks/useCoarsePointer";
@@ -18,7 +19,8 @@ import type { InventoryItem } from "@/game/types";
  *   Item-Slots in diesem Panel).
  */
 export function Inventory() {
-  const { inventory, api, openHandbook, openIdCard, scene } = useGame();
+  const { inventory, api, openHandbook, openIdCard, scene, ending } = useGame();
+  const ride = useBusRide();
   const drag = useInventoryDrag();
   const isCoarse = useCoarsePointer();
   const [open, setOpen] = useState(false);
@@ -152,6 +154,9 @@ export function Inventory() {
     return true;
   };
 
+  // Unterwegs und auf der Schlusstafel gibt es nichts zu benutzen.
+  if (ride || ending) return null;
+
   return (
     <>
       {/* Aktentaschen-Button rechts unten */}
@@ -210,6 +215,7 @@ export function Inventory() {
                     <button
                       key={item.id}
                       type="button"
+                      aria-label={item.name}
                       title={`${item.name} — ${item.description}`}
                       onPointerDown={(e) => {
                         if (!isCoarse) handleItemPointerDown(e, item);

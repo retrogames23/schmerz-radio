@@ -1,4 +1,5 @@
 import type { DialogTree } from "../types";
+import { l, tree } from "./zeilen";
 
 export const mikaelDialogs: Record<string, DialogTree> = {
   mikaelReject: {
@@ -90,7 +91,7 @@ export const mikaelDialogs: Record<string, DialogTree> = {
       mr11: {
         id: "mr11",
         speaker: "LAYARD",
-        text: "Sie hat mich heute Morgen explizit hierher geschickt.",
+        text: "Sie hat mich ausdrücklich hierher geschickt.",
         subtext: "Das ist das Erste seit Stunden, das er ganz allein sagt.",
         next: "mr12",
       },
@@ -129,6 +130,16 @@ export const mikaelDialogs: Record<string, DialogTree> = {
       },
     },
   },
+  // Akt II: Layard fragt im Rechercheauftrag nach den Zusammenbrüchen.
+  mikaelRecherche: tree("mikaelRecherche", [
+    l("mq1", "LAYARD", "Rechercheauftrag 28/1194. Es geht um die Zusammenbrüche im Sektor. Was davon kommt bei Ihnen an?", "mq2"),
+    l("mq2", "MIKAEL", "Alles. Das ist der Fehler. Was bei mir ankommt, gilt als bearbeitet.", "mq3"),
+    l("mq3", "LAYARD", "Und was machen Sie damit?", "mq4"),
+    l("mq4", "MIKAEL", "Ich ordne es nach Datum. Bis zum Sommer ging das auf einem Stapel. Seit September brauche ich den Boden.", "mq5"),
+    l("mq5", "MIKAEL", "Schreiben Sie das auf, Herr Worag. Dann steht es wenigstens an einer zweiten Stelle.", undefined, {
+      subtext: "Es ist die erste Bitte, die er heute ausspricht.",
+    }),
+  ]),
   // Mikael sagt einmal etwas, das er nicht sagen dürfte: dass es zu E67
   // eine Resonanz-Akte gibt, die nie in den Umlauf gegangen ist. Damit
   // werden im Terminal-Dateisystem die zurückgehaltenen Dokumente

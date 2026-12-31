@@ -130,7 +130,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
         id: "q3",
         speaker: "PHILIPPE",
         text: "Hier wohnt ein alleinstehender Mann. Schlank, hager, vielleicht Mitte, Ende vierzig. Ich weiß nicht, wie er heißt. Ich habe geklingelt. Niemand öffnet.",
-        subtext: "Obwohl auf diesem Korridor nur wenige Wohnungen sind leben die meisten hier recht anonym.",
+        subtext: "Obwohl auf diesem Korridor nur wenige Wohnungen sind, leben die meisten hier recht anonym.",
         next: "q4",
       },
       q4: {
@@ -142,7 +142,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       q5: {
         id: "q5",
         speaker: "SYSTEM",
-        text: "[ Auf dem Beistelltisch des Bewohners: ein Wandtelefon. Nummer 001 ist die Leitstelle E67. ]",
+        text: "[ Neben dem Beistelltisch hängt ein Wandtelefon. Nummer 001 ist die Leitstelle E67. ]",
         end: true,
       },
     },
@@ -198,6 +198,38 @@ export const philippeDialogs: Record<string, DialogTree> = {
       },
     },
   },
+  // Nach dem Einsatz: kein Smalltalk mehr, der auf die Sanitäter zuläuft.
+  philippeNachher: {
+    id: "philippeNachher",
+    start: "n1",
+    onEnd: (api) => {
+      const next = (["philippeNote2", "philippeNote3", "philippeNote4", "philippeNote5"] as const).find(
+        (f) => !api.hasFlag(f),
+      );
+      if (next) api.setFlag(next);
+    },
+    lines: {
+      n1: {
+        id: "n1",
+        speaker: "PHILIPPE",
+        text: "Ich habe zwei Tassen abgespült. Eine hätte gereicht.",
+        next: "n2",
+      },
+      n2: { id: "n2", speaker: "LAYARD", text: "Ist es ruhiger geworden?", next: "n3" },
+      n3: {
+        id: "n3",
+        speaker: "PHILIPPE",
+        text: "Ja. Ich horche trotzdem. An ein Klopfen gewöhnt man sich schneller als an keins.",
+        next: "n4",
+      },
+      n4: {
+        id: "n4",
+        speaker: "SYSTEM",
+        text: "[ Sie stehen eine Weile nebeneinander und hören zu. Drüben ist nichts. ]",
+        end: true,
+      },
+    },
+  },
   philippeAfterBeforeProtocol: {
     id: "philippeAfterBeforeProtocol",
     start: "pp1",
@@ -217,7 +249,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       pp2: {
         id: "pp2",
         speaker: "LAYARD",
-        text: "Noch nicht. Sie sind noch drüben. Ich wollte nur kurz nach Ihnen sehen.",
+        text: "Noch nicht. Ich wollte nur kurz nach Ihnen sehen.",
         next: "pp3",
       },
       pp3: {

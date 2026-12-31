@@ -30,6 +30,7 @@ const GREETINGS: Greeting[] = [
     known: "philippeKnownAct1",
     trees: [
       "philippeSmalltalk",
+      "philippeNachher",
       "philippeAfter",
       "philippeAfterEarly",
       "philippeAfterBeforeProtocol",

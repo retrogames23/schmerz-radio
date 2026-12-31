@@ -198,7 +198,7 @@ export function TitleScreen({ onStart }: Props) {
       {/* Title + tagline pinned in the upper third (where the artwork has sky). */}
       <div className="relative z-20 mt-[8vh] w-full phone:landscape:mt-[4vh]">
         <p className="font-mono-crt text-xs uppercase tracking-[0.5em] text-amber-glow/70 phone:tracking-[0.25em] phone:landscape:hidden">
-          Gebäude E67 · Akt I
+          Gebäude E67 · Sektor 28
         </p>
 
         <h1 className="mt-4 font-display uppercase tracking-[0.18em] text-foreground text-shadow-hard -mr-[0.18em] whitespace-nowrap text-4xl sm:text-[min(6rem,8.6vw)] phone:portrait:text-[min(2.25rem,8vw)] phone:landscape:mt-0 phone:landscape:text-4xl">

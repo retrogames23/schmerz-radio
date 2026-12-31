@@ -78,7 +78,7 @@ export function MapOverlay() {
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row phone:flex-row phone:overflow-hidden">
           {/* Karte */}
-          <div className="relative shrink-0 md:flex-1 phone:aspect-video phone:h-full phone:flex-none">
+          <div className="relative shrink-0 md:my-auto md:flex-1 phone:my-0 phone:aspect-video phone:h-full phone:flex-none">
             <img
               src={mapBg}
               alt="Lageplan von Sektor 28 aus der Vogelperspektive"

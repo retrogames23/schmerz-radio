@@ -146,10 +146,10 @@ export function NodeTerminal() {
     const tick = () => {
       const idx = listenIndexRef.current;
       const msg = stream[idx % stream.length];
-      const ts = chatterTimestamp();
+      const ts = chatterTimestamp(api.hasFlag("act2Started") ? 11 : 18);
       // Einrückungen so wählen, dass von/an unterschiedlich gut lesbar bleiben.
       const header = `[${ts}]  ${msg.from}  →  ${msg.to}`;
-      const body = `         » ${msg.text}«`;
+      const body = `         »${msg.text}«`;
       // Leiser Beep für Eingang — im Abspann stumm, damit nur die
       // Zeilen als Atmosphäre durchscrollen.
       if (!endingRef.current) playBeep(0.18 * sfxVolume);
@@ -279,9 +279,9 @@ export function NodeTerminal() {
           { text: "   sachlich beschieden:            2", delayMs: 300 },
           { text: "   Alle 34 mit derselben Paraphe abgezeichnet.", delayMs: 520, kind: "warn" },
           { text: "   ─── Einzelvorgang 5245 · Wohnung 2615 ───", delayMs: 420, kind: "system" },
-          { text: "   14:22  Befund aufgenommen (Sanitätereinsatz).", delayMs: 340 },
-          { text: "   14:26  Befund zurückgenommen — »Wahrnehmungsschwankung«.", delayMs: 420, kind: "warn" },
-          { text: "   14:26  Beide Eintragungen: dieselbe Paraphe.", delayMs: 420, kind: "warn" },
+          { text: "   15:22  Befund aufgenommen (Sanitätereinsatz).", delayMs: 340 },
+          { text: "   15:26  Befund zurückgenommen — »Wahrnehmungsschwankung«.", delayMs: 420, kind: "warn" },
+          { text: "   15:26  Beide Eintragungen: dieselbe Paraphe.", delayMs: 420, kind: "warn" },
           { text: "   ─── Beteiligte im Bestand ───", delayMs: 380, kind: "system" },
           { text: "   MARSCHKE, B.  — 12 eigenmächtige Wartungsfahrten", delayMs: 320, kind: "warn" },
           { text: "   ARLT, M. (4601) — 11 Beschwerden, alle geschlossen", delayMs: 320, kind: "warn" },
