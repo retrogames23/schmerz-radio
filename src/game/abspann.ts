@@ -142,7 +142,7 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
             "Der Tag der Stille war dann an einem Donnerstag. Gemerkt haben es vier Leute.",
           ],
     },
-    studioPanel(end, has),
+    ...studioPanels(end, has),
     (end === 2 || end === 3) &&
       has("act3MetKora") && {
         id: "kora",
@@ -259,44 +259,70 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
   return panels;
 }
 
-function studioPanel(end: EndingNo, has: (f: StoryFlag) => boolean): AbspannPanel {
-  const id = "studio";
+/** Die fünf aus 4603. Namen kennt Layard nur, wenn er dort war oder das Urteil gehört hat. */
+function studioPanels(end: EndingNo, has: (f: StoryFlag) => boolean): AbspannPanel[] {
   if (end === 4)
-    return {
-      id,
-      image: "korridor46",
-      lines: [
-        "Auf Korridor 46 liegt vor einer versiegelten Tür ein frisches Brot.",
-        "Morgen früh ist es weg.",
-      ],
-    };
-  if (end === 2)
-    return {
-      id,
-      image: "korridor46",
-      lines: [
-        "4603 ist noch nicht wieder vergeben. Befund: kein Schwamm.",
-        "Gero Malchow kommt manchmal vorbei. Er findet, die Farbe taugt nichts.",
-      ],
-    };
-  // Ende 1 ohne Urteil: Die Namen hat Layard nie gehört.
+    return [
+      {
+        id: "brot",
+        image: "korridor46",
+        lines: [
+          "Auf Korridor 46 liegt vor einer versiegelten Tür ein frisches Brot.",
+          "Morgen früh ist es weg.",
+        ],
+      },
+    ];
   if (end === 1 && !has("act3TrialOver"))
-    return {
-      id,
-      image: "studio",
-      lines: [
-        "4603 ist frisch gestrichen und noch nicht wieder vergeben.",
-        "Wer dort war, steht in einer Akte. Layard hat sie nicht angefordert.",
-      ],
-    };
-  return {
-    id,
-    image: "korridor46",
-    lines: [
-      "Gero Malchow wechselt in E67 die Leuchtröhren. Er hat noch hundertvierzig Stunden.",
-      "Vera Kesten sortiert Briefe. Manchmal liegt einer dabei, der keinen Absender hat.",
-    ],
-  };
+    return [
+      {
+        id: "studio",
+        image: "studio",
+        lines: [
+          "4603 ist frisch gestrichen und noch nicht wieder vergeben.",
+          "Wer dort war, steht in einer Akte. Layard hat sie nicht angefordert.",
+        ],
+      },
+    ];
+  const free = end === 2;
+  return [
+    {
+      id: "gero",
+      image: "korridor46",
+      lines: free
+        ? [
+            "Gero Malchow geht manchmal noch an 4603 vorbei.",
+            "Er findet, die Farbe taugt nichts. Und das Licht im Korridor auch nicht.",
+          ]
+        : [
+            "Gero Malchow wechselt in E67 die Leuchtröhren.",
+            "Er hat noch hundertvierzig Stunden. Es wird langsam heller.",
+          ],
+    },
+    {
+      id: "vera",
+      lines: free
+        ? [
+            "Vera Kesten schreibt jetzt Briefe, mit ihrem Namen darunter.",
+            "Bisher hat einer geantwortet.",
+          ]
+        : [
+            "Vera Kesten sortiert in der Poststelle Briefe.",
+            "Manchmal liegt einer dabei, der keinen Absender hat. Den stellt sie zuerst zu.",
+          ],
+    },
+    {
+      id: "torben",
+      lines: free
+        ? [
+            "Torben Heise hat das Siegel ordentlich ausgetragen.",
+            "Eingetragen war es nie. Er hat eine Weile überlegt, wo man das vermerkt.",
+          ]
+        : [
+            "Torben Heise arbeitet jetzt in einem anderen Gebäude. Siegel führt er dort nicht.",
+            "Er hat gefragt, ob er wenigstens einen Stempel haben darf. Er hat sich zweimal bedankt.",
+          ],
+    },
+  ];
 }
 
 const LAYARD: Record<EndingNo, string[]> = {
