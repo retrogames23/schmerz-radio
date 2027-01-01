@@ -7,7 +7,7 @@ import type { Scene } from "../types";
  * Seine Wohnung ist eine Messwerkstatt rund um Funk und Resonanz,
  * technischer Stand von den 1930ern bis in die 90er.
  * Hier bekommt Layard die Peilung auf den verstärkten Träger 104,6:
- * Nordwest, 300–500 Meter — also E67.
+ * Nordwest, bis zu 500 Meter — also E67.
  */
 export const apt1103Scenes: Record<string, Scene> = {
   apt1103: {
@@ -58,7 +58,7 @@ export const apt1103Scenes: Record<string, Scene> = {
         onUse: (api) =>
           api.showText([
             "Ein großer Rasterplan von Sektor 28, an den Ecken vergilbt. Quer darüber zwei Bleistiftlinien, mit dem Lineal gezogen, aus zwei verschiedenen Punkten in E71.",
-            "Wo sie sich kreuzen, liegt ein Kreis, mit dem Zirkel eingeschlagen, und daneben in kleiner Schrift: „300–500 m, NW“.",
+            "Wo sie sich kreuzen, liegt ein Kreis, mit dem Zirkel eingeschlagen, und daneben in kleiner Schrift: „bis 500 m, NW“.",
           ]),
       },
       {

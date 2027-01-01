@@ -211,7 +211,7 @@ export type StoryFlag =
   | "walterTech"
   /** Walter hat seinen Resonanz-Begriff erklärt (sozial vs. technisch). */
   | "walterResonanz"
-  /** Walters Peilung: verstärkter Träger 104,6, NW, 300–500 m — also E67. */
+  /** Walters Peilung: verstärkter Träger 104,6, NW, bis zu 500 m — also E67. */
   | "walterBearing"
   /** Hanne Brodersen (Wohnung 1104, E71) kennengelernt + gehörte Gesprächsstränge. */
   | "metHanne"

@@ -222,6 +222,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
             ">> Korridor 15  →  Zimmer 1500–1540",
             ">> Korridor 16  →  Ambulanz & Labor",
             ">> 5 Lichtspielsaal · 4/3 Wohnungen · 2 Korridor 21 · 1 Bibliothek 1101 · Keller: Technik",
+            ">> Empfang, Korridor 15 und 16: Sockel. Zählt amtlich zu Etage 1.",
             ">> Resonanz-Hygiene in diesem Quadranten — bitte respektieren.",
           ]),
       },

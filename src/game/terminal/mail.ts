@@ -161,7 +161,7 @@ export const MAILBOX_LAYARD: Mailbox = {
         { text: "in E67 der Verordnung von 1983 entspricht.", kind: "out" },
         { text: "", kind: "out" },
         { text: "Ergebnis: entspricht ihr nicht; die Abweichung", kind: "out" },
-        { text: "besteht seit der Inbetriebnahme 1985 und ist Praxis.", kind: "out" },
+        { text: "besteht seit der Inbetriebnahme 1965 und ist Praxis.", kind: "out" },
         { text: "Keine Maßnahme veranlasst. Vorgang abgeschlossen.", kind: "out" },
       ],
     },

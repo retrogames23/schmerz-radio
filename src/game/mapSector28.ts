@@ -10,7 +10,7 @@ import type { SceneId } from "./types";
  * Grünbrache und Magistrale (~2,4 km).
  *
  * Auf dem Kartenbild selbst steht keine Beschriftung — Namen erscheinen nur
- * beim Überfahren der Marker.
+ * beim Überfahren der Marker. Die Karte ist nur ein Ausschnitt des Sektors.
  *
  * x/y sind Prozentwerte auf dem Kartenbild (16:9).
  */
@@ -51,7 +51,7 @@ export const sector28Places: MapPlace[] = [
     x: 15.5,
     y: 79,
     travelTo: "e71Lobby",
-    text: "Direkt neben E67, zwei Jahre jünger, sonst baugleich: Empfang mit Tafel, Bewohnerbibliothek auf Etage 1, Vorführraum, Verwaltungszimmer weiter oben. Vom Empfang führt der Verbindungsgang hinüber nach E67.",
+    text: "Direkt neben E67, zwei Jahre jünger und bis auf den Sockel baugleich: Empfang mit Tafel, Bewohnerbibliothek auf Etage 1, Vorführraum, Verwaltungszimmer weiter oben. Vom Empfang führt der Verbindungsgang hinüber nach E67.",
   },
   {
     id: "q67",
@@ -159,7 +159,7 @@ export const sector28Places: MapPlace[] = [
     label: "Ringstraße 28",
     x: 20,
     y: 12,
-    text: "Die Ringstraße schließt den Sektor nach Norden ab. Vier Fahrspuren, zwei davon dauerhaft mit Bauzaun. Wer sie zu Fuß verlässt, gilt verwaltungstechnisch als „außerhalb des Zuständigkeitsbereichs“ und muss sich bei Rückkehr melden.",
+    text: "Hinter der Ringstraße geht der Sektor weiter, nur die Karte nicht. Vier Fahrspuren, zwei davon dauerhaft mit Bauzaun. Wer sie zu Fuß überquert, gilt verwaltungstechnisch als „außerhalb des Kartenblatts“ und muss sich bei Rückkehr melden.",
   },
   {
     id: "q73",

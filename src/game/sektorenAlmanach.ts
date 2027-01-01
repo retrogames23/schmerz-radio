@@ -104,7 +104,7 @@ export const ALMANACH_CHAPTERS: AlmanachChapter[] = [
       "Sie wohnen im **Mandatsgebiet Mitteleuropa** — seit 1986 ein selbstverwalteter Staatenbund, wirtschaftlich integriert und politisch bewusst klein gehalten.",
       "Das Mandatsgebiet erstreckt sich grob zwischen Rhein und Weichsel und umfasst die mitteleuropäischen Landschaften beiderseits der alten Mittelgebirge sowie die Donau-Region bis östlich von Wien. Eine genaue Karte hängt in jedem Postamt aus.",
       "Es ist **kein Nationalstaat**, sondern eine fortgeschriebene Verwaltungsordnung. Für viele Bewohner ist das gewöhnungsbedürftig; es hat aber den Vorteil, dass kaum jemand für etwas zuständig ist, was im Alltag stören würde.",
-      "Ihr Gebäude **E67** liegt im **Quadrant 67**, der zum **Sektor 28** gehört. Sektor 28 zählt rund 700 Quadranten und gehört zu den älteren, dichter besiedelten Sektoren des Mandatsgebiets. Ein Quadrant umfasst mehrere Gebäude; E67 ist der Ergänzungsbau (E-Bau) von Quadrant 67.",
+      "Ihr Gebäude **E67** liegt im **Quadrant 67**, der zum **Sektor 28** gehört. Sektor 28 zählt rund 700 Quadranten und gehört zu den älteren, dichter besiedelten Sektoren des Mandatsgebiets. Übersichtskarten zeigen deshalb immer nur einen Ausschnitt. Ein Quadrant umfasst mehrere Gebäude; E67 ist der Ergänzungsbau (E-Bau) von Quadrant 67.",
       "**Jenseits des Mandatsgebiets** liegen die übrigen Konventionsstaaten — Skandinavien, die Tschechoslowakei, Teile Polens, die westlichen Verwaltungsbezirke der Sowjetunion — sowie nicht-konventionierte Regionen wie die Vereinigten Staaten oder die Volksrepublik China. Reisen ist möglich, aber selten und antragspflichtig.",
     ],
   },

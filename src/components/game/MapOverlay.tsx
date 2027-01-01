@@ -9,7 +9,7 @@ import { useDevMode } from "@/dev/devMode";
 import mapBg from "@/assets/map-sector-28.jpg";
 
 /**
- * Karte von Sektor 28 (Vogelperspektive).
+ * Ausschnitt von Sektor 28 (Vogelperspektive).
  * Freigeschaltet, sobald Vossbeck die Zentralverwaltungsstelle nennt.
  */
 export function MapOverlay() {
@@ -68,7 +68,7 @@ export function MapOverlay() {
       >
         <div className="flex items-center justify-between gap-3 border-b border-amber-glow/20 px-4 py-2 phone:py-0">
           <div className="font-display text-xs uppercase tracking-[0.28em] text-amber-glow/85">
-            Sektor 28 — Lageplan
+            Sektor 28 — Lageplan (Ausschnitt)
           </div>
           <div className="font-mono-crt hidden text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:block">
             Bestandsübersicht · Stand lfd. Jahr
@@ -81,7 +81,7 @@ export function MapOverlay() {
           <div className="relative shrink-0 md:my-auto md:flex-1 phone:my-0 phone:aspect-video phone:h-full phone:flex-none">
             <img
               src={mapBg}
-              alt="Lageplan von Sektor 28 aus der Vogelperspektive"
+              alt="Ausschnitt aus dem Lageplan von Sektor 28 aus der Vogelperspektive"
               width={1920}
               height={1080}
               loading="lazy"

@@ -7,7 +7,7 @@ import type { GameApi, DialogLine, DialogTree } from "../types";
  *
  * Kern der Szene: Spricht Layard ihn auf die Häufung der
  * Resonanz-Überlastungen an, erklärt Walter seine Peilung —
- * verstärkter Träger auf 104,6, Richtung Nordwest, 300 bis 500 Meter.
+ * verstärkter Träger auf 104,6, Richtung Nordwest, bis zu 500 Meter.
  * Das ist, mit Vorbehalt, E67. Layards eigenes Gebäude.
  */
 
@@ -250,7 +250,7 @@ export const walterDialogs: Record<string, DialogTree> = {
       peil3: {
         id: "peil3",
         speaker: "WALTER",
-        text: "So ein Gerät ist ein Bastelding. Ein Milliwatt, ein paar hundert Meter, und dabei rauscht es wie ein Wasserhahn. Was ich hier habe, ist sauber und steht still: gleiche Mittenfrequenz, Tag für Tag, kein Wegdriften, wenn die Heizung anspringt.",
+        text: "So ein Gerät ist ein Bastelding. Ein Milliwatt, ein paar hundert Meter, und dabei rauscht es wie ein Wasserhahn. Ein Küchenradio bleibt an der Stelle stumm, die Dinger senden anders als der Rundfunk. Was ich hier habe, ist sauber und steht still: gleiche Mittenfrequenz, Tag für Tag, kein Wegdriften, wenn die Heizung anspringt.",
         next: "peil4",
       },
       peil4: {
@@ -309,13 +309,13 @@ export const walterDialogs: Record<string, DialogTree> = {
       peil12: {
         id: "peil12",
         speaker: "WALTER",
-        text: "Das Problem: Ich kenne die Sendeleistung nicht. Also nehme ich eine Spanne an, was man in ein Bastelgehäuse mit Endstufe hineinbekommt, und rechne beide Ränder aus. Heraus kommt keine Zahl, heraus kommt ein Ring: mindestens dreihundert Meter, höchstens fünfhundert.",
+        text: "Das Problem: Ich kenne die Sendeleistung nicht. Also nehme ich das Stärkste an, was man in ein Bastelgehäuse mit Endstufe hineinbekommt, und rechne damit. Heraus kommt keine Entfernung, heraus kommt eine Grenze: bis zu fünfhundert Meter, weiter weg steht er nicht.",
         next: "peil13",
       },
       peil13: {
         id: "peil13",
         speaker: "WALTER",
-        text: "Deshalb sage ich dreihundert bis fünfhundert und nicht vierhundert. Wer vierhundert sagt, verkauft Ihnen eine Genauigkeit, die er nicht hat.",
+        text: "Deshalb sage ich bis zu fünfhundert und nicht zweihundertzehn. Wer zweihundertzehn sagt, verkauft Ihnen eine Genauigkeit, die er nicht hat.",
         choicesFn: () => [
           {
             text: "Was steht da in der Richtung?",
@@ -327,7 +327,7 @@ export const walterDialogs: Record<string, DialogTree> = {
       peil14: {
         id: "peil14",
         speaker: "WALTER",
-        text: "Genau das habe ich mich auch gefragt. Nordwest, in dem Ring, mit einem Dach, auf das man so eine Antenne stellen kann, ohne dass jemand fragt — da bleibt praktisch eins übrig.",
+        text: "Genau das habe ich mich auch gefragt. Nordwest, in dem Umkreis, mit einem Dach, auf das man so eine Antenne stellen kann, ohne dass jemand fragt — da bleibt praktisch eins übrig.",
         next: "peil15",
       },
       peil15: {
@@ -426,7 +426,7 @@ export const walterDialogs: Record<string, DialogTree> = {
       whPeil: {
         id: "whPeil",
         speaker: "WALTER",
-        text: "Unverändert. Träger auf hundertvier Komma sechs, verstärkt, Dauerbetrieb. Kreuzpeilung über das Minimum, zwei Standorte, Seite mit Hilfsantenne aufgelöst. Nordwest, dreihundert bis fünfhundert Meter. Das ist E67, und Sie wohnen da, ich weiß.",
+        text: "Unverändert. Träger auf hundertvier Komma sechs, verstärkt, Dauerbetrieb. Kreuzpeilung über das Minimum, zwei Standorte, Seite mit Hilfsantenne aufgelöst. Nordwest, bis zu fünfhundert Meter. Das ist E67, und Sie wohnen da, ich weiß.",
         next: "whPeil2",
       },
       whPeil2: {

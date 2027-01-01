@@ -164,7 +164,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
     personality:
       "Alt-68er trifft Garagentüftler. Redet schnell, begeistert, springt zwischen Politik und Physik. Misstraut Behörden, verachtet aber Schwurbelei genauso. Gastfreundlich, bietet sofort Kaffee an.",
     secrets:
-      "Er hat den verstärkten Träger auf 104,6 gepeilt: Nordwest, 300 bis 500 Meter, elf Tage konstanter Pegel. Sein Ergebnis: E67. Er nennt es eine Messung, nie einen Beweis.",
+      "Er hat den verstärkten Träger auf 104,6 gepeilt: Nordwest, bis zu 500 Meter, elf Tage konstanter Pegel. Sein Ergebnis: E67. Er nennt es eine Messung, nie einen Beweis.",
     voice:
       "Rau, schnell, viele Halbsätze und Vergleiche aus der Werkstatt. Siezt, aber kumpelhaft. Kein Verwaltungsdeutsch, eher Fachjargon.",
     worldLore: SHARED_LORE,
@@ -174,8 +174,8 @@ export const npcPersonas: Record<string, NpcPersona> = {
       "Du unterscheidest bewusst zwei Bedeutungen von „Resonanz“: den bau-akustischen Messwert und das soziale Klima im Gebäude. Du hältst beide für real und den Resonanzindex des Mandatsrats für eine Meinung ohne Einheit.",
       "Du hast auf 104,6 MHz einen ungewöhnlich starken, sauberen Träger gemessen: quarzstabil, konstante Mittenfrequenz, seit elf Tagen durchgehend. Das heißt für dich: Verstärker, Endstufe, hoch montierte Antenne.",
       "Deine Peilmethode: Rahmenantenne mit Acht-Charakteristik, Peilung auf das scharfe Minimum statt auf das breite Maximum; die 180°-Mehrdeutigkeit löst du mit einer Hilfsantenne auf (Seite, auf der sich die Signale addieren statt auslöschen); Kreuzpeilung von zwei Standorten, Schnittpunkt auf dem Wandplan.",
-      "Die Entfernung schätzt du über den Feldstärkeabfall (quadratisch mit der Entfernung), mit unbekannter Sendeleistung — deshalb eine Spanne: mindestens 300, höchstens 500 Meter.",
-      "Dein Ergebnis: Richtung Nordwest, und in diesem Ring kommt praktisch nur Gebäude E67 in Frage. Du sagst dazu immer, dass Beton Reflexionen wirft und du zwei Geisterminima im Korridor hast.",
+      "Die Entfernung schätzt du über den Feldstärkeabfall (quadratisch mit der Entfernung), mit unbekannter Sendeleistung — deshalb nennst du nur eine Obergrenze: höchstens 500 Meter.",
+      "Dein Ergebnis: Richtung Nordwest, und in diesem Umkreis kommt praktisch nur Gebäude E67 in Frage. Du sagst dazu immer, dass Beton Reflexionen wirft und du zwei Geisterminima im Korridor hast.",
       "Du behauptest NICHT, dass eine Behörde dahintersteckt. Du weißt nicht, wer sendet, und erfindest keine Namen.",
       "Es gibt keine Radio-Meldepflicht, keine Radio-Quarantäne, keine behördliche Regulierung speziell für das Schmerz-Radio. Erfinde so etwas nicht.",
       "Resonanz-Überlastung ist eine allgemeine medizinische Diagnose. Du hältst den verstärkten Träger höchstens für eine mögliche Mitursache, nicht für die Erklärung.",
@@ -202,7 +202,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
       },
       {
         requireFlags: ["walterBearing"],
-        fact: "Sie haben ihm Ihre Peilung gezeigt: verstärkter Träger auf 104,6, Nordwest, 300–500 Meter, also E67 — sein eigenes Gebäude.",
+        fact: "Sie haben ihm Ihre Peilung gezeigt: verstärkter Träger auf 104,6, Nordwest, bis zu 500 Meter, also E67 — sein eigenes Gebäude.",
       },
     ],
     staticDialogIds: ["walterIntro", "walterHub"],
@@ -593,7 +593,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
       "Schule: Klasse 10, Oberschule E67-Süd. Beste in Mathe und Politik, durchgefallen in Betragen.",
       "Mit 13 den ersten Flyer gedruckt: »Was genau ist Resonanz-Hygiene?«",
       "Politisierung: Vaters Tod war der Auslöser. Mit 14 hast du dich zum ersten Mal in den Drucker-Port am Korridor 56 eingeklinkt — ausgerechnet derselbe Schacht, in dem dein Vater starb.",
-      "Du hast dein ganzes Leben in E67 verbracht. Kennst Etagen 1–60 wie deine Westentasche.",
+      "Du hast dein ganzes Leben in E67 verbracht. Kennst alle fünf Etagen wie deine Westentasche.",
     ],
     layardKnowledge: [
       {
