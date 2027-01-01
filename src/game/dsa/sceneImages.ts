@@ -314,8 +314,8 @@ const DSA_SCENE_LABELS: Record<string, string> = {
  * Eintrag gilt die Mitte. Nötig vor allem bei Porträts, sonst fehlt der Kopf.
  */
 const DSA_SCENE_FOCUS: Record<string, number> = {
-  npc_noble: 14, npc_merchant: 25, npc_mage: 26, npc_priest: 20, npc_warrior: 14,
-  combat_intro: 24, tavern_brawl: 30, infirmary: 36, council_chamber: 41,
+  npc_noble: 15, npc_merchant: 17, npc_mage: 15, npc_priest: 12, npc_warrior: 14,
+  combat_intro: 24, tavern_brawl: 35, dungeon_corridor: 38, infirmary: 36, council_chamber: 41,
   market_stall: 37, burning_building: 74,
   battlefield: 67, siege_camp: 64, mage_tower: 26, druid_grove: 74, standing_stones: 40,
   dragon_lair: 62, misty_moor: 57, mine_tunnel: 62, underground_river: 73, monastery_court: 64,

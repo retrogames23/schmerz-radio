@@ -37,7 +37,7 @@ export const leitstelleE67Scenes: Record<string, Scene> = {
         id: "phones",
         x: 25.4,
         y: 66.9,
-        w: 40.2,
+        w: 47,
         h: 18,
         label: "Drei Tischtelefone",
         kind: "look",
