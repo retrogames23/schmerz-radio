@@ -125,7 +125,7 @@ describe("Der Brief", () => {
     assert.equal(gardenReachable(g.api), true);
     assert.match(knock(g), /Noch nicht/);
   });
-  it("ist nach „Ab Freitagabend neu spielen“ wieder bei Ennis, die Hinweise bleiben", () => {
+  it("ist nach „Ab Freitagabend neu spielen“ wieder bei Ennis, Hinweise vom Freitag bleiben", () => {
     const g = game(SATURDAY);
     play(g, "ennisBrief", [/Kleingärten/, /Umschlag/]);
     backToFriday(g.api);
