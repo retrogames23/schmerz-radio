@@ -152,7 +152,7 @@ export const DSA_SCENE_CATALOG: Record<string, DsaSceneEntry> = {
   scriptorium: { src: imgScriptorium, use: "Schreibstube mit Pulten und Mönch-Schreibern — Urkunde aufsetzen, alte Schriften abschreiben." },
   alchemist_lab: { src: imgAlchemistLab, use: "Alchimistenwerkstatt mit Destille und Glasflaschen — Tränke kaufen, Gift identifizieren, Kräuter mischen." },
   temple_interior: { src: imgTempleInterior, use: "Innenraum eines Tempels mit Altar — Gebet, Götteranruf, Heilung." },
-  monastery_court: { src: imgMonasteryCourt, use: "Ruhiger Kloster-Innenhof mit Kreuzgang und Brunnen — Aufenthalt in einem Boron-/Praios-Kloster." },
+  monastery_court: { src: imgMonasteryCourt, use: "Ruhiger Kloster-Innenhof mit Kreuzgang und Brunnen — Aufenthalt in einem Kloster, am besten des Praios (Sonne auf dem Turm)." },
   blacksmith: { src: imgBlacksmith, use: "Schmiede mit Esse und Amboss — Waffen reparieren, Hufeisen, Klatsch mit dem Schmied." },
   stable_horses: { src: imgStableHorses, use: "Pferdestall mit Pferden in Boxen — Pferd kaufen/mieten, Stallbursche befragen." },
   graveyard: { src: imgGraveyard, use: "Friedhof mit Grabsteinen unter düsterem Himmel — Boron-Andacht, Untoten-Begegnung, Grabschändung." },
@@ -194,7 +194,7 @@ export const DSA_SCENE_CATALOG: Record<string, DsaSceneEntry> = {
   // ── Konflikt / Gruppen ─────────────────────────────────────────────
   bandit_camp: { src: imgBanditCamp, use: "Räuberlager im Wald mit gestohlenen Fässern — Hinterhalt, Geiselbefreiung, Verhandlung." },
   orc_warband: { src: imgOrcWarband, use: "Orkrotte am Lagerfeuer mit Spießen — Ork-Begegnung im Orkland/Svellttal." },
-  battlefield: { src: imgBattlefield, use: "Schlachtfeld nach dem Kampf, Krähen über Toten — Folgen einer großen Schlacht." },
+  battlefield: { src: imgBattlefield, use: "Schlachtfeld nach dem Kampf, Krähen zwischen zerbrochenen Waffen — Folgen einer großen Schlacht." },
   siege_camp: { src: imgSiegeCamp, use: "Belagerungslager mit Trebuchet vor Burgmauer — Krieg, Belagerung einer Stadt." },
   prison_cell: { src: imgPrisonCell, use: "Verlies-Zelle hinter Gittern, Stroh, Kette — Gruppe wurde gefangengenommen." },
 
@@ -317,6 +317,9 @@ const DSA_SCENE_FOCUS: Record<string, number> = {
   npc_noble: 14, npc_merchant: 25, npc_mage: 26, npc_priest: 20, npc_warrior: 14,
   combat_intro: 24, tavern_brawl: 30, infirmary: 36, council_chamber: 41,
   market_stall: 37, burning_building: 74,
+  battlefield: 67, siege_camp: 64, mage_tower: 26, druid_grove: 74, standing_stones: 40,
+  dragon_lair: 62, misty_moor: 57, mine_tunnel: 62, underground_river: 73, monastery_court: 64,
+  desert_dunes: 36, jungle_path: 30, mountain_top: 38, ship_storm: 57,
 };
 
 /** Sichtbare Höhe im Querstreifen, in Prozent. */
