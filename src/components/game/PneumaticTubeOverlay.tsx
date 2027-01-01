@@ -99,7 +99,7 @@ export function PneumaticTubeOverlay() {
           className="sticky top-0 z-10 float-right -mr-3 -mt-3 ml-2"
         />
         <div className="font-display text-xs uppercase tracking-[0.3em] text-amber-glow/70">
-          Pneumatik-Rohrpost · Kantine 26
+          Pneumatik-Rohrpost · Kantine 3602
         </div>
         <h2 className="mt-1 font-display text-xl font-bold">Versand vorbereiten</h2>
         <p className="mt-2 font-mono-crt text-xs leading-relaxed text-amber-glow/80">

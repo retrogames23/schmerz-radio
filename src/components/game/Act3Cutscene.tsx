@@ -66,6 +66,7 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
         evidence: evidenceGiven(api),
         pursued: api.hasFlag("searchPursued"),
         dropped: api.hasFlag("searchDropped"),
+        letter: api.hasFlag("gotWarnbrief"),
         called: api.hasFlag("act3Called"),
         arrested: api.hasFlag("act3Arrested"),
         bearing: api.hasFlag("sheetBearing"),

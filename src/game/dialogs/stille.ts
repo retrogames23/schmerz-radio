@@ -36,6 +36,17 @@ export const quietOpen = (api: GameApi): boolean =>
 /** Ist Layard unterwegs, um die Nachbarn zu fragen? */
 const asking = (api: GameApi): boolean => quietOpen(api) && api.hasFlag("act3QuietAsked");
 
+/** Was auf dem Korridor noch läuft, solange Layard die Nachbarn fragt. */
+export const stillRunning = (api: GameApi): string[] =>
+  !asking(api) || api.hasFlag("act3QuietTv")
+    ? []
+    : [
+        "in 4602 der Fernseher",
+        ...(api.hasFlag("act3QuietFridge") ? [] : ["in 4604 der Kühlschrank"]),
+        // Der Ventilator geht erst aus, wenn die beiden Könige da sind.
+        "in 4605 der Ventilator",
+      ];
+
 /** Lässt Mira ihn in ihre Wohnung? */
 export const miraFlatAccess = (api: GameApi): boolean =>
   api.hasFlag("miraTrustEarned") ||

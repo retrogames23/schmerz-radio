@@ -10,6 +10,7 @@
  * `HINTS_UI_TEXT`. Keine String-Konkatenation in der Komponente.
  */
 
+import { tagescodeRead } from "./tagescode";
 import { stampMissing } from "./dialogs/raetselAkt2";
 import { quietOpen } from "./dialogs/stille";
 import type { GameApi } from "./types";
@@ -70,7 +71,7 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) => a.hasFlag("doorbellRang"),
     hints: [
       "Layard hat heute Urlaub — und einen ganz konkreten Plan, womit er anfangen will. Auf seinem Tisch steht das wichtigste Gerät seines Alltags.",
-      "Klick in der Wohnung das Schmerz-Radio an. Du brauchst die richtige Frequenz UND die richtige Lautstärke — beides muss zusammenkommen.",
+      "Klick in der Wohnung das Schmerz-Radio an, dann steckt Layard es ein. Öffnen kannst du es danach oben in der Leiste mit „Radio“. Du brauchst die richtige Frequenz UND die richtige Lautstärke — beides muss zusammenkommen.",
       "Öffne das Schmerz-Radio, drehe die Frequenz exakt auf 104,6 MHz und schiebe die Lautstärke ganz nach rechts (voll auf). Dann passiert von selbst etwas an deiner Tür.",
     ],
   },
@@ -101,7 +102,7 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Hör genau hin — etwas in Philippes Wohnung wiederholt sich.",
       "Das Geräusch kommt aus der Wand zur Nachbarwohnung 2615.",
-      "Klick die mittlere Wand zwischen Telefon und Philippe an („Wand mit Klopfen“). Erst dann zählt das Klopfen als von dir wahrgenommen.",
+      "Klick die mittlere Wand zwischen Telefon und Philippe an („Wand zur 2615“). Erst dann zählt das Klopfen als von dir wahrgenommen.",
     ],
   },
 
@@ -205,14 +206,17 @@ export const HINT_QUESTS: HintQuest[] = [
     priority: 11,
     isActive: (a) =>
       a.hasFlag("sawEmptyOffice") &&
-      !a.hasFlag("insaSentToKowalkForCode") &&
-      !a.hasFlag("calledForCode"),
+      a.hasFlag("protocolReceived") &&
+      // Solange der Apparat tot ist, gilt „Das Telefon ist tot“.
+      !(a.hasFlag("phoneBroken") && !a.hasFlag("phoneRepaired")),
     isResolved: (a) =>
-      a.hasFlag("insaSentToKowalkForCode") || a.hasFlag("calledForCode"),
+      a.hasFlag("insaSentToKowalkForCode") ||
+      a.hasFlag("knowsVossbeckPath") ||
+      a.hasFlag("calledForCode"),
     hints: [
       "Der Abschnittsverantwortliche fehlt — also gibt es jetzt nur noch eine Stelle, die deine Sache weiterbringt.",
       "Geh zurück in deine Wohnung 2611 und ruf von deinem Telefon aus die Leitstelle an.",
-      "Geh nach 2611, klick dein Telefon an und sprich mit Insa. Wähle „Ich brauche einen Code für die Quadrantenschleuse“ — sie verweist dich an Oberverwalter Vossbeck (3603) und gibt einen Tipp, vorher mit Frau Kowalk zu reden.",
+      "Geh nach 2611, klick dein Telefon an und sprich mit Insa. Beim ersten Anruf geht es nur um die Ausgangsmeldung. Ruf gleich danach noch einmal an und wähle „Ich brauche einen Code für die Quadrantenschleuse“ — sie verweist dich an Oberverwalter Vossbeck (3603) und gibt einen Tipp, vorher mit Frau Kowalk zu reden.",
     ],
   },
 
@@ -258,15 +262,25 @@ export const HINT_QUESTS: HintQuest[] = [
       a.hasFlag("knowsVossbeckPath") &&
       !a.hasItem("formblatt17V") &&
       !a.hasItem("formblatt17VForged") &&
-      !a.hasFlag("kowalkOfferedForgery"),
-    isResolved: (a) =>
-      a.hasItem("formblatt17V") ||
-      a.hasItem("formblatt17VForged") ||
-      a.hasFlag("kowalkOfferedForgery"),
+      !a.hasFlag("calledForCode"),
+    isResolved: (a) => a.hasItem("formblatt17V") || a.hasItem("formblatt17VForged"),
     hints: [
       "Vossbeck nimmt keinen Bewohner an, der ohne Formblatt 17/V kommt. Das Formblatt gibt es nur an einer Stelle — und nur nach einer Prüfung.",
       "Herr Brust am rechten Tresen der Kantine 3602 prüft, ob du „satisfaktionsfähig“ bist. Drei Trainingsfälle in Folge gewinnen — Formblatt in der Hand.",
       "Sprich Brust am Tresen an, wähle »Trainingsfall« und gewinn drei in Folge. Brust händigt dir dann Formblatt 17/V aus. Falls du an Brust scheiterst: zurück zu Kowalk — sie kennt einen anderen Weg.",
+    ],
+  },
+  // 13b2) Kowalks anderer Weg zum Formblatt
+  {
+    id: "act1.forgery",
+    title: "Kowalks anderer Weg zum Formblatt",
+    priority: 13.5,
+    isActive: (a) => a.hasFlag("kowalkOfferedForgery") && !a.hasFlag("calledForCode"),
+    isResolved: (a) => a.hasItem("formblatt17V") || a.hasItem("formblatt17VForged"),
+    hints: [
+      "Frau Kowalk braucht drei Dinge: einen Bleistiftstummel, einen Blanko-Quittungsbogen und einen Abdruck von Philippes Vollmacht 4317. Gewinnst du doch noch bei Brust, brauchst du sie nicht.",
+      "Der Stummel liegt bei Bodo in 2612 auf dem Tisch links neben dem Terminal, der Quittungsblock bei Frau Kowalk am Tresen. Die Vollmacht hat Philippe in 2613. Hast du sie abgelehnt, sprich ihn noch einmal an.",
+      "Hol alle drei und benutze im Inventar den Bleistiftstummel mit der Vollmacht. Mit dem Abdruck gehst du zu Frau Kowalk. Sie macht daraus ein Formblatt 17/V für Vossbeck in 3603.",
     ],
   },
   // 13c) Optional: Tillas 4317-K abschicken (Nebenakte)
@@ -307,8 +321,8 @@ export const HINT_QUESTS: HintQuest[] = [
     isActive: (a) =>
       a.hasFlag("calledForCode") &&
       a.hasFlag("port2611Locked") &&
-      !a.hasFlag("readTagescodeViaMira"),
-    isResolved: (a) => a.hasFlag("readTagescodeViaMira"),
+      !tagescodeRead(a),
+    isResolved: tagescodeRead,
     hints: [
       "Der Code ist raus — nur nicht bei dir. Seit Mira den Apparat repariert hat, hängen Telefon und Datenport von 2611 am Leitstellen-Knoten. Deine Post läuft dort auf ('status' im eigenen Terminal zeigt es an).",
       "Versuch es an deinem Terminal: 'telnet leitstelle.e67'. Der Knoten lässt nur das Dienstpasswort oder einen Anschluss im Wartungsnetz 10.67.56.x rein. Mira hat beim Reparieren gesagt, dass genau dort ihr Kasten hängt — Bodo (2612) erklärt es dir noch einmal.",
@@ -323,11 +337,11 @@ export const HINT_QUESTS: HintQuest[] = [
     title: "In Miras Wohnung kommen (Keller)",
     priority: 14,
     isActive: (a) =>
+      a.hasFlag("calledForCode") &&
       a.hasFlag("port2611Locked") &&
-      !a.hasFlag("readTagescodeViaMira") &&
+      !tagescodeRead(a) &&
       !a.hasFlag("miraTerminalUnlocked"),
-    isResolved: (a) =>
-      a.hasFlag("readTagescodeViaMira") || a.hasFlag("miraFlatOpen"),
+    isResolved: (a) => tagescodeRead(a) || a.hasFlag("miraFlatOpen"),
     hints: [
       "Fragen kannst du Mira, aber sie verlangt etwas dafür. Es geht auch ohne sie: Sie sitzt nicht in der Wohnung, wenn es darin nicht auszuhalten ist — sie hat selbst erzählt, wie sie '95 zwei Stunden im Korridor stand. Bodo (2612) sagt dasselbe über Betriebstechnik.",
       "Unter der Lobby E67 liegt die Heizungszentrale. Im Aufzug führt der Schlitz »K« dorthin. Er braucht einen Vierkantschlüssel — Bodo in 2612 hat einen, rückt ihn aber erst raus, wenn du ihm seine grüne Thermoskanne aus 5610 zurückgebracht hast.",
@@ -344,12 +358,14 @@ export const HINT_QUESTS: HintQuest[] = [
     isActive: (a) =>
       a.hasItem("residentId") &&
       a.hasFlag("calledForCode") &&
+      // Liegt der Code im Verteiler, kommt erst „Der Tagescode kommt nicht an“.
+      (tagescodeRead(a) || !a.hasFlag("port2611Locked")) &&
       !a.hasFlag("sectorDoorOpen"),
     isResolved: (a) => a.hasFlag("sectorDoorOpen"),
     hints: [
-      "Du hast jetzt alles, was die Schleuse von dir verlangt: dich selbst und einen Code.",
-      "Geh durch die Lobby zur Quadrantenschleuse E67 → E71. Den Code musst du vorher gelesen haben — bei gesperrtem Datenport liegt er im Verteiler der Leitstelle. Achtung: Zwischen dir und der Lobby liegt tagsüber die Lobby-Schleuse — siehe eigener Tipp.",
-      "Besorg dir den Code (Postfach im Terminal bzw. Verteiler der Leitstelle über Miras Maschine), geh zur Quadrantenschleuse und klick auf das Tastenfeld. Der Code ist das heutige Datum ohne Punkte: 06111997.",
+      "Vossbeck hat den Code freigegeben. Jetzt muss er nur noch gelesen und eingetippt werden.",
+      "Geh durch die Lobby zur Quadrantenschleuse E67 → E71. Den Code musst du vorher gelesen haben, im Postfach an deinem Terminal oder im Verteiler der Leitstelle. Achtung: Zwischen dir und der Lobby liegt tagsüber die Lobby-Schleuse — siehe eigener Tipp.",
+      "Hast du die Nachricht noch nicht gelesen, tipp an deinem Terminal »read 003«. Dann geh zur Quadrantenschleuse und klick auf das Tastenfeld. Der Code ist das heutige Datum ohne Punkte: 06111997.",
     ],
   },
 
@@ -421,7 +437,7 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Der Empfang lässt dich durch. Jetzt fehlt noch der Mann, dem das Protokoll gehört.",
       "Mikael Stegmann, Zimmer 1534 in E71.",
-      "Fahr in E71 mit dem Aufzug zu Korridor 15, geh in Zimmer 1534 und sprich mit Mikael Stegmann.",
+      "Geh in E71 am Empfang vorbei geradeaus in den Korridor 15. Den Aufzug brauchst du nicht. Geh in Zimmer 1534 und sprich mit Mikael Stegmann.",
     ],
   },
   {
@@ -516,7 +532,7 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Vossbeck sitzt nebenan in der Kantinenverwaltung — Tür 3603 im Korridor 36, direkt neben der Kantine. Mit dem Formblatt 17/V in der Hand nimmt er dich an.",
       "Vier Runden, zwei Treffer. Bei Sieg gibt Vossbeck den Tagescode frei. Er liegt dann im Verteiler der Leitstelle, nicht in deinem Postfach.",
-      "Vossbecks Phrasen sind neu formuliert, treffen aber dieselben Muster wie Brusts (Tradition, Stapel-Bluff, Vorgesetzten-Drohung). Die Konter aus dem Training passen sinngemäß — wer dort fleißig war, hat sie im Phrasenbuch.",
+      "Vossbecks Phrasen sind neu formuliert, treffen aber dieselben Muster wie Brusts (Tradition, Vorgesetzten-Drohung, Sprechzeit). Die Konter aus dem Training passen sinngemäß — wer dort fleißig war, hat sie im Phrasenbuch.",
     ],
   },
 
@@ -613,11 +629,22 @@ export const HINT_QUESTS: HintQuest[] = [
     id: "act2.report",
     title: "Akt II — Der Bericht zu 28/1194",
     priority: 23.7,
-    isActive: (a) => a.hasFlag("zvsIntakeDone") && !stampMissing(a),
-    isResolved: (a) => a.hasFlag("reportFiled"),
+    isActive: (a) => a.hasFlag("zvsIntakeDone"),
+    isResolved: (a) => a.hasFlag("tookReportFolder") || a.hasFlag("reportFiled"),
     hints: [
       "Frau Sasse will den Bericht heute noch. Deine Unterlagen liegen zu Hause.",
-      "Nimm in Wohnung 2611 die graue Mappe vom Schreibtisch und bring sie in Zimmer 5011. Vorher braucht sie einen Eingangsstempel. Je mehr du vorher herausgefunden hast, desto mehr Blätter kannst du vorlegen.",
+      "Nimm in Wohnung 2611 die graue Mappe vom Schreibtisch. Bevor Frau Sasse sie annimmt, braucht sie einen Eingangsstempel.",
+    ],
+  },
+  {
+    id: "act2.reportHand",
+    title: "Akt II — Den Bericht abgeben",
+    priority: 23.7,
+    isActive: (a) => a.hasFlag("reportReceived"),
+    isResolved: (a) => a.hasFlag("reportFiled"),
+    hints: [
+      "Die Mappe ist gestempelt. Jetzt nimmt Frau Sasse sie an.",
+      "Bring sie in Zimmer 5011. Je mehr du vorher herausgefunden hast, desto mehr Blätter kannst du vorlegen.",
       "Leg Frau Sasse in Zimmer 5011 die Blätter vor, die du abgeben willst, und schließ den Bericht mit „Das ist alles“ ab. Du musst nichts vorlegen. Gestempeltes bekommst du nicht zurück.",
     ],
   },
@@ -638,12 +665,19 @@ export const HINT_QUESTS: HintQuest[] = [
     title: "Akt II — Was die Kasse sagt (optional)",
     priority: 25.1,
     isActive: (a) => a.hasFlag("kasseNoted"),
-    isResolved: (a) => a.hasFlag("fachVierOpened"),
+    isResolved: (a) => a.hasFlag("kasseTranslated") || a.hasFlag("fachVierOpened"),
     hints: [
       "Du hast den Satz der Kasse nach Gehör aufgeschrieben. Jetzt fehlt jemand, der Japanisch kann.",
-      "Setsuko Arai in Wohnung 1102, E71, spricht Japanisch. Danach weiß Herr Kroll im Konbini, was zu tun ist.",
-      "Zeig Setsuko in 1102 den Satz. Geh dann in den Konbini E67 und sag Herrn Kroll, was die Kasse sagt.",
+      "Setsuko Arai in Wohnung 1102, E71, spricht Japanisch. Zeig ihr den Satz.",
     ],
+  },
+  {
+    id: "act2.fachVier",
+    title: "Akt II — Fach vier (optional)",
+    priority: 25.1,
+    isActive: (a) => a.hasFlag("kasseTranslated"),
+    isResolved: (a) => a.hasFlag("fachVierOpened"),
+    hints: ["Geh in den Konbini E67 und sag Herrn Kroll, was die Kasse sagt."],
   },
   {
     id: "act2.eilpost",
@@ -666,7 +700,7 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Der Bericht ist abgegeben. Der Tag war lang.",
       "Geh nach Hause in Wohnung 2611 und leg dich ins Bett.",
-      "Bevor du schläfst, kannst du noch Belege in 5011 nachreichen. Am Samstag ist dort geschlossen.",
+      "Bevor du schläfst, kannst du noch etwas ändern. Hast du einen Brief ohne Absender bekommen, liegt er auf dem Tisch, und du darfst dich anders entscheiden. Steckt die Mappe noch in deiner Tasche, kannst du in 5011 Belege nachreichen. Am Samstag ist dort geschlossen.",
     ],
   },
   // ── Akt III ──────────────────────────────────────────────────────
@@ -847,11 +881,20 @@ export const HINT_QUESTS: HintQuest[] = [
     title: "Das Urteil",
     priority: 30.2,
     isActive: (a) => courtDay(a) && a.hasFlag("act3Testified"),
-    isResolved: () => false,
+    isResolved: (a) => a.hasFlag("act3TrialOver"),
     hints: [
       "In Saal 105 kannst du dich in die letzte Reihe setzen und das Urteil hören. Du musst nicht.",
       "Nach Hause geht es unten durch den Ausgang der Halle.",
     ],
+  },
+
+  {
+    id: "court.home",
+    title: "Nach Hause",
+    priority: 30.2,
+    isActive: (a) => courtDay(a) && a.hasFlag("act3TrialOver"),
+    isResolved: () => false,
+    hints: ["Nach Hause geht es unten durch den Ausgang der Halle."],
   },
 
   {
@@ -888,11 +931,18 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) => a.hasFlag("miraEvidenceDelivered"),
     hints: [
       "Mira behauptet, „Resonanz-Hygiene“ bedeute in jedem Aushang etwas anderes. Sie will das belegt haben, nicht behauptet.",
-      "Es gibt drei Aushänge zu Resonanz-Hygiene: am Schwarzen Brett in der Eingangshalle E67, im Korridor 46 und im Gemeinschaftsraum im Erdgeschoss. Lies alle drei aufmerksam.",
-      "Wenn du alle drei Aushänge gelesen hast, sprich Mira in 4601 noch einmal an — dann trägst du ihr die Widersprüche vor.",
+      "Es gibt drei Aushänge zu Resonanz-Hygiene: am Schwarzen Brett in der Eingangshalle E67, im Korridor 46 und im Gemeinschaftsraum im Erdgeschoss. Lies alle drei und nimm sie mit.",
+      "Wähl bei jedem „Aushang mitnehmen“. Hast du alle drei, sprich Mira in 4601 noch einmal an — dann trägst du ihr die Widersprüche vor.",
     ],
   },
 ];
+
+/** Nebenaufgaben aus Akt I, die auch am nächsten Tag noch zu lösen sind. */
+const STILL_OPEN_ON_FRIDAY = new Set([
+  "act1.miraEvidence",
+  "act1.serverRoom5610",
+  "act1.b3Authorization",
+]);
 
 /**
  * Liefert alle gerade offenen Quests, sortiert nach `priority` (aufsteigend).
@@ -905,8 +955,7 @@ export function getActiveHints(api: GameApi): HintQuest[] {
   const court = courtDay(api);
   return HINT_QUESTS.filter(
     (q) =>
-      // Miras Bitte um die Aushänge gilt auch am nächsten Tag noch.
-      !(act2 && q.id.startsWith("act1.") && (q.id !== "act1.miraEvidence" || act3)) &&
+      !(act2 && q.id.startsWith("act1.") && (act3 || !STILL_OPEN_ON_FRIDAY.has(q.id))) &&
       // Am Samstag sind Bericht und Rechercheauftrag erledigt.
       !(act3 && q.id.startsWith("act2.")) &&
       !(court && q.id.startsWith("act3.")) &&

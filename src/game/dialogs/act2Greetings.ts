@@ -24,8 +24,8 @@ interface Greeting {
 const GREETINGS: Greeting[] = [
   {
     speaker: "PHILIPPE",
-    text: "Morgen, Worag. — Mit Mappe? Dienstlich heute? Dann sag ich nichts. Ich hab Sie nicht gesehen.",
-    subtext: "Er grinst halb. Die Frage meint er nicht ernst, die Mappe schon.",
+    text: "Morgen, Worag. — So früh? Dienstlich heute? Dann sag ich nichts. Ich hab Sie nicht gesehen.",
+    subtext: "Er grinst halb. Die Frage meint er nicht ernst, das Schweigen schon.",
     flag: "philippeAct2Greeted",
     known: "philippeKnownAct1",
     trees: [

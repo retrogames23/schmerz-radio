@@ -463,7 +463,7 @@ function buildTrainingFall(
 //
 // A: alle drei Konter stehen schon im Phrasenbuch.
 // B: einer fehlt (Stapel-Bluff).
-// C: zwei fehlen (Dienstweg, Vorgesetzter).
+// C: zwei fehlen (Sprechzeit, Vorgesetzter) — beide verlangt auch Vossbeck.
 // ──────────────────────────────────────────────────────────────────
 
 const cafeteriaTrainingA = buildTrainingFall(
@@ -495,8 +495,8 @@ const cafeteriaTrainingC = buildTrainingFall(
   (api) => api.setFlag("duelTrainingWon3"),
   "p-formsache",
   "c-formsache",
-  "p-dienstweg",
-  "c-dienstweg",
+  "p-sprechzeit",
+  "c-sprechzeit",
   "p-vorgesetzte",
   "c-vorgesetzte",
   "Trainingsfall. Konstellation: Bewohner verlangt einen Stempel, den die Schicht nicht hat. Ich eröffne.",

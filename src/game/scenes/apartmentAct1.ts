@@ -91,6 +91,17 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         if (warnbriefWaiting(api)) {
           return "Layards Wohnung. Auf dem Boden liegt ein Umschlag, unter der Tür durchgeschoben. Vorhin ist er noch nicht da gewesen.";
         }
+        if (api.hasFlag("reportFiled")) {
+          return [
+            "Layards Wohnung, Freitagabend. Der Bericht ist abgegeben, für heute steht nichts mehr an. Das Bett ist noch ungemacht.",
+            api.hasFlag("gotWarnbrief") ? "Auf dem Tisch liegt der Umschlag." : "",
+          ]
+            .filter(Boolean)
+            .join(" ");
+        }
+        if (folderWaiting(api)) {
+          return "Layards Wohnung. Auf dem Schreibtisch liegt die graue Mappe zu 28/1194. Der Bericht ist heute noch fällig.";
+        }
         return [
           "Layards Wohnung. Auf dem Tisch das offizielle Schreiben, daneben ein leerer Becher.",
           "Erhebungsort E71. Befragung zulässig.",
@@ -184,6 +195,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
               "Layard hebt das Schmerz-Radio vom Tisch und steckt es ein.",
               "Früher hatte Layard wenige Gefühle gehabt. Wahrscheinlich waren es meistens Gedanken gewesen – und dann überwiegend negative. Das Gefühl, das er noch am besten kannte, am klarsten trennen konnte von dem Klumpen seines Inneren, war Angst.",
               "Als er vor fünf Jahren das alte, längst aus der Mode gekommene Schmerz-Radio auf dem Dachboden seiner Mutter gefunden hatte, änderte sich das. Schmerz war anders. Schmerz war tief, traurige Schönheit – das Gefühl den Schmerz der anderen zu spüren war für ihn berauschender als das Excelsior, das er einmal ausprobiert hatte. Es machte Spaß, das Schmerz-Radio machte traurig, ehrfürchtig – die intensiven Gefühle der anderen war das Tor zu einem inneren Universum.",
+              "[ Einschalten kannst du es jetzt überall: „Radio“ oben in der Leiste. ]",
             ]);
             return;
           }
@@ -327,6 +339,14 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           if (isSaturday(api)) return saturdayBed(api);
           // Feierabend: Übergang zu Akt III, sobald der Bericht abgegeben ist.
           if (api.hasFlag("reportFiled")) return evening(api);
+          if (api.hasFlag("act2Started")) {
+            return api.showText([
+              "Ungemacht. Wie immer.",
+              api.hasFlag("zvsIntakeDone")
+                ? "Nicht jetzt. Frau Sasse will den Bericht zu 28/1194 heute noch haben."
+                : "Nicht jetzt. Der Auftrag 28/1194 ist noch nicht erledigt.",
+            ]);
+          }
           api.showText([
             "Ungemacht. Wie immer.",
             "Schlaf ist B2-konform: ausreichend, geschmacklos.",
@@ -471,7 +491,9 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
     intro: (api) =>
       api.hasFlag("act2Started")
         ? "Philippes Wohnung am Morgen. Es riecht nach frischem Kaffee. Die Wand zur 2615 bleibt still."
-        : "Philippes Wohnung. Derselbe Grundriss wie bei Layard, etwas wärmer. Es riecht nach echtem Kaffee. An der Wand zur Nachbarwohnung 2615 ist das regelmäßige Klopfen zu hören.",
+        : api.hasFlag("doorBrokenOpen")
+          ? "Philippes Wohnung. Derselbe Grundriss wie bei Layard, etwas wärmer. Es riecht nach echtem Kaffee. Die Wand zur Nachbarwohnung 2615 ist still."
+          : "Philippes Wohnung. Derselbe Grundriss wie bei Layard, etwas wärmer. Es riecht nach echtem Kaffee. An der Wand zur Nachbarwohnung 2615 ist das regelmäßige Klopfen zu hören.",
     hotspots: [
       {
         id: "philippeNpc",
@@ -488,15 +510,22 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         visible: (api) =>
           api.hasFlag("paramedicsArrived")
             ? true
-            : // Vor den Sanitätern: erst nach dem Klopfen, und nach dem
-              // ersten "Warten"-Klick vorübergehend nicht ansprechbar.
-              api.hasFlag("knockingHeard") && !api.hasFlag("wait2613Step1"),
+            : // Vor den Sanitätern: nach dem ersten "Warten"-Klick
+              // vorübergehend nicht ansprechbar.
+              !api.hasFlag("wait2613Step1"),
         onUse: (api) => {
           if (isSaturday(api) && !api.hasFlag("act3TalkedPhilippe")) {
             api.startDialog("philippeSamstag");
             return;
           }
           if (!api.hasFlag("paramedicsArrived")) {
+          if (!api.hasFlag("knockingHeard")) {
+            api.showText([
+              "Philippe legt den Finger an die Lippen.",
+              "„Hören Sie? Da, an der Wand.“",
+            ]);
+            return;
+          }
           if (
             api.hasFlag("calledLeitstelle") &&
             tryPhoneRefusal(
@@ -561,6 +590,14 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           ) {
             api.setFlag("philippeAskedFavor");
             api.startDialog("philippeAsksFavor");
+          } else if (
+            // Kowalks Weg braucht die Vollmacht, die Layard abgelehnt hat.
+            api.hasFlag("refusedB3Favor") &&
+            api.hasFlag("kowalkOfferedForgery") &&
+            !api.hasFlag("usedForgeryRoute") &&
+            !api.hasFlag("act2Started")
+          ) {
+            api.startDialog("philippeFavorAgain");
           } else if (api.hasFlag("protocolReceived")) {
             // Tür ist versiegelt → Philippe beginnt Layard auszufragen.
             // Fünf vertiefte Gespräche in fester Reihenfolge.
@@ -629,6 +666,9 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             "Regelmäßig. Aber nicht mechanisch.",
             "Layard legt die Hand an den Beton. Er fühlt es im Handballen, bevor er es im Ohr hört.",
             "„Hallo?! Jemand da?“ — Das Klopfen geht im selben Rhythmus weiter.",
+            ...(api.hasFlag("talkedPhilippe2613")
+              ? []
+              : ["Philippe steht hinter ihm und sieht ihn an. Er wartet darauf, dass Layard etwas sagt."]),
           ]);
         },
       },
@@ -1102,7 +1142,9 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           if (!api.hasFlag("metPhilippe")) {
             api.showText([
               "Layard klopft an 2613.",
-              "Philippe ist nicht zu Hause.",
+              api.hasFlag("doorbellRang")
+                ? "Niemand öffnet. Geklingelt hat es eben bei Layard selbst."
+                : "Philippe ist nicht zu Hause.",
             ]);
             return;
           }
@@ -1177,6 +1219,12 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           } else if (!api.hasFlag("talkedHelka3")) {
             api.setFlag("talkedHelka3");
             api.startDialog("helkaSmalltalk2");
+          } else if (
+            api.hasFlag("kowalkHintedBodoHelka") &&
+            !api.hasFlag("learnedAttackTuerschild") &&
+            !api.hasFlag("act2Started")
+          ) {
+            api.startDialog("helkaPhrase");
           } else if (!api.hasFlag("helkaHeideggerDone")) {
             api.startDialog("helkaHeidegger");
           } else {
@@ -1272,6 +1320,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           api.setFlag("elevatorMaintSeen");
           api.showText([
             "Display: „WARTUNGSANFRAGE 4711 — AUFZUG GESPERRT“.",
+            "Darunter, kleiner: „Gesetzt durch: Hausmeister, 2612“.",
           ]);
         },
       },

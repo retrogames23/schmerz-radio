@@ -60,7 +60,7 @@ export const stampLines: DialogLine[] = [
     "mNo6",
     "Bei jeder Stelle, an der noch ein Rohr hängt. Welche das ist, hat mich nie jemand gefragt. Der Stempel gilt überall.",
   ),
-  sasse("mStill", "Ohne Eingangsstempel ist das eine Mappe, Herr Worag. Noch kein Bericht."),
+  sasse("mStill", "Ohne Eingangsstempel ist das eine Mappe, Herr Worag. Noch kein Bericht. Suchen Sie sich eine Stelle, an der noch ein Rohr hängt."),
   {
     ...sasse(
       "mStamped",

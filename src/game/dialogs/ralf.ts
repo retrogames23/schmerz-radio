@@ -92,8 +92,8 @@ function lightTopicLines(hubIds: string[], du = false): Record<string, DialogLin
       id: "tSektoren",
       speaker: "RALF",
       text: du
-        ? "E67 und E71 waren mal Nachbarn mit einem offenen Hof dazwischen. Bis die Leute drüben bei dir in E67 nervös wurden. 1986 gab es eine Unterschriftenliste — „Sicheres E67“, angeblich zu viele Vorfälle, zu viel Durchgangsverkehr aus E71. Also haben deine Nachbarn die Schleuse mit dem Tastenfeld verlangt. Und bekommen. 1996 hat die Verwaltung mit der Sektor-Reform dann nur noch den Stempel draufgesetzt: E71 wurde die Medizin, E67 das, was übrig blieb. Jetzt tippst du jedes Mal vier Ziffern ein, weil deine Nachbarn damals Angst vor uns hatten."
-        : "E67 und E71 waren mal Nachbarn mit einem offenen Hof dazwischen. Bis die Leute drüben bei Ihnen in E67 nervös wurden. 1986 gab es eine Unterschriftenliste — „Sicheres E67“, angeblich zu viele Vorfälle, zu viel Durchgangsverkehr aus E71. Also haben Ihre Nachbarn die Schleuse mit dem Tastenfeld verlangt. Und bekommen. 1996 hat die Verwaltung mit der Sektor-Reform dann nur noch den Stempel draufgesetzt: E71 wurde die Medizin, E67 das, was übrig blieb. Jetzt tippen Sie jedes Mal vier Ziffern ein, weil Ihre Nachbarn damals Angst vor uns hatten.",
+        ? "E67 und E71 waren mal Nachbarn mit einem offenen Hof dazwischen. Bis die Leute drüben bei dir in E67 nervös wurden. 1986 gab es eine Unterschriftenliste — „Sicheres E67“, angeblich zu viele Vorfälle, zu viel Durchgangsverkehr aus E71. Also haben deine Nachbarn die Schleuse mit dem Tastenfeld verlangt. Und bekommen. 1996 hat die Verwaltung mit der Sektor-Reform dann nur noch den Stempel draufgesetzt: E71 wurde die Medizin, E67 das, was übrig blieb. Jetzt tippst du jedes Mal acht Ziffern ein, weil deine Nachbarn damals Angst vor uns hatten."
+        : "E67 und E71 waren mal Nachbarn mit einem offenen Hof dazwischen. Bis die Leute drüben bei Ihnen in E67 nervös wurden. 1986 gab es eine Unterschriftenliste — „Sicheres E67“, angeblich zu viele Vorfälle, zu viel Durchgangsverkehr aus E71. Also haben Ihre Nachbarn die Schleuse mit dem Tastenfeld verlangt. Und bekommen. 1996 hat die Verwaltung mit der Sektor-Reform dann nur noch den Stempel draufgesetzt: E71 wurde die Medizin, E67 das, was übrig blieb. Jetzt tippen Sie jedes Mal acht Ziffern ein, weil Ihre Nachbarn damals Angst vor uns hatten.",
       subtext: "Er sagt es ganz ohne Bitterkeit. Eher wie jemand, der sich über schlechte Zäune amüsiert.",
       next: "afterTopic",
     },
@@ -238,7 +238,7 @@ export const ralfDialogs: Record<string, DialogTree> = {
         id: "rQ1d",
         requires: ["act2Started"],
         speaker: "RALF",
-        text: "Also: Was verschlägt einen am Vormittag in einen Verbindungsgang, in dem es nichts gibt? Schuhe, Mappe — Sie sehen nach Termin aus.",
+        text: "Also: Was verschlägt einen am Vormittag in einen Verbindungsgang, in dem es nichts gibt? Die Schuhe, der Schritt — Sie klingen nach Termin.",
         choices: [
           { text: "„Worag, aus E67, 2611. Ich habe einen Termin drüben.“", next: "rA1d" },
           { text: "„Ich schaue mich um. Beruflich fällt mir das schwer.“", next: "rA2", action: (a) => a.setFlag("ralfKnowsLayardWriter") },
@@ -382,7 +382,7 @@ export const ralfDialogs: Record<string, DialogTree> = {
         id: "a1",
         speaker: "RALF",
         text: "Der Schritt. Worag. Gestern Abend ohne Ziel, heute früh mit Ziel. — Jetzt also offiziell?",
-        subtext: "Durch den Schlitz sieht er nur Schuhe und eine Mappe. Das reicht ihm.",
+        subtext: "Durch den Schlitz sieht er nur Schuhe. Das reicht ihm.",
         next: "a2",
       },
       a2: {

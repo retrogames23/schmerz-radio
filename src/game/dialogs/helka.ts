@@ -1,4 +1,32 @@
-import type { DialogTree } from "../types";
+import type { DialogLine, DialogTree } from "../types";
+
+/** Helkas Satz gegen Brust. */
+const phraseLines: Record<string, DialogLine> = {
+  helkaTeachAttack1: {
+    id: "helkaTeachAttack1",
+    speaker: "HELKA",
+    text: "Brust. Vor einem halben Jahr. Er wollte mir eine Sortier-Schicht verweigern: »Dafür bin ich nicht zuständig.«",
+    next: "helkaTeachAttack2",
+  },
+  helkaTeachAttack2: {
+    id: "helkaTeachAttack2",
+    speaker: "HELKA",
+    text: "Ich habe ihn nur angeschaut und gesagt: »Erstaunlich. Ihr eigenes Türschild sagt das genaue Gegenteil von dem, was Sie gerade behaupten.« — Er hat aufgehört zu atmen. Für eine Sekunde.",
+    subtext: "Sie lächelt nicht. Aber etwas an ihrem Mund tut es für sie.",
+    next: "helkaTeachAttack3",
+  },
+  helkaTeachAttack3: {
+    id: "helkaTeachAttack3",
+    speaker: "HELKA",
+    text: "Sein Türschild liest er nie. Die meisten lesen ihr eigenes nicht. — Schreiben Sie sich den Satz auf, Herr Worag. Er funktioniert auch bei Vossbeck.",
+    choices: [
+      {
+        text: "[ »Ihr Türschild sagt anderes« ins Phrasenbuch übernehmen ]",
+        action: (api) => api.setFlag("learnedAttackTuerschild"),
+      },
+    ],
+  },
+};
 
 export const helkaDialogs: Record<string, DialogTree> = {
   helkaAtDoor: {
@@ -34,7 +62,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
         id: "h5",
         speaker: "LAYARD",
         text: "Es tut mir leid, dass ich störe. Ich gehe jetzt durch den Korridor — Nachbarschaft, sagt man wohl.",
-        end: true,
+        next: "h6",
       },
       h6: {
         id: "h6",
@@ -168,30 +196,21 @@ export const helkaDialogs: Record<string, DialogTree> = {
           { text: "[ Beenden ]" },
         ],
       },
-      helkaTeachAttack1: {
-        id: "helkaTeachAttack1",
-        speaker: "HELKA",
-        text: "Brust. Vor einem halben Jahr. Er wollte mir eine Sortier-Schicht verweigern: »Dafür bin ich nicht zuständig.«",
-        next: "helkaTeachAttack2",
+      ...phraseLines,
+    },
+  },
+  // Kowalk schickt Layard erst zu ihr, wenn die ersten Gespräche vorbei sind.
+  helkaPhrase: {
+    id: "helkaPhrase",
+    start: "hp1",
+    lines: {
+      hp1: {
+        id: "hp1",
+        speaker: "LAYARD",
+        text: "Kowalk sagt, Sie haben Brust mal im Phrasen-Duell stehen lassen. Womit?",
+        next: "helkaTeachAttack1",
       },
-      helkaTeachAttack2: {
-        id: "helkaTeachAttack2",
-        speaker: "HELKA",
-        text: "Ich habe ihn nur angeschaut und gesagt: »Erstaunlich. Ihr eigenes Türschild sagt das genaue Gegenteil von dem, was Sie gerade behaupten.« — Er hat aufgehört zu atmen. Für eine Sekunde.",
-        subtext: "Sie lächelt nicht. Aber etwas an ihrem Mund tut es für sie.",
-        next: "helkaTeachAttack3",
-      },
-      helkaTeachAttack3: {
-        id: "helkaTeachAttack3",
-        speaker: "HELKA",
-        text: "Sein Türschild liest er nie. Die meisten lesen ihr eigenes nicht. — Schreiben Sie sich den Satz auf, Herr Worag. Er funktioniert auch bei Vossbeck.",
-        choices: [
-          {
-            text: "[ »Ihr Türschild sagt anderes« ins Phrasenbuch übernehmen ]",
-            action: (api) => api.setFlag("learnedAttackTuerschild"),
-          },
-        ],
-      },
+      ...phraseLines,
     },
   },
   helkaFlyer: {

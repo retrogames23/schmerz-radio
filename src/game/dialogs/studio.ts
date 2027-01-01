@@ -258,7 +258,7 @@ export const studioDialogs: Record<string, DialogTree> = {
                     ? { text: "Der Mann aus 2615: Ich habe die Zahl.", next: "n5b" }
                     : { text: "Noch einmal zu dem Mann aus 2615.", next: "n5" },
               ]
-            : []),
+            : [{ text: "In 2615 ist einer zusammengebrochen.", next: "v1" }]),
           { text: "Woher kommt der Takt auf den Bändern?", next: "k2" },
           { text: "Es tut den Leuten weh.", next: "k4" },
           { text: "[ Sie weiterarbeiten lassen. ]", endsDialog: true },
@@ -291,6 +291,13 @@ export const studioDialogs: Record<string, DialogTree> = {
         "k6",
       ),
       l("k6", "SYSTEM", "Sie nickt, als wäre das ein Argument. Für sie ist es eines.", "k1"),
+
+      // Ohne Besuch in 1536 fehlt Layard das, was Kora überzeugt.
+      l("v1", "KORA", "Das habe ich gehört. Haben Sie mit ihm gesprochen?", "v2"),
+      l("v2", "LAYARD", "Nein. Er liegt drüben in E71. Dr. Okwu in 1532 weiß, in welchem Zimmer.", "v3"),
+      l("v3", "KORA", "Dann wissen Sie auch nicht, was er gehört hat.", "k1", {
+        subtext: "Es ist kein Vorwurf. Sie würde es gern wissen.",
+      }),
 
       l("n1", "KORA", "Was heißt geantwortet?", "n2"),
       l(

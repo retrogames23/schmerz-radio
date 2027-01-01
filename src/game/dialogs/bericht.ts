@@ -136,6 +136,7 @@ export function takeFolder(api: GameApi) {
 
 /** Zusätzliche Einträge in Sasses Verteiler. */
 export function reportChoices(api: GameApi): DialogChoice[] {
+  if (folderWaiting(api)) return [{ text: "Der Bericht ist noch nicht fertig.", next: "mHome" }];
   if (!api.hasItem("erhebungsmappe")) return [];
   if (!api.hasFlag("reportFiled"))
     return [{ text: "Ich bringe den Bericht zu 28/1194.", next: reportEntry(api) }];
@@ -211,6 +212,11 @@ export const reportLines: Record<string, DialogLine> = {
     "mLater",
     "SASSE",
     "Fällig ist heute. Heute ist lang, Herr Worag.",
+  ),
+  mHome: end(
+    "mHome",
+    "SASSE",
+    "Dann liegt die Mappe noch bei Ihnen zu Hause. Holen Sie sie, Herr Worag. Ich bin bis heute Abend hier.",
   ),
   mAsk: {
     id: "mAsk",

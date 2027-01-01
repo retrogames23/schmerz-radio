@@ -85,7 +85,7 @@ export const mikaelDialogs: Record<string, DialogTree> = {
       mr10: {
         id: "mr10",
         speaker: "MIKAEL",
-        text: "Nehmen Sie es bitte wieder mit. Geben Sie es Frau Bauerfeind zurück. Sie soll es richtig zuweisen.",
+        text: "Nehmen Sie es bitte wieder mit. Rufen Sie Frau Bauerfeind an. Sie soll es richtig zuweisen.",
         next: "mr11",
       },
       mr11: {

@@ -75,6 +75,12 @@ export const vossbeckAct2Dialogs: Record<string, DialogTree> = {
         speaker: "LAYARD",
         text: "Ich weiß, wo das ist.",
         subtext: "Er weiß es tatsächlich. Jeder weiß es. Nur war es bisher nie ein Ort, zu dem man ging.",
+        next: "l7",
+      },
+      l7: {
+        id: "l7",
+        speaker: "SYSTEM",
+        text: "[ Neu: die Karte von Sektor 28. Sie liegt oben in der Leiste. ]",
         end: true,
       },
     },

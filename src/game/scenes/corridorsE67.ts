@@ -17,6 +17,7 @@ import {
   quietMira,
   quietMiraDoor,
   strang46Hot,
+  stillRunning,
 } from "../dialogs/stille";
 import philippeSprite from "@/assets/npc-philippe.png";
 import oilCanSprite from "@/assets/item-oil-can-scene.png";
@@ -174,9 +175,12 @@ export const corridorsE67Scenes: Record<string, Scene> = {
               ? "Unter Tür 4601 zieht es heiß heraus."
               : "Tür 4601 ist nur angelehnt. Dort kommt es am heißesten heraus.",
           ].join(" ")
+        : stillRunning(api).length
+        ? `Korridor 46, Samstag. Für Miras Stunde läuft noch zu viel: ${stillRunning(api).join(", ")}.`
         : api.hasFlag("calledForCode") &&
       api.hasFlag("port2611Locked") &&
-      !api.hasFlag("readTagescodeViaMira")
+      !api.hasFlag("readTagescodeViaMira") &&
+      !api.hasFlag("readTagescodeMail")
         ? "Wie zuhause, nur eine Etage höher. Ein Plakat „RESONANZ-HYGIENE“ blättert ab. — Layards Post liegt seit heute bei der Leitstelle, und dort kommt nur rein, wer im Wartungsnetz hängt. Hinter einer dieser Türen steht so ein Anschluss."
         : api.hasFlag("act2Started")
           ? "Wie zuhause, nur eine Etage höher. Morgenlicht aus dem Treppenhaus. Ein Plakat „RESONANZ-HYGIENE“ blättert ab."

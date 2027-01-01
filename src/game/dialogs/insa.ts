@@ -95,13 +95,13 @@ export const insaDialogs: Record<string, DialogTree> = {
       ia7: {
         id: "ia7",
         speaker: "INSA",
-        text: "Bitte melden Sie zuvor Ihren Ausgang elektronisch beim ZENTRAL.NETZ. Nutzer-Verzeichnis → LEITSTELLE28@ZENTRAL.NETZ. Standardprotokoll.",
+        text: "Bitte melden Sie zuvor Ihren Ausgang elektronisch beim ZENTRAL.NETZ. Am Terminal, Standardprotokoll: »report exit«.",
         next: "ia8",
       },
       ia8: {
         id: "ia8",
         speaker: "SYSTEM",
-        text: "[ Hörer eingehängt. Im Terminal: Eingang einer Nachricht der Leitstelle E67 mit der Anweisung. ]",
+        text: "[ Hörer eingehängt. Also an sein Terminal: »report exit«. ]",
         end: true,
       },
     },
@@ -130,8 +130,23 @@ export const insaDialogs: Record<string, DialogTree> = {
           {
             text: "Ich brauche einen Code für die Quadrantenschleuse.",
             next: "idCode1",
+            hiddenWhen: ["calledForCode"],
           },
+          {
+            text: "Vossbeck hat den Code freigegeben. Wo bleibt er?",
+            next: "idRaus",
+            requires: ["calledForCode"],
+            hiddenWhen: ["readTagescodeViaMira", "readTagescodeMail", "sectorDoorOpen"],
+          },
+          { text: "Nichts. Ich wollte nur hören, ob die Leitung steht.", endsDialog: true },
         ],
+      },
+      idRaus: {
+        id: "idRaus",
+        speaker: "INSA",
+        text: "Verschickt habe ich ihn. Nur läuft Ihr Anschluss seit der Reparatur über uns, und hier liegt er jetzt, bei uns im Verteiler. Vorlesen darf ich ihn nicht.",
+        subtext: "Sie klingt, als hätte sie das auch lieber anders.",
+        end: true,
       },
       // ── Pfad A: Layard meldet die Störung → Pallasch (Netz-Hotline) (Standardweg).
       idNet1: {
@@ -168,7 +183,7 @@ export const insaDialogs: Record<string, DialogTree> = {
       idNet6: {
         id: "idNet6",
         speaker: "PALLASCH",
-        text: "Danach tippen Sie: »trouble net«. Die automatische Problemermittlung leitet Ihren Fehler an die Gateway-Verantwortlichen weiter. Details schicke ich Ihnen ins Terminal-Postfach.",
+        text: "Danach tippen Sie: »trouble net«. Die automatische Problemermittlung leitet Ihren Fehler an die Gateway-Verantwortlichen weiter. Wenn beides durch ist, melden Sie Ihren Ausgang noch einmal: »report exit«.",
         next: "idNet7",
       },
       idNet7: {
@@ -208,7 +223,7 @@ export const insaDialogs: Record<string, DialogTree> = {
       idCode3: {
         id: "idCode3",
         speaker: "INSA",
-        text: "Sobald Vossbeck den Code freigibt, landet er direkt in Ihrem Terminal-Postfach. Sie müssen mich nicht zurückrufen. Auf Wiederhören, Worag.",
+        text: "Sobald Vossbeck den Code freigibt, schicke ich ihn an Ihren Anschluss. Der läuft seit der Reparatur über uns. Sie müssen mich nicht zurückrufen. Auf Wiederhören, Worag.",
         subtext: "Kein Tonfall von Auftrag. Eher: jemand, der einen Ablauf vorliest.",
         choices: [
           {
@@ -451,9 +466,9 @@ export const insaDialogs: Record<string, DialogTree> = {
       ic6: {
         id: "ic6",
         speaker: "SYSTEM",
-        text: "[ Der Tagescode ist verschickt. Layard sollte an seinem Terminal das Postfach öffnen. ]",
+        text: "[ Der Tagescode ist verschickt. Er liegt bei der Leitstelle, wie Layards ganze Post seit der Reparatur. ]",
         requires: ["calledForCode"],
-        hiddenWhen: ["sectorDoorOpen", "readTagescodeViaMira"],
+        hiddenWhen: ["sectorDoorOpen", "readTagescodeViaMira", "readTagescodeMail"],
         end: true,
       },
     },
@@ -586,7 +601,7 @@ export const insaDialogs: Record<string, DialogTree> = {
           },
           {
             text: "Nichts Neues. Ich gehe weiter.",
-            endsDialog: true,
+            next: "ipa2",
           },
         ],
       },

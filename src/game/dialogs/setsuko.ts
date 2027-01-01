@@ -1,7 +1,33 @@
 import type { GameApi } from "../types";
-import type { DialogTree } from "../types";
+import type { DialogChoice, DialogLine, DialogTree } from "../types";
 import { setsukoKasseChoice } from "./raetselAkt2";
+import { doorKnown, searching } from "./suche";
 import { setsukoLetterChoice, setsukoLetterLines } from "./warnbrief";
+
+/**
+ * Samstag: Hanne hat erzählt, wem sie das Geld gab, aber Layard weiß noch
+ * nicht, wo der Sender steht. Setsuko weicht aus, und das Spiel sagt, warum.
+ */
+const setsukoScheckChoice = (api: GameApi): DialogChoice[] =>
+  searching(api) && api.hasFlag("act3HanneTold") && !doorKnown(api)
+    ? [{ text: "Hanne hat Ihnen im August einen Bankscheck gegeben.", next: "sc1" }]
+    : [];
+
+const setsukoScheckLines = (hub: string): Record<string, DialogLine> => ({
+  sc1: {
+    id: "sc1",
+    speaker: "SETSUKO",
+    text: "Für ein Gemeinschaftsprojekt. Farbe ist teuer, Herr Mantel, und Leinwand erst!",
+    subtext: "Sie malt weiter. Der nächste Punkt gerät ein wenig zu groß.",
+    next: "sc2",
+  },
+  sc2: {
+    id: "sc2",
+    speaker: "SYSTEM",
+    text: "So kommt er nicht weiter. Solange er nicht weiß, wo der Sender steht, kann sie ihm alles erzählen. Er braucht zuerst die Tür.",
+    next: hub,
+  },
+});
 
 /**
  * Setsuko Arai — Künstlerin in Wohnung 1102 (E71, Etage 1),
@@ -23,6 +49,7 @@ export const setsukoDialogs: Record<string, DialogTree> = {
     onStart: (api) => api.setFlag("metSetsuko"),
     lines: {
       ...setsukoLetterLines("sHub"),
+      ...setsukoScheckLines("sHub"),
       si1: {
         id: "si1",
         speaker: "SETSUKO",
@@ -79,6 +106,7 @@ export const setsukoDialogs: Record<string, DialogTree> = {
                 },
               ]
             : []),
+          ...setsukoScheckChoice(api),
           ...setsukoLetterChoice(api),
           ...setsukoKasseChoice(api),
           { text: "Ich lasse Sie arbeiten. Danke." },
@@ -369,6 +397,7 @@ export const setsukoDialogs: Record<string, DialogTree> = {
     npcId: "setsuko",
     lines: {
       ...setsukoLetterLines("sh1"),
+      ...setsukoScheckLines("sh1"),
       sh1: {
         id: "sh1",
         speaker: "SETSUKO",
@@ -418,6 +447,7 @@ export const setsukoDialogs: Record<string, DialogTree> = {
           ...(api.hasFlag("heardZeroIsInfinity")
             ? [{ text: "Noch mal zu Zero is Infinity.", next: "shZero" }]
             : []),
+          ...setsukoScheckChoice(api),
           ...setsukoLetterChoice(api),
           ...setsukoKasseChoice(api),
           { text: "Ich wollte nur Hallo sagen.", endsDialog: true },

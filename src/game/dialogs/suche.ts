@@ -56,6 +56,19 @@ export function noteClue(api: GameApi, clue: StoryFlag): string[] {
   return [];
 }
 
+/** Wer könnte Layard die Tür 4603 aufmachen? */
+function whoOpens(api: GameApi): string {
+  if (api.hasFlag("act3HanneTold"))
+    return "Setsuko in 1102 hat das Geld für die Radios genommen. Sie wird wissen, wer hier sitzt.";
+  if (api.hasFlag("heardZeroIsInfinity"))
+    return "Setsuko in 1102 macht Leuten Kaffee, deren Namen sie nicht sagt. Sie wird wissen, wer hier sitzt.";
+  if (api.hasFlag("elsnerOrderTold"))
+    return "Jemand hat hundertzwanzig Radios bezahlt. Hanne kennt den Mann, der sie verkauft hat.";
+  if (!api.hasFlag("metSetsuko"))
+    return "Drüben in E71, im Korridor 11, reden die Leute offener als hier. Dort könnte einer etwas wissen.";
+  return "Setsuko in 1102 kennt jeden, der sich nicht an Vorschriften hält. Man müsste nur lange genug mit ihr reden.";
+}
+
 /** Tür 4603, solange Layard sucht. */
 export function searchDoor4603(api: GameApi) {
   if (api.hasFlag("act3SetsukoAdmitted")) return studioDoor(api);
@@ -75,10 +88,14 @@ export function searchDoor4603(api: GameApi) {
       ? [
           "Tür 4603. Layard hebt die Hand und lässt sie wieder sinken.",
           "Wer hier klopft, den hören sie drinnen zuerst. Es muss ihm jemand aufmachen.",
+          whoOpens(api),
         ]
       : [
           "Tür 4603. Ein Siegel ohne Vorgangsnummer. Das kann Absicht sein oder Schlamperei.",
           "Allein damit kann er niemandem kommen, auch sich selbst nicht.",
+          ...(api.hasFlag("act3ClueHeise")
+            ? []
+            : ["Bodo weiß sonst von jedem Zettel an jeder Tür."]),
         ],
   );
 }
@@ -87,7 +104,7 @@ export function searchDoor4603(api: GameApi) {
 export function searchHeating(api: GameApi): boolean {
   if (!searching(api)) return false;
   // Wer noch nicht oben war, hat nichts zu vergleichen.
-  if (!api.hasFlag("act3BagDelivered")) {
+  if (!api.hasFlag("act3BagDelivered") && !api.hasFlag("act3ClueSeal")) {
     api.showText([
       "Regler vier steht auf null. Strang 46 ist kalt.",
       "Wie warm es oben in Korridor 46 ist, müsste er nachsehen.",
@@ -158,6 +175,16 @@ export const sucheDialogs: Record<string, DialogTree> = {
         "b8",
         "BODO",
         "Nie. Nur, ob sich jemand beschwert hat. — Den Strang 46 habe ich übrigens zugedreht, gestern. Zu warm da oben. Es ist immer noch zu warm.",
+        "b8b",
+        { hiddenWhen: ["heatingStrang46Raised"] },
+      ),
+      // War Layard am Donnerstag am Regler, hat Mira ihn selbst abgedreht.
+      l(
+        "b8b",
+        "BODO",
+        "Nie. Nur, ob sich jemand beschwert hat. — Der Strang 46 ist übrigens zu, seit Donnerstag. Das hat das Mädchen von der Wartung selbst gemacht. Es ist da oben immer noch zu warm.",
+        undefined,
+        { requires: ["heatingStrang46Raised"] },
       ),
     ],
     {
