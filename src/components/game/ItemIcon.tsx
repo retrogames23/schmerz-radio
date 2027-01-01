@@ -479,6 +479,7 @@ const ICON_MAP: Record<InventoryItemId, () => React.ReactElement> = {
   lieferschein: Aushang71Icon,
   eilpostBuechse: RohrpostbuechseIcon,
   miraEinkauf: EinkaufstueteIcon,
+  briefAnVater: BriefIcon,
   okwuListe: VorgangsstreifenIcon,
   einkaufsnetz: EinkaufsnetzIcon,
   sicherungen: SicherungenIcon,
@@ -566,6 +567,23 @@ function EinkaufstueteIcon() {
       <rect x="6" y="8" width="12" height="1" fill={ICON_DK} />
       <rect x="15" y="9" width="1" height="12" fill={ICON_DK} />
       <rect x="8" y="13" width="5" height="3" fill={ICON_BG} />
+    </>
+  );
+}
+
+/** Zugeklebter Briefumschlag, in der Mitte geknickt. */
+function BriefIcon() {
+  return (
+    <>
+      <rect x="3" y="7" width="18" height="12" fill={ICON_FG} />
+      <rect x="3" y="7" width="18" height="1" fill={ICON_HI} />
+      <rect x="5" y="9" width="3" height="1" fill={ICON_BG} />
+      <rect x="8" y="11" width="3" height="1" fill={ICON_BG} />
+      <rect x="11" y="12" width="2" height="1" fill={ICON_BG} />
+      <rect x="13" y="11" width="3" height="1" fill={ICON_BG} />
+      <rect x="16" y="9" width="3" height="1" fill={ICON_BG} />
+      <rect x="12" y="14" width="1" height="5" fill={ICON_DK} />
+      <rect x="3" y="18" width="18" height="1" fill={ICON_DK} />
     </>
   );
 }

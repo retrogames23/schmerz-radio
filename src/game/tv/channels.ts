@@ -74,6 +74,7 @@ export const CHANNELS: Channel[] = [
       "Die Bewohnerbibliothek in E71, Korridor 11, hat vier neue Titel. Darunter „Das drehende Dreieck“ über die Geschichte des Automobils. Herbert sagt, das Buch sei schwerer als es aussieht.",
       "Tauschbörse. Frau Petrasch aus 2408 bietet eine Winterjacke, Größe 52, kaum getragen, gegen Kaffee-Kontingent. Sie sagt, sie friert lieber als dass sie morgens ohne auskommt.",
       "Tauschbörse, weiter. Gesucht wird eine Bildröhre für einen Teleempfänger, Modell 71-B. Angebote an Apparat 2205. Getauscht wird gegen zwei Kisten Einweckgläser oder Verhandlungssache.",
+      "Und ein Zettel ohne Absender: zwei Kilo Äpfel gegen Flachbatterien, bitte am Tor ablegen. Er war mit Kupferdraht am Kasten fest, drei Windungen, das Ende nach innen gebogen. So ordentlich hängt bei uns sonst nichts.",
       "Herr Ludewig aus dem fünften Stock gibt Schallplatten ab. Tanzmusik, überwiegend. Er sagt, seine Frau habe genug gehört, und er auch. Abzuholen samstags, nicht vor zehn.",
       "Fundsachen. Im Aufzug von E67 lag ein Schlüsselbund mit vier Schlüsseln und einem Anhänger in Form eines Fisches. Abzuholen bei der Hausverwaltung, gegen Unterschrift.",
       "Fundsachen, zweiter Teil. Ein einzelner Handschuh, links, braun, gefunden vor der Quadrantenschleuse. Er wartet seit drei Wochen. Ich sage es ehrlich: Er sieht nicht so aus, als würde er noch abgeholt.",

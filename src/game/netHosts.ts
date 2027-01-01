@@ -753,6 +753,9 @@ export const NET_HOSTS: NetHost[] = [
                 "nach E81 liefert. ich habe noch nichts gesagt.",
               ]
             : []),
+          ...(hasFlag("gardenLetter")
+            ? ["", "samstag, später: die jacke ist leer.", "er ist unterwegs."]
+            : []),
         ];
       }
       return out;

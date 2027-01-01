@@ -1,3 +1,4 @@
+import { GARDEN_SATURDAY_FLAGS } from "./garten";
 import type { DialogTree, GameApi, StoryFlag } from "../types";
 import { evidenceGiven } from "./bericht";
 import { STUDIO_FLAGS, studioOver } from "./studio";
@@ -33,7 +34,7 @@ export const saturdayDone = (api: GameApi): boolean =>
 export const searchLocked = (api: GameApi): boolean => api.hasFlag("act3LeftHome");
 
 export function backToFriday(api: GameApi) {
-  [...ACT3_FLAGS, ...SEARCH_FLAGS, ...QUIET_FLAGS, ...STUDIO_FLAGS].forEach((f) =>
+  [...ACT3_FLAGS, ...SEARCH_FLAGS, ...QUIET_FLAGS, ...STUDIO_FLAGS, ...GARDEN_SATURDAY_FLAGS].forEach((f) =>
     api.clearFlag(f),
   );
   clearCourt(api);
@@ -41,6 +42,7 @@ export function backToFriday(api: GameApi) {
   api.removeItem("okwuListe");
   api.removeItem("einkaufsnetz");
   api.removeItem("sicherungen");
+  api.removeItem("briefAnVater");
   api.goTo("apartment");
 }
 

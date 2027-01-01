@@ -73,7 +73,7 @@ const GREETINGS: Greeting[] = [
     text: "Morgen, Herr Worag. Gut geschlafen? Ich nie. Aber man fragt ja.",
     flag: "ennisAct2Greeted",
     known: "ennisKnownAct1",
-    trees: ["ennisSmalltalk", "ennisAfterFlyer"],
+    trees: ["ennisSmalltalk", "ennisAfterFlyer", "ennisSchild"],
   },
   {
     speaker: "KOWALK",

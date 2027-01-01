@@ -76,6 +76,8 @@ export type InventoryItemId =
   // Eine Stunde Stille (Akt III, dialogs/stille.ts)
   | "einkaufsnetz"
   | "sicherungen"
+  // Brief von Ennis an seinen Vater (dialogs/garten.ts)
+  | "briefAnVater"
   | "vorladung"
   | "residentId"
   | "e67Handbook"
@@ -355,6 +357,17 @@ export type StoryFlag =
   | "talkedEnnis2"
   | "ennisCracked"
   | "ennisSawFlyer"
+  // ── Der Garten (dialogs/garten.ts) ──
+  /** Die Zeitungsnotiz über den Vater auf Ennis' Rechner gelesen. */
+  | "gardenNote"
+  /** Ennis hat das Schild am Kupferdraht gezeigt. */
+  | "gardenSign"
+  /** Bodo hat von Korr erzählt. */
+  | "gardenBodo"
+  /** Die Belegung der Kleingärten im Forum gelesen. */
+  | "gardenList"
+  /** Samstag: Ennis hat Layard den Brief mitgegeben. */
+  | "gardenLetter"
   // Akt 1, Erweiterung: defekter Aufzug nach Protokoll-Übergabe.
   // Anfangs setzt das System (post-protocolReceived) eine Wartungssperre
   // 4711, die nur über Bodos Hausmeister-Account gelöscht werden kann.
