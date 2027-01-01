@@ -12,6 +12,131 @@ import type { GameApi, DialogLine, DialogTree } from "../types";
  */
 
 /**
+ * Kern: die Peilung. Steht in beiden Bäumen, damit man auch beim zweiten
+ * Besuch noch danach fragen kann.
+ */
+function peilLines(hub: string): Record<string, DialogLine> {
+  return {
+    peil1: {
+      id: "peil1",
+      speaker: "WALTER",
+      text: "Das sagt mir sogar sehr viel. Warten Sie.",
+      subtext:
+        "Er stellt die Tasse ab, zum ersten Mal ohne hinzusehen, und dreht den Schreiber zu Layard herum.",
+      next: "peil2",
+    },
+    peil2: {
+      id: "peil2",
+      speaker: "WALTER",
+      text: "Hundertvier Komma sechs. Sie kennen das Band, jeder kennt es, keiner hört es. Da liegt seit Wochen ein Träger drauf, der da nicht hingehört. Nicht das Signal — der Pegel. Der ist zu groß.",
+      choicesFn: () => [
+        { text: "Zu groß wofür?", next: "peil3" },
+        { text: "Woher wollen Sie das wissen?", next: "peil3" },
+      ],
+    },
+    peil3: {
+      id: "peil3",
+      speaker: "WALTER",
+      text: "So ein Gerät ist ein Bastelding. Ein Milliwatt, ein paar hundert Meter, und dabei rauscht es wie ein Wasserhahn. Ein Küchenradio bleibt an der Stelle stumm, die Dinger senden anders als der Rundfunk. Was ich hier habe, ist sauber und steht still: gleiche Mittenfrequenz, Tag für Tag, kein Wegdriften, wenn die Heizung anspringt.",
+      next: "peil4",
+    },
+    peil4: {
+      id: "peil4",
+      speaker: "WALTER",
+      text: "Das kriegen Sie mit einem freischwingenden Oszillator nicht hin. Dafür brauchen Sie einen Quarz. Und für den Pegel eine Endstufe. Und damit es überhaupt rauskommt, eine ordentliche Antenne, hoch montiert. Kurz: Da hat jemand verstärkt. Mit Absicht und mit Werkzeug.",
+      next: "peil5",
+    },
+    peil5: {
+      id: "peil5",
+      speaker: "WALTER",
+      text: "Und der Schreiber sagt: elf Tage konstant. Kein Mensch, der abends mal einschaltet. Das läuft durch.",
+      choicesFn: () => [{ text: "Können Sie sagen, woher es kommt?", next: "peil6" }],
+    },
+    peil6: {
+      id: "peil6",
+      speaker: "WALTER",
+      text: "Kann ich. Deswegen steht der Rahmen da. Eine Rahmenantenne hat keine Kugel, die hat eine Acht: zwei Richtungen, in denen sie gut hört, und zwei, in denen sie fast nichts hört. Man peilt nicht auf das Maximum, man peilt auf das Minimum.",
+      next: "peil7",
+    },
+    peil7: {
+      id: "peil7",
+      speaker: "WALTER",
+      text: "Das Maximum ist eine breite Kuppe, da können Sie zwanzig Grad danebenliegen und merken es nicht. Das Minimum ist ein Loch, zwei Grad breit. Da fällt der Zeiger rein wie in einen Gully. Das können Sie ablesen.",
+      next: "peil8",
+    },
+    peil8: {
+      id: "peil8",
+      speaker: "WALTER",
+      text: "Bleibt das Problem: Eine Acht ist symmetrisch, sie sagt Ihnen die Linie, nicht die Seite. Also hänge ich eine kleine Hilfsantenne dazu. Auf der einen Seite addieren sich die beiden, auf der anderen löschen sie sich aus. Wo es lauter wird, da steht der Sender.",
+      next: "peil9",
+    },
+    peil9: {
+      id: "peil9",
+      speaker: "WALTER",
+      text: "Und weil eine Linie noch kein Punkt ist, macht man das zweimal von zwei Orten. Einmal hier am Fenster, einmal im Treppenhaus zwei Etagen höher. Zwei Linien, ein Kreuz. Da oben auf dem Plan.",
+      subtext: "Er tippt mit dem Bleistiftende auf den Schnittpunkt.",
+      next: "peil10",
+    },
+    peil10: {
+      id: "peil10",
+      speaker: "WALTER",
+      text: "Richtung: Nordwest. Da bin ich mir sicher.",
+      choicesFn: () => [{ text: "Und die Entfernung?", next: "peil11" }],
+    },
+    peil11: {
+      id: "peil11",
+      speaker: "WALTER",
+      text: "Die ist ungenauer, weil ich sie mir erschließen muss. Ich messe die Feldstärke an mehreren Punkten — Fenster, Korridor, Treppenhaus, Dachluke — und trage sie gegen den Weg auf. Ein Sender wird mit dem Quadrat der Entfernung schwächer. Aus dem Abfall lässt sich die Strecke zurückrechnen.",
+      next: "peil12",
+    },
+    peil12: {
+      id: "peil12",
+      speaker: "WALTER",
+      text: "Das Problem: Ich kenne die Sendeleistung nicht. Also nehme ich das Stärkste an, was man in ein Bastelgehäuse mit Endstufe hineinbekommt, und rechne damit. Heraus kommt keine Entfernung, heraus kommt eine Grenze: bis zu fünfhundert Meter, weiter weg steht er nicht.",
+      next: "peil13",
+    },
+    peil13: {
+      id: "peil13",
+      speaker: "WALTER",
+      text: "Deshalb sage ich bis zu fünfhundert und nicht zweihundertzehn. Wer zweihundertzehn sagt, verkauft Ihnen eine Genauigkeit, die er nicht hat.",
+      choicesFn: () => [
+        {
+          text: "Was steht da in der Richtung?",
+          next: "peil14",
+          action: (a: GameApi) => a.setFlag("walterBearing"),
+        },
+      ],
+    },
+    peil14: {
+      id: "peil14",
+      speaker: "WALTER",
+      text: "Genau das habe ich mich auch gefragt. Nordwest, in dem Umkreis, mit einem Dach, auf das man so eine Antenne stellen kann, ohne dass jemand fragt — da bleibt praktisch eins übrig.",
+      next: "peil15",
+    },
+    peil15: {
+      id: "peil15",
+      speaker: "WALTER",
+      text: "E67.",
+      subtext:
+        "Layard sagt eine Sekunde lang nichts. Das ist die Adresse, unter der er seit elf Jahren schläft.",
+      next: "peil16",
+    },
+    peil16: {
+      id: "peil16",
+      speaker: "WALTER",
+      text: "Bevor Sie das jetzt irgendwohin schreiben: Ich verkaufe Ihnen das als Messung, nicht als Beweis. Beton und Stahl werfen zurück. Ich habe im Korridor zwei Stellen mit einem Geisterminimum, das ist eine Reflexion, keine Quelle. Ich glaube meinen Linien. Ich glaube ihnen nicht blind.",
+      next: "peil17",
+    },
+    peil17: {
+      id: "peil17",
+      speaker: "WALTER",
+      text: "Und ob das mit Ihren Überlastungen zusammenhängt, weiß ich nicht. Ein Arzt sagt Ihnen, die Leute sind erschöpft, und das stimmt vermutlich. Ich sage Ihnen nur: Da läuft seit elf Tagen etwas Verstärktes durch, und niemand hat es aufgeschrieben. Jetzt haben Sie es aufgeschrieben.",
+      next: hub,
+    },
+  };
+}
+
+/**
  * Plakat-Strang: „Global Future Alliance“. Wird nur angeboten, wenn Layard
  * das Plakat in 1103 einmal angesehen hat (Flag `sawGfaPoster`).
  * `hub` ist die Rückkehr-Zeile des jeweiligen Dialogbaums.
@@ -74,7 +199,8 @@ function gfaLines(hub: string): Record<string, DialogLine> {
       id: "gfaDecline",
       speaker: "WALTER",
       text: "Verstehe ich. Ich lege es hierhin, an die Kante. Wenn Sie es beim Rausgehen mitnehmen, habe ich nichts gesehen.",
-      subtext: "Er schiebt den Stapel an den Rand der Werkbank, mit einer Sorgfalt, die fast höflich ist.",
+      subtext:
+        "Er schiebt den Stapel an den Rand der Werkbank, mit einer Sorgfalt, die fast höflich ist.",
       next: "gfaTopics",
     },
     gfaTopics: {
@@ -229,128 +355,7 @@ export const walterDialogs: Record<string, DialogTree> = {
         next: "wHub",
       },
 
-      // ── Kern: die Peilung ───────────────────────────────────
-      peil1: {
-        id: "peil1",
-        speaker: "WALTER",
-        text: "Das sagt mir sogar sehr viel. Warten Sie.",
-        subtext:
-          "Er stellt die Tasse ab, zum ersten Mal ohne hinzusehen, und dreht den Schreiber zu Layard herum.",
-        next: "peil2",
-      },
-      peil2: {
-        id: "peil2",
-        speaker: "WALTER",
-        text: "Hundertvier Komma sechs. Sie kennen das Band, jeder kennt es, keiner hört es. Da liegt seit Wochen ein Träger drauf, der da nicht hingehört. Nicht das Signal — der Pegel. Der ist zu groß.",
-        choicesFn: () => [
-          { text: "Zu groß wofür?", next: "peil3" },
-          { text: "Woher wollen Sie das wissen?", next: "peil3" },
-        ],
-      },
-      peil3: {
-        id: "peil3",
-        speaker: "WALTER",
-        text: "So ein Gerät ist ein Bastelding. Ein Milliwatt, ein paar hundert Meter, und dabei rauscht es wie ein Wasserhahn. Ein Küchenradio bleibt an der Stelle stumm, die Dinger senden anders als der Rundfunk. Was ich hier habe, ist sauber und steht still: gleiche Mittenfrequenz, Tag für Tag, kein Wegdriften, wenn die Heizung anspringt.",
-        next: "peil4",
-      },
-      peil4: {
-        id: "peil4",
-        speaker: "WALTER",
-        text: "Das kriegen Sie mit einem freischwingenden Oszillator nicht hin. Dafür brauchen Sie einen Quarz. Und für den Pegel eine Endstufe. Und damit es überhaupt rauskommt, eine ordentliche Antenne, hoch montiert. Kurz: Da hat jemand verstärkt. Mit Absicht und mit Werkzeug.",
-        next: "peil5",
-      },
-      peil5: {
-        id: "peil5",
-        speaker: "WALTER",
-        text: "Und der Schreiber sagt: elf Tage konstant. Kein Mensch, der abends mal einschaltet. Das läuft durch.",
-        choicesFn: () => [
-          { text: "Können Sie sagen, woher es kommt?", next: "peil6" },
-        ],
-      },
-      peil6: {
-        id: "peil6",
-        speaker: "WALTER",
-        text: "Kann ich. Deswegen steht der Rahmen da. Eine Rahmenantenne hat keine Kugel, die hat eine Acht: zwei Richtungen, in denen sie gut hört, und zwei, in denen sie fast nichts hört. Man peilt nicht auf das Maximum, man peilt auf das Minimum.",
-        next: "peil7",
-      },
-      peil7: {
-        id: "peil7",
-        speaker: "WALTER",
-        text: "Das Maximum ist eine breite Kuppe, da können Sie zwanzig Grad danebenliegen und merken es nicht. Das Minimum ist ein Loch, zwei Grad breit. Da fällt der Zeiger rein wie in einen Gully. Das können Sie ablesen.",
-        next: "peil8",
-      },
-      peil8: {
-        id: "peil8",
-        speaker: "WALTER",
-        text: "Bleibt das Problem: Eine Acht ist symmetrisch, sie sagt Ihnen die Linie, nicht die Seite. Also hänge ich eine kleine Hilfsantenne dazu. Auf der einen Seite addieren sich die beiden, auf der anderen löschen sie sich aus. Wo es lauter wird, da steht der Sender.",
-        next: "peil9",
-      },
-      peil9: {
-        id: "peil9",
-        speaker: "WALTER",
-        text: "Und weil eine Linie noch kein Punkt ist, macht man das zweimal von zwei Orten. Einmal hier am Fenster, einmal im Treppenhaus zwei Etagen höher. Zwei Linien, ein Kreuz. Da oben auf dem Plan.",
-        subtext: "Er tippt mit dem Bleistiftende auf den Schnittpunkt.",
-        next: "peil10",
-      },
-      peil10: {
-        id: "peil10",
-        speaker: "WALTER",
-        text: "Richtung: Nordwest. Da bin ich mir sicher.",
-        choicesFn: () => [
-          { text: "Und die Entfernung?", next: "peil11" },
-        ],
-      },
-      peil11: {
-        id: "peil11",
-        speaker: "WALTER",
-        text: "Die ist ungenauer, weil ich sie mir erschließen muss. Ich messe die Feldstärke an mehreren Punkten — Fenster, Korridor, Treppenhaus, Dachluke — und trage sie gegen den Weg auf. Ein Sender wird mit dem Quadrat der Entfernung schwächer. Aus dem Abfall lässt sich die Strecke zurückrechnen.",
-        next: "peil12",
-      },
-      peil12: {
-        id: "peil12",
-        speaker: "WALTER",
-        text: "Das Problem: Ich kenne die Sendeleistung nicht. Also nehme ich das Stärkste an, was man in ein Bastelgehäuse mit Endstufe hineinbekommt, und rechne damit. Heraus kommt keine Entfernung, heraus kommt eine Grenze: bis zu fünfhundert Meter, weiter weg steht er nicht.",
-        next: "peil13",
-      },
-      peil13: {
-        id: "peil13",
-        speaker: "WALTER",
-        text: "Deshalb sage ich bis zu fünfhundert und nicht zweihundertzehn. Wer zweihundertzehn sagt, verkauft Ihnen eine Genauigkeit, die er nicht hat.",
-        choicesFn: () => [
-          {
-            text: "Was steht da in der Richtung?",
-            next: "peil14",
-            action: (a: GameApi) => a.setFlag("walterBearing"),
-          },
-        ],
-      },
-      peil14: {
-        id: "peil14",
-        speaker: "WALTER",
-        text: "Genau das habe ich mich auch gefragt. Nordwest, in dem Umkreis, mit einem Dach, auf das man so eine Antenne stellen kann, ohne dass jemand fragt — da bleibt praktisch eins übrig.",
-        next: "peil15",
-      },
-      peil15: {
-        id: "peil15",
-        speaker: "WALTER",
-        text: "E67.",
-        subtext:
-          "Layard sagt eine Sekunde lang nichts. Das ist die Adresse, unter der er seit vierzehn Jahren schläft.",
-        next: "peil16",
-      },
-      peil16: {
-        id: "peil16",
-        speaker: "WALTER",
-        text: "Bevor Sie das jetzt irgendwohin schreiben: Ich verkaufe Ihnen das als Messung, nicht als Beweis. Beton und Stahl werfen zurück. Ich habe im Korridor zwei Stellen mit einem Geisterminimum, das ist eine Reflexion, keine Quelle. Ich glaube meinen Linien. Ich glaube ihnen nicht blind.",
-        next: "peil17",
-      },
-      peil17: {
-        id: "peil17",
-        speaker: "WALTER",
-        text: "Und ob das mit Ihren Überlastungen zusammenhängt, weiß ich nicht. Ein Arzt sagt Ihnen, die Leute sind erschöpft, und das stimmt vermutlich. Ich sage Ihnen nur: Da läuft seit elf Tagen etwas Verstärktes durch, und niemand hat es aufgeschrieben. Jetzt haben Sie es aufgeschrieben.",
-        next: "wHub",
-      },
-
+      ...peilLines("wHub"),
       ...gfaLines("wHub"),
 
       wBye: {
@@ -435,6 +440,7 @@ export const walterDialogs: Record<string, DialogTree> = {
         text: "Wenn Sie schon dort sind: Schauen Sie nach oben. Antennen versteckt man nicht im Keller.",
         next: "wh1",
       },
+      ...peilLines("wh1"),
       ...gfaLines("wh1"),
 
       whBye: {

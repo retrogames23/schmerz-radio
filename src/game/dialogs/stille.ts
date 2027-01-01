@@ -75,7 +75,7 @@ export function quietMiraDoor(api: GameApi): boolean {
   if (!asking(api) || miraFlatAccess(api)) return false;
   api.showText([
     "Durch die Tür: „Es läuft noch was. Ich höre es doch.“",
-    "4602 der Fernseher, 4604 der Kühlschrank, 4605 der Ventilator.",
+    `${stillRunning(api).join(", ").replace("in ", "In ")}.`,
   ]);
   return true;
 }

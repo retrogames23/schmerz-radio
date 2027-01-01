@@ -81,7 +81,7 @@ export const PARAMEDICS_LINES: ParamedicsLine[][] = [
     },
     {
       speaker: "SANITÄTER",
-      text: "Wir schicken es per Rohrpost. Aber bitte werfen Sie es heute noch ein.",
+      text: "Wir schicken es per Rohrpost. Aber bitte reichen Sie es heute noch ein.",
     },
     {
       speaker: "LAYARD",
@@ -139,7 +139,7 @@ export function buildEndingBaseFrames(npcCount: number): string[][] {
     [
       "Layard legt den Hörer zurück.",
       "Auf dem Tisch: das Protokoll. Unverändert. Unzustellbar.",
-      "Daneben: das Telefon. Schwarzer Bakelit. Warm vom Hörer.",
+      "An der Wand: das Telefon. Schwarzer Bakelit. Warm vom Hörer.",
     ],
     [
       "In seinem Kopf, langsam: Insas Stimme.",
@@ -392,7 +392,7 @@ export const act3SummonsFrames = (_c: Act3Context): string[][] => [
 ];
 
 /** Ende 2: Die Gruppe hat selbst abgeschaltet. Die erste Tafel zeigt 4603. */
-export const act3Ending2Frames = (_c: Act3Context): string[][] => [
+export const act3Ending2Frames = (c: Act3Context): string[][] => [
   [
     "Ende November.",
     "Vor 4603 liegt kein Brot mehr. Das Siegel ist weg, und es ist nicht abgeschlossen. Drinnen riecht es nach frischer Farbe.",
@@ -401,10 +401,12 @@ export const act3Ending2Frames = (_c: Act3Context): string[][] => [
     "Im Bestand hat die Wohnung jetzt eine Vorgangsnummer. Befund: kein Schwamm.",
     "Der Vorgang 28/1194 ist abgelegt. Es fragt niemand danach.",
   ],
-  [
-    "Dr. Okwus Liste hat für November noch zwei Zeilen. Dann keine mehr.",
-    "Sie führt sie trotzdem weiter.",
-  ],
+  c.okwuList
+    ? [
+        "Dr. Okwus Liste hat für November noch zwei Zeilen. Dann keine mehr.",
+        "Sie führt sie trotzdem weiter.",
+      ]
+    : ["Im November werden noch zwei Türen versiegelt. Dann keine mehr."],
   [
     "Samstags geht Layard nach E71, in Zimmer 1536. Manchmal sitzt Kora schon da.",
     "„Wie geht es Ihnen?“ — „Gut.“",

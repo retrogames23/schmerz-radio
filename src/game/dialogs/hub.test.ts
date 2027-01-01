@@ -1,6 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import type { DialogTree, StoryFlag } from "../types";
+import { dialogs } from "./index";
 import { getDialog } from "./lookup";
 import { isDialogHub, visibleLineId } from "./hub";
 
@@ -52,6 +53,24 @@ describe("Dr. Okwu", () => {
       assert.ok(!t.lines[von].end);
       assert.equal(t.lines[von].next, nach);
       assert.ok(t.lines[nach]);
+    }
+  });
+});
+
+describe("Alle Gespräche", () => {
+  // Deckt auch Antworten ab, die erst zur Laufzeit gebaut werden (choicesFn).
+  test("keine Antwort führt auf eine Zeile, die es nicht gibt", () => {
+    for (const [id, t] of Object.entries(dialogs)) {
+      assert.ok(t.lines[t.start], `${id}: Startzeile ${t.start}`);
+      for (const line of Object.values(t.lines)) {
+        const targets = [line.next, ...(line.choices ?? []).map((c) => c.next)];
+        for (const m of String(line.choicesFn ?? "").matchAll(/next:\s*["'](\w+)["']/g)) {
+          targets.push(m[1]);
+        }
+        for (const next of targets) {
+          if (next) assert.ok(t.lines[next], `${id}.${line.id} → ${next}`);
+        }
+      }
     }
   });
 });

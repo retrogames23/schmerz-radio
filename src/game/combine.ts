@@ -146,7 +146,7 @@ const BRUST_REACTIONS: ItemReactionMap = {
     "Brust: „Identität bestätigt. Was möchten Sie aufnehmen?“",
   ],
   e67Handbook: [
-    "Brust blättert. Stockt. „… die Ausgabe von 91 ist offiziell noch gültig?“",
+    "Brust blättert. Stockt. „… der Aushang von 91 ist offiziell noch gültig?“",
   ],
   b3Authorization: [
     "Brust: „Vollmacht 4317. Schicht A. Heute Schicht B. Ich kann das nicht.“",
@@ -177,7 +177,7 @@ const NPC_REACTIONS: Record<string, ItemReactionMap> = {
 
 const RADIO_REACTIONS: ItemReactionMap = {
   flyer: [
-    "„Lauscht ihr?“ — Layard hält das Flugblatt an den Lautsprecher.",
+    "„Wer hält das andere Ende?“ — Layard hält das Flugblatt an den Lautsprecher.",
     "Das Brummen ändert sich nicht. Die Worte schon.",
   ],
 };

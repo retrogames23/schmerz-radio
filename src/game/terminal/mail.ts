@@ -186,7 +186,7 @@ export const MAILBOX_LAYARD: Mailbox = {
       id: "020",
       entry: "07.11.1997  Abt. Informationsbeschaffung — Rechercheauftrag 28/1194",
       when: (has) => has("act2MailReceived"),
-      isNew: () => true,
+      isNew: (has) => !has("act3Started"),
       lines: [
         { text: "Von:    Abt. Informationsbeschaffung, Sektor 28", kind: "out" },
         { text: "Datum:  07.11.1997 07:02", kind: "out" },
@@ -281,7 +281,7 @@ export const MAILBOX_LAYARD: Mailbox = {
       id: "003",
       entry: "06.11.1997  Insa Bauerfeind — Quadrantenschleuse: Manueller Code",
       when: (has) => has("calledForCode"),
-      isNew: () => true,
+      isNew: (has) => !has("act2Started"),
       lines: [
         { text: "Von:    Bauerfeind, I.", kind: "out" },
         { text: "Datum:  06.11.1997 16:48", kind: "out" },

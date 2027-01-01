@@ -48,6 +48,11 @@ export const studioOver = (api: GameApi): boolean =>
 
 /** Tür 4603, sobald Setsuko ihm öffnen will. */
 export function studioDoor(api: GameApi) {
+  if (api.hasFlag("act3Broadcast"))
+    return api.showText([
+      "Tür 4603. Dahinter läuft nichts mehr.",
+      "Auf 104,6 hat zuletzt jemand seinen Namen gesagt. Es war seiner.",
+    ]);
   if (api.hasFlag("act3SwitchedOff"))
     return api.showText([
       "Tür 4603. Dahinter läuft nichts mehr. Jemand schraubt, jemand kehrt.",

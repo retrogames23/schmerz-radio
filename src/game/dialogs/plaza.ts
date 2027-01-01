@@ -25,7 +25,7 @@ export const plazaDialogs: Record<string, DialogTree> = {
       ] },
       tea: { id: "tea", speaker: "FRAU MIT AKTENMAPPE", text: "Meine Kollegin macht das manchmal. Sie sagt nie etwas dazu. Die Tasse steht dann einfach da. Darauf freue ich mich eigentlich mehr als auf Feierabend.", next: "bye" },
       cold: { id: "cold", speaker: "FRAU MIT AKTENMAPPE", text: "So könnte man es ins Protokoll schreiben. Aber nicht in meine Tasse.", next: "bye" },
-      work: { id: "work", speaker: "FRAU MIT AKTENMAPPE", text: "Nur zur Abgabe. Mein Schreibtisch steht anderswo. Zum Glück mit Fenster. Eine Birke davor — im Sommer sehe ich kaum etwas, aber ich vermisse sie im Winter.", choices: [
+      work: { id: "work", speaker: "FRAU MIT AKTENMAPPE", text: "Nein, mein Schreibtisch steht anderswo. Zum Glück mit Fenster. Eine Birke davor — im Sommer sehe ich kaum etwas, aber ich vermisse sie im Winter.", choices: [
         { text: "Hier stehen auch welche.", next: "birches" },
         { text: "Ich wünsche Ihnen einen ruhigen Tag.", next: "bye" },
       ] },

@@ -156,7 +156,15 @@ export const NET_HOSTS: NetHost[] = [
             ]
           : []),
       ],
-      "eingang_2611.txt": hasFlag("calledForCode")
+      "eingang_2611.txt": hasFlag("act2MailReceived")
+        ? [
+            "── Zwischenlager: Datenport 2611 ─────────────",
+            "Anschluss 2611 (Worag, L.) — Umleitung aufgehoben",
+            "am 07.11.1997. Zustellung wieder direkt.",
+            "",
+            "  OFFENER VORGANG: keiner",
+          ]
+        : hasFlag("calledForCode")
         ? [
             "── Zwischenlager: Datenport 2611 ─────────────",
             "Anschluss 2611 (Worag, L.) — umgemeldet auf diesen",
@@ -188,9 +196,13 @@ export const NET_HOSTS: NetHost[] = [
             "  Hinweis: Code auf Anforderung geändert (Kowalk/Vossbeck,",
             "  Vorgang 17/V). Acht Ziffern, ohne Punkte.",
             "",
-            "  Zustellung an worag.2611: NICHT ERFOLGT",
-            "  Grund: Datenport 2611 auf Leitstellen-Knoten umgemeldet",
-            "  (Wartung Korridor 46). Nachricht verbleibt im Verteiler.",
+            ...(hasFlag("act2MailReceived")
+              ? ["  Zustellung an worag.2611: nachgeholt am 07.11.1997"]
+              : [
+                  "  Zustellung an worag.2611: NICHT ERFOLGT",
+                  "  Grund: Datenport 2611 auf Leitstellen-Knoten umgemeldet",
+                  "  (Wartung Korridor 46). Nachricht verbleibt im Verteiler.",
+                ]),
           ]
         : [
             "── Verteiler: Tagescodes Schleusen E67 ───────",
@@ -937,7 +949,7 @@ export const NET_HOSTS: NetHost[] = [
     password: "B2B2B2",
     motd: [
       "── kantine.e67 — CentralOS v2.1 (Ausgabe) ───",
-      "Heute: Eintopf §3, B2-Tabletten, Wasser.",
+      "Ausgabe Mo bis Fr: Eintopf §3, B2-Tabletten, Wasser.",
       "Tippe 'ls' oder 'exit'.",
     ],
     files: {
@@ -947,7 +959,7 @@ export const NET_HOSTS: NetHost[] = [
         "Mi  Eintopf §3 + B2",
         "Do  Eintopf §3 + B2",
         "Fr  Eintopf §3 + B2 (Doppelration)",
-        "Sa  Eintopf §3",
+        "Sa  geschlossen",
         "So  geschlossen — bitte Vorräte planen",
       ],
     },
@@ -1071,7 +1083,7 @@ export const NET_HOSTS: NetHost[] = [
         "── verteilerliste, intern. nicht ausdrucken. ─",
         "",
         "  E67  philippe.2613   — hört zu. schreibt mit.",
-        "  E67  worag.2611      — heute zum ersten mal sichtbar.",
+        "  E67  worag.2611      — neu. zum ersten mal sichtbar.",
         "  E67  bauerfeind, I.  — komplizierter fall. siehe weiter.",
         "  E71  niemand. da reicht die leitung nicht hin.",
         "",
