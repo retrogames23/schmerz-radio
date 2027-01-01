@@ -14,10 +14,11 @@
 
 ## Akt I: Haus E67
 - **[UMGESETZT]** Kaputtes Telefon, Nachbarn um Telefon bitten.
-- **[UMGESETZT]** Miras Zusammenbruch, Sanitäter-Cutscene.
+- **[UMGESETZT]** Zusammenbruch des Nachbarn aus 2615, Sanitäter-Cutscene.
 - **[UMGESETZT]** Nachbarn: Ralf am Fenster, Herbert (Lexikon), Kneipe, Toilettenwand, Kantine, Walter.
 - **[UMGESETZT]** Leitstelle E67 mit Insa, Telefon-Umschaltung.
 - **[UMGESETZT]** Miras Terminal (Pflicht), Keller E67 mit Heizungssteuerung, MARV.
+- **[UMGESETZT]** Zwei Wege an Miras Rechner: fragen (sie verlangt die drei Aushänge) oder Strang 46 hochdrehen und hineingehen. Der Strang lässt sich wieder abdrehen, der Zugriff auch später noch zugeben. Woran Mira danach denkt, steht in `miraMood` (`src/game/miraState.ts`): belogen, geholfen, gestanden, vertraut, neutral. Davon hängen Begrüßung, `leute.txt`, Samstag und Abspann ab; Hilfe oder Geständnis zählen auch noch in Akt II und III.
 - **[UMGESETZT]** Abschluss mit Insa-Begegnung („AKT I — ENDE").
 
 ## Akt II: Rechercheauftrag, E71 & ZVS

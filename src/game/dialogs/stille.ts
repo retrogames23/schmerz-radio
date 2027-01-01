@@ -69,6 +69,10 @@ export function quietMiraDoor(api: GameApi): boolean {
   return true;
 }
 
+/** Strang 46 läuft auf Anschlag: Akt I, bis jemand ihn abdreht. */
+export const strang46Hot = (api: GameApi): boolean =>
+  api.hasFlag("heatingStrang46Raised") && !api.hasFlag("act2Started");
+
 export function door4602(api: GameApi) {
   if (api.hasFlag("act3QuietTv"))
     return api.showText([
@@ -88,6 +92,11 @@ export function door4604(api: GameApi) {
       "Die Butter hängt jetzt am Fenster, bei vier Grad.",
     ]);
   if (asking(api)) return api.startDialog("stille4604");
+  if (strang46Hot(api))
+    return api.showText([
+      "Tür 4604. Dahinter läuft ein Kühlschrank auf voller Kraft, und jemand pfeift dazu.",
+      "„Sommer!“, ruft eine Männerstimme. „Ich hab’s immer gesagt: Er kommt noch!“",
+    ]);
   api.showText([
     "Tür 4604. Auf dem Schild steht nur „Roald“.",
     "Dahinter läuft ein Kühlschrank. Er klingt wie ein kleines Boot.",
@@ -101,6 +110,11 @@ export function door4605(api: GameApi) {
       "Layard klopft nicht. Sie haben zu tun.",
     ]);
   if (asking(api)) return api.startDialog("stille4605");
+  if (strang46Hot(api))
+    return api.showText([
+      "Tür 4605. Der Ventilator läuft auf der höchsten Stufe.",
+      "„Mein Springer schwitzt.“ — „Das ist ein Turm.“",
+    ]);
   api.showText([
     "Tür 4605. Dahinter surrt ein Ventilator, im November.",
     "Zwei Stimmen: „B vier.“ — „Da steht schon meiner.“",

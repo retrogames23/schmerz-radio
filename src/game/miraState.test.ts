@@ -1,7 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { miraIsHome } from "./miraState";
-import type { StoryFlag } from "./types";
+import { improveMiraEndState, miraIsHome, miraMood } from "./miraState";
+import type { GameApi, StoryFlag } from "./types";
 
 const home = (...on: StoryFlag[]) => miraIsHome((f) => on.includes(f));
 
@@ -20,5 +20,30 @@ describe("Miras Aufenthaltsort", () => {
     assert.equal(home("miraFlatOpen"), false);
     assert.equal(home("miraFlatOpen", "miraConfrontedTrespass"), true);
     assert.equal(home("miraFlatOpen", "act2Started"), true);
+  });
+});
+
+describe("Miras Haltung", () => {
+  const mood = (...on: StoryFlag[]) => miraMood((f) => on.includes(f));
+  test("die Lüge wiegt schwerer als die Hilfe, das Geständnis hebt sie auf", () => {
+    assert.equal(mood(), "neutral");
+    assert.equal(mood("miraEvidenceDelivered"), "geholfen");
+    assert.equal(mood("miraEvidenceDelivered", "miraConfrontedTrespass"), "belogen");
+    assert.equal(mood("miraConfrontedTrespass", "miraTrespassAdmitted"), "gestanden");
+  });
+  test("späte Hilfe zählt, schlechter wird es nach Akt I nicht", () => {
+    const run = (...on: StoryFlag[]) => {
+      const f = new Set(on);
+      improveMiraEndState({
+        hasFlag: (x: StoryFlag) => f.has(x),
+        setFlag: (x: StoryFlag) => void f.add(x),
+        clearFlag: (x: StoryFlag) => void f.delete(x),
+      } as unknown as GameApi);
+      return f;
+    };
+    const late = run("act2Started", "miraEndSkeptical", "miraEvidenceDelivered");
+    assert.ok(late.has("miraEndFriendly") && late.has("miraEndLate"));
+    assert.ok(!late.has("miraEndSkeptical"));
+    assert.ok(run("act2Started", "miraEndFriendly", "miraSystemic").has("miraEndFriendly"));
   });
 });

@@ -602,7 +602,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
       },
       {
         requireFlags: ["metMira"],
-        fact: "Ihr habt euch im Korridor 56 kurz unterhalten.",
+        fact: "Ihr habt euch auf deinem Korridor 46 kennengelernt und ein paarmal unterhalten.",
       },
       {
         requireFlags: ["tookFlyer"],
@@ -610,19 +610,49 @@ export const npcPersonas: Record<string, NpcPersona> = {
       },
       {
         requireFlags: ["miraOpenness"],
+        forbidFlags: ["miraSystemic", "miraTerminalTrespass"],
         fact: "Layard wirkt ehrlich neugierig, nicht wie ein Spitzel.",
       },
       {
         requireFlags: ["miraSystemic"],
-        fact: "Layard denkt in System-Begriffen — er versteht, was Z.K.S. meinen könnte, ohne dass du es buchstabieren musst.",
+        fact: "Layard hat dich mehrmals abgewiesen und sich auf die Seite der Verwaltung gestellt. Du bist höflich und kurz, redest nur Dienstliches und sprichst mit ihm nicht über Resonanz-Hygiene, Z.K.S. oder dein Vertrauen.",
+      },
+      {
+        requireFlags: ["miraRepairDone"],
+        fact: "Du hast am 6. November als Etagenwartung Layards Telefon in 2611 repariert: eine durchgescheuerte Ader an der Klemme. Apparat und Datenport musstest du auf den Leitstellen-Knoten ummelden, seine Post läuft seither bei leitstelle.e67 auf.",
+      },
+      {
+        requireFlags: ["miraAskedTerminal"],
+        forbidFlags: ["miraTerminalUnlocked"],
+        fact: "Layard hat gefragt, ob er an deinen Rechner darf. Du hast gesagt: erst, wenn er dir die drei Aushänge bringt.",
+      },
+      {
+        requireFlags: ["miraTerminalTrespass"],
+        forbidFlags: ["miraConfrontedTrespass"],
+        fact: "Jemand war an deinem Rechner, während du wegen der Hitze draußen standest. Dein Logfile zeigt es. Du hast Layard im Verdacht und wartest, ob er es von selbst sagt.",
+      },
+      {
+        requireFlags: ["miraConfrontedTrespass"],
+        forbidFlags: ["miraTrespassAdmitted"],
+        fact: "Layard hat im Keller die Heizung hochgedreht, war ohne Erlaubnis an deinem Rechner und hat es dir ins Gesicht abgestritten. Du weißt, dass er es war. Du nennst ihn spöttisch »Niemand«, bist kühl und vertraust ihm nicht.",
+      },
+      {
+        requireFlags: ["miraTrespassAdmitted"],
+        fact: "Layard hat im Keller die Heizung hochgedreht und war ohne Erlaubnis an deinem Rechner. Er hat es zugegeben. Vergessen hast du es nicht, aber du rechnest es ihm an.",
+      },
+      {
+        requireFlags: ["miraHeatLowered", "miraTerminalTrespass"],
+        fact: "Layard hat den Heizungsstrang danach selbst wieder heruntergedreht.",
       },
       {
         requireFlags: ["miraTrustEarned"],
+        forbidFlags: ["miraTerminalTrespass"],
         fact: "Du vertraust Layard. Du hast ihm deine Adresse 4601 gegeben.",
       },
       {
         requireFlags: ["miraTrustWithheld"],
-        fact: "Layard hat den Vertrauenstest nicht bestanden. Du bist freundlich, aber zu. Adresse hast du NICHT verraten.",
+        forbidFlags: ["miraEvidenceDelivered"],
+        fact: "Layard hat auf deine Frage nach dem Tag der Stille geantwortet wie am Schalter. Du bist freundlich, aber vorsichtig.",
       },
       {
         requireFlags: ["miraAtHomeMet"],
@@ -635,7 +665,12 @@ export const npcPersonas: Record<string, NpcPersona> = {
         fact: "Die Sanitäter waren in der 26er-Reihe. Du hast es mitbekommen.",
       },
       {
+        requireFlags: ["heatingStrang46Raised"],
+        fact: "Am 6. November ist der Steigstrang 46 durchgedreht, in deiner Wohnung waren es gefühlt vierzig Grad. Du standest im Korridor an der kühlen Wand, wie im Sommer '95.",
+      },
+      {
         requireFlags: ["readMiraManifest"],
+        forbidFlags: ["miraSystemic"],
         fact: "Layard hat dein Manifest gelesen.",
       },
       {
@@ -655,6 +690,15 @@ export const npcPersonas: Record<string, NpcPersona> = {
       "miraTrustEarned",
       "miraTrustWithheld",
       "miraAtHomeMet",
+      "paramedicsArrived",
+      "miraRepairDone",
+      "miraAskedTerminal",
+      "miraTerminalUnlocked",
+      "heatingStrang46Raised",
+      "miraHeatLowered",
+      "miraTerminalTrespass",
+      "miraConfrontedTrespass",
+      "miraTrespassAdmitted",
     ],
     patienceExhaustedLine:
       "Schon gut. Du weißt, wo du mich findest. Pass auf dich auf.",
@@ -956,7 +1000,7 @@ export const dialogSummaries: Record<string, string> = {
   helkaDoor:
     "Helka hat Layard nur durch den Türspalt geantwortet, aber genug, um zu warnen.",
   miraIntro:
-    "Mira hat Layard im Korridor angesprochen und ihm einen Flyer angeboten.",
+    "Mira und Layard haben sich in Korridor 46 kennengelernt. Es ging um das Wort „Resonanz-Hygiene“.",
   miraTrustProbe:
     "Mira hat Layards Vertrauen geprüft (Manifest gelesen, Aushang wirklich gelesen, Charakterfrage) und ihm ihre Adresse 4601 verraten.",
   miraHub:

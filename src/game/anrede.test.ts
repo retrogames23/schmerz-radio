@@ -15,6 +15,13 @@ test("Jede Figur redet Layard im freien Gespräch so an wie in der Geschichte", 
   assert.match(getFewshotMetaDeflection(npcPersonas.helka)[0].assistant, /Schauen Sie/);
 });
 
+test("Mira weiß, wer an ihrem Rechner war", () => {
+  const broken: StoryFlag[] = ["metMira", "miraTerminalTrespass", "miraConfrontedTrespass"];
+  assert.match(prompt("mira", broken), /abgestritten/);
+  assert.match(prompt("mira", [...broken, "miraTrespassAdmitted"]), /Er hat es zugegeben/);
+  assert.match(prompt("mira", ["metMira", "miraSystemic"]), /abgewiesen/);
+});
+
 test("Nur geführte Gespräche gelten als geführt", () => {
   assert.deepEqual(playedDialogIds(npcPersonas.bodo, () => false), []);
   assert.deepEqual(playedDialogIds(npcPersonas.bodo, (f) => f === "metBodo"), ["bodoDoor"]);

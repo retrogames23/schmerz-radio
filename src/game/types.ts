@@ -493,6 +493,10 @@ export type StoryFlag =
   | "miraConfrontedTrespass"
   /** Layard hat den unerlaubten Zugriff zugegeben. */
   | "miraTrespassAdmitted"
+  /** Layard hat Steigstrang 46 selbst wieder heruntergedreht. */
+  | "miraHeatLowered"
+  /** Layard hat Mira um ihren Rechner gebeten und die Bedingung gehört. */
+  | "miraAskedTerminal"
   // Ralf am Fenster (Verbindungsgang → Fensternische)
   | "metRalf"
   | "ralfToldSektoren"
@@ -626,6 +630,10 @@ export type StoryFlag =
   | "miraEndFriendly"
   | "miraEndNeutral"
   | "miraEndSkeptical"
+  /** Miras Haltung hat sich erst nach Akt I gebessert. */
+  | "miraEndLate"
+  /** Miras Zettel vom Abend des 6. November ist gelesen. */
+  | "readMiraNote"
   /** Die Akt-II-Auftragsmail (Vor-Ort-Recherche) ist eingegangen. */
   | "act2MailReceived"
   /** Layard hat das offizielle Schreiben bei Vossbeck abgeholt. */

@@ -1,4 +1,5 @@
 import type { DialogChoice, DialogLine, DialogTree, GameApi } from "../types";
+import { improveMiraEndState, miraMood } from "../miraState";
 import { deliverBag } from "./samstag";
 import { quietMira } from "./stille";
 
@@ -108,6 +109,26 @@ function miraHubChoices(api: GameApi): DialogChoice[] {
       nextDialog: "miraWandbrummen",
     });
   }
+  // Miras Rechner: fragen statt einbrechen. Sie nennt ihre Bedingung.
+  if (
+    api.hasFlag("port2611Locked") &&
+    !api.hasFlag("act2Started") &&
+    !api.hasFlag("readTagescodeViaMira") &&
+    !api.hasFlag("miraTerminalUnlocked") &&
+    !api.hasFlag("miraConfrontedTrespass")
+  ) {
+    choices.push({
+      text: "Meine Post liegt bei der Leitstelle. Darf ich an deinen Rechner?",
+      nextDialog: "miraAskTerminal",
+    });
+  }
+  // Wer es abgestritten hat, kann es noch zugeben.
+  if (miraMood(api.hasFlag) === "belogen") {
+    choices.push({
+      text: "Ich war an deinem Rechner. Und an der Heizung.",
+      nextDialog: "miraConfess",
+    });
+  }
   // Hinweis auf 5610 — nur solange Layard die Tür nicht kennt.
   if (api.hasFlag("tookFlyer") && !api.hasFlag("saw5610Door")) {
     choices.push({
@@ -182,8 +203,51 @@ export function startMiraEncounter(
     api.startDialog("miraSystemicGreeting");
     return;
   }
-  api.startDialog("miraHub");
+  const mood = miraMood(api.hasFlag);
+  api.startDialog(mood === "neutral" ? "miraHub" : HUB_ID[mood]);
 }
+
+/**
+ * Strang 46 wieder abdrehen. War Layard noch nicht an ihrem Rechner, ist
+ * alles wie vorher: Mira schließt ab, und der Regler lässt sich erneut drehen.
+ */
+function lowerStrang46(api: GameApi): void {
+  api.clearFlag("heatingStrang46Raised");
+  api.setFlag("miraHeatLowered");
+  if (!api.hasFlag("miraTerminalTrespass")) api.clearFlag("miraFlatOpen");
+}
+
+/** Begrüßung je nachdem, was Layard ihr getan hat: Akt I, Freitag, Samstag. */
+const HUB_ID = {
+  belogen: "miraHubBelogen",
+  geholfen: "miraHubGeholfen",
+  gestanden: "miraHubGestanden",
+  vertraut: "miraHubVertraut",
+} as const;
+
+const hub = (id: string, day1: string, day2: string, day3: string): DialogTree => ({
+  id,
+  npcId: "mira",
+  start: "g1",
+  lines: {
+    g1: { id: "g1", speaker: "MIRA", text: day1, hiddenWhen: ["act2Started"], next: "g2" },
+    g2: {
+      id: "g2",
+      speaker: "MIRA",
+      text: day2,
+      requires: ["act2Started"],
+      hiddenWhen: ["act3Started"],
+      next: "g3",
+    },
+    g3: { id: "g3", speaker: "MIRA", text: day3, requires: ["act3Started"], next: "mhubChoices" },
+    mhubChoices: {
+      id: "mhubChoices",
+      speaker: "SYSTEM",
+      text: "[ Mira wartet. ]",
+      choicesFn: miraHubChoices,
+    },
+  },
+});
 
 /** Schluss der Vertrauensprobe, für den ersten wie den zweiten Anlauf. */
 const trustTail: Record<string, DialogLine> = {
@@ -199,6 +263,15 @@ const trustTail: Record<string, DialogLine> = {
     speaker: "MIRA",
     text: "Beides erledigt. Ich seh's an dir. — Also gut. 4601. Vierte Etage, gleich hier um die Ecke. Klopf nicht. Tür ist offen, wenn ich da bin.",
     requires: ["readMiraManifest", "sawResonanzAushang"],
+    hiddenWhen: ["miraEncounterAtHome"],
+    next: "mtpRevealHome",
+  },
+  // Dieselbe Zusage, wenn er schon in ihrem Zimmer steht.
+  mtpRevealHome: {
+    id: "mtpRevealHome",
+    speaker: "MIRA",
+    text: "Beides erledigt. Ich seh's an dir. — Also gut. Wo ich wohne, weißt du ja schon. Ab jetzt auch offiziell. Klopf nicht. Tür ist offen, wenn ich da bin.",
+    requires: ["readMiraManifest", "sawResonanzAushang", "miraEncounterAtHome"],
     next: "mtpReveal2",
   },
   mtpReveal2: {
@@ -287,7 +360,7 @@ export const miraDialogs: Record<string, DialogTree> = {
             next: "miraClosed1",
             action: (api) => bumpMiraDistance(api),
           },
-          { text: "Keine Zeit für sowas." },
+          { text: "Keine Zeit für sowas.", endsDialog: true },
         ],
       },
       mi2: {
@@ -340,7 +413,7 @@ export const miraDialogs: Record<string, DialogTree> = {
             next: "miraClosed1",
             action: (api) => bumpMiraDistance(api),
           },
-          { text: "Keine Zeit für sowas." },
+          { text: "Keine Zeit für sowas.", endsDialog: true },
         ],
       },
       mi4b: {
@@ -362,7 +435,7 @@ export const miraDialogs: Record<string, DialogTree> = {
             next: "miraClosed1",
             action: (api) => bumpMiraDistance(api),
           },
-          { text: "Keine Zeit für sowas." },
+          { text: "Keine Zeit für sowas.", endsDialog: true },
         ],
       },
       // OFFEN — die Wort-These
@@ -803,7 +876,10 @@ export const miraDialogs: Record<string, DialogTree> = {
           {
             text: "Ich habe dir unrecht getan. Erzähl mir noch mal, was dich an dem Wort stört.",
             next: "msg3",
-            action: (api) => easeMiraDistance(api),
+            action: (api) => {
+              easeMiraDistance(api);
+              improveMiraEndState(api);
+            },
           },
           { text: "[ Beenden ]" },
         ],
@@ -903,7 +979,10 @@ export const miraDialogs: Record<string, DialogTree> = {
         choices: [
           {
             text: "Hat gedauert.",
-            action: (api) => api.clearFlag("miraTrustWithheld"),
+            action: (api) => {
+              api.clearFlag("miraTrustWithheld");
+              improveMiraEndState(api);
+            },
             next: "mtpCheck",
           },
         ],
@@ -942,6 +1021,15 @@ export const miraDialogs: Record<string, DialogTree> = {
         speaker: "MIRA",
         text: "Hab ich abgedreht. Den Drucker auch. Zu hören ist nichts, das Messgerät zeigt nichts. Ich merke es nur, wenn ich liege.",
         subtext: "Sie nimmt die Hand als Letzte weg.",
+        hiddenWhen: ["heatingStrang46Raised"],
+        next: "mwb4h",
+      },
+      mwb4h: {
+        id: "mwb4h",
+        speaker: "MIRA",
+        text: "Die habe ich selbst abgedreht. Unten, von Hand. Nach gestern traue ich dem Strang nicht mehr. Den Drucker auch. Zu hören ist nichts, das Messgerät zeigt nichts. Ich merke es nur, wenn ich liege.",
+        subtext: "Sie nimmt die Hand als Letzte weg.",
+        requires: ["heatingStrang46Raised"],
         next: "mwb5",
       },
       mwb5: {
@@ -960,7 +1048,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       mdb1: {
         id: "mdb1",
         speaker: "MIRA",
-        text: "Finger weg, Layard.",
+        text: "Finger weg.",
         next: "mdb2",
       },
       mdb2: {
@@ -971,6 +1059,42 @@ export const miraDialogs: Record<string, DialogTree> = {
         end: true,
       },
 
+    },
+  },
+  // Die Tür im Korridor. Mira steht daneben, nicht dahinter.
+  miraTuerZu: {
+    id: "miraTuerZu",
+    npcId: "mira",
+    start: "mtz1",
+    lines: {
+      mtz1: {
+        id: "mtz1",
+        speaker: "SYSTEM",
+        text: "[ Abgeschlossen. Neben Layard räuspert sich jemand. ]",
+        hiddenWhen: ["metMira"],
+        next: "mtz2",
+      },
+      mtz2: {
+        id: "mtz2",
+        speaker: "MIRA",
+        text: "Das ist meine Tür. Da ist keiner. Ich stehe hier.",
+        hiddenWhen: ["metMira"],
+        next: "mtz3",
+      },
+      mtz3: {
+        id: "mtz3",
+        speaker: "MIRA",
+        text: "Ich bin hier draußen, falls du mich suchst. Drinnen ist nur mein Rechner, und der empfängt keinen Besuch.",
+        requires: ["metMira"],
+        next: "mtz4",
+      },
+      mtz4: {
+        id: "mtz4",
+        speaker: "MIRA",
+        text: "Offen stand die nur einmal. Sommer '95, da ist der Steigstrang durchgedreht. Ich stand zwei Stunden hier und habe mich an der Wand gekühlt.",
+        subtext: "Sie sagt es beiläufig.",
+        end: true,
+      },
     },
   },
   // ── Ein Hub für alle Orte: gleiche Themen, gleicher Zustand ────────
@@ -1000,6 +1124,138 @@ export const miraDialogs: Record<string, DialogTree> = {
         speaker: "SYSTEM",
         text: "[ Mira wartet. ]",
         choicesFn: miraHubChoices,
+      },
+    },
+  },
+  miraHubBelogen: hub(
+    "miraHubBelogen",
+    "Ach. Niemand ist wieder da.",
+    "Niemand. Und so früh schon.",
+    "Samstag. Und niemand kommt mich besuchen.",
+  ),
+  miraHubGeholfen: hub(
+    "miraHubGeholfen",
+    "Ach, du. Gut. Setz dich irgendwohin, wo kein Papier liegt.",
+    "Du. Gut. Ich habe die ganze Nacht auf das Rohr gehört. Es kam nichts, aber es klang offen.",
+    "Du, am Samstag. Auf die Eingabe hat noch keiner geantwortet. Ich zähle erst ab Montag.",
+  ),
+  miraHubGestanden: hub(
+    "miraHubGestanden",
+    "Du schon wieder. Diesmal bin ich wenigstens dabei.",
+    "Du klopfst jetzt. Das ist mir aufgefallen.",
+    "Du. Die Heizung ist kalt, falls du fragen wolltest.",
+  ),
+  miraHubVertraut: hub(
+    "miraHubVertraut",
+    "Du bist es. Du hast den Zettel also nicht verloren.",
+    "Du bist es. Auch tagsüber. Mutig.",
+    "Du bist es. Samstags kommt sonst nur mein Onkel.",
+  ),
+  // ── Fragen statt einbrechen ───────────────────────────────────────
+  miraAskTerminal: {
+    id: "miraAskTerminal",
+    npcId: "mira",
+    start: "mat1",
+    onEnd: (api) => api.setFlag("miraAskedTerminal"),
+    lines: {
+      mat1: {
+        id: "mat1",
+        speaker: "MIRA",
+        text: "Du fragst. Das machen die wenigsten.",
+        hiddenWhen: ["miraAskedTerminal"],
+        next: "mat2",
+      },
+      mat2: {
+        id: "mat2",
+        speaker: "MIRA",
+        text: "Auf der Maschine stehen Leute, die nicht wissen, dass ich sie aufgeschrieben habe. Da lasse ich niemanden ran, nur weil er höflich ist.",
+        hiddenWhen: ["miraAskedTerminal"],
+        next: "mat2t",
+      },
+      mat2t: {
+        id: "mat2t",
+        speaker: "MIRA",
+        text: "Auch dich nicht. In mein Zimmer darfst du. Das da ist etwas anderes.",
+        requires: ["miraTrustEarned"],
+        hiddenWhen: ["miraAskedTerminal"],
+        next: "mat3",
+      },
+      mat3: {
+        id: "mat3",
+        speaker: "MIRA",
+        text: "Ich brauche drei Aushänge, drei Fassungen von einem Wort. Wer die für mich liest, steckt mit drin. Dann darfst du auch an den Rechner.",
+        choices: [
+          { text: "Wo hängen sie?", next: "mat4", hiddenWhen: ["miraAskedEvidence"] },
+          { text: "Die Aushänge, ich weiß. Ich bin dran.", next: "mat4b", requires: ["miraAskedEvidence"] },
+          { text: "So lange kann ich nicht warten.", next: "mat5" },
+        ],
+      },
+      mat4: {
+        id: "mat4",
+        speaker: "MIRA",
+        text: "Am Schwarzen Brett in der Eingangshalle, hier im Korridor und im Gemeinschaftsraum. Nimm sie mit, wenn du sie gelesen hast. Die hängen morgen sowieso neu.",
+        choices: [
+          {
+            text: "[ Abgemacht. ]",
+            endsDialog: true,
+            action: (api) => api.setFlag("miraAskedEvidence"),
+          },
+        ],
+      },
+      mat4b: {
+        id: "mat4b",
+        speaker: "MIRA",
+        text: "Eben. Dann bis nachher.",
+        end: true,
+      },
+      mat5: {
+        id: "mat5",
+        speaker: "MIRA",
+        text: "Dann geht es eben nicht. Von allein stehe ich da nicht auf. Dafür müsste schon wieder der Steigstrang durchdrehen, wie im Sommer '95.",
+        subtext: "Sie meint es als Scherz.",
+        end: true,
+      },
+    },
+  },
+  // ── Spätes Geständnis ─────────────────────────────────────────────
+  miraConfess: {
+    id: "miraConfess",
+    npcId: "mira",
+    start: "mco1",
+    lines: {
+      mco1: {
+        id: "mco1",
+        speaker: "MIRA",
+        text: "Ich weiß.",
+        subtext: "Sie lässt ihn eine Weile damit stehen.",
+        next: "mco2",
+      },
+      mco2: {
+        id: "mco2",
+        speaker: "LAYARD",
+        text: "Ich hätte es gleich sagen sollen.",
+        next: "mco3",
+      },
+      mco3: {
+        id: "mco3",
+        speaker: "MIRA",
+        text: "Ja. Das mit dem Rechner war schlimm. Das mit „Ich war das nicht“ war schlimmer. So steht das hier in jedem Bericht.",
+        next: "mco4",
+      },
+      mco4: {
+        id: "mco4",
+        speaker: "MIRA",
+        text: "Es ist nicht wieder gut. Aber ich muss dich jetzt nicht mehr Niemand nennen.",
+        choices: [
+          {
+            text: "[ Nicken. ]",
+            endsDialog: true,
+            action: (api) => {
+              api.setFlag("miraTrespassAdmitted");
+              improveMiraEndState(api);
+            },
+          },
+        ],
       },
     },
   },
@@ -1122,6 +1378,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       mrs7b: {
         id: "mrs7b",
         speaker: "MIRA",
+        requires: ["miraTrustEarned"],
         text: "Mein Vater hat solche Klemmen gesetzt. Unten, in 56. Als er nicht mehr hochkam, stand im Bericht „menschliches Versagen“. Zwei Wörter für einen Mann.",
         subtext: "Sie sagt es beiläufig. Das ist das Schlimmste daran.",
         next: "mrs8b",
@@ -1157,6 +1414,15 @@ export const miraDialogs: Record<string, DialogTree> = {
         id: "me1",
         speaker: "MIRA",
         text: "Gut, dass du nochmal kommst. Ich brauche jemanden, der durch drei Etagen laufen kann, ohne dass jemand fragt, warum.",
+        hiddenWhen: ["miraConfrontedTrespass"],
+        next: "me1b",
+      },
+      // Nach dem Einbruch fragt sie ihn nicht mehr so freundlich.
+      me1b: {
+        id: "me1b",
+        speaker: "MIRA",
+        text: "An etwas, wofür man durch drei Etagen laufen muss, ohne dass es auffällt. Das kannst du ja.",
+        requires: ["miraConfrontedTrespass"],
         next: "me2",
       },
       me2: {
@@ -1257,6 +1523,14 @@ export const miraDialogs: Record<string, DialogTree> = {
         speaker: "MIRA",
         text: "Sag die Reihenfolge. — Eingangshalle: „Pflichtinformation“. Korridor: „bei anhaltender Überlastung“. Gemeinschaftsraum: „Pausen sind Teil der Behandlung“. Drei Verwaltungen, drei Bedeutungen, ein Wort.",
         subtext: "Sie schreibt mit. Schnell, ohne aufzusehen.",
+        next: "md2b",
+      },
+      md2b: {
+        id: "md2b",
+        speaker: "MIRA",
+        text: "Drei Aushänge, Wort für Wort. Nur wer an meinem Rechner war, das weißt du nicht.",
+        requires: ["miraConfrontedTrespass"],
+        hiddenWhen: ["miraTrespassAdmitted"],
         next: "md3",
       },
       md3: {
@@ -1273,6 +1547,7 @@ export const miraDialogs: Record<string, DialogTree> = {
               api.removeItem("belegAushangGemeinschaftsraum");
               easeMiraDistance(api);
               api.setFlag("miraTerminalUnlocked");
+              improveMiraEndState(api);
             },
           },
         ],
@@ -1294,6 +1569,15 @@ export const miraDialogs: Record<string, DialogTree> = {
         id: "mf2",
         speaker: "MIRA",
         text: "Die Tür ist offen, das Terminal auch. Schau dich um, lies, was du willst. Ich passe nicht auf. Wenn du was kaputt machst, ist es eh nicht meins.",
+        hiddenWhen: ["miraConfrontedTrespass"],
+        next: "mf2b",
+        end: true,
+      },
+      mf2b: {
+        id: "mf2b",
+        speaker: "MIRA",
+        text: "An den Rechner darfst du. Diesmal mit Erlaubnis. Mitschreiben tut er trotzdem.",
+        requires: ["miraConfrontedTrespass"],
         end: true,
       },
     },
@@ -1315,6 +1599,48 @@ export const miraDialogs: Record<string, DialogTree> = {
         id: "moh2",
         speaker: "MIRA",
         text: "Ich warte, bis es abkühlt. Melden bringt nichts — für Betriebstechnik ist Kontakt mit Bewohnern nicht vorgesehen. Nicht abgelehnt. Nicht vorgesehen. Kennst du ja.",
+        choicesFn: (api) => [
+          ...(miraNormalDialogId(api) === "miraEvidenceDeliver"
+            ? [{ text: "Ich habe die drei Aushänge.", nextDialog: "miraEvidenceDeliver" }]
+            : []),
+          { text: "Vielleicht kann man unten im Keller etwas machen.", next: "moh3" },
+          { text: "[ Sie an der Wand stehen lassen. ]", endsDialog: true },
+        ],
+      },
+      moh3: {
+        id: "moh3",
+        speaker: "MIRA",
+        text: "Da kommt man nur mit einem Vierkant hin. Den hat Bodo, und der gibt ihn keinem.",
+        subtext: "Sie sieht kurz auf Layards Manteltasche. Dann wieder an die Wand.",
+        end: true,
+      },
+    },
+  },
+  // Im Keller, solange Strang 46 am Anschlag steht.
+  strang46: {
+    id: "strang46",
+    start: "st1",
+    lines: {
+      st1: {
+        id: "st1",
+        speaker: "SYSTEM",
+        text: "Strang 46 steht am Anschlag. Der Blechkasten knackt, als würde jemand von innen dagegenklopfen. Oben in Korridor 46 dürfte es inzwischen unerträglich sein.",
+        choices: [
+          { text: "[ Den Regler zurückdrehen. ]", next: "st2", action: lowerStrang46 },
+          { text: "[ So lassen. ]", endsDialog: true },
+        ],
+      },
+      st2: {
+        id: "st2",
+        speaker: "SYSTEM",
+        text: "Layard dreht den Regler zurück auf null. Der Schlauch hört auf zu zittern. Oben wird es eine Weile dauern, bis jemand es merkt.",
+        next: "st3",
+      },
+      st3: {
+        id: "st3",
+        speaker: "SYSTEM",
+        text: "[ Strang 46 ist aus. Wenn es kühl ist, schließt Mira ihre Tür wieder ab. ]",
+        hiddenWhen: ["miraFlatOpen", "miraTrustEarned", "miraTerminalUnlocked"],
         end: true,
       },
     },
@@ -1323,15 +1649,36 @@ export const miraDialogs: Record<string, DialogTree> = {
   miraTrespassConfront: {
     id: "miraTrespassConfront",
     npcId: "mira",
-    start: "mtc1",
+    start: "mtc0",
     lines: {
+      mtc0: {
+        id: "mtc0",
+        speaker: "MIRA",
+        text: "Der Strang ist wieder kalt. Von allein, nehme ich an. So wie er von allein heiß geworden ist.",
+        requires: ["miraHeatLowered"],
+        next: "mtc1",
+      },
       mtc1: {
         id: "mtc1",
         speaker: "MIRA",
         text: "Meine Maschine schreibt mit. Nicht aus Misstrauen — aus Gewohnheit. Elf Minuten auf leitstelle.e67, während ich draußen an der Wand stand.",
         subtext: "Sie sieht ihn nicht an. Das ist schlimmer, als wenn sie es täte.",
+        requires: ["readTagescodeViaMira"],
+        next: "mtc1b",
         choices: [
           { text: "Ich war das. Ich brauchte den Code.", next: "mtc2" },
+          { text: "Das war ich nicht.", next: "mtc3" },
+        ],
+      },
+      // Er hat sich nur umgesehen und den Code noch nicht gelesen.
+      mtc1b: {
+        id: "mtc1b",
+        speaker: "MIRA",
+        text: "Meine Maschine schreibt mit. Nicht aus Misstrauen — aus Gewohnheit. Da saß heute jemand dran, während ich draußen an der Wand stand.",
+        subtext: "Sie sieht ihn nicht an. Das ist schlimmer, als wenn sie es täte.",
+        hiddenWhen: ["readTagescodeViaMira"],
+        choices: [
+          { text: "Ich war das.", next: "mtc2" },
           { text: "Das war ich nicht.", next: "mtc3" },
         ],
       },
@@ -1340,12 +1687,35 @@ export const miraDialogs: Record<string, DialogTree> = {
         speaker: "MIRA",
         text: "Gut. Nicht in Ordnung, aber gut. — Wenn du gefragt hättest, hätte ich vielleicht ja gesagt. Jetzt weiß ich es eben so.",
         subtext: "Sie zuckt mit einer Schulter. Es ist keine Vergebung, aber auch kein Ende.",
+        hiddenWhen: ["miraAskedTerminal"],
+        next: "mtc2b",
+      },
+      mtc2b: {
+        id: "mtc2b",
+        speaker: "MIRA",
+        text: "Gut, dass du es sagst. Schlecht, dass du gefragt hast, ein Nein gekriegt hast und trotzdem reingegangen bist.",
+        subtext: "Sie zuckt mit einer Schulter. Es ist keine Vergebung, aber auch kein Ende.",
+        requires: ["miraAskedTerminal"],
+        next: "mtc2c",
+      },
+      mtc2c: {
+        id: "mtc2c",
+        speaker: "MIRA",
+        text: "Runtergedreht hast du ihn auch wieder. Das schreibe ich dazu.",
+        requires: ["miraHeatLowered"],
+        next: "mtc2d",
+      },
+      mtc2d: {
+        id: "mtc2d",
+        speaker: "MIRA",
+        text: "Wenn du da noch mal ran musst: Ich sitze daneben.",
         choices: [
           {
             text: "[ Beenden ]",
             action: (api) => {
               api.setFlag("miraConfrontedTrespass");
               api.setFlag("miraTrespassAdmitted");
+              improveMiraEndState(api);
             },
           },
         ],

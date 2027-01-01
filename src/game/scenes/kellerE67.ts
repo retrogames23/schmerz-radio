@@ -28,11 +28,25 @@ export const kellerE67Scenes: Record<string, Scene> = {
         kind: "use",
         onUse: (api) => {
           if (searchHeating(api)) return;
+          if (api.hasFlag("act2Started")) {
+            api.showText(
+              api.hasFlag("heatingStrang46Raised")
+                ? [
+                    "Regler vier steht wieder auf null. Layard war das nicht.",
+                    "Am Knopf ist ein Strich mit Filzstift: bis hierhin.",
+                  ]
+                : ["Sieben Regler, alle auf ihrem Strich. Layard lässt die Finger davon."],
+            );
+            return;
+          }
           if (api.hasFlag("heatingStrang46Raised")) {
+            api.startDialog("strang46");
+            return;
+          }
+          if (api.hasFlag("miraConfrontedTrespass")) {
             api.showText([
-              "Strang 46 steht am Anschlag. Der Blechkasten knackt in unregelmäßigen",
-              "Abständen, als würde jemand von innen dagegenklopfen.",
-              "Oben in Korridor 46 dürfte es inzwischen unerträglich sein.",
+              "Noch einmal? Mira weiß inzwischen, wer hier unten dreht.",
+              "Layard nimmt die Hand wieder weg.",
             ]);
             return;
           }
@@ -46,6 +60,7 @@ export const kellerE67Scenes: Record<string, Scene> = {
             return;
           }
           api.setFlag("heatingStrang46Raised");
+          api.clearFlag("miraHeatLowered");
           api.setFlag("miraFlatOpen");
           api.showText([
             "Vierter Knopf von links, Strang 46.",
@@ -74,7 +89,13 @@ export const kellerE67Scenes: Record<string, Scene> = {
               ? []
               : ["[ Layard weiß jetzt, welcher Regler zu Korridor 46 gehört. ]"]),
             "Weiter unten, 1991: dasselbe Handzeichen immer wieder — I. K., Sektor-",
-            "Elektriker E67-3804. Danach hört die Spalte einfach auf.",
+            // Mira hat den Strang am Morgen selbst abgedreht und es eingetragen.
+            ...(api.hasFlag("act2Started") && api.hasFlag("heatingStrang46Raised")
+              ? [
+                  "Elektriker E67-3804. Dann sechs Jahre nichts, und darunter, frisch:",
+                  "„7. 11. 97, Strang 46, M. K.“",
+                ]
+              : ["Elektriker E67-3804. Danach hört die Spalte einfach auf."]),
           ]);
         },
       },

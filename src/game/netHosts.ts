@@ -718,7 +718,9 @@ export const NET_HOSTS: NetHost[] = [
             "logbuch_heute.txt": [
               "tag 34  jemand war an dieser maschine, während ich im flur stand.",
               "        die heizung war es nicht von allein. das weiß ich.",
-              "        verbindung: leitstelle.e67, 11 minuten.",
+              ...(hasFlag("readTagescodeViaMira")
+                ? ["        verbindung: leitstelle.e67, 11 minuten."]
+                : []),
               "        ich lasse den eintrag stehen. er soll ihn finden.",
             ],
           }
