@@ -7,9 +7,17 @@ interface Props {
   onClose: () => void;
 }
 
+type Mode = "signin" | "signup" | "forgot";
+
+const TITLE: Record<Mode, string> = {
+  signin: "Anmelden",
+  signup: "Account anlegen",
+  forgot: "Passwort vergessen",
+};
+
 export function AuthDialog({ open, onClose }: Props) {
-  const { signInEmail, signUpEmail, signInGoogle } = useAuth();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const { signInEmail, signUpEmail, signInGoogle, requestPasswordReset } = useAuth();
+  const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -18,10 +26,27 @@ export function AuthDialog({ open, onClose }: Props) {
 
   if (!open) return null;
 
+  const switchMode = (next: Mode) => {
+    setMode(next);
+    setError(null);
+    setInfo(null);
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setInfo(null);
+    if (mode === "forgot") {
+      setBusy(true);
+      const sent = await requestPasswordReset(email);
+      setBusy(false);
+      if (sent.error) setError(translateError(sent.error));
+      else
+        setInfo(
+          "Gibt es zu dieser Adresse ein Konto, ist jetzt eine E-Mail unterwegs. Klicke darin auf „Neues Passwort festlegen“. Nichts da? Sieh auch im Spam-Ordner nach.",
+        );
+      return;
+    }
     if (!email || !password) {
       setError("Bitte E-Mail und Passwort eingeben.");
       return;
@@ -32,9 +57,7 @@ export function AuthDialog({ open, onClose }: Props) {
     }
     setBusy(true);
     const result =
-      mode === "signin"
-        ? await signInEmail(email, password)
-        : await signUpEmail(email, password);
+      mode === "signin" ? await signInEmail(email, password) : await signUpEmail(email, password);
     setBusy(false);
     if (result.error) {
       setError(translateError(result.error));
@@ -64,7 +87,7 @@ export function AuthDialog({ open, onClose }: Props) {
       <div className="fade-in w-full max-w-md rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.85)]">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-lg uppercase tracking-[0.3em] text-amber-glow amber-glow">
-            {mode === "signin" ? "Anmelden" : "Account anlegen"}
+            {TITLE[mode]}
           </h2>
           <button
             type="button"
@@ -76,7 +99,9 @@ export function AuthDialog({ open, onClose }: Props) {
         </div>
 
         <p className="mb-4 text-xs italic text-muted-foreground">
-          Speicherstände werden sicher in der Cloud gespeichert.
+          {mode === "forgot"
+            ? "Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst."
+            : "Speicherstände werden sicher in der Cloud gespeichert."}
         </p>
 
         <form onSubmit={submit} className="space-y-3">
@@ -93,26 +118,35 @@ export function AuthDialog({ open, onClose }: Props) {
               required
             />
           </label>
-          <label className="block">
-            <span className="mb-1 block text-xs uppercase tracking-widest text-muted-foreground">
-              Passwort
-            </span>
-            <input
-              type="password"
-              autoComplete={
-                mode === "signin" ? "current-password" : "new-password"
-              }
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-sm border border-border bg-black/60 px-3 py-2 font-mono-crt text-sm text-foreground outline-none focus:border-amber-glow"
-              required
-              minLength={mode === "signup" ? 6 : 1}
-            />
-          </label>
+          {mode !== "forgot" && (
+            <label className="block">
+              <span className="mb-1 block text-xs uppercase tracking-widest text-muted-foreground">
+                Passwort
+              </span>
+              <input
+                type="password"
+                autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-sm border border-border bg-black/60 px-3 py-2 font-mono-crt text-sm text-foreground outline-none focus:border-amber-glow"
+                required
+                minLength={mode === "signup" ? 6 : 1}
+              />
+            </label>
+          )}
+          {mode === "signin" && (
+            <button
+              type="button"
+              className="tap text-xs text-muted-foreground underline-offset-4 hover:text-amber-glow hover:underline"
+              onClick={() => switchMode("forgot")}
+            >
+              Passwort vergessen?
+            </button>
+          )}
           {mode === "signup" && (
             <p className="rounded-sm border border-amber-glow/30 bg-amber-glow/5 px-3 py-2 text-[11px] leading-relaxed text-amber-glow/90">
-              Achtung: Bitte benutze ein Passwort, das du nirgendwo anders
-              benutzt — und auf keinen Fall das Passwort deines E-Mail-Diensts.
+              Achtung: Bitte benutze ein Passwort, das du nirgendwo anders benutzt — und auf keinen
+              Fall das Passwort deines E-Mail-Diensts.
             </p>
           )}
 
@@ -132,28 +166,28 @@ export function AuthDialog({ open, onClose }: Props) {
             disabled={busy}
             className="w-full rounded-sm border border-amber-glow bg-amber-glow/10 px-4 py-2 text-xs uppercase tracking-widest text-amber-glow transition hover:bg-amber-glow/20 disabled:opacity-50"
           >
-            {busy
-              ? "…"
-              : mode === "signin"
-                ? "Anmelden"
-                : "Account anlegen"}
+            {busy ? "…" : mode === "forgot" ? "Link schicken" : TITLE[mode]}
           </button>
         </form>
 
-        <div className="my-4 flex items-center gap-3 text-[10px] uppercase tracking-widest text-muted-foreground">
-          <div className="h-px flex-1 bg-border" />
-          oder
-          <div className="h-px flex-1 bg-border" />
-        </div>
+        {mode !== "forgot" && (
+          <>
+            <div className="my-4 flex items-center gap-3 text-[10px] uppercase tracking-widest text-muted-foreground">
+              <div className="h-px flex-1 bg-border" />
+              oder
+              <div className="h-px flex-1 bg-border" />
+            </div>
 
-        <button
-          type="button"
-          onClick={google}
-          disabled={busy}
-          className="w-full rounded-sm border border-border bg-black/40 px-4 py-2 text-xs uppercase tracking-widest text-foreground transition hover:border-amber-glow/60 hover:text-amber-glow disabled:opacity-50"
-        >
-          Mit Google anmelden
-        </button>
+            <button
+              type="button"
+              onClick={google}
+              disabled={busy}
+              className="w-full rounded-sm border border-border bg-black/40 px-4 py-2 text-xs uppercase tracking-widest text-foreground transition hover:border-amber-glow/60 hover:text-amber-glow disabled:opacity-50"
+            >
+              Mit Google anmelden
+            </button>
+          </>
+        )}
 
         <div className="mt-5 text-center text-xs text-muted-foreground">
           {mode === "signin" ? (
@@ -162,26 +196,18 @@ export function AuthDialog({ open, onClose }: Props) {
               <button
                 type="button"
                 className="text-amber-glow underline-offset-4 hover:underline"
-                onClick={() => {
-                  setMode("signup");
-                  setError(null);
-                  setInfo(null);
-                }}
+                onClick={() => switchMode("signup")}
               >
                 Registrieren
               </button>
             </>
           ) : (
             <>
-              Schon registriert?{" "}
+              {mode === "forgot" ? "Wieder eingefallen?" : "Schon registriert?"}{" "}
               <button
                 type="button"
                 className="text-amber-glow underline-offset-4 hover:underline"
-                onClick={() => {
-                  setMode("signin");
-                  setError(null);
-                  setInfo(null);
-                }}
+                onClick={() => switchMode("signin")}
               >
                 Anmelden
               </button>
@@ -194,13 +220,20 @@ export function AuthDialog({ open, onClose }: Props) {
   );
 }
 
-function translateError(msg: string): string {
+export function translateError(msg: string): string {
   const m = msg.toLowerCase();
   if (m.includes("invalid login")) return "E-Mail oder Passwort falsch.";
   if (m.includes("already registered") || m.includes("user already"))
     return "Diese E-Mail ist bereits registriert.";
-  if (m.includes("rate limit"))
-    return "Zu viele Versuche — bitte kurz warten.";
+  if (m.includes("rate limit")) return "Zu viele Versuche — bitte kurz warten.";
+  if (m.includes("for security purposes"))
+    return "Gerade wurde schon eine E-Mail verschickt. Bitte warte eine Minute.";
+  if (m.includes("different from the old"))
+    return "Das ist dein bisheriges Passwort. Bitte wähle ein anderes.";
+  if (m.includes("weak") || m.includes("pwned"))
+    return "Dieses Passwort ist zu leicht zu erraten. Bitte wähle ein anderes.";
+  if (m.includes("session missing") || m.includes("session_not_found"))
+    return "Der Link gilt nicht mehr. Bitte fordere einen neuen an.";
   if (m.includes("password")) return "Passwort wird nicht akzeptiert: " + msg;
   return msg;
 }
