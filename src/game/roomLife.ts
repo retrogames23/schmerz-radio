@@ -46,7 +46,7 @@ export const ROOM_LIFE: Partial<Record<SceneId, readonly RoomEffect[]>> = {
     { kind: "glow", x: 41, y: 2, w: 40, h: 34, color: "warm", tempo: "calm" },
     { kind: "glow", x: 35.4, y: 43, w: 14, h: 24, color: "warm", tempo: "flicker" },
     { kind: "steam", x: 38.2, y: 48.5, w: 3.4, h: 14 },
-    { kind: "cursor", x: 25.7, y: 56.7, color: "#ff9a5c" },
+    { kind: "cursor", x: 25.7, y: 56.7, color: "#e8b46c" },
   ],
   libraryE71: [
     { kind: "glow", x: 31.5, y: 32, w: 30, h: 60, color: "daylight", tempo: "clouds" },

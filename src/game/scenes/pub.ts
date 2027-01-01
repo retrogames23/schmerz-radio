@@ -70,7 +70,7 @@ export const pubScenes: Record<string, Scene> = {
     background: pubBg,
     title: "Kneipe „Zum stillen Funk“",
     intro:
-      "Niedrige Decke, Nikotinglanz auf den Wänden. Fünf Hocker an einer Theke, dahinter Bram. Hinten links: eine Tür mit dem schief gemalten Wort »Pissoir«.",
+      "Niedrige Decke, Nikotinglanz auf den Wänden. Fünf Hocker an einer Theke, dahinter Bram. Hinten links: eine Tür mit dem von Hand gemalten Wort »Pissoir«.",
     hotspots: [
       // Direkt im Bild anklickbare Barhocker. Lösen über ein
       // CustomEvent das eigentliche Hinsetzen im PubOverlay aus.

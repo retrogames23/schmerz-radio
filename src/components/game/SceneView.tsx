@@ -355,9 +355,6 @@ export function SceneView() {
         {scene === "pub" && (
           <div className="pub-ambience" aria-hidden="true">
             <div className="pub-lamp" />
-            <div className="pub-steam pub-steam-1" />
-            <div className="pub-steam pub-steam-2" />
-            <div className="pub-steam pub-steam-3" />
           </div>
         )}
         {scene === "cafeteriaE67" && !flags.has("sentForgedQuittung") && (
