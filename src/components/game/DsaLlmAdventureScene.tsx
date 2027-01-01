@@ -36,6 +36,7 @@ import type { HeroMemory } from "@/game/dsa/heroMemory";
 import {
   resolveSceneImage,
   sceneCaption,
+  sceneFocus,
 } from "@/game/dsa/sceneImages";
 import {
   exportAdventureAsDocx,
@@ -980,6 +981,7 @@ export function DsaLlmAdventureScene() {
                     alt={sceneCaption(imageTag) ?? "Szene"}
                     loading="lazy"
                     className="w-full h-24 sm:h-40 object-cover sepia-[.25] saturate-[.85]"
+                    style={{ objectPosition: `50% ${sceneFocus(imageTag)}%` }}
                   />
                   <span
                     aria-hidden
