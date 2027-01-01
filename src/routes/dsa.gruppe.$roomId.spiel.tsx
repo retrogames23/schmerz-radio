@@ -6,12 +6,22 @@ import { ArrowLeft, Loader2, Maximize2, Minimize2, ScrollText, Send } from "luci
 import { registeredUser, useAuth } from "@/auth/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { getFreshAccessToken } from "@/auth/freshToken";
-import { parseMasterTurn, type MasterCheck, type SpokenLine } from "@/game/dsa/llmAdventure";
+import { parseMasterTurn, type SpokenLine } from "@/game/dsa/llmAdventure";
 import { resolveSceneImage, sceneCaption } from "@/game/dsa/sceneImages";
 import { portraitFor } from "@/game/dsa/portraits";
 import { rollCheck } from "@/game/dsa/checkLine";
 import { fairCheck } from "@/game/dsa/difficulty";
 import { defaultTalents } from "@/game/dsa/advancement";
+import {
+  checkForHero,
+  EXTEND_MS,
+  EXTEND_PREFIX,
+  MAX_EXTENSIONS,
+  roundState,
+  withoutChecks,
+} from "@/game/dsa/group/turn";
+import { cloudFetchHero } from "@/components/dsa-standalone/cloudHeroSync";
+import { parseSlot } from "@/components/dsa-standalone/slotStorage";
 import { playDiceRoll } from "@/audio/sfx";
 import { chatLiveTrack } from "@/dev/chatLive";
 import { useSettings } from "@/audio/SettingsContext";
@@ -72,11 +82,6 @@ interface RoomRow {
   collect_started_at?: string | null;
 }
 
-const COLLECT_WINDOW_MS = 30_000;
-const EXTEND_MS = 20_000;
-const MAX_EXTENSIONS = 5;
-const EXTEND_PREFIX = "⏳";
-
 function SpielraumPage() {
   const { roomId } = useParams({ from: "/dsa/gruppe/$roomId/spiel" });
   const { user: authUser } = useAuth();
@@ -91,7 +96,10 @@ function SpielraumPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const [narrating, setNarrating] = useState(false);
+  const [talents, setTalents] = useState<Record<string, number> | null>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const advanceFiredRef = useRef<string | null>(null);
   const membersRef = useRef<MemberRow[]>([]);
@@ -205,14 +213,14 @@ function SpielraumPage() {
       )
       .subscribe();
     // Heartbeat every 25s
-    const hb = setInterval(() => void call("heartbeat"), 25_000);
+    const hb = setInterval(() => void call("heartbeat", {}, true), 25_000);
     // Sofort einmal pingen, sonst zeigt die Liste den eigenen Spieler
     // bis zum ersten Intervall-Tick als „abwesend" (Schwelle 60 s,
     // Intervall 25 s — passt, solange `last_seen_at` beim Mount frisch
     // ist; nach Tab-Parken durch Mobile-Safari ist es das nicht mehr).
-    void call("heartbeat");
+    void call("heartbeat", {}, true);
     const onVis = () => {
-      if (document.visibilityState === "visible") void call("heartbeat");
+      if (document.visibilityState === "visible") void call("heartbeat", {}, true);
     };
     document.addEventListener("visibilitychange", onVis);
     return () => {
@@ -224,8 +232,32 @@ function SpielraumPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId, user]);
 
+  // Die eigenen, auch gesteigerten Talentwerte stehen nur im Heldenbogen.
+  const mySlot = parseSlot(members.find((m) => m.user_id === user?.id)?.slot);
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (!mySlot) return;
+    let alive = true;
+    void cloudFetchHero(mySlot).then((h) => {
+      if (alive && h) setTalents(h.talents);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [mySlot]);
+
+  // Eine neue Antwort beginnt oben im Bild. Nur wenn sie samt Eingabefeld
+  // ganz hineinpasst, und bei allem anderen, folgt die Ansicht dem Ende.
+  useEffect(() => {
+    const rows = logRef.current?.querySelectorAll<HTMLElement>("[data-turn]");
+    const row = rows?.[rows.length - 1];
+    const end = composerRef.current;
+    if (!row || !end) return;
+    const height = end.getBoundingClientRect().bottom - row.getBoundingClientRect().top;
+    if (row.dataset.turn === "master" && height > window.innerHeight) {
+      row.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      end.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
   }, [messages.length]);
 
   // Parsed transcript: walk messages in order, parse master content into
@@ -237,12 +269,12 @@ function SpielraumPage() {
       | { id: string; kind: "system"; text: string }
     > = [];
     let lastSceneTag: string | null = null;
-    let lastCheck: MasterCheck | null = null;
+    let lastReply = "";
     for (const m of messages) {
       if (m.role === "master") {
-        const parsed = parseMasterTurn(m.content);
+        const parsed = parseMasterTurn(withoutChecks(m.content));
         if (parsed.sceneTag) lastSceneTag = parsed.sceneTag;
-        lastCheck = parsed.check;
+        lastReply = m.content;
         if (parsed.lines.length > 0) {
           out.push({ id: m.id, kind: "master", lines: parsed.lines });
         }
@@ -258,7 +290,7 @@ function SpielraumPage() {
         out.push({ id: m.id, kind: "system", text: m.content });
       }
     }
-    return { items: out, sceneTag: lastSceneTag, check: lastCheck };
+    return { items: out, sceneTag: lastSceneTag, lastReply };
   }, [messages, user?.id]);
 
   // Szenenwechsel setzt den Bild-Zoom zurück.
@@ -306,16 +338,16 @@ function SpielraumPage() {
   // Countdown: basiert auf dem serverseitigen Fensterbeginn (inkl. Verlängerungen).
   const collectStart = room?.collect_started_at ?? null;
   useEffect(() => {
-    if (pending.length === 0 || !collectStart) {
+    if (!collectStart) {
       setSecondsLeft(null);
+      setNarrating(false);
       advanceFiredRef.current = null;
       return;
     }
-    const startedAt = new Date(collectStart).getTime();
-    const batchKey = collectStart;
     const tick = () => {
-      const left = Math.max(0, Math.round((COLLECT_WINDOW_MS - (Date.now() - startedAt)) / 1000));
-      setSecondsLeft(left);
+      const round = roundState(collectStart, Date.now());
+      setNarrating(round.kind === "narrating");
+      setSecondsLeft(round.kind === "collecting" ? Math.round(round.left / 1000) : null);
       // Gastgeber offline → pausieren (er rückt beim Heartbeat selbst vor).
       const hostNow = membersRef.current.find(
         (m) => m.user_id === roomRef.current?.host_user_id,
@@ -323,23 +355,29 @@ function SpielraumPage() {
       const hostAbsentNow =
         !hostNow ||
         Date.now() - new Date(hostNow.last_seen_at).getTime() > 60_000;
-      if (left <= 0 && advanceFiredRef.current !== batchKey && !hostAbsentNow) {
-        advanceFiredRef.current = batchKey;
-        void call("advance");
+      if (
+        round.kind === "collecting" &&
+        round.left <= 0 &&
+        advanceFiredRef.current !== collectStart &&
+        !hostAbsentNow
+      ) {
+        advanceFiredRef.current = collectStart;
+        void call("advance", {}, true);
       }
     };
     tick();
     const id = setInterval(tick, 500);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pending.length === 0, collectStart]);
+  }, [collectStart]);
 
-  async function call(action: string, extra: Record<string, unknown> = {}) {
-    setBusy(true);
+  /** `quiet`: läuft im Hintergrund und sperrt das Eingabefeld nicht. */
+  async function call(action: string, extra: Record<string, unknown> = {}, quiet = false) {
+    if (!quiet) setBusy(true);
     try {
       let token = await getFreshAccessToken();
       if (!token) {
-        setError("Bitte melde dich erneut an.");
+        if (action !== "heartbeat") setError("Bitte melde dich erneut an.");
         return false;
       }
       let resp = await fetch("/api/public/dsa-group", {
@@ -359,13 +397,16 @@ function SpielraumPage() {
       }
       const data = (await resp.json()) as { ok?: boolean; error?: string };
       if (!resp.ok || !data.ok) {
-        setError(data.error ?? "Fehler.");
+        if (action !== "heartbeat") setError(data.error ?? "Fehler.");
         return false;
       }
-      setError(null);
+      if (action !== "heartbeat") setError(null);
       return true;
+    } catch {
+      if (action !== "heartbeat") setError("Die Verbindung zu Tjark ist abgerissen.");
+      return false;
     } finally {
-      setBusy(false);
+      if (!quiet) setBusy(false);
     }
   }
 
@@ -375,7 +416,8 @@ function SpielraumPage() {
     const txt =
       opts?.outtime && !/^outtime[:\s]/i.test(raw) ? `Outtime: ${raw}` : raw;
     setDraft("");
-    await call("submitAction", { text: txt });
+    // Nicht angenommen: Der Text kommt zurück, damit nichts verloren geht.
+    if (!(await call("submitAction", { text: txt }))) setDraft((d) => d || raw);
   }
 
   if (!user) {
@@ -384,7 +426,7 @@ function SpielraumPage() {
   if (!room) return <div className="min-h-screen bg-[#1a120a] p-8 text-[#f1e6c8]">Lade …</div>;
 
   const me = members.find((m) => m.user_id === user.id);
-  const mySlot = me?.slot && me.slot >= 1 && me.slot <= 3 ? me.slot : null;
+  const myCheck = checkForHero(turns.lastReply, me?.hero_snapshot?.name);
   const hasPending = pending.some((p) => p.user_id === user.id);
   const isDone = room.status === "done";
 
@@ -397,7 +439,7 @@ function SpielraumPage() {
 
   function myTaw(talentId: string): number {
     const snap = me?.hero_snapshot;
-    const table = snap?.classId ? defaultTalents(snap.classId) : {};
+    const table = talents ?? (snap?.classId ? defaultTalents(snap.classId) : {});
     const v = table[talentId];
     return typeof v === "number" ? v : 0;
   }
@@ -405,7 +447,7 @@ function SpielraumPage() {
   // [CHECK: …] des letzten Meister-Zugs: lokal würfeln und das Ergebnis
   // als eigene Aktion ([PROBE]-Zeile) einreichen — wie im Solo-Modus.
   function handleRollCheck() {
-    const check = turns.check;
+    const check = myCheck;
     const snap = me?.hero_snapshot;
     if (!check || !snap) return;
     if (sfxVolume > 0) playDiceRoll(0.6 * sfxVolume);
@@ -504,7 +546,7 @@ function SpielraumPage() {
         {/* Body grid: transcript + group aside */}
         <div className="grid grid-cols-1 md:grid-cols-[1fr_240px]">
           <section className="flex min-h-[55vh] flex-col">
-            <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-3 text-[#2a1f10]">
+            <div ref={logRef} className="flex-1 px-4 sm:px-6 py-4 space-y-3 text-[#2a1f10]">
               {turns.items.length === 0 ? (
                 <p className="font-serif italic text-[#2a1f10]/70">
                   Tjark setzt sich gleich an den Tisch …
@@ -512,9 +554,13 @@ function SpielraumPage() {
               ) : (
                 turns.items.map((t) =>
                   t.kind === "master" ? (
-                    <MasterTurn key={t.id} lines={t.lines} />
+                    <div key={t.id} data-turn="master" className="scroll-mt-3">
+                      <MasterTurn lines={t.lines} />
+                    </div>
                   ) : t.kind === "player" ? (
-                    <PlayerTurn key={t.id} name={t.name} text={t.text} />
+                    <div key={t.id} data-turn="player">
+                      <PlayerTurn name={t.name} text={t.text} />
+                    </div>
                   ) : (
                     <div key={t.id} className="text-xs italic text-[#2a1f10]/60">
                       {t.text}
@@ -522,7 +568,13 @@ function SpielraumPage() {
                   ),
                 )
               )}
-              {pending.length > 0 && (
+              {narrating && turns.items.length > 0 && (
+                <div className="flex items-center gap-2 font-serif italic text-[#2a1f10]/70">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Tjark erzählt …
+                </div>
+              )}
+              {pending.length > 0 && !narrating && (
                 <div className="flex items-center gap-2 font-serif italic text-[#2a1f10]/70">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Gesammelte Aktionen ({pending.length}):{" "}
@@ -552,17 +604,19 @@ function SpielraumPage() {
                   {error}
                 </div>
               )}
-              <div ref={bottomRef} />
             </div>
 
             {!isDone ? (
-              <div className="dsa-adventure-header border-t border-[#3a2c1a]/30 px-3 sm:px-4 py-3">
-                {turns.check && !hasPending && !busy && me?.hero_snapshot && (
+              <div
+                ref={composerRef}
+                className="dsa-adventure-header border-t border-[#3a2c1a]/30 px-3 sm:px-4 py-3"
+              >
+                {myCheck && !hasPending && !narrating && !busy && me?.hero_snapshot && (
                   <div className="mb-3">
                     <CheckPrompt
-                      check={turns.check}
+                      check={myCheck}
                       attrs={(me.hero_snapshot.attrs ?? {}) as Record<string, number>}
-                      taw={turns.check.talentId ? myTaw(turns.check.talentId) : 0}
+                      taw={myCheck.talentId ? myTaw(myCheck.talentId) : 0}
                       onRoll={handleRollCheck}
                     />
                   </div>
@@ -579,6 +633,7 @@ function SpielraumPage() {
                         !isCoarse &&
                         enterSubmits &&
                         !busy &&
+                        !narrating &&
                         draft.trim()
                       ) {
                         e.preventDefault();
@@ -586,7 +641,9 @@ function SpielraumPage() {
                       }
                     }}
                     placeholder={
-                      hasPending
+                      narrating
+                        ? "Tjark erzählt gerade. Du kannst schon schreiben und danach abschicken."
+                        : hasPending
                         ? "Deine Aktion liegt vor — du kannst sie noch ändern, bis Tjark weitererzählt."
                         : "Was tust du?"
                     }
@@ -598,7 +655,7 @@ function SpielraumPage() {
                     <button
                       type="button"
                       onClick={() => void submitAction({ outtime: true })}
-                      disabled={busy || !draft.trim()}
+                      disabled={busy || narrating || !draft.trim()}
                       title="Als Outtime-Frage an Tjark (Regeln, Welt, Meta) schicken"
                       className="inline-flex items-center justify-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#2a1f10] hover:bg-[#f1d99a] disabled:opacity-50"
                     >
@@ -607,7 +664,7 @@ function SpielraumPage() {
                     <button
                       type="button"
                       onClick={() => void submitAction()}
-                      disabled={busy || !draft.trim()}
+                      disabled={busy || narrating || !draft.trim()}
                       className="inline-flex items-center justify-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#3a2c1a] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#2a1f10] disabled:opacity-50"
                     >
                       <Send className="h-3.5 w-3.5" strokeWidth={2.5} />
@@ -617,11 +674,11 @@ function SpielraumPage() {
                       <button
                         type="button"
                         onClick={() => void call("submitAction", { text: "(hält sich zurück und beobachtet das Geschehen)" })}
-                        disabled={busy}
+                        disabled={busy || narrating}
                         title="Diese Runde nichts tun — beschleunigt Tjarks nächste Antwort"
                         className="inline-flex items-center justify-center rounded border-2 border-[#3a2c1a]/60 bg-transparent px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#2a1f10] hover:bg-[#f1d99a] disabled:opacity-50"
                       >
-                        Fertig
+                        Abwarten
                       </button>
                     )}
                   </div>
