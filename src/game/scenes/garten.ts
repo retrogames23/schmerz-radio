@@ -1,6 +1,8 @@
 import wegBg from "@/assets/scene-garten-weg.jpg";
+import sonntagBg from "@/assets/scene-garten-sonntag.jpg";
 import laubeBg from "@/assets/scene-garten-laube.jpg";
 import { gardenGate, gardenKorr } from "../dialogs/garten";
+import { sundayDoor } from "../dialogs/sonntag";
 import type { GameApi, Hotspot, Scene } from "../types";
 
 /** Die Kleingartenanlage (docs/GARTEN_PLAN.md, Abschnitt 5 und 6). */
@@ -14,6 +16,14 @@ const look = (id: string, label: string, at: Box, text: (api: GameApi) => string
   label,
   kind: "look",
   onUse: (api) => api.showText(text(api)),
+});
+
+const talk = (id: string, label: string, dialog: string, at: Box): Hotspot => ({
+  id,
+  ...box(at),
+  label,
+  kind: "talk",
+  onUse: (api) => api.startDialog(dialog),
 });
 
 const gate = (no: "9" | "17" | "24", at: Box): Hotspot => ({
@@ -30,19 +40,23 @@ export const gartenScenes: Record<string, Scene> = {
     background: wegBg,
     title: "Kleingartenanlage 28",
     intro:
-      "Die Linie 28 hält hier nur, wenn jemand drückt. Ein Kiesweg, nasses Laub, drei Tore. Kein Rauch, kein Mensch.",
+      "Die Linie 28 hält hier nur, wenn jemand drückt. Ein aufgeweichter Weg, nasses Laub, drei Tore. Kein Rauch, kein Mensch.",
     hotspots: [
-      look("gardenBlocks", "Wohnblocks im Dunst", [20, 8, 60, 18], () => [
+      look("gardenBlocks", "Wohnblocks im Dunst", [58.5, 28, 32, 10], () => [
         "E67 und E71, von hinten. So hat Layard sein Haus noch nie gesehen.",
         "Er zählt die Fenster bis zu seinem. Es ist erstaunlich klein.",
       ]),
-      look("gardenPath", "Haltepunkt Linie 28", [30, 84, 40, 16], () => [
-        "Hinter ihm wartet die Straße, auf der anderen Seite steht ein Schild der Linie 28.",
+      look("gardenTree", "Apfelbaum", [28, 12, 26, 36], () => [
+        "Ein alter Apfelbaum. Oben hängen noch welche, da kommt man nur mit der Leiter hin.",
+        "In den Gärten links und rechts verfault das Obst im Gras. Unter diesem Baum liegt keins.",
+      ]),
+      look("gardenPath", "Weg zum Haltepunkt", [38, 78, 32, 22], () => [
+        "Hinter ihm liegt die Straße, auf der anderen Seite steht das Schild der Linie 28.",
         "Zurück geht es mit dem Bus, über die Karte oben in der Leiste.",
       ]),
-      gate("9", [2, 38, 24, 44]),
-      gate("24", [40, 34, 20, 34]),
-      gate("17", [74, 38, 24, 44]),
+      gate("9", [10, 51, 13, 40]),
+      gate("24", [45, 48, 10, 17]),
+      gate("17", [73.5, 49, 14, 42]),
     ],
   },
 
@@ -51,41 +65,76 @@ export const gartenScenes: Record<string, Scene> = {
     background: laubeBg,
     title: "Parzelle 24",
     intro:
-      "Ein Raum aus alten Brettern, so aufgeräumt wie eine Schaltzentrale. An allem hängt ein Schild. Es riecht nach Äpfeln und Ofen.",
+      "Ein Raum aus alten Brettern, so aufgeräumt wie eine Schaltzentrale. Am Regal hängen kleine Anhänger. Es riecht nach Äpfeln und Ofen.",
     hotspots: [
-      look("hutStove", "Ofen", [3, 30, 18, 50], () => [
-        "Ein Kanonenofen. Am Griff ein Schild: „HEISS. Auch wenn er nicht so aussieht.“",
+      look("hutStove", "Ofen", [15, 13, 11, 72], () => [
+        "Ein Kanonenofen, älter als der Garten. Jede Fuge ist neu verschmiert.",
         "Tagsüber hält er ihn klein, damit man den Rauch nicht sieht.",
       ]),
-      look("hutShelf", "Regal", [24, 15, 18, 32], () => [
-        "Zangen, Klemmen, Einweckgläser. Auf einer Rolle mit sehr dünnem Kupferdraht steht: HAAR.",
-        "Dahinter steckt ein angefangener Brief: „Ich bin umgezogen und darf nicht schreiben, wohin. Es geht mir gut.“ Unterschrieben ist er nur mit einem Wort: haar.",
+      look("hutShelf", "Regal", [30, 16, 46, 15], () => [
+        "Werkzeug, Schrauben, Haferflocken. Die Anhänger hängen an Kupferdraht, jeder mit drei Windungen. Auf dem ganz rechts steht: HAAR. So nennt man den dünnsten Draht.",
+        "Dahinter steckt ein angefangener Brief: „Ich bin umgezogen und darf nicht schreiben, wohin. Es geht mir gut.“ Unterschrieben ist er mit einem einzigen Wort: haar.",
       ]),
-      look("hutWindow", "Fenster", [66, 15, 16, 32], (api) => [
-        "Auf dem Fensterbrett liegen Äpfel, keiner berührt den anderen. Dahinter kahle Zweige, ganz hinten E67.",
+      look("hutWindow", "Fenster", [79, 5, 12, 54], (api) => [
+        "Auf dem Fensterbrett liegen sechs Äpfel, keiner berührt den anderen.",
         api.hasFlag("gardenWolny")
-          ? "Das Fenster ist zu. Jemand hat den Griff mit einem Schild versehen: „Bitte.“"
-          : "Am Fenstergriff hängt ein Schild: „Bitte.“ Mehr steht nicht darauf.",
+          ? "In den Rahmen ist mit Bleistift ein Datum geschrieben: 14. Februar 1995. Layard weiß jetzt, was an dem Tag war."
+          : "In den Rahmen ist mit Bleistift ein Datum geschrieben: 14. Februar 1995. Sonst nichts.",
       ]),
-      look("hutBed", "Bett", [82, 50, 18, 34], () => [
-        "Die Decke ist so glatt gezogen wie in einem Amt.",
-        "Auf dem Kopfkissen liegt der Umschlag von Ennis. Er hat ihn nicht weggeräumt, er hat ihn hingelegt.",
+      look("hutApples", "Äpfel auf Zeitungspapier", [67.5, 71, 10.5, 20], () => [
+        "In Reihen, nach Größe. Wer so Äpfel sortiert, hat auch schon Kabel sortiert.",
+      ]),
+      look("hutBed", "Bett", [78, 72, 22, 28], () => [
+        "Ein schmales Bett, eine graue Decke. Ein Platz für einen, und er schläft ganz am Rand.",
       ]),
       {
         id: "korr",
-        ...box([43, 25, 20, 45]),
+        ...box([49, 31, 17.5, 60]),
         label: "Korr",
         kind: "talk",
         onUse: gardenKorr,
       },
       {
         id: "hutExit",
-        ...box([25, 88, 50, 12]),
+        ...box([0, 2, 10, 96]),
         label: "Hinaus auf den Weg",
         kind: "exit",
-        exitDir: "down",
+        exitDir: "left",
         onUse: (api) => api.goTo("gartenWeg"),
       },
+    ],
+  },
+
+  /** Ende 5. Von hier führt nur das Gespräch am Ofen weiter. */
+  gartenSonntag: {
+    id: "gartenSonntag",
+    background: sonntagBg,
+    title: "Parzelle 24, Sonntag",
+    intro:
+      "9. November, kurz nach vier. Draußen ist es unter null. Drinnen riecht es nach Kaffee, Äpfeln und warmer Wolle.",
+    hotspots: [
+      look("sunWindow", "Fenster", [79, 5, 12, 54], () => [
+        "Es wird dunkel. Weit hinten gehen in E67 die Lichter an, eins nach dem anderen.",
+        "In 2611 bleibt es heute dunkel.",
+      ]),
+      look("sunStools", "Freie Hocker", [38, 71, 23, 25], () => [
+        "Sie sind für Leute, die noch nicht wissen, ob sie kommen.",
+      ]),
+      look("sunTable", "Tisch", [33, 52, 24, 17], () => [
+        "Brot von Setsuko, Apfelstücke auf einem Teller. Kein Becher passt zum anderen, jeder hat seinen mitgebracht.",
+      ]),
+      {
+        id: "sunDoor",
+        ...box([0, 2, 10, 96]),
+        label: "Tür zum Garten",
+        kind: "look",
+        onUse: sundayDoor,
+      },
+      talk("sunKorr", "Korr", "sonntagKorr", [47, 23, 10.5, 28]),
+      talk("sunKora", "Kora Lindt", "sonntagKora", [37.5, 35, 9.5, 17]),
+      talk("sunPhilippe", "Philippe", "sonntagPhilippe", [62, 22, 9.5, 25]),
+      talk("sunSetsuko", "Setsuko Arai", "sonntagSetsuko", [57, 36, 10, 46]),
+      talk("sunNeighbor", "Der Nachbar aus 2615", "sonntagEnde", [22, 36, 13, 47]),
     ],
   },
 };

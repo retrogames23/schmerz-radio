@@ -21,6 +21,7 @@ export type SceneId =
   // Kleingartenanlage (Akt III, freiwillig)
   | "gartenWeg"
   | "gartenLaube"
+  | "gartenSonntag"
   // Mandatsgericht (Akt III, Januar 1998)
   | "courtExterior"
   | "courtHall"
@@ -186,6 +187,7 @@ export type CutsceneId =
   | "act3Summons"
   | "act3Ending2"
   | "act3Ending3"
+  | "act3Ending5"
   | "act3CourtEnd"
   | "miraRepair";
 
@@ -788,6 +790,12 @@ export type StoryFlag =
   | "act3Knock"
   /** Ende 2: Kora hat den Stecker gezogen. */
   | "act3SwitchedOff"
+  /** Ende 5: Zu den drei Sätzen kommt Elsners Rat. */
+  | "act3ElsnerLine"
+  /** Ende 5: Layard hat auf 104,6 gesprochen, danach hat Kora abgeschaltet. */
+  | "act3Broadcast"
+  /** Ende 5: Der Sonntag in der Laube ist vorbei. */
+  | "act3SundayOver"
   /** Ende 3: Der Ordnungsdienst war da. */
   | "act3Arrested"
   /** Ende 4 gesehen. */

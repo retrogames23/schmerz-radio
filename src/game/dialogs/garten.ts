@@ -316,7 +316,7 @@ export const gartenDialogs: Record<string, DialogTree> = {
   ]),
   tor24: tree("tor24", [
     gateLine(
-      "Parzelle 24. Grüne Latten, frisch gestrichen. Das Blechschild hängt an Kupferdraht. Layard fährt mit dem Daumen über das Ende und sticht sich nicht.",
+      "Parzelle 24. Grüne Latten, oft gestrichen und wieder verblasst. Das Blechschild hängt an Kupferdraht. Layard fährt mit dem Daumen über das Ende und sticht sich nicht.",
       true,
     ),
     gateCall,
@@ -381,14 +381,14 @@ export const gartenDialogs: Record<string, DialogTree> = {
       l(
         "a8",
         "SYSTEM",
-        "Korr nickt. Er streicht den Draht an dem kleinen Schild glatt, obwohl er schon glatt ist.",
+        "Korr nickt. Er steckt den Brief unter den Pullover. Das kleine Schild behält er in der Hand.",
       ),
     ],
     { onEnd: (a) => a.setFlag("gardenKorrTalked") },
   ),
 
   korr: tree("korr", [
-    l("k0", "KORR", "Setzen Sie sich. Der linke Hocker wackelt nicht.", undefined, {
+    l("k0", "KORR", "Setzen Sie sich. Der vordere Hocker wackelt nicht.", undefined, {
       end: undefined,
       choicesFn: korrChoices,
     }),

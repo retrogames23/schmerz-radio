@@ -48,9 +48,15 @@ export function backToFriday(api: GameApi) {
 
 /** Bett am Samstag. */
 export function saturdayBed(api: GameApi) {
-  // Nach Ende 2 oder 3 zeigt das Bett das Ende noch einmal, samt Rückweg.
+  // Nach Ende 2, 3 oder 5 zeigt das Bett das Ende noch einmal, samt Rückweg.
   if (studioOver(api)) {
-    api.startCutscene(api.hasFlag("act3SwitchedOff") ? "act3Ending2" : "act3Ending3");
+    api.startCutscene(
+      api.hasFlag("act3Broadcast")
+        ? "act3Ending5"
+        : api.hasFlag("act3SwitchedOff")
+          ? "act3Ending2"
+          : "act3Ending3",
+    );
     return;
   }
   if (!saturdayDone(api) && api.hasFlag("act3Shopped") && !api.hasFlag("act3StudioEntered")) {

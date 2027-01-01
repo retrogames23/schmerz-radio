@@ -1,6 +1,6 @@
 # Der Garten: Bauplan für das fünfte Ende
 
-Stand: 1.1.2027. Etappe 1 (Hinweise und Brief) ist gebaut, siehe „Stand“
+Stand: 1.1.2027. Alle drei Etappen sind gebaut, siehe „Stand“
 in Abschnitt 10. Stephan hat alle Empfehlungen aus Abschnitt 11 angenommen.
 
 ## 1. Worum es geht
@@ -208,8 +208,20 @@ Toren, die Laube, das Gespräch mit Korr und die Rückkehr zu Ennis sind spielba
 Merker für Etappe 3: `gardenInvited` (Korr hat eingeladen) und `gardenEnnisTold`
 (Ennis weiß Ort und Uhrzeit). Ennis bindet das Blechschild an den Umschlag, daran
 erkennt Korr den Absender. Im Regal der Laube steht, dass er Miras Brieffreund
-„haar“ ist. **`scene-garten-weg.jpg` und `scene-garten-laube.jpg` sind noch
-Platzhalter.** Kommen die Bilder, müssen die Klickzonen angepasst werden.
+„haar“ ist.
+
+**Stand Etappe 3** (`dialogs/sonntag.ts`, Szene `gartenSonntag`): Blatt, Sendung,
+Sonntag, Ende 5 und Abspann sind spielbar, alle fünf Bilder sind im Spiel.
+`act3Broadcast` heißt: gesendet und abgeschaltet. `act3SundayOver` heißt: Der
+Sonntag ist vorbei. Vom Bauplan weicht ab:
+
+- Das Bild zeigt den Nachbarn schon am Ofen. Darum rückt am Schluss niemand zur
+  Seite. Stattdessen vergisst Korr vor Freude, die Tür zuzumachen, so wie Frau
+  Wolny das Fenster.
+- Ennis kommt herein und stellt die Brotdose auf den Tisch. Wer ihm am Samstag
+  nichts gesagt hat, hat es am Sonntag früh getan.
+- Unter Ende 2 steht ein Hinweis, je nachdem, ob Layard eingeladen war.
+- Am Sonntag gibt es keine Karte, man kann aus der Szene nicht weglaufen.
 
 **Technisch:**
 

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { abspannHolds, abspannPanels, SONG_MS, type EndingNo } from "./abspann";
 import type { StoryFlag } from "./types";
 
-const ENDS: EndingNo[] = [1, 2, 3, 4];
+const ENDS: EndingNo[] = [1, 2, 3, 4, 5];
 const none = () => false;
 const all = () => true;
 const only =
@@ -60,4 +60,14 @@ test("jede Tafel hat ein Foto, Layards passt zum Ende", () => {
       const typing = /Schreibmaschine/.test(panels.at(-1)!.lines.join(" "));
       assert.equal(panels.at(-1)!.image, typing ? "layardSchreibmaschine" : "layardRadio");
     }
+});
+
+test("Ennis sitzt im Bus, sobald Layard seinen Vater gefunden hat, in jedem Ende", () => {
+  for (const end of ENDS) {
+    const ids = (has: (f: StoryFlag) => boolean) => abspannPanels(end, has).map((p) => p.id);
+    assert.ok(ids(only("gardenKorrTalked")).includes("ennis"));
+    assert.ok(ids(all).includes("ennis"));
+    assert.equal(ids(none).includes("ennis"), end === 5);
+    assert.equal(ids(all).includes("garten"), end === 5);
+  }
 });

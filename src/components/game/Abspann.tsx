@@ -26,6 +26,8 @@ import layardSchreibmaschine from "@/assets/abspann/20a-layard-schreibmaschine.j
 import layardRadio from "@/assets/abspann/20b-layard-radio.jpg";
 import brot from "@/assets/abspann/21-brot.jpg";
 import studio from "@/assets/abspann/22-studio.jpg";
+import ennis from "@/assets/abspann/23-ennis.jpg";
+import garten from "@/assets/abspann/24-garten.jpg";
 import {
   ABSPANN_UI_TEXT,
   abspannHolds,
@@ -60,6 +62,8 @@ const IMAGES: Record<AbspannImage, string> = {
   layardRadio,
   brot,
   studio,
+  ennis,
+  garten,
 };
 
 const TITLE_HOLD_MS = 9000;

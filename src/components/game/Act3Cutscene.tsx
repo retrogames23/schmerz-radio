@@ -6,6 +6,7 @@ import {
   act3Ending2Frames,
   act3Ending3Frames,
   act3Ending4Frames,
+  act3Ending5Frames,
   act3MorningFrames,
   act3SummonsFrames,
   ACT3_UI_TEXT,
@@ -23,6 +24,7 @@ const FRAMES = {
   act3Summons: act3SummonsFrames,
   act3Ending2: act3Ending2Frames,
   act3Ending3: act3Ending3Frames,
+  act3Ending5: act3Ending5Frames,
   act3CourtEnd: act3CourtEndFrames,
 } satisfies Partial<Record<CutsceneId, unknown>>;
 
@@ -31,15 +33,17 @@ const isAct3 = (id: CutsceneId | null): id is keyof typeof FRAMES => id !== null
 /** Was mit einer Schlusstafel endet. Die Vorladungen führen weiter ins Gericht. */
 const endingTitle = (id: CutsceneId, arrested: boolean): string | undefined => {
   if (id === "act3Ending2") return ACT3_UI_TEXT.ending2Title;
+  if (id === "act3Ending5") return ACT3_UI_TEXT.ending5Title;
   if (id === "act3Ending4") return ACT3_UI_TEXT.ending4Title;
   if (id === "act3CourtEnd")
     return arrested ? ACT3_UI_TEXT.ending3Title : ACT3_UI_TEXT.ending1Title;
   return undefined;
 };
 
-/** Welches der vier Enden läuft. Die übrigen Tafeln führen nur weiter. */
+/** Welches der fünf Enden läuft. Die übrigen Tafeln führen nur weiter. */
 const endingNo = (id: CutsceneId, arrested: boolean): EndingNo | undefined => {
   if (id === "act3Ending2") return 2;
+  if (id === "act3Ending5") return 5;
   if (id === "act3Ending4") return 4;
   if (id === "act3CourtEnd") return arrested ? 3 : 1;
   return undefined;
@@ -50,7 +54,7 @@ const holdFor = (lines: string[]) => 3000 + lines.join(" ").length * 70;
 
 /**
  * Texttafeln von Akt III: Samstagmorgen, die Vorladung (Ende 1 und 3) und die
- * vier Enden. Auf ein Ende folgt der Abspann, danach eine Tafel, die zum
+ * fünf Enden. Auf ein Ende folgt der Abspann, danach eine Tafel, die zum
  * Freitagabend zurückführt.
  */
 export function Act3Cutscene() {
@@ -138,6 +142,11 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
             {title}
           </div>
           <p className="text-sm text-muted-foreground">{ACT3_UI_TEXT.ending4Note}</p>
+          {id === "act3Ending2" && (
+            <p className="text-sm text-foreground/80">
+              {ACT3_UI_TEXT.ending2Hint(api.hasFlag("gardenInvited"))}
+            </p>
+          )}
           <div className="pt-4">
             <button
               type="button"

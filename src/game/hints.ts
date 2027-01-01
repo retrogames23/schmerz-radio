@@ -16,7 +16,7 @@ import { quietOpen } from "./dialogs/stille";
 import type { GameApi } from "./types";
 import { canConfrontSetsuko, doorKnown, searching } from "./dialogs/suche";
 import { courtDay } from "./dialogs/gericht";
-import { allConvinced, studioOver } from "./dialogs/studio";
+import { allConvinced, gardenSunday, studioOver } from "./dialogs/studio";
 import { searchDecided, warnbriefWaiting } from "./dialogs/warnbrief";
 
 /** In 4603 ist entschieden, wie es ausgeht. */
@@ -843,10 +843,18 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: ["Drei sind überzeugt. Sprich in 4603 noch einmal jemanden an."],
   },
   {
+    id: "act3.sunday",
+    title: "Akt III — Sonntag, vier Uhr",
+    priority: 30.4,
+    isActive: gardenSunday,
+    isResolved: () => false,
+    hints: ["Sieh dich um, solange du willst. Wenn du so weit bist, setz dich zu dem Mann am Ofen."],
+  },
+  {
     id: "act3.over",
     title: "Akt III — Der Abend ist vorbei",
     priority: 30.4,
-    isActive: studioOver,
+    isActive: (a) => studioOver(a) && !gardenSunday(a),
     isResolved: () => false,
     hints: [
       "Leg dich in Wohnung 2611 ins Bett. Dann siehst du das Ende noch einmal und kannst zum Freitagabend zurück, um anders zu entscheiden.",

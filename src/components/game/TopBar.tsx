@@ -19,7 +19,7 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
   // Im Gericht liegt das Radio beim Wachtmeister.
   const radioTaken = /^court(?!Exterior)/.test(scene) && flags.has("act3GateDone");
   const hasPainRadio = inventory.some((i) => i.id === "painRadio") && !radioTaken;
-  const hasMap = flags.has("sectorMapUnlocked");
+  const hasMap = flags.has("sectorMapUnlocked") && scene !== "gartenSonntag";
   const { musicEnabled } = useSettings();
   const track = useTrackSwitch();
   const fullscreen = useFullscreen();
