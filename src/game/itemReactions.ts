@@ -91,7 +91,7 @@ const MIRA_REACTIONS: Reactions = {
     "Layard überlegt zu lange. „Aha“, sagt Mira. „Also nichts Gutes.“",
   ],
   residentId: [
-    "Mira dreht den Ausweis um. „Hinten steht nichts“, sagt sie. „Das ist das Ehrlichste daran.“",
+    "Mira dreht den Ausweis um. „Hinten steht nur eine Nummer“, sagt sie. „Das ist das Ehrlichste daran.“",
   ],
   e67Handbook: [
     "„Das habe ich dreimal gelesen“, sagt Mira. „Such mal das Wort Resonanz-Hygiene. Und dann such, wo steht, was es heißt.“",
@@ -154,7 +154,7 @@ const REACTIONS: Record<string, Reactions> = {
       "Bodo liest bis zur Hälfte. „Da steht, was gemacht wurde“, sagt er. „Nicht, was war.“",
     ],
     reichsmark: ["„Trinkgeld?“ Bodo lacht kurz. „Dann müsste ich’s melden.“"],
-    residentId: ["„Zwölf Jahre Nachbarn“, sagt Bodo. „Stecken Sie das weg.“"],
+    residentId: ["„Elf Jahre Nachbarn“, sagt Bodo. „Stecken Sie das weg.“"],
     e67Handbook: [
       "„Die Hälfte davon hab’ ich eingebaut“, sagt Bodo. „Die andere Hälfte stimmt nicht.“",
     ],

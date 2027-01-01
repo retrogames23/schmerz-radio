@@ -367,7 +367,7 @@ export const gerichtDialogs: Record<string, DialogTree> = {
         "a5",
         { requires: ["metSetsuko"], hiddenWhen: ["act3Arrested"] },
       ),
-      l("a5", "SYSTEM", "Sie nickt ihm zu, wie man im Aufzug nickt.", "a6", {
+      l("a5", "SYSTEM", "Setsuko Arai nickt ihm zu, wie man im Aufzug nickt.", "a6", {
         requires: ["metSetsuko"],
       }),
       l(
@@ -451,7 +451,7 @@ export const gerichtDialogs: Record<string, DialogTree> = {
       l("t2", "VORSITZENDE", "Ihr Beruf?", "t3"),
       l("t3", "LAYARD", "Verwaltungsangestellter. Abteilung Informationsbeschaffung.", "t4"),
       l("t4", "VORSITZENDE", "Sind Sie mit einem der Betroffenen verwandt oder befreundet?", "t5"),
-      l("t5", "LAYARD", "Ich kenne sie seit einem Abend.", "t5b", { requires: ["act3Arrested"] }),
+      l("t5", "LAYARD", "Vier kenne ich seit einem Abend. Eine etwas länger.", "t5b", { requires: ["act3Arrested"] }),
       l("t5b", "LAYARD", "Nein.", "t6", { hiddenWhen: ["act3Arrested"] }),
       l(
         "t6",

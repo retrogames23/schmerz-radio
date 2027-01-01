@@ -66,7 +66,7 @@ export const vossbeckAct2Dialogs: Record<string, DialogTree> = {
       l5: {
         id: "l5",
         speaker: "VOSSBECK",
-        text: "Und noch eins: Was Sie herausfinden, bringen Sie nicht mir. Alle Hinweise gehen an die Zentralverwaltungsstelle Sektor 28. Nordrand des Angers, langer Bau mit Kolonnade. Schriftform, Paraphe, Abgabe persönlich.",
+        text: "Und noch eins: Was Sie herausfinden, bringen Sie nicht mir. Alle Hinweise gehen an die Zentralverwaltungsstelle Sektor 28. Ganz im Norden, hinter der Grünbrache, langer Bau mit Kolonnade. Schriftform, Paraphe, Abgabe persönlich.",
         subtext: "Er tippt mit dem Bleistift zweimal auf die Tischkante, als markiere er eine Stelle auf einem Plan.",
         next: "l6",
       },

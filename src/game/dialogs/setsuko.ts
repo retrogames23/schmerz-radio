@@ -433,8 +433,11 @@ export const setsukoDialogs: Record<string, DialogTree> = {
           ...(!api.hasFlag("setsukoOshoDone")
             ? [
                 {
-                  text: "Wovon haben Sie das eigentlich alles?",
-                  next: "shOsho1",
+                  // Im ersten Gespräch angefangen: nicht noch einmal von vorn.
+                  text: api.hasFlag("setsukoOshoStarted")
+                    ? "Noch mal zu Osho. Was heißt gefährlich leben?"
+                    : "Wovon haben Sie das eigentlich alles?",
+                  next: api.hasFlag("setsukoOshoStarted") ? "shOsho2" : "shOsho1",
                   action: (a: GameApi) => {
                     a.setFlag("setsukoOshoStarted");
                     a.setFlag("setsukoToldGefahrUnterschied");

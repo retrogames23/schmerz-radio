@@ -182,7 +182,7 @@ export const sucheDialogs: Record<string, DialogTree> = {
       l(
         "b8b",
         "BODO",
-        "Nie. Nur, ob sich jemand beschwert hat. — Der Strang 46 ist übrigens zu, seit Donnerstag. Das hat das Mädchen von der Wartung selbst gemacht. Es ist da oben immer noch zu warm.",
+        "Nie. Nur, ob sich jemand beschwert hat. — Der Strang 46 ist übrigens zu, seit gestern. Das hat das Mädchen von der Wartung selbst gemacht. Es ist da oben immer noch zu warm.",
         undefined,
         { requires: ["heatingStrang46Raised"] },
       ),

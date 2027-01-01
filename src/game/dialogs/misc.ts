@@ -19,6 +19,7 @@ export const miscDialogs: Record<string, DialogTree> = {
         // sonst hat er gar keinen Anlass, die Leitstelle anzurufen.
         // Ohne Protokoll endet der Dialog nach eo2 (Schild lesen reicht).
         requires: ["protocolReceived"],
+        hiddenWhen: ["act2Started"],
         end: true,
       },
     },

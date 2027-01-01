@@ -77,7 +77,7 @@ const sumerChapters: HandbookChapter[] = [
     title: "Uruk, um 3300 vor unserer Zeitrechnung",
     body: [
       "Uruk war eine der ersten Städte, die man ohne Übertreibung als Stadt bezeichnen kann. Nicht wegen ihrer Mauern — die gab es auch —, sondern wegen ihrer Organisation.",
-      "Rund um den Eanna-Bezirk, dem Tempelkomplex der Göttin Inanna, sammelten sich Arbeiter, Verwalter, Töpfer, Schreiber und Händler. Die Stadt hatte vielleicht zehntausend Einwohner. Sie mussten irgendwie ernährt, eingeteilt und kontrolliert werden.",
+      "Rund um den Eanna-Bezirk, den Tempelkomplex der Göttin Inanna, sammelten sich Arbeiter, Verwalter, Töpfer, Schreiber und Händler. Die Stadt hatte vielleicht zehntausend Einwohner. Sie mussten irgendwie ernährt, eingeteilt und kontrolliert werden.",
       "Die Schrift entstand dort nicht aus einem plötzlichen kulturellen Bedürfnis. Sie entstand, weil der Tempel wissen musste, was ihm zustand.",
     ],
   },
@@ -327,7 +327,7 @@ const dataflowChapters: HandbookChapter[] = [
     title: "VI. MARV und die eingeätzten Netze",
     body: [
       "Lernende Netze, die man früher mühsam nachbilden musste, passen auf ein Gitter ohne Übersetzung: Zelle für Zelle, Verbindung für Verbindung. Seit den späten 1980er Jahren werden solche Netze nach dem Anlernen in Module geätzt.",
-      "Das bekannteste Beispiel im Mandatsgebiet ist MARV, die Türsteuerung der Wohngebäude. Ein MARV-Modul lernt nach dem Einbau nichts mehr hinzu. Es erkennt, was es bei der Abnahme erkennen konnte, und gibt höflich Auskunft über alles Übrige nicht.",
+      "Das bekannteste Beispiel im Mandatsgebiet ist MARV, die Türsteuerung der Wohngebäude. Ein MARV-Modul lernt nach dem Einbau nichts mehr hinzu. Es erkennt, was es bei der Abnahme erkennen konnte, und gibt über alles Übrige höflich keine Auskunft.",
       "Kritiker nennen das Starrheit, die Prüfstellen nennen es Zulassungsfähigkeit. Beide beschreiben dieselbe Eigenschaft.",
     ],
   },

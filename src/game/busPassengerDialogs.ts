@@ -381,7 +381,7 @@ export const BUS_PASSENGERS: BusPassenger[] = [
   {
     id: "roswitha",
     name: "Roswitha Dehn",
-    kicker: "Hauswartin, Quadrant 71",
+    kicker: "Hauswartin, Quadrant 67",
     sprite: "woman",
     greeting: "„Sie sind aus einem der Ergänzungsbauten, oder? Man sieht das am Schuhwerk.“",
     farewell: "„So. Jetzt kommt meine Haltestelle, und Sie wissen mehr als vorher.“",
@@ -398,7 +398,7 @@ export const BUS_PASSENGERS: BusPassenger[] = [
             id: "blockd",
             label: "Nach Block D fragen.",
             lines: [
-              "„Drei Etagen geräumt, provisorisch. Das Provisorium ist jetzt im zweiten Jahr.“",
+              "„Drei Etagen geräumt, provisorisch. Das Provisorium ist jetzt im fünften Jahr.“",
               "„Die Leute wurden verteilt. Zwei Familien sind in Ergänzungsbauten gekommen, eine ist nie angekommen. Verwaltungstechnisch schon.“",
             ],
             follow: [
@@ -505,7 +505,7 @@ export const BUS_PASSENGERS: BusPassenger[] = [
             id: "nachbarn",
             label: "Nach den Nachbarsektoren fragen.",
             lines: [
-              "„27 im Osten, dichter bebaut, strenger geführt. 31 im Norden, hinter der Grünbrache, da sitzt die Verwaltung, die uns verwaltet.“",
+              "„27 im Osten, dichter bebaut, strenger geführt. 31 im Norden, noch hinter unserer eigenen Verwaltung. Von dort kommt die Milch.“",
             ],
           },
         ],
@@ -1311,7 +1311,7 @@ export const BUS_PASSENGERS: BusPassenger[] = [
             id: "warum_wirklich",
             label: "Fragen, was wirklich dahintersteckt.",
             lines: [
-              "„Die Zuteilung folgt der Bestandsmeldung, und die Bestandsmeldung schreibe ich. Wenn ich etwas als knapp melde, kommt weniger, weil knapp gilt als eingespielt.“",
+              "„Die Zuteilung folgt der Bestandsmeldung, und die Bestandsmeldung schreibe ich. Wenn ich etwas als knapp melde, kommt weniger, weil knapp als eingespielt gilt.“",
               "„Ich habe aufgehört, knapp zu melden. Jetzt kommt zu viel Essig, aber genug Mehl.“",
             ],
             follow: [
@@ -1500,7 +1500,7 @@ export const BUS_PASSENGERS: BusPassenger[] = [
                 lines: [
                   "Frau Ritter: „Im Haus reden alle davon. Bei den Bienerts haben sie zweimal geklopft, gleich laut.“",
                   "Herr Ritter: „Hedwig.“",
-                  "Frau Ritter: „Was denn. Der Herr fährt auch dorthin. Dann weiß er wenigstens, was ihn erwartet.“",
+                  "Frau Ritter: „Was denn. Der Herr muss sicher auch einmal dorthin. Dann weiß er wenigstens, was ihn erwartet.“",
                 ],
               },
             ],

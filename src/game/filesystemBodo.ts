@@ -535,7 +535,7 @@ const HOME_BODO: FsDir = {
         "2611  layard worag. hat früher geschrieben.",
         ...(has("bodoLeftForB3")
           ? [
-              "      seit donnerstag weiß ich, wie er redet.",
+              `      seit ${has("act2Started") ? "donnerstag" : "heute"} weiß ich, wie er redet.`,
               "      lotti hat ihn nicht gebissen.",
             ]
           : ["      seit jahren kein besuch. ich frage nicht.", "      man müsste mal fragen."]),
@@ -543,7 +543,7 @@ const HOME_BODO: FsDir = {
         "2615  name steht an der tür keiner.",
         ...(has("paramedicsArrived")
           ? [
-              "      donnerstag abgeholt, E71. siegel ist dran,",
+              `      ${has("act2Started") ? "donnerstag" : "heute"} abgeholt, E71. siegel ist dran,`,
               "      durchschlag abgeheftet. hat tagelang geklopft.",
               "      ich wohne drei türen weiter und habe es gehört.",
             ]

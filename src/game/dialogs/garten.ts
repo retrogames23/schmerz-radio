@@ -49,6 +49,10 @@ export function gardenDoor2614(api: GameApi): boolean {
     api.showText(["Layard klopft nicht. Drinnen pfeift Ennis. Diesmal fängt er vorn an."]);
     return true;
   }
+  if (api.hasFlag("gardenInvited")) {
+    api.showText(["Layard klopft. Nichts rührt sich. Ennis ist wohl schon zur Schicht."]);
+    return true;
+  }
   if (api.hasFlag("gardenMet")) {
     api.showText([
       "Layard hebt die Hand und lässt sie wieder sinken.",

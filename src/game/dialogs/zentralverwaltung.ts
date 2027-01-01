@@ -54,7 +54,7 @@ const receptionDialog: DialogTree = {
     r3: {
       id: "r3",
       speaker: "ZVSEMPFANG",
-      text: "Dann Aufnahme. Zimmer 5011. Die Fünf ist die Zimmerreihe, nicht der Stock. Zweiter Stock, Treppe hinten. Sie klopfen, Sie warten, Sie treten ein.",
+      text: "Dann Aufnahme. Zimmer 5011. Die Fünf ist die Abteilung, nicht der Stock. Zweiter Stock, Treppe hinten. Sie klopfen, Sie warten, Sie treten ein.",
       subtext:
         "Er dreht ein Kärtchen um und schiebt es unter der Scheibe durch, ohne aufzusehen.",
       choices: [

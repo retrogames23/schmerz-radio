@@ -93,7 +93,9 @@ export const konbiniE67Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            api.hasFlag("act2Started")
+            api.hasFlag("act3Shopped")
+              ? "Wo das Graubrot lag, ist das Regal leer. Daneben Dosen mit blauem Stempel und Haltbarmilch."
+              : api.hasFlag("act2Started")
               ? "Graubrot in Tüten, Dosen mit blauem Stempel, Haltbarmilch. Die Nachtsperre-Schilder sind umgedreht. Auf dem Tresen liegt noch der Bon von jemandem, der eben eingekauft hat."
               : "Graubrot in Tüten, Dosen mit blauem Stempel, Haltbarmilch. An jedem Regal ein kleines rotes Nachtsperre-Schild. Man darf sich die Waren nachts ansehen. Nur nicht nehmen.",
           ]),
