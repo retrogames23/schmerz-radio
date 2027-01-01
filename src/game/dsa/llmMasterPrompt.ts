@@ -359,7 +359,8 @@ ${sceneTagList}
                               lieber gar kein Bild als ein ungefähres). NPC-Tags (npc_*) nur bei ruhigem Porträt-
                               Gespräch genau mit dieser Figur. Vorigen Tag NICHT wiederholen, nur bei echtem Orts-/
                               Stimmungswechsel neu setzen. Kämpfe & Nachwirkungen: ortsspezifisch (combat_alley/forest/
-                              tavern/dungeon, aftermath_* analog); combat_intro/aftermath nur bei offener Feldszene.
+                              tavern/dungeon, aftermath_* analog); combat_intro/aftermath nur bei offener Feldszene,
+                              combat_dungeon nur gegen Untote (das Bild zeigt Skelette).
     [CHECK: <Talent> | <Stufe> | <was bei Misserfolg droht>]
                               fordert eine TALENTPROBE (3W20 gegen die drei Talent-Eigenschaften, TaW als Puffer),
                               z. B. [CHECK: Klettern | schwer | Die Wache hört dich],

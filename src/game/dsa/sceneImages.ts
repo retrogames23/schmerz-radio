@@ -114,11 +114,11 @@ export const DSA_SCENE_CATALOG: Record<string, DsaSceneEntry> = {
   forest_path: { src: imgForestPath, use: "Reise durch normalen Misch- oder Nadelwald am Tag, Pfad unter Bäumen." },
   forest_clearing: { src: imgForestClearing, use: "Sonnige Waldlichtung, kurze Rast oder Begegnung im Freien zwischen Bäumen." },
   forest_night: { src: imgForestNight, use: "Wald bei Nacht, dunkle Stämme, unheimliche Stimmung — Wache, Hinterhalt, nächtliche Reise." },
-  forest_shelter: { src: imgForestShelter, use: "Behelfsmäßiges Lager unter Tannen oder Plane im Wald — Übernachtung im Freien bei Regen/Kälte." },
+  forest_shelter: { src: imgForestShelter, use: "Unterstand aus Ästen an einem alten Baum, kleines Feuer — Übernachtung im Freien bei Regen/Kälte." },
   mountain_pass: { src: imgMountainPass, use: "Offener Gebirgspass mit Fernsicht, steile Hänge — Überquerung eines Gebirgs (Rashtul, Eherne Schwelle)." },
   mountain_cave: { src: imgMountainCave, use: "Höhle tief im Berg, Stalaktiten, Lagerplatz oder Verlies — KEIN Drachenhort." },
   cave_entrance: { src: imgCaveEntrance, use: "Höhleneingang von außen im Fels — Annäherung, bevor die Gruppe hineingeht." },
-  snow_pass: { src: imgSnowPass, use: "Verschneiter Gebirgspass, Schneesturm — Winterreise im Hochgebirge." },
+  snow_pass: { src: imgSnowPass, use: "Verschneiter Gebirgspass mit Steinmal — Winterreise im Hochgebirge." },
   swamp: { src: imgSwamp, use: "Offenes Sumpfgebiet, dampfige Tümpel, knorrige Bäume — Reise durch Moor/Marsch am Tag." },
   swamp_path: { src: imgSwampPath, use: "Schmaler Bohlenweg oder Trampelpfad durch den Sumpf — Vorsichtiges Vorankommen." },
   swamp_ruin: { src: imgSwampRuin, use: "Halb versunkene Ruine im Sumpf — alter Tempel/Turm, oft mit Untoten oder Echsen." },
@@ -126,7 +126,7 @@ export const DSA_SCENE_CATALOG: Record<string, DsaSceneEntry> = {
   river_ferry: { src: imgRiverFerry, use: "Flussfähre, Floß mit Fährmann — Übersetzen über einen größeren Fluss." },
   river_bank: { src: imgRiverBank, use: "Ruhiger Flussufer-Lagerplatz, Schilf — Rast oder Fischen am Fluss." },
   stone_bridge: { src: imgStoneBridge, use: "Alte gewölbte Steinbrücke über einen Fluss — Überquerung, oft mit Wegzoll." },
-  crossroads_shrine: { src: imgCrossroadsShrine, use: "Wegkreuz mit kleinem Schrein oder Wegweiser — Entscheidung über Richtung, Reisende treffen." },
+  crossroads_shrine: { src: imgCrossroadsShrine, use: "Wegkreuzung mit kleinem Schrein und Wegweiser — Entscheidung über Richtung, Reisende treffen." },
   wayside_shrine: { src: imgWaysideShrine, use: "Einzelner Götterschrein am Wegesrand — kurze Andacht, Götteranruf." },
   camp_fire: { src: imgCampFire, use: "Lagerfeuer in der Wildnis am Abend — RUHEPHASE, Gespräche unter den Helden." },
 
@@ -141,7 +141,7 @@ export const DSA_SCENE_CATALOG: Record<string, DsaSceneEntry> = {
   city_market: { src: imgCityMarket, use: "Belebter Marktplatz mit Ständen — Einkaufen, Gerüchte, Taschendiebe." },
   market_stall: { src: imgMarketStall, use: "Nahaufnahme EINES Marktstands (Käse/Wurst/Obst) — fokussiertes Handeln mit einem Händler." },
   city_alley: { src: imgCityAlley, use: "Schmale Gasse zwischen Fachwerkhäusern — heimliches Schleichen, Verfolgung, schäbige Begegnung." },
-  city_temple: { src: imgCityTemple, use: "Stadttempel von außen oder Vorhof — Tempelbesuch, Gottesdienst." },
+  city_temple: { src: imgCityTemple, use: "Großer Stadttempel von außen, am besten des Praios (Sonne am Giebel) — Tempelbesuch, Gottesdienst." },
   city_palace: { src: imgCityPalace, use: "Palast/Burg eines Stadtherrn von außen — Audienz beim Adligen." },
   city_courtyard: { src: imgCityCourtyard, use: "Innenhof in der Stadt (Gasthaus/Patrizier) — ruhiger urbaner Treffpunkt." },
   town_walls: { src: imgTownWalls, use: "Blick auf Stadtmauern von außen — Stadt in Sicht, Belagerung, Patrouille." },
@@ -211,7 +211,7 @@ export const DSA_SCENE_CATALOG: Record<string, DsaSceneEntry> = {
   combat_alley: { src: imgCombatAlley, use: "Kampf in enger Stadtgasse — Hinterhalt in der Stadt." },
   combat_tavern: { src: imgCombatTavern, use: "Bewaffneter Kampf in einer Schenke (über die Schlägerei hinaus) — Klingen ziehen im Schankraum." },
   combat_forest: { src: imgCombatForest, use: "Kampf zwischen Bäumen im Wald — Wegelagerer/Goblin-Überfall im Forst." },
-  combat_dungeon: { src: imgCombatDungeon, use: "Kampf im Verlies/Ruine bei Fackelschein." },
+  combat_dungeon: { src: imgCombatDungeon, use: "Kampf gegen Skelette in Verlies oder Ruine bei Fackelschein — NUR bei Untoten, sonst dungeon_corridor oder dungeon_chamber." },
   aftermath: { src: imgAftermath, use: "Generisches Schlachtfeld-Danach — wenn keine spezifische Aftermath-Variante passt." },
   aftermath_alley: { src: imgAftermathAlley, use: "Folgen eines Kampfes in einer Gasse — Blut auf Kopfsteinpflaster." },
   aftermath_tavern: { src: imgAftermathTavern, use: "Verwüstete Schenke nach Kampf — umgekippte Möbel, Splitter." },
@@ -274,7 +274,7 @@ export function resolveSceneImage(tag: string | null | undefined): string | null
  */
 const DSA_SCENE_LABELS: Record<string, string> = {
   forest_path: "Waldweg", forest_clearing: "Waldlichtung", forest_night: "Wald bei Nacht",
-  forest_shelter: "Lager unter Tannen", mountain_pass: "Gebirgspass", mountain_cave: "Höhle im Berg",
+  forest_shelter: "Unterstand im Wald", mountain_pass: "Gebirgspass", mountain_cave: "Höhle im Berg",
   cave_entrance: "Vor dem Höhleneingang", snow_pass: "Verschneiter Pass", swamp: "Sumpfland",
   swamp_path: "Pfad durch den Sumpf", swamp_ruin: "Ruine im Sumpf", coast: "Küste",
   river_ferry: "An der Fähre", river_bank: "Am Flussufer", stone_bridge: "Alte Steinbrücke",
@@ -320,6 +320,9 @@ const DSA_SCENE_FOCUS: Record<string, number> = {
   battlefield: 67, siege_camp: 64, mage_tower: 26, druid_grove: 74, standing_stones: 40,
   dragon_lair: 62, misty_moor: 57, mine_tunnel: 62, underground_river: 73, monastery_court: 64,
   desert_dunes: 36, jungle_path: 30, mountain_top: 38, ship_storm: 57,
+  city_palace: 82, city_temple: 42, crossroads_shrine: 42, snow_pass: 68, dungeon_crypt: 39, combat_alley: 46,
+  combat_tavern: 31, combat_dungeon: 30, forest_shelter: 76, blacksmith: 34, hut_interior: 56,
+  stone_bridge: 61, coast: 52, ship_deck: 60,
 };
 
 /** Sichtbare Höhe im Querstreifen, in Prozent. */
