@@ -1,4 +1,5 @@
 import { splitCheck } from "./difficulty";
+import { matchWeaponId, WEAPONS } from "./rules/weapons";
 import { parseMoney } from "./money";
 import { TALENTS } from "./rules/talents";
 import { FLAWS } from "./flaws";
@@ -190,6 +191,9 @@ const CHECK_ALIASES: Record<string, string> = {
   einschuechtern: "ueberreden", luegen: "ueberreden", verhandeln: "ueberreden",
   willenskraft: "selbstbeherrschung", erstehilfe: "heilkunde_wunden", wundheilung: "heilkunde_wunden",
   wundversorgung: "heilkunde_wunden", spurenlesen: "faehrtenlesen", stehlen: "taschendiebstahl",
+  at: "KK", attacke: "KK", angriff: "KK", nahkampf: "KK", schwerter: "KK", hiebwaffen: "KK", zweihaender: "KK", raufen: "KK", ringen: "KK",
+  pa: "GE", parade: "GE", stichwaffen: "GE", fechtwaffen: "GE", dolche: "GE",
+  fernkampf: "FF", werfen: "FF", wurf: "FF", wurfwaffen: "FF", schusswaffen: "FF", schiessen: "FF", zielen: "FF",
 };
 
 
@@ -217,6 +221,12 @@ export function resolveCheckTarget(rawName: string, modifier: number): MasterChe
     TALENTS.find((t) => normTalentKey(t.name) === key || normTalentKey(t.id) === key) ??
     TALENTS.find((t) => normTalentKey(t.name).startsWith(key) || key.startsWith(normTalentKey(t.name).slice(0, 6)));
   if (hit) return { talentId: hit.id, label: hit.name, modifier };
+  // Mit Waffen kämpft man über die Eigenschaft, die sie verlangen.
+  const weapon = WEAPONS[matchWeaponId(name) ?? ""];
+  if (weapon) {
+    const attr = weapon.kind === "hieb" ? "KK" : weapon.kind === "stich" ? "GE" : "FF";
+    return { attr, label: attr, modifier };
+  }
   // Fallback: „KL/IN" o. ä. → erste genannte Eigenschaft.
   const attr = ATTR_IDS.find((a) => up.startsWith(a));
   return attr ? { attr, label: attr, modifier } : null;

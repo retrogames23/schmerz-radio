@@ -1,7 +1,7 @@
 import { ARMORS } from "../rules/armor";
 import { WEAPONS } from "../rules/weapons";
 import type { HeroGear } from "../gear";
-import { coinFor, formatKreuzer, parseMoney, purseKreuzer } from "../money";
+import { coinFor, formatKreuzer, purseKreuzer } from "../money";
 import { isHeroNamed } from "./turn";
 
 /** Was ein Held bei sich hat, mit Mengen, in den Namen des Heldenbogens. */
@@ -38,7 +38,8 @@ export function holdingsText(heroes: LedgerHero[]): string {
 
 /**
  * Übersetzt die Buchungen der Nachfrage in die Marker der Gruppenrunde.
- * null, wenn die Antwort unbrauchbar ist; Unbekanntes wird ausgelassen.
+ * Jede Buchung nennt, von wem etwas kommt und an wen es geht; wer kein Held
+ * ist, zählt als „niemand“. null, wenn die Antwort unbrauchbar ist.
  */
 export function ledgerMarkers(raw: string, heroes: LedgerHero[]): string[] | null {
   let rows: unknown;
@@ -49,33 +50,31 @@ export function ledgerMarkers(raw: string, heroes: LedgerHero[]): string[] | nul
     return null;
   }
   if (!Array.isArray(rows)) return null;
-  const out: string[] = [];
+  const minus: string[] = [];
+  const plus: string[] = [];
   for (const row of rows.slice(0, 20)) {
     if (!row || typeof row !== "object") continue;
     const r = row as Record<string, unknown>;
     const text = (v: unknown) =>
       (typeof v === "string" ? v : "").replace(/[[\]|:]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
-    const hero = heroes.find((h) => isHeroNamed(h.name, text(r.held)));
-    if (!hero) continue;
-    const money = text(r.geld);
-    if (money) {
-      if (parseMoney(money)) out.push(`[GELD: ${hero.name}: ${money}]`);
-      continue;
-    }
-    const thing = text(r.sache);
+    const hero = (v: unknown) => heroes.find((h) => isHeroNamed(h.name, text(v)));
+    const from = hero(r.von);
+    const to = hero(r.an);
     const n = Math.round(Number(r.anzahl));
-    if (!thing || !n || Math.abs(n) > 99) continue;
-    if (n > 0) {
-      out.push(`[ITEM+: ${hero.name}: ${n} ${thing}]`);
-      continue;
+    let thing = text(r.sache);
+    if (from === to || !thing || !(n > 0 && n <= 99)) continue;
+    if (!coinFor(thing) && from) {
+      // Abgeben lässt sich nur, was der Held wirklich hat.
+      const low = thing.toLowerCase();
+      const own = holdings(from.gear).map((t) => t.name);
+      const match =
+        own.find((o) => o.toLowerCase() === low) ??
+        own.find((o) => o.toLowerCase().includes(low) || low.includes(o.toLowerCase()));
+      if (!match) continue;
+      thing = match;
     }
-    // Abziehen lässt sich nur, was der Held wirklich hat.
-    const low = thing.toLowerCase();
-    const own = holdings(hero.gear).map((t) => t.name);
-    const match =
-      own.find((o) => o.toLowerCase() === low) ??
-      own.find((o) => o.toLowerCase().includes(low) || low.includes(o.toLowerCase()));
-    if (match || coinFor(thing)) out.push(`[ITEM-: ${hero.name}: ${-n} ${match ?? thing}]`);
+    if (from) minus.push(`[ITEM-: ${from.name}: ${n} ${thing}]`);
+    if (to) plus.push(`[ITEM+: ${to.name}: ${n} ${thing}]`);
   }
-  return out;
+  return [...minus, ...plus];
 }

@@ -39,6 +39,7 @@ import {
   EXTEND_MS,
   EXTEND_PREFIX,
   isHeroNamed,
+  openActionsNote,
   MAX_EXTENSIONS,
   narratingSince,
   playerLine,
@@ -617,7 +618,7 @@ async function runMasterAndStore(
     history,
     minEnd,
     model,
-    [wiGroup.block, ragBlock, checkOutcomeNote(userTurn?.content)].filter(Boolean).join("\n\n"),
+    [wiGroup.block, ragBlock, checkOutcomeNote(userTurn?.content), countAs ? openActionsNote(countAs) : ""].filter(Boolean).join("\n\n"),
   );
   if (!result.ok) return result;
   const npcParsed = extractNpcMarkers(sanitizeReply(result.reply));
@@ -628,6 +629,7 @@ async function runMasterAndStore(
       apiKey,
       reply,
       countAs,
+      lastAssistant ?? "",
       heroes.map((h) => ({
         name: h.character.name,
         gear: h.gear ?? defaultGearFor(h.character.classId),

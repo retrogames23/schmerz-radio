@@ -4,7 +4,7 @@ import { hashPw, verifyPw } from "@/lib/roomPassword.server";
 import { rollCheck } from "../checkLine";
 import { defaultGearFor } from "../gear";
 import { ledgerMarkers } from "./ledger";
-import { checkForHero, COLLECT_WINDOW_MS, narratingSince, playerLine, roundState, withoutChecks } from "./turn";
+import { checkForHero, COLLECT_WINDOW_MS, narratingSince, openActionsNote, playerLine, roundState, withoutChecks } from "./turn";
 
 const now = Date.UTC(2027, 0, 1);
 const ago = (ms: number) => new Date(now - ms).toISOString();
@@ -50,19 +50,22 @@ test("Buchungen werden zu Markern der Runde", () => {
   ];
   const answer = JSON.stringify({
     buchungen: [
-      { held: "Alrik", sache: "trinkschlauch", anzahl: -1 },
-      { held: "Mirhiban", sache: "Trinkschlauch", anzahl: 1 },
-      { held: "Alrik", geld: "-2 Silbertaler" },
-      { held: "Mirhiban", sache: "Zauberstab", anzahl: -1 },
-      { held: "Brem", sache: "Dolch", anzahl: 1 },
-      { held: "Alrik", sache: "Langschwert", anzahl: -1 },
+      { von: "Alrik", an: "Mirhiban", sache: "trinkschlauch", anzahl: 1 },
+      { von: "Alrik", an: "Mirhiban", sache: "Silbertaler", anzahl: 2 },
+      { von: "Mirhiban", an: "niemand", sache: "Zauberstab", anzahl: 1 },
+      { von: "niemand", an: "Brem", sache: "Dolch", anzahl: 1 },
+      { von: "Alrik", an: "Alrik", sache: "Langschwert", anzahl: 1 },
+      { von: "niemand", an: "Alrik", sache: "Armbrust", anzahl: 1 },
+      { von: "Mirhiban", an: "", sache: "Wurfmesser", anzahl: 3 },
     ],
   });
   assert.deepEqual(ledgerMarkers("```json\n" + answer + "\n```", heroes), [
     "[ITEM-: Alrik: 1 Trinkschlauch]",
+    "[ITEM-: Alrik: 2 Silbertaler]",
+    "[ITEM-: Mirhiban: 3 Wurfmesser]",
     "[ITEM+: Mirhiban: 1 Trinkschlauch]",
-    "[GELD: Alrik: -2 Silbertaler]",
-    "[ITEM-: Alrik: 1 Langschwert]",
+    "[ITEM+: Mirhiban: 2 Silbertaler]",
+    "[ITEM+: Alrik: 1 Armbrust]",
   ]);
   assert.deepEqual(ledgerMarkers('{"buchungen":[]}', heroes), []);
   assert.equal(ledgerMarkers("Alrik gibt ihr etwas.", heroes), null);
@@ -73,4 +76,10 @@ test("Raum-Passwort bleibt unter der Grenze von Cloudflare", () => {
   assert.ok(Number(hash.split("$")[1]) <= 100_000);
   assert.ok(verifyPw("raum", "probe", hash));
   assert.ok(!verifyPw("raum", "falsch", hash));
+});
+
+test("Nur Aktionen ohne Wurf werden angemahnt", () => {
+  const note = openActionsNote("Diese Runde:\n  · Alrik: [PROBE] KK ±0: … — gelungen\n  · Nala: Ich werfe mein Messer.");
+  assert.ok(note.includes("Nala: Ich werfe") && !note.includes("Alrik: [PROBE]"));
+  assert.equal(openActionsNote("Diese Runde:\n  · Nala: Outtime: Was ist ein Dukat?"), "");
 });

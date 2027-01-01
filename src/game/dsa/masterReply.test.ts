@@ -11,6 +11,7 @@ test("Eine geforderte Probe geht nie verloren", () => {
   assert.equal(check("Körperkraft")?.attr, "KK");
   assert.equal(check("Akrobatik")?.talentId, "athletik");
   assert.equal(check("Verstecken")?.talentId, "sich_verstecken");
+  assert.deepEqual(["Langschwert", "AT", "Dolch", "Wurfmesser", "Armbrust"].map((n) => check(n)?.attr), ["KK", "KK", "GE", "FF", "FF"]);
   assert.equal(check("Erste Hilfe")?.talentId, "heilkunde_wunden");
   assert.deepEqual(check("Bierdeckel stapeln"), { attr: "IN", label: "IN", modifier: 3, stake: "Es geht schief" });
 });
