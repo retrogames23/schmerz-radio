@@ -8,6 +8,7 @@
  * `src/components/game/Terminal.tsx`. So lassen sich Texte (perspektivisch
  * mehrsprachig) hier zentral pflegen, ohne die Komponente anzufassen.
  */
+import { miraLogbuch } from "@/game/filesystemMira";
 import type { StoryFlag } from "@/game/types";
 
 export interface NetHost {
@@ -18,6 +19,15 @@ export interface NetHost {
   when?: (hasFlag: (f: StoryFlag) => boolean) => boolean;
   /** Telnet-Passwort. null = kein Telnet-Daemon / Verbindung verweigert. */
   password: string | null;
+  /**
+   * Nimmt nur Verbindungen aus dem Wartungsnetz an, also von Miras Rechner.
+   * Ihr Tunnel reicht durch das Hausnetz von E67 (10.67.x) und nicht weiter.
+   */
+  tunnelOnly?: boolean;
+  /** Ohne Eintrag im Verzeichnis: Nur Miras Rechner sieht den Anschluss. */
+  unlisted?: boolean;
+  /** Der Anschluss nimmt ab, öffnet aber keine Sitzung. */
+  reply?: string[];
   /** Wenn true: Passwortvergleich ist case-insensitiv. */
   passwordCaseInsensitive?: boolean;
   motd?: string[];
@@ -38,6 +48,9 @@ export interface NetHost {
    */
   chatRoom?: "gfa";
 }
+
+/** Kommt Miras Tunnel bis zu diesem Rechner? */
+export const inTunnel = (h: NetHost): boolean => h.ip.startsWith("10.67.");
 
 export const NET_HOSTS: NetHost[] = [
   {
@@ -76,6 +89,73 @@ export const NET_HOSTS: NetHost[] = [
       ],
     },
     dynamicFiles: (hasFlag) => ({
+      // Insas Gesprächsvermerke: amtlich, mit je einem Satz zu viel.
+      "vermerke_2611.txt": [
+        "── Gesprächsvermerke, Anschluss 2611 (Worag) ──",
+        ...(hasFlag("calledLeitstelle")
+          ? [
+              "",
+              "Do  Meldung Klopfen in 2615, Anruf aus 2613.",
+              "    Technik und Sanitäter entsandt.",
+              "    Anrufer hat sich für den Nachbarn gemeldet,",
+              "    nicht für sich. Das ist selten.",
+            ]
+          : ["", "    (keine Einträge)"]),
+        ...(hasFlag("calledInsa2")
+          ? [
+              "",
+              "Do  Fragt, wohin mit dem Protokoll. 3601 nicht",
+              "    besetzt, an E71/1534 verwiesen.",
+              "    Er hat nicht gefragt, warum gerade er.",
+            ]
+          : []),
+        ...(hasFlag("calledStegmann")
+          ? [
+              "",
+              "Do  Netzfehler 4567. An Pallasch durchgestellt.",
+              "    War höflich. Ich hätte aufgelegt.",
+            ]
+          : []),
+        ...(hasFlag("burnedAndOwned")
+          ? [
+              "",
+              "Do  Ausfall Vorgangsknoten. Bewohner befragt.",
+              "    Ergebnis: siehe Vermerk Technik.",
+              "    Was er gesagt hat, steht nicht hier.",
+            ]
+          : hasFlag("burnedAndDodged")
+            ? [
+                "",
+                "Do  Ausfall Vorgangsknoten. Bewohner befragt.",
+                "    Ergebnis: weiß es nicht.",
+                "    Ich habe zweimal überlegt, wie ich das schreibe.",
+              ]
+            : []),
+        ...(hasFlag("calledForCode")
+          ? [
+              "",
+              "Do  Tagescode Schleuse. Freigabe Vossbeck liegt vor.",
+              "    Code auf ein Datum gelegt, das er sich merken",
+              "    kann. Dafür gibt es keine Vorschrift.",
+            ]
+          : []),
+        ...(hasFlag("calledInsaAfterE71")
+          ? [
+              "",
+              "Do  Rückmeldung: E71/1534 nimmt nicht an.",
+              "    Protokoll bleibt beim Überbringer.",
+              "    Er hat es zurückgebracht. Nicht verloren gemeldet.",
+            ]
+          : []),
+        ...(hasFlag("insaAct2BriefingDone")
+          ? [
+              "",
+              "Fr  Protokoll 5245 persönlich abgegeben. Zugewiesen.",
+              "    Zwei Becher. Der zweite ist dienstlich nicht",
+              "    zu begründen.",
+            ]
+          : []),
+      ],
       "eingang_2611.txt": hasFlag("calledForCode")
         ? [
             "── Zwischenlager: Datenport 2611 ─────────────",
@@ -142,23 +222,35 @@ export const NET_HOSTS: NetHost[] = [
     ],
     files: {
       "notiz.txt": [
-        "die wand antwortet wenn ich klopfe",
-        "die wand antwortet wenn ich klopfe",
-        "die wand antwortet wenn ich klopfe",
-        "ich glaube layard ist auch da drin",
-        "ich klopfe weiter",
+        "einkaufen:",
+        "  kaffee (echten, wenn es welchen gibt)",
+        "  seife",
+        "  karte für mutter. 65. diesmal rechtzeitig.",
+        "",
+        "béatrice zurückrufen.",
+        "béatrice WIRKLICH zurückrufen.",
       ],
       "passwort.txt": [
-        "ich vergesse alles. das hier nicht.",
+        "ich merke mir gesichter, schuhe und was jemand",
+        "vor drei wochen gesagt hat. passwörter nicht.",
+        "",
         "Passwort123",
-        "(insa hat gelacht. soll sie.)",
+        "",
+        "(die zentral-it hat gelacht. sollen sie.)",
       ],
       "tagebuch.txt": [
+        "tag 4008 in E67",
+        "es klopft. aus 2615. ich habe zurückgeklopft, aus",
+        "höflichkeit. es hat nicht darauf geachtet.",
+        "",
+        "tag 4010",
+        "klopft noch. ich habe gerufen. keine antwort.",
+        "",
         "tag 4012",
-        "das brummen aus 2611 war heute drei minuten still",
-        "ich habe in den drei minuten meinen namen vergessen",
-        "als es wieder anging hieß ich wieder philippe",
-        "ich glaube das ist gut",
+        "über das terminal gemeldet, block-verwaltung.",
+        "status: in bearbeitung.",
+        "ich könnte auch bei 2611 klingeln. elf jahre",
+        "nebeneinander. das müsste eigentlich reichen.",
       ],
     },
     // Beobachtungen über Layard. Eine pro geführtem Dialog.
@@ -166,7 +258,7 @@ export const NET_HOSTS: NetHost[] = [
       const out: Record<string, string[]> = {};
       if (hasFlag("philippeNote1")) {
         out["beobachtung_layard_01.txt"] = [
-          "── notiz, kurz nach er kam ────────────────────",
+          "── notiz, nachdem er kam ──────────────────────",
           "",
           "der nachbar aus 2611. layard worag.",
           "geöffnet hat er erst beim dritten klingeln.",
@@ -223,7 +315,7 @@ export const NET_HOSTS: NetHost[] = [
           "soziale beziehungen, korrigiert:",
           "  insa  — auftraggeberin, nicht freundin",
           "  philippe — ich. unklarer status.",
-          "  und vielleicht: dieser alte mann in 1534.",
+          "  sonst niemand. ich habe zweimal nachgezählt.",
           "",
           "ich hoffe, er kommt wieder. ich klopfe dann.",
         ];
@@ -383,6 +475,50 @@ export const NET_HOSTS: NetHost[] = [
           "ich werde es niemals löschen.",
         ];
       }
+      if (hasFlag("philippeAct2Greeted")) {
+        out["notiz_freitag.txt"] = [
+          "── notiz, freitag ─────────────────────────────",
+          "",
+          "er geht aus dem haus. mit mappe. dienstlich.",
+          "ich habe gesagt, ich hätte ihn nicht gesehen.",
+          "natürlich habe ich ihn gesehen.",
+          "",
+          "drüben ist es still. ich habe das ohr an die",
+          "wand gelegt, und es war nur eine wand.",
+          "",
+          "ich dachte, das wäre eine erleichterung.",
+        ];
+      }
+      if (hasFlag("gotWarnbrief")) {
+        out["notiz_freitag_abend.txt"] = [
+          "── notiz, freitag abend ───────────────────────",
+          "",
+          "jemand war im korridor. leise schuhe.",
+          "nicht von hier. wir treten alle über die",
+          "lose platte vor 2612, diese schuhe nicht.",
+          "",
+          "vor 2611: stehen geblieben. papier auf linoleum.",
+          "dann zurück zum aufzug, nicht schneller als vorher.",
+          "",
+          "ich habe nicht aufgemacht.",
+          "ich schreibe das auf, damit es wenigstens einer weiß.",
+        ];
+      }
+      if (hasFlag("act3TalkedPhilippe")) {
+        out["notiz_samstag.txt"] = [
+          "── notiz, samstag ─────────────────────────────",
+          "",
+          "um vier wach geworden, weil es ruhig war.",
+          "das muss man jemandem erst mal erklären.",
+          "ich habe es ihm erklärt. er hat genickt.",
+          "",
+          "abgemacht: wenn es wieder losgeht, klopfe ich",
+          "bei ihm. nicht an die wand. an die tür.",
+          "",
+          "béatrice angerufen. sie hat gefragt, was los ist.",
+          "nichts, habe ich gesagt. deshalb ja.",
+        ];
+      }
       return out;
     },
   },
@@ -391,6 +527,34 @@ export const NET_HOSTS: NetHost[] = [
     host: "kamenev.e67",
     desc: "Bewohnerin, Zimmer 2607",
     password: null,
+    tunnelOnly: true,
+    motd: [
+      "── kamenev.e67 — CentralOS v2.1 ───────────────",
+      "Letzte Anmeldung: 19.10.1997 15:20 (lokal)",
+      "",
+      "Tippe 'ls', 'cat <datei>' oder 'exit'.",
+    ],
+    files: {
+      "an_die_verwaltung.txt": [
+        "Entwurf, 4. Fassung",
+        "",
+        "Sehr geehrte Damen und Herren,",
+        "",
+        "ich habe 1986 im Beirat dafür gestimmt, dass die",
+        "Schleuse nach E71 einen Code bekommt. Ich saß damals",
+        "in 2503 und hatte Angst vor Leuten, die ich nicht",
+        "kannte.",
+        "",
+        "Heute wohne ich in 2607, kenne hier auch niemanden,",
+        "und meine Tochter in E71 braucht drei Tage Vorlauf,",
+        "um mir Suppe zu bringen.",
+        "",
+        "Ich möchte meine Stimme zurückziehen. Bitte teilen",
+        "Sie mir mit, welches Formblatt dafür vorgesehen ist.",
+        "",
+        "H. Kamenev",
+      ],
+    },
   },
   {
     ip: "10.67.26.10",
@@ -405,8 +569,20 @@ export const NET_HOSTS: NetHost[] = [
       "",
       "Tippe 'ls', 'cat <datei>' oder 'exit'.",
     ],
-    files: {
-      "wortliste.txt": [
+    dynamicFiles: (hasFlag) => {
+      const out: Record<string, string[]> = {};
+      // Die Liste wächst mit dem, worüber sie an der Tür gesprochen haben.
+      const neu = [
+        ...(hasFlag("helkaToldDasein") ? ["  dasein      (nie vorgekommen. nur 'bestand')"] : []),
+        ...(hasFlag("helkaToldGeworfenheit")
+          ? ["  geworfen    (ersetzt durch: 'zugewiesen')"]
+          : []),
+        ...(hasFlag("helkaToldMan")
+          ? ["  ich         (ersetzt durch: 'man')"]
+          : []),
+        ...(hasFlag("helkaToldTod") ? ["  sterben     (ersetzt durch: 'abgang')"] : []),
+      ];
+      out["wortliste.txt"] = [
         "── wörter, die in offiziellen mitteilungen ───",
         "── seit 1991 nicht mehr vorgekommen sind ─────",
         "",
@@ -419,27 +595,41 @@ export const NET_HOSTS: NetHost[] = [
         "  weiter      (gestrichen, ohne ersatz)",
         "  nachbar     (gestrichen, ohne ersatz)",
         "  einsam      (nie vorgekommen)",
+        ...(neu.length ? ["", "  nachgetragen, nach gespräch an der tür:", ...neu] : []),
         "",
-        "── ende der liste, geführt seit 12.07.1985 ───",
-      ],
-      "tagebuch_kurz.txt": [
+        "── liste geführt seit 12.07.1985 ─────────────",
+      ];
+      out["tagebuch_kurz.txt"] = [
         "ich führe kein tagebuch mehr.",
         "ich führe nur noch listen.",
         "das ist auch ein tagebuch.",
-        "",
-        "heute: ein bewohner aus 2611 hat geklopft.",
-        "er hat 'nachbarschaft' gesagt.",
-        "wort steht auf liste. ich habe es ihm nicht gesagt.",
-      ],
-    },
-    dynamicFiles: (hasFlag) => {
-      const out: Record<string, string[]> = {};
+        ...(hasFlag("metHelka")
+          ? [
+              "",
+              "donnerstag: ein bewohner aus 2611 hat geklopft.",
+              "er hat 'nachbarschaft' gesagt.",
+              "das wort steht auf der liste. ich habe es ihm",
+              "nicht gesagt.",
+            ]
+          : []),
+        ...(hasFlag("helkaHeideggerDone")
+          ? [
+              "",
+              "ich habe über karsten gesprochen. an der tür.",
+              "danach habe ich sie zugemacht und gemerkt,",
+              "dass sie weiter offen gestanden hat als sonst.",
+            ]
+          : []),
+        ...(hasFlag("helkaAct2Greeted")
+          ? ["", "freitag: er war wieder da. am vormittag.", "ich habe 'ach, sie' gesagt. es klang erfreut."]
+          : []),
+      ];
       out["gemeldet.log"] = [
         "── meldungs-archiv, h. vint ──────────────────",
         "",
-        "12.04.1989  bewohner 2614 (vater korr) — verdacht",
-        "            frequenzmanipulation, lötkolben.",
-        "            status: bearbeitet 1991 (E81-versetzung)",
+        "12.04.1989  bewohner, drei türen weiter. lötarbeiten,",
+        "            kabel aus dem fenster in den lichtschacht.",
+        "            status: nicht bearbeitet.",
         "            ergebnis für meldende: keine reaktion.",
         "",
         ...(hasFlag("helkaWarned")
@@ -523,7 +713,7 @@ export const NET_HOSTS: NetHost[] = [
           "1992  morgenblatt:    'frequenzkritik wächst'",
           "1993  freie presse:   'sektor E81 — was bleibt'",
           "1994  abendkurier:    'die letzten freien funker'",
-          "1995  (alles ab hier nur noch in ZENTRAL.NETZ)",
+          "1995  (ab hier nachtschicht. ab hier nichts mehr.)",
           "",
           "warum ich das sammle:",
           "  weil mein vater drinsteht. einmal, kleine notiz.",
@@ -548,6 +738,21 @@ export const NET_HOSTS: NetHost[] = [
           "und die hoffnung, dass jemand wie heute wiederkommt.",
           "",
           "                                            — e.",
+          ...(hasFlag("act2Started")
+            ? [
+                "",
+                "freitag: nicht gelöscht. ich wollte ihn löschen.",
+                "dann war die schicht zu ende, und er war noch da.",
+              ]
+            : []),
+          ...(hasFlag("act3Started")
+            ? [
+                "",
+                "samstag: ausgedruckt. er steckt in der jacke.",
+                "in schacht 7 fährt einer, der einen kennt, der",
+                "nach E81 liefert. ich habe noch nichts gesagt.",
+              ]
+            : []),
         ];
       }
       return out;
@@ -558,6 +763,150 @@ export const NET_HOSTS: NetHost[] = [
     host: "abschnitt.e67",
     desc: "Abschnittsverantwortlicher (Etage 3, 3601)",
     password: null,
+    tunnelOnly: true,
+    motd: [
+      "── abschnitt.e67 — CentralOS v2.1 ─────────────",
+      "Arbeitsplatz 3601. Derzeit nicht besetzt.",
+      "Vertretung: E71/1534 (Stegmann), nur Postablage.",
+      "",
+      "Tippe 'ls', 'cat <datei>' oder 'exit'.",
+    ],
+    dynamicFiles: (hasFlag) => ({
+      "abwesenheit.txt": [
+        "Diese Stelle ist vorübergehend nicht besetzt.",
+        "Ihr Anliegen wird bearbeitet, sobald jemand da ist.",
+        "",
+        "(Automatische Antwort. Seit Januar 312 Mal versandt.)",
+      ],
+      "ruecklauf.txt": [
+        "── Rücklauf: nicht angenommene Vorgänge ───────",
+        "   weitergeleitet an Vertretung E71/1534,",
+        "   von dort ohne Bearbeitung zurück",
+        "",
+        "  4871   Ruhestörung durch Ruhe, Korridor 24",
+        "  4902   Antrag auf Zuordnung eines Vorgangs",
+        "  5033   Bewohner meldet sich selbst als vermisst",
+        "  5118   wie 4902, zweite Mahnung",
+        ...(hasFlag("mikaelRejectedProtocol")
+          ? [
+              "  5245   Einsatzprotokoll Wohnung 2615",
+              "         Vermerk: persönlich überbracht. Abgelehnt.",
+              "         Überbringer hat die Tür leise geschlossen.",
+            ]
+          : []),
+        "",
+        "  Gesamt: 214. Frist abgelaufen: 214.",
+        "",
+        "  Wiedervorlage an: Abschnittsverantwortlicher E67",
+        "  (diese Stelle)",
+      ],
+      ".entwurf_1534.txt": [
+        "── Entwurf, Postablage der Vertretung ─────────",
+        "   Verfasser: Stegmann, M. — nicht abgesendet",
+        "",
+        "Frau Bauerfeind,",
+        "",
+        "Sie schicken mir Leute mit Protokollen. Ich schicke",
+        "sie zurück. Ich weiß, dass Sie wissen, dass ich sie",
+        "zurückschicke.",
+        "",
+        "Ich glaube, wir warten beide darauf, dass einer von",
+        "ihnen es nicht hinnimmt.",
+        ...(hasFlag("insaAct2BriefingDone")
+          ? [
+              "",
+              "Nachtrag Freitag: Man sagt mir, 5245 ist zugewiesen.",
+              "Ich habe den Satz dreimal gelesen.",
+            ]
+          : ["", "(Ich sende das nicht ab. Es hat keine Nummer.)"]),
+      ],
+    }),
+  },
+  {
+    // Siegelverzeichnis: Das Siegel an 4603 steht nicht darin. Stiller
+    // Zusatz zur Suche in Akt III, keine eigene Spur.
+    ip: "10.67.36.10",
+    host: "hausverwaltung.e67",
+    desc: "Hausverwaltung, Ablage (Etage 3)",
+    password: null,
+    tunnelOnly: true,
+    motd: [
+      "── hausverwaltung.e67 — CentralOS v2.1 ────────",
+      "Siegel, Leerstand, Störungen. Nur Lesezugriff.",
+      "",
+      "Tippe 'ls', 'cat <datei>' oder 'exit'.",
+    ],
+    dynamicFiles: (hasFlag) => ({
+      "siegelverzeichnis.txt": [
+        "── Türsiegel E67, laufender Bestand ───────────",
+        ...(hasFlag("wipedNode5610")
+          ? [
+              "   Nach Ausfall des Vorgangsknotens aus den",
+              "   Durchschlägen neu abgeschrieben.",
+            ]
+          : []),
+        "",
+        "  Wohnung  Grund              Stelle",
+        "  1219     Wasserschaden      Liegenschaften",
+        "  2133     Nachlass, offen    Hausverwaltung",
+        ...(hasFlag("paramedicsArrived")
+          ? ["  2615     Resonanzvorfall    Sanitätsdienst"]
+          : []),
+        "  3806     Stromkreis defekt  Liegenschaften",
+        "  5107     Wasserschaden      Liegenschaften",
+        "",
+        "  Korridor 46: kein Eintrag.",
+        "",
+        "  Durchschlag jeweils an: Hausmeister 2/E67,",
+        "  Liegenschaften (Liste montags).",
+      ],
+      "leerstand.txt": [
+        "── Leerstand E67, vermietbar ──────────────────",
+        "",
+        "  2210   besichtigt, abgelehnt (»zu still«)",
+        "  3117   Maler bestellt",
+        "  4603   keine Mängel gemeldet",
+        "  5412   keine Mängel gemeldet",
+        "",
+        "  Bewerber auf Warteliste: 0",
+      ],
+      "stoerungen.txt": [
+        "── Störungsmeldungen, Woche 45 ────────────────",
+        "",
+        "  Mo  Korridor 38  Lichtschalter        erledigt",
+        "  Di  Korridor 24  Lüftung zu laut      geprüft",
+        "  Mi  Korridor 24  Lüftung zu leise     geprüft",
+        "  Do  2613         Klopfen aus 2615     " +
+          (hasFlag("paramedicsArrived") ? "erledigt" : "in Bearbeitung"),
+        ...(hasFlag("paramedicsArrived")
+          ? ["                   (Ursache entfernt. Wohin: siehe", "                   Sanitätsdienst.)"]
+          : []),
+        ...(hasFlag("act2Started")
+          ? ["  Fr  Korridor 46  Steigstrang warm     geprüft"]
+          : []),
+        ...(hasFlag("act3QuietDone")
+          ? [
+              "  Sa  Etage 4      kein Geräusch        offen",
+              "                   (Anrufer fragt, ob das so soll.)",
+            ]
+          : []),
+      ],
+    }),
+  },
+  {
+    // Der Datenport der versiegelten Wohnung. Kein Name, keine Anmeldung.
+    ip: "10.67.46.03",
+    host: "(namenlos)",
+    desc: "kein Eintrag",
+    password: null,
+    tunnelOnly: true,
+    unlisted: true,
+    reply: [
+      ">> Gegenstelle nimmt ab.",
+      ">> Kein Name. Keine Anmeldung. Die Leitung bleibt offen.",
+      ">> 5 Sekunden.",
+      ">> Gegenstelle hat getrennt.",
+    ],
   },
   {
     ip: "10.67.46.18",
@@ -584,7 +933,7 @@ export const NET_HOSTS: NetHost[] = [
     desc: "Kantinen-Terminal (Etage 3, 3602)",
     password: "B2B2B2",
     motd: [
-      "── kantine.e67 — MealNet 0.9 ────────────────",
+      "── kantine.e67 — CentralOS v2.1 (Ausgabe) ───",
       "Heute: Eintopf §3, B2-Tabletten, Wasser.",
       "Tippe 'ls' oder 'exit'.",
     ],
@@ -599,6 +948,47 @@ export const NET_HOSTS: NetHost[] = [
         "So  geschlossen — bitte Vorräte planen",
       ],
     },
+    // Vossbeck führt Buch, auch über die Gespräche an seinem Schreibtisch.
+    dynamicFiles: (hasFlag) => ({
+      "vermerke_3603.txt": [
+        "── Oberverwalter Vossbeck, Vermerke ───────────",
+        "",
+        "Mo  Löffelbestand 3602: Soll 400, Ist 371.",
+        "    Aushang verfasst. Aushang ohne Wirkung.",
+        "Di  Löffelbestand: 369.",
+        ...(hasFlag("duelEndgameWon")
+          ? [
+              "Do  Worag (2611) wegen Tagescode. Drei Einwände",
+              "    vorgebracht, mindestens zwei ohne Erwiderung.",
+              "    Code freigegeben. Nicht gern.",
+              "    Vermerk für mich: Die Sätze waren gut. Woher",
+              "    hat ein Rechercheur solche Sätze?",
+            ]
+          : hasFlag("duelEndgameLost")
+            ? [
+                "Do  Worag (2611) wegen Tagescode. Abgewiesen.",
+                "    Ihm fehlt es nicht am Anliegen. Ihm fehlen die",
+                "    richtigen Sätze. Das ist erlernbar.",
+              ]
+            : []),
+        ...(hasFlag("usedForgeryRoute")
+          ? [
+              "Do  Quittung 4317-K eingegangen, per Rohrpost.",
+              "    Siegel in Ordnung, Gegenzeichnung in Ordnung.",
+              "    Etwas zu sehr in Ordnung. Abgelegt.",
+            ]
+          : []),
+        ...(hasFlag("act2LetterPickedUp")
+          ? [
+              "Fr  Legitimation 28/1194 an Worag ausgegeben.",
+              "    Ein Rechercheur, der vor die Tür geht. Den",
+              "    Rücklauf des Schreibens habe ich vorgemerkt.",
+              "Fr  Löffelbestand: 366.",
+            ]
+          : []),
+        ...(hasFlag("act3Started") ? ["Sa  Dienstfrei. Löffel trotzdem gezählt: 366."] : []),
+      ],
+    }),
   },
   {
     ip: "10.71.0.1",
@@ -651,7 +1041,7 @@ export const NET_HOSTS: NetHost[] = [
     ],
     files: {
       "manifest.txt": [
-        "── Z.K.S. — Zentrum.Käfig.Stille ─────────────",
+        "── Z.K.S. — kurzfassung für besucher ─────────",
         "",
         "1. »resonanz-hygiene« ist kein begriff. es ist ein platzhalter.",
         "   elf aushänge, elf bedeutungen. ruhezeiten. lüftung.",
@@ -674,33 +1064,13 @@ export const NET_HOSTS: NetHost[] = [
         "",
         "                                              — Z.K.S.",
       ],
-      "logbuch.txt": [
-        "tag 0   ich habe einen freien port am etagendrucker gefunden.",
-        "tag 0   ich habe einen rechner angeschlossen.",
-        "tag 0   niemand hat es gemerkt.",
-        "",
-        "tag 12  flugblatt v1 — 18 seiten, zu lang. niemand liest 18 seiten.",
-        "tag 19  flugblatt v2 — 6 seiten, zu höflich. niemand reagiert auf höflich.",
-        "tag 27  flugblatt v3 — 1 seite. die richtige.",
-        "",
-        "tag 31  drucker46 hat 412 seiten ausgespuckt, bevor ihm der toner ausging.",
-        "        ich war stolz. ich war auch dumm.",
-        "        die putzkolonne hat 397 davon weggeworfen.",
-        "        15 sind in der welt. das reicht.",
-        "",
-        "tag 33  ein bewohner aus E67 läuft heute durch die etagen.",
-        "        keine kopfhörer, kein walkman. ungewöhnlich.",
-        "        ich werde ihn ansprechen, wenn er an mir vorbeikommt.",
-        "        wenn er nicht vorbeikommt, war es nicht der richtige.",
-      ],
       "verteiler.txt": [
         "── verteilerliste, intern. nicht ausdrucken. ─",
         "",
         "  E67  philippe.2613   — hört zu. schreibt mit.",
         "  E67  worag.2611      — heute zum ersten mal sichtbar.",
         "  E67  bauerfeind, I.  — komplizierter fall. siehe weiter.",
-        "  E71  mikael, 1534    — ursprung. hat angefangen, hört auf.",
-        "  E71  rezeption       — keine option. nie.",
+        "  E71  niemand. da reicht die leitung nicht hin.",
         "",
         "  ALLE: keine namen aussprechen. keine namen telefonieren.",
         "        keine namen ins ZENTRAL.NETZ.",
@@ -712,18 +1082,9 @@ export const NET_HOSTS: NetHost[] = [
         "(zusammengeschrieben. ohne umlaut. ohne punkt.)",
       ],
     },
-    dynamicFiles: (hasFlag): Record<string, string[]> =>
-      hasFlag("miraTerminalTrespass")
-        ? {
-            "logbuch_heute.txt": [
-              "tag 34  jemand war an dieser maschine, während ich im flur stand.",
-              "        die heizung war es nicht von allein. das weiß ich.",
-              ...(hasFlag("readTagescodeViaMira")
-                ? ["        verbindung: leitstelle.e67, 11 minuten."]
-                : []),
-              "        ich lasse den eintrag stehen. er soll ihn finden.",
-            ],
-          }
-        : {},
+    // Dasselbe Logbuch wie auf ihrem Rechner.
+    dynamicFiles: (hasFlag): Record<string, string[]> => ({
+      "logbuch.txt": miraLogbuch(hasFlag),
+    }),
   },
 ];

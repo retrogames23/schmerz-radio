@@ -244,8 +244,8 @@ const HOME_BODO: FsDir = {
         "",
         "          LOTTI.",
         "",
-        "vierzehn jahre, grau-getigert, frisst nur B3.",
-        "schläft auf dem sessel mit der decke.",
+        "vierzehn jahre, schwarz, frisst nur B3.",
+        "schläft auf dem hocker mit der decke.",
         "wenn der napf leer ist, wird sie laut. das ist",
         "die einzige stelle in dieser wohnung, an der",
         "noch jemand laut wird.",
@@ -329,7 +329,7 @@ const HOME_BODO: FsDir = {
         "  wenn der träger fällt, ist das haus taub:",
         "  kein hausruf, keine terminals. das war zweimal,",
         "  beide male nicht länger als drei minuten.",
-        "  beide male haben bewohner gegen wände geschlagen.",
+        "  beide male standen die leute im flur und redeten.",
         "",
         "abschlussvermerk: niemand hat das je dokumentiert.",
         "ich auch nicht. ich hab nur das hier mitgenommen.",
@@ -362,16 +362,37 @@ const HOME_BODO: FsDir = {
       kind: "text",
       size: 360,
       date: "06.11.1997",
+      intro: (has) =>
+        has("act2Started")
+          ? [
+              "  rind-äquivalent     3 dosen",
+              "  fisch-äquivalent    6 dosen   (lieferung ist da)",
+              "  trockenfutter       1/4 packung",
+              "",
+              "stand freitag. lotti frisst den fisch und",
+              "sieht mich dabei an, als hätte ich gelogen.",
+            ]
+          : has("bodoBackAfterB3")
+            ? [
+                "  rind-äquivalent     5 dosen",
+                "  fisch-äquivalent    0 dosen   (freitag)",
+                "  trockenfutter       1/4 packung",
+                "",
+                "vier dosen aus schacht 4 geholt. vierzehn minuten.",
+                "worag hat so lange aufgepasst. das hat hier",
+                "noch nie jemand für mich gemacht.",
+              ]
+            : [
+                "  rind-äquivalent     2 dosen   (knapp)",
+                "  fisch-äquivalent    0 dosen   (aus)",
+                "  trockenfutter       1/4 packung",
+                "",
+                "anmerkung: nächste lieferung erst freitag.",
+                "wenn ich nicht heute noch los, wird sie laut.",
+                "und wenn lotti laut wird, wird der korridor laut.",
+              ],
       content: [
-        "── B3-vorrat, stand 06.11. ───────────────────",
-        "",
-        "  rind-äquivalent     2 dosen   (knapp)",
-        "  fisch-äquivalent    0 dosen   (aus)",
-        "  trockenfutter       1/4 packung",
-        "",
-        "anmerkung: nächste lieferung erst freitag.",
-        "wenn ich nicht heute noch los, wird sie laut.",
-        "und wenn lotti laut wird, wird der korridor laut.",
+        "── B3-vorrat ──────────────────────────────────",
       ],
     },
     {
@@ -388,9 +409,7 @@ const HOME_BODO: FsDir = {
         "",
         "ich war diese person, von 1986 bis 1991.",
         "ich hab nie jemandem davon erzählt.",
-        "vielleicht habe ich gerade jetzt jemandem",
-        "davon erzählt. ich weiß nicht mehr genau,",
-        "wer heute hier war.",
+        "es hat auch nie jemand gefragt.",
       ],
     },
     {
@@ -399,13 +418,23 @@ const HOME_BODO: FsDir = {
       kind: "text",
       size: 220,
       date: "—",
-      content: [
-        "  [ ] B3 nachholen (rind + fisch)",
+      intro: (has) => [
+        has("bodoBackAfterB3") ? "  [x] B3 nachholen" : "  [ ] B3 nachholen (rind + fisch)",
+        has("gaveBodoThermos")
+          ? "  [x] kanne aus 5610 holen (hat worag gemacht)"
+          : "  [ ] kanne aus 5610 holen",
         "  [ ] kratzbaum reparieren",
         "  [ ] decke waschen — oder nicht. lotti riecht",
         "      sich selbst gern.",
-        "  [ ] das system irgendwann mal aktualisieren.",
-        "      vielleicht. v2.0 läuft seit jahren stabil.",
+        ...(has("centralOsUpdatedBodo")
+          ? ["  [x] das system aktualisieren.", "      war nicht ich. läuft trotzdem."]
+          : [
+              "  [ ] das system irgendwann mal aktualisieren.",
+              "      vielleicht. v2.0 läuft seit jahren stabil.",
+            ]),
+      ],
+      content: [
+        "── zu erledigen ───────────────────────────────",
       ],
     },
     {
@@ -502,33 +531,50 @@ const HOME_BODO: FsDir = {
       kind: "text",
       size: 1180,
       date: "—",
+      intro: (has) => [
+        "2611  layard worag. hat früher geschrieben.",
+        ...(has("bodoLeftForB3")
+          ? [
+              "      seit donnerstag weiß ich, wie er redet.",
+              "      lotti hat ihn nicht gebissen.",
+            ]
+          : ["      seit jahren kein besuch. ich frage nicht.", "      man müsste mal fragen."]),
+        "",
+        "2615  name steht an der tür keiner.",
+        ...(has("paramedicsArrived")
+          ? [
+              "      donnerstag abgeholt, E71. siegel ist dran,",
+              "      durchschlag abgeheftet. hat tagelang geklopft.",
+              "      ich wohne drei türen weiter und habe es gehört.",
+            ]
+          : ["      seit tagen klopft es da. ich dachte, der", "      hängt bilder auf."]),
+        "",
+      ],
       content: [
         "── mieterliste, hausmeister-notizen ──────────",
         "── nicht weitergeben. nicht in akte. ─────────",
         "",
         "2610  helka vint, ende 60.",
         "      ehemals zentralverwaltung, 41 jahre.",
-        "      witwe (offiziell verlobt, nie verheiratet —",
-        "      karsten, 1991, lunge). öffnet die tür nicht.",
-        "      stört nie. zahlt pünktlich.",
-        "",
-        "2611  layard worag.",
-        "      siehe extra-akte. nicht hier.",
+        "      dreißig jahre verlobt, nie verheiratet.",
+        "      karsten, 1991, lunge. öffnet die tür nur",
+        "      einen spalt. stört nie. zahlt pünktlich.",
         "",
         "2612  ich.",
         "",
         "2613  philippe marteau, anfang 40.",
-        "      aktenschreiber E70. allein.",
-        "      schweigt. seit 11 jahren noch nie",
-        "      eine beschwerde, nie ein gespräch im",
+        "      aktenschreiber E70. allein. seit 11 jahren",
+        "      nie eine beschwerde, nie ein gespräch im",
         "      treppenhaus. mutter (E70-1812) ruft",
         "      manchmal nach ihm an. er geht nicht ran.",
         "",
-        "2615  carrier-fall. siehe carrier-akte.",
-        "      sanitäter informieren bei vorfall.",
+        "2614  ennis korr, logistik, nachtschicht.",
+        "      knallt mit der tür, entschuldigt sich nie.",
+        "      der vater war fernmelder wie ich. 1991 weg.",
+        "      ich grüße ihn deshalb. er weiß nicht, warum.",
         "",
         "4601  mira, 16. komplex-kind, hier geboren.",
-      "      vater ilan (3804) — trafo-unfall 1992,",
+        "      vater ilan (3804) — trafo-unfall 1992,",
         "      schacht 56. mutter yael lebt in E54.",
         "      onkel roald (4604) ist die bezugsperson.",
         "      flyer im korridor, nicht meine baustelle.",
@@ -788,7 +834,7 @@ export const FILESYSTEM_BODO: FsDir = {
               date: "—",
               content: [
                 "[    0.00] CentralOS v2.0 starting",
-                "[    0.12] cpu0: 33 MHz (synthetisch)",
+                "[    0.12] zellfeld: 32768 Zellen, kein Takt",
                 "[    0.40] mem: 4096 KB",
                 "[    1.10] carrier0: lock TF 120 kHz",
               ],

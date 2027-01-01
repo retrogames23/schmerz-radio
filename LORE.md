@@ -356,6 +356,19 @@ Schmerz-Radio ist eine Randnische *darin*, nicht seine Quelle.
   sonst vergessen würde, und schützt vor Willkür, indem er Willkür langsam
   macht. Diese Haltung wird im Spiel ernst genommen, nicht parodiert.
 
+### Hausnetze und Miras Zugang
+
+Jedes Gebäude hat ein eigenes Hausnetz (E67: 10.67.x). Zwischen den Gebäuden
+steht ein Gateway. Mira (4601) hängt im **Wartungsnetz** von E67 (10.67.56.x).
+Dort fragt kein Rechner nach einem Passwort, deshalb kommt sie an alle Rechner
+**in E67**. Am Gateway ist Schluss: E71 mit Stegmann und der Praxis Okwu
+erreicht sie nicht, Patientendaten sind von E67 aus nie lesbar.
+
+Nur aus dem Wartungsnetz erreichbar sind Hausverwaltung, Abschnitt 3601 und
+Kamenev (2607). Im **Siegelverzeichnis** der Hausverwaltung fehlt das Siegel an
+4603. Der Datenport von 4603 (10.67.46.03) nimmt ab, hat aber keinen Namen.
+Mira hält das für eine leere Wohnung mit vergessenem Strom.
+
 ### Vorgangsknoten der Hausverwaltung
 
 Jedes größere Wohngebäude hat einen **Vorgangsknoten** — eine kleine

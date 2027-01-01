@@ -453,6 +453,8 @@ export type StoryFlag =
   | "usedForgeryRoute"
   // Mira — Vertrauenspfad
   | "readMiraManifest"
+  /** Die Akte über den Tod ihres Vaters auf Miras Rechner geöffnet. */
+  | "readMiraPapa"
   | "radioMutedAtLeast60s"
   // Mira — Beleg-Sammlung „Resonanz-Hygiene"
   | "sawResonanzAushang"

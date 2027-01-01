@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useSettings } from "@/audio/SettingsContext";
 import { playBeep, playKeypress, playUnlock } from "@/audio/sfx";
-import { NET_HOSTS, type NetHost } from "@/game/netHosts";
+import { inTunnel, NET_HOSTS, type NetHost } from "@/game/netHosts";
 import type { StoryFlag } from "@/game/types";
 import { applyVossbeckWeakCheat, applyEndeAkt1Cheat, applyPhoneBrokenCheat } from "@/game/cheats";
 import { chatLiveTrack, toggleChatLive } from "@/dev/chatLive";
@@ -630,7 +630,10 @@ export function Terminal() {
       newLines.push(
         { text: "── AUSKUNFT.BIN v1.4 ─────────────────────────", kind: "system" },
         { text: "   Amtliches Auskunftssystem des Mandatsgebiets", kind: "system" },
-        { text: "   Verwaltungsstand: 06.11.1997, 06:00 Uhr", kind: "system" },
+        {
+          text: `   Verwaltungsstand: ${gameDay(hasFlag).date.slice(4, 6)}.11.1997, 06:00 Uhr`,
+          kind: "system",
+        },
         { text: "", kind: "out" },
         { text: "Auskünfte sind unverbindlich. Rechtsansprüche", kind: "out" },
         { text: "entstehen ausschließlich aus dem Aktenvorgang.", kind: "out" },
@@ -875,6 +878,9 @@ export function Terminal() {
           if (machine.id === "mira" && node.name === "manifest.txt") {
             api.setFlag("readMiraManifest");
           }
+          if (machine.id === "mira" && node.name === ".papa_unfall.txt") {
+            api.setFlag("readMiraPapa");
+          }
         }
       }
     } else if (head === "tree") {
@@ -891,7 +897,9 @@ export function Terminal() {
         { text: "  IP                HOST                  BESCHREIBUNG", kind: "out" },
         { text: "  ──                ────                  ────────────", kind: "out" },
       );
-      for (const h of NET_HOSTS.filter((x) => !x.when || x.when(hasFlag))) {
+      for (const h of NET_HOSTS.filter(
+        (x) => (!x.when || x.when(hasFlag)) && (!x.unlisted || local.id === "mira"),
+      )) {
         newLines.push({
           text: `  ${h.ip.padEnd(17)} ${h.host.padEnd(21)} ${h.desc}`,
           kind: "out",
@@ -907,14 +915,31 @@ export function Terminal() {
         newLines.push({ text: "telnet: Host fehlt. Beispiel: telnet philippe.e67", kind: "out" });
       } else {
         const host = findHost(target);
-        if (!host) {
+        // Miras Tunnel reicht durch das Hausnetz von E67, nicht weiter.
+        const tunnel = local.id === "mira" && !!host && inTunnel(host);
+        if (!host || (host.unlisted && local.id !== "mira")) {
           newLines.push({ text: `telnet: ${target}: Host nicht gefunden.`, kind: "out" });
-        } else if (!host.password) {
+        } else if (local.id === "mira" && !host.password && !tunnel) {
+          newLines.push(
+            { text: `Versuche ${host.host} (${host.ip})…`, kind: "out" },
+            { text: ">> [root tunnel] Ende am gateway.e67. E71 ist ein anderes Netz.", kind: "system" },
+          );
+        } else if (tunnel && host.reply) {
+          newLines.push(
+            { text: `Versuche ${host.ip}…`, kind: "out" },
+            ...host.reply.map((t): Line => ({ text: t, kind: "system" })),
+          );
+        } else if (host.tunnelOnly && !tunnel && !superuser) {
+          newLines.push(
+            { text: `Versuche ${host.host} (${host.ip})…`, kind: "out" },
+            { text: ">> Verbindung verweigert: nur aus dem Wartungsnetz (10.67.56.x).", kind: "out" },
+          );
+        } else if (!host.password && !host.tunnelOnly) {
           newLines.push(
             { text: `Versuche ${host.host} (${host.ip})…`, kind: "out" },
             { text: `>> Verbindung verweigert: kein telnet-daemon auf Port 23.`, kind: "out" },
           );
-        } else if (superuser || local.id === "mira") {
+        } else if (superuser || tunnel) {
           // Cheat aktiv: Auth-Schritt komplett überspringen, direkt in
           // die authentifizierte Sitzung wechseln. Im Mira-Modus kommt
           // dasselbe Verhalten vom »root tunnel« über Drucker 5601.
@@ -923,7 +948,7 @@ export function Terminal() {
             { text: `Versuche ${host.host} (${host.ip})…`, kind: "out" },
             { text: ">> Verbunden.", kind: "system" },
             {
-              text: local.id === "mira"
+              text: tunnel
                 ? ">> [root tunnel] Authentifizierung übersprungen."
                 : ">> [superuser] Authentifizierung übersprungen.",
               kind: "system",
@@ -946,12 +971,12 @@ export function Terminal() {
         { text: "  PID USER       %CPU %MEM  COMMAND", kind: "system" },
         { text: "    1 root        0.0  0.4  /usr/bin/centralos --boot", kind: "out" },
         { text: "   23 root        2.1  1.8  /usr/bin/carrier-daemon --keepalive", kind: "out" },
-        { text: "   41 leitstelle  0.3  0.5  /opt/leitstelle-tools/trace --ping", kind: "out" },
+        { text: "   41 leitstelle  0.3  0.5  /opt/leitstelle-tools/hausruf --test", kind: "out" },
         { text: "   88 root        0.1  0.2  /usr/bin/centralos --rotate-logs", kind: "out" },
       );
       newLines.push(...machine.processes.map((t): Line => ({ text: t, kind: "out" })));
       newLines.push(
-        { text: "  201 root        0.0  0.1  [resonance-feedback]", kind: "out" },
+        { text: "  201 root        0.0  0.1  [echo-unterdrueckung]", kind: "out" },
         { text: "  ???   ?           ?    ?  [???]", kind: "out" },
       );
     } else if (head === "uname") {
@@ -1312,7 +1337,10 @@ export function Terminal() {
                   root: machine.root,
                   cwd,
                   homePath: machine.homePath,
-                  hostNames: NET_HOSTS.flatMap((h) => [h.host, h.ip]),
+                  hostNames: NET_HOSTS.filter((h) => !h.unlisted || local.id === "mira").flatMap((h) => [
+                    h.host,
+                    h.ip,
+                  ]),
                   hasFlag,
                 });
               }
