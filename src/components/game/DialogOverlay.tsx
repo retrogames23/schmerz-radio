@@ -1,3 +1,4 @@
+import { markAsked, wasAsked } from "@/game/askedChoices";
 import { useEffect, useMemo, useRef } from "react";
 import { useGame } from "@/game/GameContext";
 import { getDialog } from "@/game/dialogs/lookup";
@@ -549,6 +550,7 @@ export function DialogOverlay() {
                 type="button"
                 onClick={(event) => {
                   event.stopPropagation();
+                  if (!choice.endsDialog) markAsked(tree.id, choice.text);
                   choice.action?.(api);
                   if (choice.endsDialog) {
                     closeDialog();
@@ -563,7 +565,11 @@ export function DialogOverlay() {
                   } else if (choice.next) advanceDialog(choice.next);
                   else advanceDialog();
                 }}
-                className="tap-row group flex items-center gap-2 rounded-sm border border-border bg-secondary/60 px-3 py-2 text-left text-sm text-foreground transition hover:border-amber-glow/70 hover:bg-amber-glow/10"
+                className={`tap-row group flex items-center gap-2 rounded-sm border px-3 py-2 text-left text-sm transition hover:border-amber-glow/70 hover:bg-amber-glow/10 hover:text-foreground ${
+                  wasAsked(tree.id, choice.text)
+                    ? "border-border/50 bg-secondary/30 text-muted-foreground"
+                    : "border-border bg-secondary/60 text-foreground"
+                }`}
               >
                 <span className="text-amber-glow opacity-60 group-hover:opacity-100">▸</span>
                 {editing ? (
@@ -582,7 +588,12 @@ export function DialogOverlay() {
                     className="flex-1 bg-transparent outline-none"
                   />
                 ) : (
-                  <span>{choice.text}</span>
+                  <span>
+                    {choice.text}
+                    {wasAsked(tree.id, choice.text) && (
+                      <span className="sr-only"> (schon gefragt)</span>
+                    )}
+                  </span>
                 )}
               </button>
             ))

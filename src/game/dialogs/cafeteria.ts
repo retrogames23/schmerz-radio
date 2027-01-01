@@ -831,7 +831,29 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       bTube1: {
         id: "bTube1",
         speaker: "BRUST",
-        text: "Pneumatik nach E70. Quittungen, Schichtprotokolle, Anträge. Eingehende Sendungen sehr selten. Heute morgen drei Sendungen ausgegangen. Eingehend: keine. Das Licht oben blinkt seit gestern. Frau Kowalk sagt, das blinkt manchmal einfach.",
+        text: "Pneumatik nach E70. Quittungen, Schichtprotokolle, Anträge. Eingehende Sendungen sehr selten.",
+        next: "bTube2",
+      },
+      bTube2: {
+        id: "bTube2",
+        speaker: "BRUST",
+        text: "Heute morgen drei Sendungen ausgegangen. Eingehend: keine. Das Licht oben blinkt seit gestern. Frau Kowalk sagt, das blinkt manchmal einfach.",
+        hiddenWhen: ["sentForgedQuittung", "act2Started"],
+        next: "bTube2b",
+      },
+      bTube2b: {
+        id: "bTube2b",
+        speaker: "BRUST",
+        text: "Das Licht oben blinkt noch immer. Ich habe es gemeldet. Die Meldung ging mit der Rohrpost.",
+        requires: ["act2Started"],
+        hiddenWhen: ["sentForgedQuittung"],
+        next: "bTube2c",
+      },
+      bTube2c: {
+        id: "bTube2c",
+        speaker: "BRUST",
+        text: "Das Licht oben ist jetzt grün. Es hat also jemand quittiert. Ich war es nicht.",
+        requires: ["sentForgedQuittung"],
         next: "b0",
       },
       bBye: {
@@ -1107,15 +1129,24 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         id: "t0",
         speaker: "TJARK",
         text: "Du musst Layard sein. Setz dich. Ich bin Tjark — ich leite das hier.",
-        hiddenWhen: ["dsaCharacterRolled"],
+        hiddenWhen: ["dsaCharacterRolled", "tjarkSmalltalkDone"],
         next: "t1",
       },
       t1: {
         id: "t1",
         speaker: "TJARK",
         text: "Das hier ist meine kleine Runde. Yelva spielt eine Elfe, Brem einen Streuner. Wir brauchen wirklich noch einen Vierten — am liebsten einen Krieger, ehrlich gesagt. Aber bring her, was du willst.",
+        hiddenWhen: ["dsaCharacterRolled", "tjarkSmalltalkDone"],
+        next: "tAgain",
+      },
+      // Man kennt sich schon, gewürfelt hat Layard noch nicht.
+      tAgain: {
+        id: "tAgain",
+        speaker: "TJARK",
+        text: "Da bist du ja wieder. Der vierte Stuhl ist noch frei.",
+        requires: ["tjarkSmalltalkDone"],
         hiddenWhen: ["dsaCharacterRolled"],
-        next: "tHub",
+        next: "tBack",
       },
       // Wiedereintritt — Charakter steht schon
       tBack: {

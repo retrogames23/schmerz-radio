@@ -623,3 +623,7 @@ vorgetragene Härte, Verwaltung als Tragödie und Geborgenheit zugleich.
   Koras vier Bänder mit ihrem Takt.
 - **2027-01-01** — Kleingartenanlage 28: R. Korr (Vater von Ennis), Frau Wolny,
   Parzelle 24 und das freiwillige fünfte Ende „Besuch“.
+- **2027-01-01** — Uhrzeiten von Donnerstag, 6. November, festgelegt: Beginn
+  gegen 16 Uhr, Tagescode gegen 17 Uhr, Konbini und E71 nach 19 Uhr
+  (Nachtsperre). Samstags ist die Kantine 3602 ohne Ausgabe (§5 Handbuch);
+  Kowalk zählt den Bestand, Brust prüft die Aushänge.

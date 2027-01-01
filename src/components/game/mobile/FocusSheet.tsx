@@ -65,6 +65,7 @@ export function FocusSheet() {
       targetId: h.id,
       targetKind: "hotspot",
       targetLabel: h.label,
+      onClick: () => h.onUse(api),
     });
   };
 

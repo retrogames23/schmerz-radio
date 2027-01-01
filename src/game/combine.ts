@@ -2,6 +2,7 @@ import { combineAct2 } from "./dialogs/raetselAkt2";
 import { combineQuiet } from "./dialogs/stille";
 import { combineStudio } from "./dialogs/studio";
 import { combineGarden } from "./dialogs/garten";
+import { actsAsClick, pairLines, reactionFor, shrugFor } from "./itemReactions";
 import type { GameApi, InventoryItemId } from "./types";
 
 /**
@@ -17,6 +18,8 @@ export interface CombineContext {
   targetId: string;
   targetKind: CombineTargetKind;
   targetLabel?: string;
+  /** Dasselbe wie ein Klick auf das Ziel. */
+  onClick?: () => void;
 }
 
 type ItemReactionMap = Partial<Record<InventoryItemId, string[]>>;
@@ -164,9 +167,7 @@ const NPC_REACTIONS: Record<string, ItemReactionMap> = {
   door2614Ennis: ENNIS_REACTIONS,
   mikaelNpc: MIKAEL_REACTIONS,
   mikaelNpcAfter: MIKAEL_REACTIONS,
-  miraSpot36: MIRA_REACTIONS,
   miraSpot46: MIRA_REACTIONS,
-  miraSpot56: MIRA_REACTIONS,
   miraInRoom: MIRA_REACTIONS,
   kowalkSpot: KOWALK_REACTIONS,
   brustSpot: BRUST_REACTIONS,
@@ -188,9 +189,6 @@ const TERMINAL_REACTIONS: ItemReactionMap = {
   ],
 };
 
-const KEYPAD_REACTIONS: ItemReactionMap = {
-};
-
 const PHONE_REACTIONS: ItemReactionMap = {
   protocol: [
     "Man kann ein versiegeltes Protokoll nicht durch ein Telefonkabel schicken.",
@@ -202,7 +200,6 @@ const HOTSPOT_REACTIONS: Record<string, ItemReactionMap> = {
   radio: RADIO_REACTIONS,
   terminal: TERMINAL_REACTIONS,
   bodoTerminal: TERMINAL_REACTIONS,
-  keypadCall: KEYPAD_REACTIONS,
   phoneApt: PHONE_REACTIONS,
   phoneAct2: PHONE_REACTIONS,
   phone2613: PHONE_REACTIONS,
@@ -215,29 +212,23 @@ function pairKey(a: InventoryItemId, b: InventoryItemId): string {
   return [a, b].sort().join("|");
 }
 
-const ITEM_PAIRS: Record<string, string[]> = {};
 
 // ─── Layards Standard-Sprüche ────────────────────────────────
 
 const LAYARD_NOPE: string[] = [
-  "Das hat aber nun wirklich noch nie funktioniert.",
-  "Das ist so sinnvoll wie eine Nachricht der Leitstelle.",
   "Layard schaut beide Dinge an und kommt zu keinem Ergebnis.",
-  "Nein. Auch beim zweiten Mal nicht.",
-  "Das passt zusammen wie B2-Pampe und Geschmack.",
-  "Layard legt es zurück, ohne es ausgesprochen zu haben.",
+  "Das passt zusammen wie B2 und Geschmack.",
+  "Layard steckt es wieder ein.",
   "Das gibt das Standardprotokoll nicht her.",
-  "Es bleibt, was es ist. Das ist meistens schon zu viel.",
-  "Vielleicht später. Vielleicht morgen. Vielleicht nie.",
   "Layard wartet auf eine Eingebung. Es kommt keine.",
-  "Das wäre eine Geschichte für Philippe. Die er nicht erzählen würde.",
-  "Insa würde sagen: »Das ist nicht im Verzeichnis, Worag.« Und auflegen.",
+  "Insa würde sagen: „Das ist nicht im Verzeichnis, Worag.“ Und auflegen.",
+  "Er versucht es. Es ändert nichts.",
+  "Das eine hat mit dem anderen nichts zu tun.",
 ];
 
-function pickLakonisch(): string[] {
-  const idx = Math.floor(Math.random() * LAYARD_NOPE.length);
-  return ["LAYARD: " + LAYARD_NOPE[idx]];
-}
+const pickLakonisch = (): string[] => [
+  LAYARD_NOPE[Math.floor(Math.random() * LAYARD_NOPE.length)],
+];
 
 // ─── Öffentliche API ─────────────────────────────────────────
 
@@ -290,7 +281,7 @@ export function combineItem(
           return;
         }
       }
-      lines = ITEM_PAIRS[pairKey(itemId, otherId)];
+      lines = pairLines(itemId, otherId);
     }
   } else {
     if (combineAct2(ctx.api, itemId, ctx.targetId)) return;
@@ -373,7 +364,13 @@ export function combineItem(
     }
     const hotspotMap = HOTSPOT_REACTIONS[ctx.targetId];
     const npcMap = NPC_REACTIONS[ctx.targetId];
-    lines = hotspotMap?.[itemId] ?? npcMap?.[itemId];
+    // Gehört das Ding genau hierher, gilt dasselbe wie beim Anklicken.
+    if (ctx.onClick && actsAsClick(itemId, ctx.targetId)) return ctx.onClick();
+    lines =
+      reactionFor(ctx.api, itemId, ctx.targetId) ??
+      hotspotMap?.[itemId] ??
+      npcMap?.[itemId] ??
+      shrugFor(ctx.targetId);
   }
 
   if (!lines || lines.length === 0) {
@@ -381,5 +378,3 @@ export function combineItem(
   }
   ctx.api.showText(lines);
 }
-
-export const LAYARD_LAKONISCH = LAYARD_NOPE;

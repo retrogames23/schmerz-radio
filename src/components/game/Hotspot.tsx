@@ -102,6 +102,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
           targetId: hotspot.id,
           targetKind: "hotspot",
           targetLabel: label,
+          onClick: () => hotspot.onUse(api),
         });
       }}
       onClick={() => {
@@ -119,6 +120,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
             targetId: hotspot.id,
             targetKind: "hotspot",
             targetLabel: label,
+            onClick: () => hotspot.onUse(api),
           });
           return;
         }
