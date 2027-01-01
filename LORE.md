@@ -559,8 +559,19 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
   6. November 1997 in E71, Zimmer 1536. Er hat auf den Atemtakt der Sendung
   geantwortet, zwölf Schläge in der Minute; daher das Klopfen. Seither empfindet er nichts mehr. Es geht ihm
   nicht schlecht, und das ist das Schlimme.
+- **R. Korr** — Anfang sechzig, Vater von Ennis, Fernmeldetechniker. 1991 von E67
+  nach E81 versetzt, danach für Jahre taub; im Februar 1995 hat er zum ersten Mal
+  wieder gefroren. Frau **Wolny** (E81, gestorben am 20.9.1997) kam jeden Tag um
+  vier vorbei und erzählte. Ob es daran lag, bleibt offen. Lebt seit ihrem Tod ohne
+  Abmeldung in ihrer Laube, **Kleingartenanlage 28, Parzelle 24**. Er ist Miras
+  Brieffreund »haar«. Kennzeichen: Blechschilder an Kupferdraht, drei Windungen,
+  das Ende nach innen.
+- **Ende 5 („Besuch“, freiwillig)** — Layard spricht am 8.11.1997 als Einziger je
+  auf 104,6 und lädt für Sonntag um vier in Parzelle 24 ein. Danach zieht Kora den
+  Stecker. Der Nachbar aus 2615 sagt dort: „Mir ist kalt.“ Nur in diesem Ende
+  spürt er wieder etwas.
 - **Abspann (17. März 1998)** — ein Abend nach dem Ende, `src/game/abspann.ts`.
-  In Ende 1 bis 3 rauscht 104,6 nur noch, der Nachbar ist seit Februar wieder in
+  In Ende 1 bis 3 und 5 rauscht 104,6 nur noch, der Nachbar ist seit Februar wieder in
   2615, und einer von Dr. Okwus Liste hat zum ersten Mal wieder geweint. In
   Ende 4 wird weiter gesendet, und Layard klopft selbst im Takt.
 
@@ -610,3 +621,5 @@ vorgetragene Härte, Verwaltung als Tragödie und Geborgenheit zugleich.
   Kriegsende, Krieg im Osten, Sektor-Reform.
 - **2026-12-31** — Nachbarn auf Korridor 46 (4602, Roald, Uschi, Harald) und
   Koras vier Bänder mit ihrem Takt.
+- **2027-01-01** — Kleingartenanlage 28: R. Korr (Vater von Ennis), Frau Wolny,
+  Parzelle 24 und das freiwillige fünfte Ende „Besuch“.

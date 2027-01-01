@@ -31,11 +31,18 @@ export const STUDIO_FLAGS: StoryFlag[] = [
   "act3Knock",
   "act3SwitchedOff",
   "act3Arrested",
+  "act3ElsnerLine",
+  "act3Broadcast",
+  "act3SundayOver",
 ];
 
 export const allConvinced = (api: GameApi): boolean => CONVINCED.every((f) => api.hasFlag(f));
 
-/** Ende 2 oder Ende 3 ist erreicht, in 4603 ist niemand mehr. */
+/** Ende 5: Es ist Sonntag, und Layard sitzt in der Laube. */
+export const gardenSunday = (api: GameApi): boolean =>
+  api.hasFlag("act3Broadcast") && !api.hasFlag("act3SundayOver");
+
+/** Ende 2, 3 oder 5 ist erreicht, in 4603 ist niemand mehr. */
 export const studioOver = (api: GameApi): boolean =>
   api.hasFlag("act3SwitchedOff") || api.hasFlag("act3Arrested");
 
@@ -696,6 +703,9 @@ export const studioDialogs: Record<string, DialogTree> = {
             ]
           : [
               { text: "Nichts.", nextDialog: "studioAus" },
+              ...(a.hasFlag("gardenInvited")
+                ? [{ text: "[ Auf das leere Blatt zeigen. ]", nextDialog: "studioBlatt" }]
+                : []),
               { text: "[ Zum Wandtelefon gehen. ]", nextDialog: "studioTelefon" },
             ],
       ),

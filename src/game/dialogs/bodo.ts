@@ -163,12 +163,38 @@ export const bodoDialogs: Record<string, DialogTree> = {
             next: "bodoLeitstelle1",
           },
           {
+            text: "Kannten Sie den Vater von Ennis Korr?",
+            requires: ["gardenSign"],
+            hiddenWhen: ["gardenBodo"],
+            next: "bodoKorr1",
+          },
+          {
             text: "Kowalk sagt, Sie haben Brust mal im Phrasen-Duell kleingekriegt. Wie?",
             requires: ["kowalkHintedBodoHelka"],
             hiddenWhen: ["learnedAttackVorgesetzten"],
             next: "bodoTeachAttack1",
           },
           { text: "[ Beenden ]" },
+        ],
+      },
+      bodoKorr1: {
+        id: "bodoKorr1",
+        speaker: "BODO",
+        text: "Korr. Ja. Zwei Winter Messgänge zusammen. Man hat immer gewusst, wo er schon gewesen war.",
+        next: "bodoKorr2",
+      },
+      bodoKorr2: {
+        id: "bodoKorr2",
+        speaker: "BODO",
+        text: "An jeder Klemme ein Schild. Kupferdraht, drei Windungen, Ende nach innen. Andere kneifen es ab, und der Nächste blutet.",
+        next: "bodoKorr3",
+      },
+      bodoKorr3: {
+        id: "bodoKorr3",
+        speaker: "BODO",
+        text: "In den Pausen hat er von Apfelsorten geredet. Auf welcher Liste man dafür stehen muss, hat er nie herausgefunden.",
+        choices: [
+          { text: "[ Nicken. ]", action: (api) => api.setFlag("gardenBodo"), endsDialog: true },
         ],
       },
       bodoTeachAttack1: {

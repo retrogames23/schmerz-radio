@@ -421,6 +421,21 @@ export const act3Ending2Frames = (_c: Act3Context): string[][] => [
   ],
 ];
 
+/** Ende 5: nach dem Sonntag in der Laube. */
+export const act3Ending5Frames = (_c: Act3Context): string[][] => [
+  [
+    "Ende November.",
+    "Auf 104,6 ist nur noch Rauschen. An der Tür von 4603 klebt kein Siegel mehr. Befund: kein Schwamm.",
+  ],
+  [
+    "Der Vorgang 28/1194 braucht noch ein Ergebnis. Layard schreibt: „Die Betroffenen waren allein.“",
+    "Frau Sasse fragt, unter welchem Stichwort sie das ablegen soll.",
+  ],
+  [
+    "Sonntags hält die Linie 28 jetzt an den Kleingärten, ohne dass jemand drückt.",
+  ],
+];
+
 /** Ende 3, erster Teil: Der Ordnungsdienst war in 4603. Bis zur Vorladung. */
 export const act3Ending3Frames = (c: Act3Context): string[][] => [
   [
@@ -498,6 +513,12 @@ export const ACT3_UI_TEXT = {
   ending4Title: "ENDE — NICHT WEITERVERFOLGT",
   ending4Note: "Es gibt noch andere Ausgänge.",
   ending2Title: "ENDE — OHNE VORGANG",
+  ending5Title: "ENDE — BESUCH",
+  /** Nur unter Ende 2: was Layard noch nicht versucht hat. */
+  ending2Hint: (invited: boolean) =>
+    invited
+      ? "In 4603 steckt noch ein leeres Blatt in der Schreibmaschine."
+      : "In Korridor 26 hat jemand einen Satz nicht zu Ende gesagt.",
   ending1Title: "ENDE — VOLLSTÄNDIG",
   ending3Title: "ENDE — ALS ZEUGE",
   backToFriday: "▸ Zurück zum Freitagabend",

@@ -1,3 +1,4 @@
+import { gardenDoor2614 } from "../dialogs/garten";
 import { elsnerCallId } from "../dialogs/elsner";
 import { evening, folderWaiting, takeFolder } from "../dialogs/bericht";
 import { isSaturday, saturdayBed, saturdayDone, saturdayDoor } from "../dialogs/samstag";
@@ -1273,6 +1274,8 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           ) {
             api.setFlag("ennisSawFlyer");
             api.startDialog("ennisFlyer");
+          } else if (gardenDoor2614(api)) {
+            return;
           } else if (api.hasFlag("ennisCracked")) {
             api.startDialog("ennisAfterFlyer");
           } else if (!api.hasFlag("talkedEnnis2")) {

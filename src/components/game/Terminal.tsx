@@ -580,6 +580,8 @@ export function Terminal() {
           out.push({ text: "── EOF ───────────────────", kind: "system" });
           if (telnetHost === "mira.zks" && fname === "manifest.txt")
             api.setFlag("readMiraManifest");
+          if (telnetHost === "ennis.e67" && fname === ".versteckt_presse.txt")
+            api.setFlag("gardenNote");
         }
       } else if (tHead === "whoami") {
         out.push({ text: host?.host.split(".")[0] ?? "guest", kind: "out" });

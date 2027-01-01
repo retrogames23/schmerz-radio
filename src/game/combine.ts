@@ -1,6 +1,7 @@
 import { combineAct2 } from "./dialogs/raetselAkt2";
 import { combineQuiet } from "./dialogs/stille";
 import { combineStudio } from "./dialogs/studio";
+import { combineGarden } from "./dialogs/garten";
 import type { GameApi, InventoryItemId } from "./types";
 
 /**
@@ -295,6 +296,7 @@ export function combineItem(
     if (combineAct2(ctx.api, itemId, ctx.targetId)) return;
     if (combineQuiet(ctx.api, itemId, ctx.targetId)) return;
     if (combineStudio(ctx.api, itemId, ctx.targetId)) return;
+    if (combineGarden(ctx.api, itemId, ctx.targetId)) return;
     // Spezialfall: Wartungskarte auf Bodo gezogen → Bodo will sie nicht zurücknehmen
     if (
       itemId === "wartungsnotiz5610" &&

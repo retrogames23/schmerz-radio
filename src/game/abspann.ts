@@ -7,8 +7,8 @@ import type { StoryFlag } from "./types";
  * er begegnet ist, und je nach Ende ist es ein anderer Abend.
  */
 
-/** 1 vollständig · 2 ohne Vorgang · 3 als Zeuge · 4 nicht weiterverfolgt */
-export type EndingNo = 1 | 2 | 3 | 4;
+/** 1 vollständig · 2 ohne Vorgang · 3 als Zeuge · 4 nicht weiterverfolgt · 5 Besuch */
+export type EndingNo = 1 | 2 | 3 | 4 | 5;
 
 /** Schlüssel eines Bildes. Welche Datei dahinter steckt, sagt Abspann.tsx. */
 export type AbspannImage =
@@ -35,6 +35,8 @@ export type AbspannImage =
   | "layardSchreibmaschine"
   | "layardRadio"
   | "brot"
+  | "ennis"
+  | "garten"
   | "studio";
 
 export interface AbspannPanel {
@@ -57,6 +59,7 @@ const sum = (ps: AbspannPanel[]) => ps.reduce((n, p) => n + readingTime(p), 0);
 export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): AbspannPanel[] {
   const on = end === 4;
   const court = end === 1 || end === 3;
+  const visit = end === 5;
   const mood = miraMood(has);
   const all: (AbspannPanel | false)[] = [
     {
@@ -88,7 +91,12 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
             "Dr. Okwu führt jetzt eine Liste. Sie hat schon ein zweites Blatt gebraucht.",
             "Sie schreibt gut leserlich. Irgendjemand wird es einmal lesen müssen.",
           ]
-        : [
+        : visit
+          ? [
+              "Dr. Okwu hat auf ihrer Liste eine Spalte ergänzt. Sie heißt „Besuch“.",
+              "Bei elf Namen steht schon etwas darin.",
+            ]
+          : [
             "Bei Dr. Okwu war heute einer der Patienten vom November. Ihm fehlt nichts.",
             "Er wollte nur Bescheid sagen, dass er geweint hat.",
           ],
@@ -107,7 +115,9 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
           image: "philippe",
           lines: [
             "Philippe hat zwei Tassen hingestellt. Der Nachbar aus 2615 ist seit Februar zurück.",
-            "Er sagt, der Kaffee sei gut. Es klingt auswendig gelernt. Philippe schenkt ihm nach.",
+            visit
+              ? "Er sagt, der Kaffee sei zu stark. Philippe hat noch nie so gern nachgeschenkt."
+              : "Er sagt, der Kaffee sei gut. Es klingt auswendig gelernt. Philippe schenkt ihm nach.",
           ],
         },
     has("metHelka") && {
@@ -178,12 +188,16 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
           ],
     },
     ...studioPanels(end, has),
-    (end === 2 || end === 3) &&
+    (end === 2 || end === 3 || visit) &&
       has("act3MetKora") && {
         id: "kora",
         image: "kora",
-        lines:
-          end === 2
+        lines: visit
+          ? [
+              "Kora Lindt hat die Bänder gelöscht, alle bis auf das vierte.",
+              "Darauf ist jetzt ein Sonntagnachmittag. Man hört Becher, und jemand lacht zu laut.",
+            ]
+          : end === 2
             ? [
                 "Kora Lindt hat die Bänder gelöscht, alle vier.",
                 "Es hat genauso lange gedauert wie das Aufnehmen.",
@@ -206,7 +220,12 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
               "Setsuko Arai ist abends jetzt oft nicht zu Hause.",
               "Kurz vor acht geht sie los. Sie hat immer ein Brot dabei.",
             ]
-          : [
+          : visit
+            ? [
+                "Setsuko Arai bringt sonntags das Brot mit. Sie fragt jeden, ob er eine Scheibe möchte.",
+                "Manche sagen Nein. Das freut sie am meisten.",
+              ]
+            : [
               "Setsuko Arai hat Dr. Okwu nach den Namen auf der Liste gefragt.",
               "Dr. Okwu darf sie ihr nicht sagen. Setsuko fragt jede Woche wieder.",
             ],
@@ -280,6 +299,22 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
         "Einen davon hat er heute jemandem mitgegeben.",
       ],
     },
+    (visit || has("gardenKorrTalked")) && {
+      id: "ennis",
+      image: "ennis",
+      lines: [
+        "Ennis Korr fährt mit der Linie 28. Sonntags immer, und heute auch.",
+        "Auf dem Hinweg ist Brot in der Dose. Auf dem Rückweg sind es Äpfel.",
+      ],
+    },
+    visit && {
+      id: "garten",
+      image: "garten",
+      lines: [
+        "Torben Heise hat Parzelle 24 vergeben, an Herrn Korr, „vorläufig“.",
+        "Auf der Warteliste steht Korr jetzt ganz unten. Das sind elf Jahre.",
+      ],
+    },
     {
       id: "layard",
       image: end === 1 || on ? "layardRadio" : "layardSchreibmaschine",
@@ -323,7 +358,7 @@ function studioPanels(end: EndingNo, has: (f: StoryFlag) => boolean): AbspannPan
         ],
       },
     ];
-  const free = end === 2;
+  const free = end === 2 || end === 5;
   return [
     {
       id: "gero",
@@ -368,6 +403,10 @@ function studioPanels(end: EndingNo, has: (f: StoryFlag) => boolean): AbspannPan
 }
 
 const LAYARD: Record<EndingNo, string[]> = {
+  5: [
+    "In Layards Schreibmaschine steckt ein Blatt mit einem Satz: „Wie geht es Ihnen?“",
+    "Er steht auf, geht auf den Korridor und klopft an die nächste Tür. Dann wartet er, bis jemand antwortet.",
+  ],
   1: [
     "Layard hat den heutigen Vorgang abgeschlossen. Er ist vollständig.",
     "Er schaltet das Radio ein und hört dem Rauschen zu. Nach einer Weile merkt er, dass er wartet.",

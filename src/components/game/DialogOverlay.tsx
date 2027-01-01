@@ -229,6 +229,7 @@ export function DialogOverlay() {
     "ZVSEMPFANG",
     "SASSE",
     "ELSNER",
+    "KORR",
   ];
 
   // Vorgängerzeile finden (für „Merge ↑").
@@ -359,6 +360,7 @@ export function DialogOverlay() {
     ZVSEMPFANG: "text-phosphor",
     SASSE: "text-amber-glow",
     ELSNER: "text-amber-glow",
+    KORR: "text-foreground",
   };
 
   // Tastatur: Space / Enter / Klick-irgendwohin → weiter (nur wenn keine Auswahl)

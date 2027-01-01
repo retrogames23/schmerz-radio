@@ -1,4 +1,5 @@
-import type { SceneId } from "./types";
+import { gardenReachable } from "./dialogs/garten";
+import type { GameApi, SceneId } from "./types";
 
 /**
  * Kartendaten Sektor 28 (Vogelperspektive).
@@ -25,6 +26,8 @@ export interface MapPlace {
   text: string;
   /** Wenn gesetzt: bereisbar, Klick springt in diese Szene. */
   travelTo?: SceneId;
+  /** Nur solange das gilt, ist `travelTo` erreichbar. Sonst ein Punkt wie jeder andere. */
+  travelIf?: (api: GameApi) => boolean;
   /**
    * Weit entferntes Ziel: Der Weg dorthin führt über die Buslinie 28,
    * nicht zu Fuß. Nahe Ziele (E67 <-> E71) bleiben ohne Zwischenspiel.
@@ -115,6 +118,9 @@ export const sector28Places: MapPlace[] = [
     kicker: "Parzellen mit Zuweisung",
     x: 41,
     y: 60,
+    farAway: true,
+    travelTo: "gartenWeg",
+    travelIf: gardenReachable,
     text: "Vierundzwanzig Parzellen mit Lauben aus Restholz. Die Zuweisung läuft über eine Warteliste, die Warteliste über jemanden, der bei den Kleingärten selbst keine Parzelle hat.",
   },
   {
@@ -177,3 +183,7 @@ export const sector28Places: MapPlace[] = [
     text: "Verwaltet als Mischbestand: unten Werkstätten, oben Wohnen. Der einzige Quadrant mit einem Laden, der auch nachmittags offen hat.",
   },
 ];
+
+/** Die Orte, wie Layard sie gerade bereisen kann. */
+export const mapPlaces = (api: GameApi): MapPlace[] =>
+  sector28Places.map((p) => (p.travelIf && !p.travelIf(api) ? { ...p, travelTo: undefined } : p));

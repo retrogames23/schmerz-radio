@@ -18,6 +18,10 @@ export type SceneId =
   | "room1532"
   | "room1536"
   | "studio4603"
+  // Kleingartenanlage (Akt III, freiwillig)
+  | "gartenWeg"
+  | "gartenLaube"
+  | "gartenSonntag"
   // Mandatsgericht (Akt III, Januar 1998)
   | "courtExterior"
   | "courtHall"
@@ -76,6 +80,8 @@ export type InventoryItemId =
   // Eine Stunde Stille (Akt III, dialogs/stille.ts)
   | "einkaufsnetz"
   | "sicherungen"
+  // Brief von Ennis an seinen Vater (dialogs/garten.ts)
+  | "briefAnVater"
   | "vorladung"
   | "residentId"
   | "e67Handbook"
@@ -181,6 +187,7 @@ export type CutsceneId =
   | "act3Summons"
   | "act3Ending2"
   | "act3Ending3"
+  | "act3Ending5"
   | "act3CourtEnd"
   | "miraRepair";
 
@@ -355,6 +362,29 @@ export type StoryFlag =
   | "talkedEnnis2"
   | "ennisCracked"
   | "ennisSawFlyer"
+  // ── Der Garten (dialogs/garten.ts) ──
+  /** Die Zeitungsnotiz über den Vater auf Ennis' Rechner gelesen. */
+  | "gardenNote"
+  /** Ennis hat das Schild am Kupferdraht gezeigt. */
+  | "gardenSign"
+  /** Bodo hat von Korr erzählt. */
+  | "gardenBodo"
+  /** Die Belegung der Kleingärten im Forum gelesen. */
+  | "gardenList"
+  /** Samstag: Ennis hat Layard den Brief mitgegeben. */
+  | "gardenLetter"
+  /** Der Brief ist angekommen, Tor 24 ist offen. */
+  | "gardenMet"
+  /** Korr hat den Brief gelesen. */
+  | "gardenKorrTalked"
+  /** Korr hat erzählt, warum er sich nie gemeldet hat. */
+  | "gardenNumb"
+  /** Korr hat von Frau Wolny erzählt. */
+  | "gardenWolny"
+  /** „Morgen um vier.“ */
+  | "gardenInvited"
+  /** Ennis weiß Ort und Uhrzeit. */
+  | "gardenEnnisTold"
   // Akt 1, Erweiterung: defekter Aufzug nach Protokoll-Übergabe.
   // Anfangs setzt das System (post-protocolReceived) eine Wartungssperre
   // 4711, die nur über Bodos Hausmeister-Account gelöscht werden kann.
@@ -760,6 +790,12 @@ export type StoryFlag =
   | "act3Knock"
   /** Ende 2: Kora hat den Stecker gezogen. */
   | "act3SwitchedOff"
+  /** Ende 5: Zu den drei Sätzen kommt Elsners Rat. */
+  | "act3ElsnerLine"
+  /** Ende 5: Layard hat auf 104,6 gesprochen, danach hat Kora abgeschaltet. */
+  | "act3Broadcast"
+  /** Ende 5: Der Sonntag in der Laube ist vorbei. */
+  | "act3SundayOver"
   /** Ende 3: Der Ordnungsdienst war da. */
   | "act3Arrested"
   /** Ende 4 gesehen. */
@@ -972,6 +1008,7 @@ export interface DialogLine {
     | "WALTER"
     | "HANNE"
     | "ELSNER"
+    | "KORR"
     | "ZVSEMPFANG"
     | "SASSE"
     | "KROLL"
