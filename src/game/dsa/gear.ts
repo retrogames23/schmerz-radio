@@ -302,7 +302,7 @@ export function lossAnswer(raw: string, names: string[]): string[] | null {
 export function gearLossNote(gear: HeroGear): string {
   const names = carriedNames(gear);
   if (names.length === 0) return "";
-  return `VERLUST VERBUCHEN: Der Held trägt gerade: ${names.join(", ")}. Setze für JEDES davon, das er laut deiner Erzählung verliert, eine eigene Zeile [ITEM-: <Name>] mit genau diesem Namen. Schreibst du, dass »alles« fort ist, gehört auch der Geldbeutel dazu. Was du nicht streichst, hat er noch — erzähle es dann nicht als verloren. Umgekehrt gilt: Was du streichst, muss die Szene ausdrücklich als verloren erzählen, und der Held trägt es darin nicht mehr (kein Kettenhemd, das ihm am Rücken klebt, wenn es gestrichen ist).`;
+  return `VERLUST VERBUCHEN: Der Held trägt gerade: ${names.join(", ")}. Setze für JEDES davon, das er laut deiner Erzählung verliert, eine eigene Zeile [ITEM-: <Name>] mit genau diesem Namen. Schreibst du, dass »alles« fort ist, gehört auch der Geldbeutel dazu. Was du nicht streichst, hat er noch — erzähle es dann nicht als verloren. Umgekehrt gilt: Was du streichst, muss die Szene ausdrücklich als verloren erzählen, und der Held trägt es darin an keiner Stelle mehr.`;
 }
 
 /** Streicht ein Item per ID oder Name (case-insensitive, Teilstring erlaubt). */

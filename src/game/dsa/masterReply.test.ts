@@ -56,19 +56,30 @@ test("Antwort auf die Nachfrage, was verloren ist", () => {
   assert.equal(lossAnswer('{"weg":"alles"}', names), null);
 });
 
-test("Nachfrage: ohne brauchbare Antwort entscheidet die Wortliste", async () => {
-  const { askWhatIsLost } = await import("./lossCheck.server");
+test("Nach einer Niederlage entscheidet die Nachfrage, sonst Meister und Wortliste", async () => {
+  const { settleLosses } = await import("./lossCheck.server");
   const g = defaultGearFor("krieger");
-  const story = "Er wiegt dein Langschwert in der Hand. Dein Kettenhemd ist fort.";
   const real = globalThis.fetch;
+  const settle = async (content: string, status: number, reply: string) => {
+    globalThis.fetch = (async () => Response.json({ choices: [{ message: { content } }] }, { status })) as unknown as typeof fetch;
+    return parseMasterTurn(await settleLosses("k", reply, g));
+  };
   try {
-    const answer = (content: string, status = 200) => {
-      globalThis.fetch = (async () => Response.json({ choices: [{ message: { content } }] }, { status })) as unknown as typeof fetch;
-    };
-    answer('{"weg":[1,2]}');
-    assert.deepEqual(await askWhatIsLost("k", story, g), ["Langschwert", "Kettenhemd"]);
-    answer("", 500);
-    assert.deepEqual(await askWhatIsLost("k", story, g), ["Kettenhemd"]);
+    const story = "[TJARK] Dein Kettenhemd ist fort, den Geldbeutel haben sie übersehen.";
+    // Der Meister strich zu viel: nur die Erzählung zählt.
+    let t = await settle('{"weg":[2]}', 200, `${story} [ITEM-: Kettenhemd] [ITEM-: Geldbeutel] [MOOD: dread]`);
+    assert.deepEqual(t.itemsRemoved, ["Kettenhemd"]);
+    assert.equal(t.mood, "dread");
+    assert.equal(t.lines[0].text, story.slice(8));
+    // Ganzer Beutel weg: kein doppelter Abzug.
+    const purse = String(carriedNames(g).indexOf("Geldbeutel") + 1);
+    t = await settle(`{"weg":[${purse}]}`, 200, "[TJARK] Dein Geldbeutel ist weg. [GELD: -10 Silbertaler]");
+    assert.deepEqual([t.itemsRemoved, t.moneyDelta], [["Geldbeutel"], 0]);
+    // Keine Antwort: Meister gilt, das Geld ergänzt die Wortliste.
+    t = await settle("", 500, "[TJARK] Dein Schwert und dein Geldbeutel sind fort. [ITEM-: Langschwert]");
+    assert.deepEqual(t.itemsRemoved, ["Langschwert", "Geldbeutel"]);
+    t = await settle("", 500, "[TJARK] Dein Kettenhemd ist fort.");
+    assert.deepEqual(t.itemsRemoved, ["Kettenhemd"]);
   } finally {
     globalThis.fetch = real;
   }

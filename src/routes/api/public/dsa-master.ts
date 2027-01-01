@@ -28,7 +28,7 @@ import {
 } from "@/game/dsa/llmAdventure";
 import type { DsaCharacterSummary } from "@/game/types";
 import { AP_DEFAULTS, clampAp } from "@/game/dsa/advancement";
-import { addItem, defaultGearFor, gearLossNote, lostInStory, removeItem, type HeroGear } from "@/game/dsa/gear";
+import { addItem, defaultGearFor, gearLossNote, removeItem, type HeroGear } from "@/game/dsa/gear";
 import { callChatWithLoreTool } from "@/game/dsa/lore/tool";
 import { selectActiveWorldInfo } from "@/game/dsa/lore/worldInfo";
 import {
@@ -50,7 +50,7 @@ import {
   rememberAdventure,
   type HeroMemory,
 } from "@/game/dsa/heroMemory";
-import { askWhatIsLost } from "@/game/dsa/lossCheck.server";
+import { settleLosses } from "@/game/dsa/lossCheck.server";
 import { summarizeOlderHalf } from "@/game/dsa/summarize.server";
 import { sanitizeReply } from "@/game/dsa/replyCleanup";
 import { DSA_FEW_SHOT_EXAMPLES } from "@/game/dsa/lore/fewShot";
@@ -1193,6 +1193,10 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             }
             parsed = parseMasterTurn(reply);
           }
+          if (robbed) {
+            reply = await settleLosses(apiKey, reply, gearNow);
+            parsed = parseMasterTurn(reply);
+          }
           // Notnagel: Meister beschreibt narrativen Abschluss, hat aber den
           // [END: ...]-Marker vergessen → ableiten, damit Layard die
           // Abschluss-Optionen (Datei speichern, neues Abenteuer) sieht.
@@ -1251,16 +1255,6 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           // Item-Marker des Meisters anwenden. Ohne gespeicherten Helden
           // (Hauptspiel, Gast) übernimmt der Client das Ergebnis.
           let appliedGear: HeroGear | null = null;
-          if (robbed) {
-            const story = parsed.lines.map((l) => l.text).join("\n");
-            // Hat Tjark selbst gestrichen, fehlt höchstens noch das Geld.
-            const missing = (
-              parsed.itemsRemoved.length === 0
-                ? await askWhatIsLost(apiKey, story, gearNow)
-                : lostInStory(story, gearNow).filter((n) => n === "Geldbeutel")
-            ).filter((n) => n !== "Geldbeutel" || parsed.moneyDelta === 0);
-            parsed = { ...parsed, itemsRemoved: [...parsed.itemsRemoved, ...missing] };
-          }
           if (parsed.itemsAdded.length > 0 || parsed.itemsRemoved.length > 0 || parsed.moneyDelta !== 0) {
             try {
               let g: HeroGear = gearNow;
