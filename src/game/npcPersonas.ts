@@ -712,7 +712,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
       },
       {
         requireFlags: ["act3BagDelivered"],
-        fact: "Am Samstag hast du vor Müdigkeit deine bezahlte Einkaufstüte im Konbini stehen lassen. Layard hat sie dir hochgebracht.",
+        fact: "Am Samstagmorgen, dem 8. November (also am selben Tag wie die stille Stunde, nicht am Freitag), hast du vor Müdigkeit deine bezahlte Einkaufstüte im Konbini stehen lassen. Layard hat sie dir hochgebracht.",
       },
       {
         requireFlags: ["act3QuietOffered"],
