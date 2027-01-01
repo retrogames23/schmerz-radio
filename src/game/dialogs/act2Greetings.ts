@@ -240,6 +240,9 @@ const GREETINGS: Greeting[] = [
   },
 ];
 
+/** Merker der Samstagszeilen. Beim Neubeginn ab Freitagabend fallen sie weg. */
+export const SATURDAY_GREETED: StoryFlag[] = GREETINGS.filter((g) => g.saturday).map((g) => g.flag);
+
 const GREETING_LINE_PREFIX = "__act2Morning";
 
 /** Hängt die Akt-II-Morgenzeile vor die genannten Dialogbäume. */

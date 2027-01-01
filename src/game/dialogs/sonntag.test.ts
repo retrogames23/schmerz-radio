@@ -17,6 +17,8 @@ function game(flags: StoryFlag[]) {
     hasFlag: (x: string) => f.has(x),
     setFlag: (x: string) => void f.add(x),
     clearFlag: (x: string) => void f.delete(x),
+    markFriday: () => {},
+    restoreFriday: () => false,
     hasItem: () => false,
     removeItem: () => {},
     showText: (t: string[]) => void log.push(`text:${t.join(" ")}`),
@@ -156,7 +158,7 @@ describe("Ende 5: Besuch", () => {
     assert.doesNotMatch(game([...INVITED, ...lied]).use("gartenSonntag", "sunDoor")!, /Mira/);
   });
 
-  it("räumt „Zurück zum Freitagabend“ ganz ab", () => {
+  it("räumt „Ab Freitagabend neu spielen“ ganz ab", () => {
     const g = game([
       ...INVITED,
       "act3SwitchedOff",

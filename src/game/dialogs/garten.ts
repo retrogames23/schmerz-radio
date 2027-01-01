@@ -7,7 +7,7 @@ import { l, tree } from "./zeilen";
  * er etwas Wichtiges gefunden hat, und die Hilfe schweigt dazu.
  */
 
-/** Was der Samstag setzt. „Zurück zum Freitagabend“ räumt es ab. */
+/** Was der Samstag setzt. „Ab Freitagabend neu spielen“ räumt es ab. */
 export const GARDEN_SATURDAY_FLAGS: StoryFlag[] = [
   "gardenLetter",
   "gardenMet",

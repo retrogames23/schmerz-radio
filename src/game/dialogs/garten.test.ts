@@ -17,6 +17,8 @@ function game(flags: StoryFlag[]) {
     hasFlag: (x: string) => f.has(x),
     setFlag: (x: string) => void f.add(x),
     clearFlag: (x: string) => void f.delete(x),
+    markFriday: () => {},
+    restoreFriday: () => false,
     hasItem: (x: string) => items.has(x),
     addItem: (x: { id: string }) => void items.add(x.id),
     removeItem: (x: string) => void items.delete(x),
@@ -123,7 +125,7 @@ describe("Der Brief", () => {
     assert.equal(gardenReachable(g.api), true);
     assert.match(knock(g), /Noch nicht/);
   });
-  it("ist nach „Zurück zum Freitagabend“ wieder bei Ennis, die Hinweise bleiben", () => {
+  it("ist nach „Ab Freitagabend neu spielen“ wieder bei Ennis, Hinweise vom Freitag bleiben", () => {
     const g = game(SATURDAY);
     play(g, "ennisBrief", [/Kleingärten/, /Umschlag/]);
     backToFriday(g.api);

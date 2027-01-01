@@ -17,6 +17,8 @@ function game(flags: StoryFlag[] = [], items: InventoryItemId[] = []) {
     hasFlag: (x: string) => f.has(x),
     setFlag: (x: string) => void f.add(x),
     clearFlag: (x: string) => void f.delete(x),
+    markFriday: () => {},
+    restoreFriday: () => false,
     hasItem: (x: string) => inv.has(x),
     addItem: (x: { id: string; name: string }) => void (inv.has(x.id) || inv.set(x.id, x.name)),
     removeItem: (x: string) => void inv.delete(x),

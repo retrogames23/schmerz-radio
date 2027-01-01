@@ -59,6 +59,8 @@ export interface PersistedState {
   courtMs?: number;
   /** Schon gewählte Antworten (askedChoices.ts). */
   askedChoices?: string[];
+  /** Stand beim Schlafengehen am Freitag (Akt III). Ältere Saves haben ihn nicht. */
+  friday?: PersistedState | null;
 }
 
 export interface RestoredState {
@@ -76,6 +78,7 @@ export interface RestoredState {
   dsaSessionId: string;
   courtMs: number;
   askedChoices: string[];
+  friday: PersistedState | null;
 }
 
 export function newDsaSessionId(): string {
@@ -149,5 +152,6 @@ export function restorePersisted(
     // Ältere Saves ohne ID bekommen ein frisches Meister-Gedächtnis.
     dsaSessionId: p.dsaSessionId || newDsaSessionId(),
     courtMs: typeof p.courtMs === "number" ? p.courtMs : 0,
+    friday: p.friday && Array.isArray(p.friday.flags) ? p.friday : null,
   };
 }

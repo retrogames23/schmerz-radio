@@ -1,3 +1,4 @@
+import { SATURDAY_GREETED } from "./act2Greetings";
 import { GARDEN_SATURDAY_FLAGS } from "./garten";
 import type { DialogTree, GameApi, StoryFlag } from "../types";
 import { evidenceGiven } from "./bericht";
@@ -15,13 +16,15 @@ import { clearCourt } from "./gericht";
  * vor 4603 sind Spuren; Layard zieht an diesem Tag keinen Schluss daraus.
  */
 
-/** Alles, was der Samstag setzt. „Zurück zum Freitagabend“ räumt es ab. */
+/** Alles, was der Samstag setzt. „Ab Freitagabend neu spielen“ räumt es ab. */
 export const ACT3_FLAGS: StoryFlag[] = [
   "act3Started",
   "act3LeftHome",
   "act3Shopped",
   "act3BagDelivered",
   "act3TalkedPhilippe",
+  // Sperrt am Samstag den Weg in die Gärten (dialogs/garten.ts, `gardenDay`).
+  "act3Ending4Seen",
 ];
 
 export const isSaturday = (api: GameApi): boolean => api.hasFlag("act3Started");
@@ -33,10 +36,14 @@ export const saturdayDone = (api: GameApi): boolean =>
 /** Steht Entscheidung B fest? Ab dem ersten Verlassen der Wohnung. */
 export const searchLocked = (api: GameApi): boolean => api.hasFlag("act3LeftHome");
 
+/** Ab Freitagabend neu spielen, wie mit einem Spielstand von damals. */
 export function backToFriday(api: GameApi) {
-  [...ACT3_FLAGS, ...SEARCH_FLAGS, ...QUIET_FLAGS, ...STUDIO_FLAGS, ...GARDEN_SATURDAY_FLAGS].forEach((f) =>
+  if (api.restoreFriday()) return;
+  // Ältere Spielstände haben den Freitag nicht gemerkt: einzeln aufräumen.
+  [...ACT3_FLAGS, ...SATURDAY_GREETED, ...SEARCH_FLAGS, ...QUIET_FLAGS, ...STUDIO_FLAGS, ...GARDEN_SATURDAY_FLAGS].forEach((f) =>
     api.clearFlag(f),
   );
+  api.clearFlag("ralfToldPaint");
   clearCourt(api);
   api.removeItem("miraEinkauf");
   api.removeItem("okwuListe");
@@ -112,6 +119,9 @@ export const samstagDialogs: Record<string, DialogTree> = {
             text: "[ Schlafen. ]",
             endsDialog: true,
             action: (a) => {
+              // Ältere Spielstände tragen das Ende 4 noch vom letzten Mal.
+              a.clearFlag("act3Ending4Seen");
+              a.markFriday();
               a.setFlag("act3Started");
               a.startCutscene("act3Morning");
             },

@@ -40,6 +40,16 @@ describe("Spielstand wiederherstellen", () => {
     assert.ok(r.dsaSessionId);
   });
 
+  it("trägt den gemerkten Freitagabend mit, und nur einen brauchbaren", () => {
+    const friday = { scene: "apartment", flags: ["reportFiled"], inventory: [] };
+    const state = (f: unknown) =>
+      restorePersisted(JSON.parse(JSON.stringify({ scene: "pub", flags: [], friday: f })), known)!;
+    const back = restorePersisted(state(friday).friday, known)!;
+    assert.deepEqual([...back.flags], ["reportFiled"]);
+    assert.equal(back.scene, "apartment");
+    for (const bad of [null, undefined, "x", {}]) assert.equal(state(bad).friday, null);
+  });
+
   it("lehnt Unbrauchbares ab", () => {
     for (const raw of [null, "x", {}, { scene: "pub" }]) {
       assert.equal(restorePersisted(raw, known), null);

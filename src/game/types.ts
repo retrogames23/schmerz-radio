@@ -1074,6 +1074,10 @@ export interface DialogTree {
 }
 
 export interface GameApi {
+  /** Merkt den ganzen Stand, bevor der Samstag beginnt. */
+  markFriday: () => void;
+  /** Stellt ihn wieder her. `false`, wenn ein älterer Spielstand keinen hat. */
+  restoreFriday: () => boolean;
   goTo: (scene: SceneId) => void;
   setFlag: (flag: StoryFlag) => void;
   clearFlag: (flag: StoryFlag) => void;
