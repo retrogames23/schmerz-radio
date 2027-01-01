@@ -80,8 +80,8 @@ export const sectorAct1Scenes: Record<string, Scene> = {
               "Knoten. Die Nachricht liegt deshalb im Verteiler der Leitstelle",
               "(leitstelle.e67) und nicht in Layards Postfach.",
               api.hasFlag("knowsMiraNetAccess")
-                ? "[ Passwort gibt es keines. Nur das Wartungsnetz — und daran hängt die Maschine im 46er. ]"
-                : "[ Layard braucht eine andere Maschine, um an diesen Verteiler zu kommen. ]",
+                ? "[ Layard muss an Miras Rechner, Tür 4601. Er könnte sie fragen. ]"
+                : "[ Mira hat beim Reparieren gesagt, dass ihr Rechner dort hineinkommt. Sie wohnt in Korridor 46. ]",
             ]);
             return;
           }

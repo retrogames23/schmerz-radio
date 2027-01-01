@@ -451,9 +451,9 @@ export const insaDialogs: Record<string, DialogTree> = {
       ic6: {
         id: "ic6",
         speaker: "SYSTEM",
-        text: "[ Im Terminal liegt eine Nachricht der Leitstelle. Datum: 06.11.1997. Acht Ziffern, ohne Punkte. ]",
+        text: "[ Der Tagescode ist verschickt. Layard sollte an seinem Terminal das Postfach öffnen. ]",
         requires: ["calledForCode"],
-        hiddenWhen: ["sectorDoorOpen"],
+        hiddenWhen: ["sectorDoorOpen", "readTagescodeViaMira"],
         end: true,
       },
     },

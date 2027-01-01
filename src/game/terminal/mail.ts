@@ -64,6 +64,11 @@ export const MAILBOX_LAYARD: Mailbox = {
           { text: "  Zustellung erfolgt an: leitstelle.e67", kind: "out" },
           { text: "  Lokaler Abruf: nicht moeglich.", kind: "out" },
           { text: "  Abruf nur ueber Anschluss im Wartungsnetz (10.67.56.x).", kind: "out" },
+          { text: "", kind: "out" },
+          {
+            text: "[ Wartungsnetz. Davon hat Mira beim Reparieren gesprochen: Ihr Rechner hängt dort. ]",
+            kind: "system",
+          },
         ]
       : null,
   mails: [

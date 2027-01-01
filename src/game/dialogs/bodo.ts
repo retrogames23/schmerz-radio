@@ -220,7 +220,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bodoLeitstelle4: {
         id: "bodoLeitstelle4",
         speaker: "BODO",
-        text: "Reinbitten wird sie Sie nicht. Aber Betriebstechnik sitzt nie in der eigenen Wohnung, wenn der Steigstrang hochläuft — dann stehen die im Korridor wie alle anderen. Die Stränge stehen unten im Keller. Da fährt nur der Aufzug hin, und nur mit Vierkant.",
+        text: "Sie können das Mädchen fragen. Umsonst macht die das nicht. — Und wenn Sie nicht fragen wollen: Betriebstechnik sitzt nie in der eigenen Wohnung, wenn der Steigstrang hochläuft — dann stehen die im Korridor wie alle anderen. Die Stränge stehen unten im Keller. Da fährt nur der Aufzug hin, und nur mit Vierkant.",
         subtext: "Er sagt es so beiläufig, dass es kein Rat sein kann. Es ist trotzdem einer.",
         choices: [
           {
