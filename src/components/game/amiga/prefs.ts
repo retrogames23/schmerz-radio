@@ -105,9 +105,9 @@ export function pointerCss(p: Prefs, sx: number, sy: number): string {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0, default`;
 }
 
-/** Im Spiel ist 1997. */
-export function amigaNow(offset = 0): Date {
-  const d = new Date(Date.now() + offset);
-  d.setFullYear(d.getFullYear() - new Date().getFullYear() + 1997);
-  return d;
+/** Tag und Stunde kommen aus der Geschichte, Minuten und Sekunden laufen mit. */
+export function amigaNow(day: number, hour: number, offset = 0): Date {
+  const real = new Date();
+  const d = new Date(1997, 10, day, hour, real.getMinutes(), real.getSeconds());
+  return new Date(d.getTime() + offset);
 }

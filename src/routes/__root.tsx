@@ -10,16 +10,16 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">Diese Seite gibt es nicht</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          Vielleicht wurde sie verlegt, vielleicht hat es sie nie gegeben.
         </p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            Zur Startseite
           </Link>
         </div>
       </div>
@@ -31,9 +31,16 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" },
+      {
+        name: "viewport",
+        content:
+          "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
+      },
       { title: "SCHMERZ·RADIO – Cozypunk Point-&-Click-Adventure" },
-      { name: "description", content: "Ein dystopisch-gemütliches Cozypunk-Grafik-Adventure im Browser." },
+      {
+        name: "description",
+        content: "Ein dystopisch-gemütliches Cozypunk-Grafik-Adventure im Browser.",
+      },
       { name: "author", content: "Stephan Dörner" },
       { name: "robots", content: "index, follow" },
       { name: "theme-color", content: "#000000" },
@@ -41,15 +48,29 @@ export const Route = createRootRoute({
       { name: "apple-mobile-web-app-title", content: "Schmerz-Radio" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black" },
       { property: "og:title", content: "SCHMERZ·RADIO – Cozypunk Adventure" },
-      { property: "og:description", content: "Ein dystopisch-gemütliches Cozypunk-Grafik-Adventure im Browser." },
+      {
+        property: "og:description",
+        content: "Ein dystopisch-gemütliches Cozypunk-Grafik-Adventure im Browser.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "SCHMERZ·RADIO" },
       { property: "og:locale", content: "de_DE" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "SCHMERZ·RADIO – Cozypunk Adventure" },
-      { name: "twitter:description", content: "Ein dystopisch-gemütliches Cozypunk-Grafik-Adventure im Browser." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/bc900fd6-891e-4eb3-94e5-250b99b05fd1/id-preview-ff0a6747--1c79d45f-aa8e-4dca-81ae-ef180577487c.lovable.app-1776893954764.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/bc900fd6-891e-4eb3-94e5-250b99b05fd1/id-preview-ff0a6747--1c79d45f-aa8e-4dca-81ae-ef180577487c.lovable.app-1776893954764.png" },
+      {
+        name: "twitter:description",
+        content: "Ein dystopisch-gemütliches Cozypunk-Grafik-Adventure im Browser.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/bc900fd6-891e-4eb3-94e5-250b99b05fd1/id-preview-ff0a6747--1c79d45f-aa8e-4dca-81ae-ef180577487c.lovable.app-1776893954764.png",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/bc900fd6-891e-4eb3-94e5-250b99b05fd1/id-preview-ff0a6747--1c79d45f-aa8e-4dca-81ae-ef180577487c.lovable.app-1776893954764.png",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -65,8 +86,7 @@ export const Route = createRootRoute({
           "@type": "VideoGame",
           name: "SCHMERZ·RADIO",
           alternateName: "Schmerz-Radio 104,6",
-          description:
-            "Kostenloses klassisches Point-&-Click-Adventure im Cozypunk-Universum.",
+          description: "Kostenloses klassisches Point-&-Click-Adventure im Cozypunk-Universum.",
           url: "https://schmerz-radio.com/",
           inLanguage: "de",
           genre: ["Adventure", "Point and Click", "Cozypunk"],

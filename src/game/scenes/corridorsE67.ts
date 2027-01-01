@@ -29,15 +29,17 @@ import { philippeWaitsInCorridor36 } from "./_shared";
 export const corridorsE67Scenes: Record<string, Scene> = {
   corridor36: {
     id: "corridor36",
-    background: (api) =>
-      philippeWaitsInCorridor36(api) ? corridor36PhilippeBg : corridor36Bg,
+    background: (api) => (philippeWaitsInCorridor36(api) ? corridor36PhilippeBg : corridor36Bg),
     // Asset ist ~2.36:1 — auf 16:9-Bühnen würden sonst Tür 3601 und der
     // Aufzug am Rand abgeschnitten. „contain" zeigt das Bild immer ganz.
     bgFit: "contain",
     title: "Korridor 36 — Verwaltung und Versorgung",
-    intro: (api) => api.hasFlag("act2Started")
-      ? "Vormittag auf der Versorgungsachse. Frische Karrenspuren auf dem Linoleum, irgendwo rollt ein Wagen Richtung Aufzug. Aus 3602 riecht es nach Frühstücksbrei."
-      : "Andere Beleuchtung als zuhause. Sterilere Türen. Vor einer davon — 3601 — ein handgeschriebenes Schild. Aus 3602 zieht warm und ranzig ein Geruch nach Mensa-Pampe und Bohnerwachs.",
+    intro: (api) =>
+      api.hasFlag("act3Started")
+        ? "Samstag auf der Versorgungsachse. Kein Wagen rollt, das Linoleum glänzt ohne Spuren. Aus 3602 riecht es nach Bohnerwachs und sonst nach nichts."
+        : api.hasFlag("act2Started")
+          ? "Vormittag auf der Versorgungsachse. Frische Karrenspuren auf dem Linoleum, irgendwo rollt ein Wagen Richtung Aufzug. Aus 3602 riecht es nach Frühstücksbrei."
+          : "Andere Beleuchtung als zuhause. Sterilere Türen. Vor einer davon — 3601 — ein handgeschriebenes Schild. Aus 3602 zieht warm und ranzig ein Geruch nach Mensa-Pampe und Bohnerwachs.",
     npcs: [],
     hotspots: [
       {
@@ -76,9 +78,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         kind: "exit",
         onUse: (api) => {
           if (isSaturday(api)) {
-            api.showText([
-              "Abgeschlossen. Am Rahmen steckt eine Karte: „Samstag keine Vorgänge.“",
-            ]);
+            api.showText(["Abgeschlossen. Am Rahmen steckt eine Karte: „Samstag keine Vorgänge.“"]);
             return;
           }
           api.goTo("kantinenverwaltung3603");
@@ -176,15 +176,17 @@ export const corridorsE67Scenes: Record<string, Scene> = {
               : "Tür 4601 ist nur angelehnt. Dort kommt es am heißesten heraus.",
           ].join(" ")
         : stillRunning(api).length
-        ? `Korridor 46, Samstag. Für Miras Stunde läuft noch zu viel: ${stillRunning(api).join(", ")}.`
-        : api.hasFlag("calledForCode") &&
-      api.hasFlag("port2611Locked") &&
-      !api.hasFlag("readTagescodeViaMira") &&
-      !api.hasFlag("readTagescodeMail")
-        ? "Wie zuhause, nur eine Etage höher. Ein Plakat „RESONANZ-HYGIENE“ blättert ab. — Layards Post liegt seit heute bei der Leitstelle, und dort kommt nur rein, wer im Wartungsnetz hängt. Hinter einer dieser Türen steht so ein Anschluss."
-        : api.hasFlag("act2Started")
-          ? "Wie zuhause, nur eine Etage höher. Morgenlicht aus dem Treppenhaus. Ein Plakat „RESONANZ-HYGIENE“ blättert ab."
-          : "Wie zuhause, nur eine Etage höher. Ein Plakat „RESONANZ-HYGIENE“ blättert ab.",
+          ? `Korridor 46, Samstag. Für Miras Stunde läuft noch zu viel: ${stillRunning(api).join(", ")}.`
+          : api.hasFlag("calledForCode") &&
+              api.hasFlag("port2611Locked") &&
+              !api.hasFlag("readTagescodeViaMira") &&
+              !api.hasFlag("readTagescodeMail")
+            ? "Wie zuhause, nur eine Etage höher. Ein Plakat „RESONANZ-HYGIENE“ blättert ab. — Layards Post liegt seit heute bei der Leitstelle, und dort kommt nur rein, wer im Wartungsnetz hängt. Hinter einer dieser Türen steht so ein Anschluss."
+            : api.hasFlag("act3Started")
+              ? "Wie zuhause, nur eine Etage höher. Graues Licht aus dem Treppenhaus. Ein Plakat „RESONANZ-HYGIENE“ blättert ab."
+              : api.hasFlag("act2Started")
+                ? "Wie zuhause, nur eine Etage höher. Morgenlicht aus dem Treppenhaus. Ein Plakat „RESONANZ-HYGIENE“ blättert ab."
+                : "Wie zuhause, nur eine Etage höher. Ein Plakat „RESONANZ-HYGIENE“ blättert ab.",
 
     npcs: [
       {
@@ -208,8 +210,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         h: 54,
         alt: "Philippe vor dem Plakat",
         hiddenWhen: ["doorbellRang", "metPhilippeBefore"],
-        visible: (api) =>
-          api.getPhilippeFloor() === 4 && !api.getMiraFloors().includes(4),
+        visible: (api) => api.getPhilippeFloor() === 4 && !api.getMiraFloors().includes(4),
       },
     ],
     hotspots: [
@@ -367,8 +368,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         label: "Philippe (Nachbar)",
         kind: "talk",
         hiddenWhen: ["doorbellRang", "metPhilippeBefore"],
-        visible: (api) =>
-          api.getPhilippeFloor() === 4 && !api.getMiraFloors().includes(4),
+        visible: (api) => api.getPhilippeFloor() === 4 && !api.getMiraFloors().includes(4),
         onUse: (api) => api.startDialog("philippeInCorridor46"),
       },
     ],
@@ -378,9 +378,11 @@ export const corridorsE67Scenes: Record<string, Scene> = {
     background: corridor56Bg,
     title: "Korridor 56 — Dachetage",
     intro: (api) =>
-      api.hasFlag("act2Started")
-        ? "Oben. Am Ende des Korridors: ein vergittertes Fenster. Der Himmel ist immer noch grau, aber heller als gestern Abend."
-        : "Oben. Am Ende des Korridors: ein vergittertes Fenster auf einen grauen Himmel.",
+      api.hasFlag("act3Started")
+        ? "Oben. Am Ende des Korridors: ein vergittertes Fenster. Regen auf dem Glas, dahinter nichts als Grau."
+        : api.hasFlag("act2Started")
+          ? "Oben. Am Ende des Korridors: ein vergittertes Fenster. Der Himmel ist immer noch grau, aber heller als gestern Abend."
+          : "Oben. Am Ende des Korridors: ein vergittertes Fenster auf einen grauen Himmel.",
     npcs: [
       {
         id: "philippeSprite56",
@@ -481,11 +483,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
             (api.hasFlag("philippeThemaNotiz3") ? 1 : 0) +
             (api.hasFlag("philippeThemaNotiz4") ? 1 : 0) +
             (api.hasFlag("philippeThemaNotiz5") ? 1 : 0);
-          return (
-            api.hasFlag("tookFlyer") ||
-            api.isRadioActive() ||
-            themaCount >= 3
-          );
+          return api.hasFlag("tookFlyer") || api.isRadioActive() || themaCount >= 3;
         },
         onUse: (api) => {
           if (api.hasFlag("serverRoom5610Open")) {

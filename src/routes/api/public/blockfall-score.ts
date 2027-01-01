@@ -13,9 +13,12 @@ function json(status: number, data: unknown): Response {
   });
 }
 
-/** Höchstmögliche Punktzahl für eine gegebene Zeilenzahl (großzügig). */
-function maxScoreFor(lines: number, level: number): number {
-  return lines * 325 * level + 100;
+/**
+ * Höchstmögliche Punktzahl für eine gegebene Zeilenzahl (großzügig). Auch das
+ * Herunterdrücken der Steine zählt, selbst wenn keine Reihe voll wird.
+ */
+export function maxScoreFor(lines: number, level: number): number {
+  return lines * (325 * level + 100) + 2500;
 }
 
 export const Route = createFileRoute("/api/public/blockfall-score")({
@@ -37,8 +40,7 @@ export const Route = createFileRoute("/api/public/blockfall-score")({
           global: { headers: { Authorization: `Bearer ${userToken}` } },
           auth: { persistSession: false, autoRefreshToken: false },
         });
-        const { data: u, error: authErr } =
-          await userClient.auth.getUser(userToken);
+        const { data: u, error: authErr } = await userClient.auth.getUser(userToken);
         const uid = u?.user?.id;
         if (authErr || !uid) return json(401, { error: "Ungültiges Token." });
 
@@ -50,8 +52,7 @@ export const Route = createFileRoute("/api/public/blockfall-score")({
         }
         const raw = (body ?? {}) as Record<string, unknown>;
 
-        const displayNameRaw =
-          typeof raw.display_name === "string" ? raw.display_name : "";
+        const displayNameRaw = typeof raw.display_name === "string" ? raw.display_name : "";
         const display_name = displayNameRaw.trim().slice(0, 40);
         if (!display_name) return json(400, { error: "Name fehlt." });
 

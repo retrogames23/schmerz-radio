@@ -28,7 +28,9 @@ export const corridor11Scenes: Record<string, Scene> = {
           api.showText([
             "Messingschild, poliert: 1101. Darunter eine Tafel in Handschrift: „Bewohnerbibliothek — DI/DO 17–19, SO 10–12. Bitte leise sein.“",
             ...(api.hasFlag("act2Started")
-              ? ["Mit Reißnagel darunter, frische Tinte: „Freitags sortiere ich. Wer leise ist, darf trotzdem herein. H.“"]
+              ? [
+                  "Mit Reißnagel darunter, frische Tinte: „Freitags und samstags sortiere ich. Wer leise ist, darf trotzdem herein. H.“",
+                ]
               : []),
             "Die Tür steht einen Spalt offen. Warmes Licht, Papiergeruch.",
           ]);

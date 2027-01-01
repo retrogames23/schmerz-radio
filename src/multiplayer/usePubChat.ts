@@ -34,11 +34,7 @@ export function usePubChat(active: boolean) {
         setError(e.message);
         return;
       }
-      setMessages(
-        (data ?? [])
-          .map(toMsg)
-          .reverse(),
-      );
+      setMessages((data ?? []).map(toMsg).reverse());
     })();
 
     const ch = supabase
@@ -73,11 +69,11 @@ export function usePubChat(active: boolean) {
     isAnonymous: boolean;
   }): Promise<{ ok: boolean; error?: string }> {
     const text = args.text.trim();
-    if (!text) return { ok: false, error: "Leer." };
-    if (text.length > 240) return { ok: false, error: "Zu lang (max 240 Zeichen)." };
+    if (!text) return { ok: false, error: "Da steht noch nichts." };
+    if (text.length > 240) return { ok: false, error: "Zu lang. Höchstens 240 Zeichen." };
     const now = Date.now();
     if (now - lastSendRef.current < SEND_COOLDOWN_MS) {
-      return { ok: false, error: "Langsamer." };
+      return { ok: false, error: "Nicht so schnell. Warte einen Augenblick." };
     }
     lastSendRef.current = now;
     const { error: e } = await supabase.from("pub_chat_messages").insert({
@@ -87,7 +83,15 @@ export function usePubChat(active: boolean) {
       text,
       is_anonymous: args.isAnonymous,
     });
-    if (e) return { ok: false, error: e.message };
+    if (e) {
+      console.error("pub chat send failed", e);
+      return {
+        ok: false,
+        error: e.message.includes("pub_chat_rate_limit")
+          ? "Nicht so schnell. Warte einen Augenblick."
+          : "Das ist nicht angekommen. Versuch es gleich noch einmal.",
+      };
+    }
     return { ok: true };
   }
 

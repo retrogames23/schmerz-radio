@@ -324,7 +324,7 @@ chip_in_disco.mod     22 KB   ★★★`}</pre>
             <p>--- amiga4ever (Basel): „grüße aus basel :)"</p>
             <p>--- detlev_e71 (Sektor): „funktioniert das hier eigentlich noch jemand"</p>
             <p>--- ??? (?): „wenn ihr das hier lest, hört das radio nicht weg."</p>
-            <p>--- piratin42 (Hbg): „wer hat noch das X-COPY pro original??"</p>
+            <p>--- piratin42 (Rotterdam): „wer hat noch das X-COPY pro original??"</p>
             <p style={{ fontSize: 10 }}>[ 117 Einträge · Seite 1 von 12 ]</p>
             <p>
               <FastLink to="start.fastweb.us" onGo={go}>

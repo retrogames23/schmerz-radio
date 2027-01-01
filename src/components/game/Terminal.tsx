@@ -49,9 +49,7 @@ import {
 
 function findHost(query: string): NetHost | null {
   const q = query.toLowerCase().trim();
-  return (
-    NET_HOSTS.find((h) => h.host.toLowerCase() === q || h.ip === q) ?? null
-  );
+  return NET_HOSTS.find((h) => h.host.toLowerCase() === q || h.ip === q) ?? null;
 }
 
 const TONES = {
@@ -389,11 +387,7 @@ export function Terminal() {
       // "Anfrage wird bearbeitet …" wird an Index lines.length + 1 gehängt
       // (echo liegt davor auf lines.length).
       setAuskunftBusyIndex(lines.length + 1);
-      setLines((prev) => [
-        ...prev,
-        echo,
-        { text: ">> Anfrage wird bearbeitet …", kind: "busy" },
-      ]);
+      setLines((prev) => [...prev, echo, { text: ">> Anfrage wird bearbeitet …", kind: "busy" }]);
       const history = auskunftHistoryRef.current.slice(-8);
       const live = chatLiveTrack(
         "auskunft",
@@ -432,9 +426,7 @@ export function Terminal() {
             { role: "user" as const, content: raw },
             { role: "assistant" as const, content: answerText },
           ].slice(-8);
-          const out: Line[] = answerText
-            .split("\n")
-            .map((t) => ({ text: t, kind: "out" }) as Line);
+          const out: Line[] = answerText.split("\n").map((t) => ({ text: t, kind: "out" }) as Line);
           if (transfer && !auskunftStation) {
             const stelle = transfer[1].slice(0, 80);
             setAuskunftStation(stelle);
@@ -447,7 +439,10 @@ export function Terminal() {
                 text: `>> Achtung! auskunft.bin stellt jetzt durch zu ${stelle} — der Bürger hat ausdrücklich versichert, dass es dringend ist und das erforderliche Formblatt innerhalb einer angemessenen Frist nachreichen wird.`,
                 kind: "system",
               },
-              { text: ">> Verbindung wird aufgebaut … [ 'zurück' trennt die Leitung ]", kind: "system" },
+              {
+                text: ">> Verbindung wird aufgebaut … [ 'zurück' trennt die Leitung ]",
+                kind: "system",
+              },
               { text: "", kind: "out" },
             ]);
           } else {
@@ -475,7 +470,7 @@ export function Terminal() {
       playBeep(0.3 * sfxVolume);
       const echo: Line = { text: `> ${input}`, kind: "in" };
       const result = adventureCommand(advState, raw);
-      const out: Line[] = result.out.map((t) => ({ text: t, kind: "out" } as Line));
+      const out: Line[] = result.out.map((t) => ({ text: t, kind: "out" }) as Line);
       setLines((prev) => [...prev, echo, ...out, { text: "", kind: "out" }]);
       // History des Adventures pflegen (keine direkten Duplikate hintereinander).
       const h = advHistoryRef.current;
@@ -499,7 +494,7 @@ export function Terminal() {
       playBeep(0.3 * sfxVolume);
       const echo: Line = { text: `lotti> ${input}`, kind: "in" };
       const result = lottiCommand(lottiState, raw);
-      const out: Line[] = result.out.map((t) => ({ text: t, kind: "out" } as Line));
+      const out: Line[] = result.out.map((t) => ({ text: t, kind: "out" }) as Line);
       setLines((prev) => [...prev, echo, ...out, { text: "", kind: "out" }]);
       const h = advHistoryRef.current;
       if (h[h.length - 1] !== raw) h.push(raw);
@@ -568,7 +563,7 @@ export function Terminal() {
           .filter((n) => showAll || !n.startsWith("."))
           .sort();
         if (!names.length) out.push({ text: "  (leer)", kind: "out" });
-        else out.push(...names.map((n) => ({ text: `  ${n}`, kind: "out" } as Line)));
+        else out.push(...names.map((n) => ({ text: `  ${n}`, kind: "out" }) as Line));
       } else if (tHead === "cat" || tHead === "more" || tHead === "type") {
         const fname = tArgs[0];
         const files = hostFiles;
@@ -576,7 +571,7 @@ export function Terminal() {
         else if (!files[fname]) out.push({ text: `cat: ${fname}: nicht gefunden.`, kind: "out" });
         else {
           out.push({ text: `── ${fname} ───────────────`, kind: "system" });
-          out.push(...files[fname].map((t) => ({ text: t, kind: "out" } as Line)));
+          out.push(...files[fname].map((t) => ({ text: t, kind: "out" }) as Line));
           out.push({ text: "── EOF ───────────────────", kind: "system" });
           if (telnetHost === "mira.zks" && fname === "manifest.txt")
             api.setFlag("readMiraManifest");
@@ -623,7 +618,8 @@ export function Terminal() {
       setAdvState(fresh);
       newLines.push(...adventureStart(fresh).map((t): Line => ({ text: t, kind: "out" })));
     } else if (head === "lotti") {
-      const fresh = newLottiState();
+      const today = gameDay(hasFlag);
+      const fresh = newLottiState(Number(today.date.slice(4, 6)), today.time.slice(0, 5));
       setLottiState(fresh);
       newLines.push(...lottiStart(fresh).map((t): Line => ({ text: t, kind: "out" })));
     } else if (head === "auskunft") {
@@ -710,7 +706,10 @@ export function Terminal() {
       } else if (flags.has("reportedExit")) {
         newLines.push(
           { text: ">> AUSGANGSMELDUNG → LEITSTELLE28@ZENTRAL.NETZ", kind: "system" },
-          { text: ">> Bereits zugestellt. Bestätigungs-Token: AUSG-19971106-WORAG-OK", kind: "out" },
+          {
+            text: ">> Bereits zugestellt. Bestätigungs-Token: AUSG-19971106-WORAG-OK",
+            kind: "out",
+          },
         );
       } else {
         playBeep(0.4 * sfxVolume);
@@ -733,14 +732,28 @@ export function Terminal() {
           setLines((prev) => [...prev, ...newLines]);
           runScriptedSequence(
             [
-              { text: ">> sysupdate: Verbinde mit update.e67 …", delayMs: t(0), kind: "system", beep: true },
+              {
+                text: ">> sysupdate: Verbinde mit update.e67 …",
+                delayMs: t(0),
+                kind: "system",
+                beep: true,
+              },
               { text: ">> Suche Pakete für CentralOS v2.0 …", delayMs: t(380) },
               { text: ">> 6 Jahre an Patches gefunden. Konsolidiere …", delayMs: t(420) },
               { text: "   [██████████] 100%", delayMs: t(520), beep: true },
               { text: ">> Patch /usr/bin/centralos … OK", delayMs: t(360) },
               { text: ">> Migriere /etc/motd ……… OK", delayMs: t(280) },
-              { text: ">> CentralOS v2.0 → v2.3.1   [OK]", delayMs: t(420), kind: "system", beep: true },
-              { text: ">> Hinweis: Diese Aktualisierung wurde an die Leitstelle gemeldet.", delayMs: t(320), kind: "system" },
+              {
+                text: ">> CentralOS v2.0 → v2.3.1   [OK]",
+                delayMs: t(420),
+                kind: "system",
+                beep: true,
+              },
+              {
+                text: ">> Hinweis: Diese Aktualisierung wurde an die Leitstelle gemeldet.",
+                delayMs: t(320),
+                kind: "system",
+              },
             ],
             () => api.setFlag("centralOsUpdatedBodo"),
           );
@@ -760,7 +773,12 @@ export function Terminal() {
         setLines((prev) => [...prev, ...newLines]);
         runScriptedSequence(
           [
-            { text: ">> sysupdate: Verbinde mit update.e67 …", delayMs: t(0), kind: "system", beep: true },
+            {
+              text: ">> sysupdate: Verbinde mit update.e67 …",
+              delayMs: t(0),
+              kind: "system",
+              beep: true,
+            },
             { text: ">> Authentifizierung … OK", delayMs: t(420) },
             { text: ">> Lade Manifest centralos-2.3.1.pkg …", delayMs: t(380) },
             { text: "   [████░░░░░░] 12%", delayMs: t(280) },
@@ -778,7 +796,12 @@ export function Terminal() {
             { text: "   carrier-daemon …………… OK", delayMs: t(220) },
             { text: "   inbox-relay …………………… OK", delayMs: t(200) },
             { text: "   gateway-watch ……………… OK", delayMs: t(220) },
-            { text: ">> CentralOS v2.3 → v2.3.1   [OK]", delayMs: t(420), kind: "system", beep: true },
+            {
+              text: ">> CentralOS v2.3 → v2.3.1   [OK]",
+              delayMs: t(420),
+              kind: "system",
+              beep: true,
+            },
             { text: ">> Bitte führen Sie nun »trouble net« aus.", delayMs: t(320), kind: "system" },
           ],
           () => api.setFlag("centralOsUpdated"),
@@ -813,13 +836,22 @@ export function Terminal() {
         setLines((prev) => [...prev, ...newLines]);
         runScriptedSequence(
           [
-            { text: ">> trouble: Automatische Problemermittlung gestartet …", delayMs: 0, kind: "system", beep: true },
+            {
+              text: ">> trouble: Automatische Problemermittlung gestartet …",
+              delayMs: 0,
+              kind: "system",
+              beep: true,
+            },
             { text: ">> Scanne lokales Segment E67 …………………… OK", delayMs: 520 },
             { text: ">> Scanne Gateway E67/E71 ……………………………… STÖRUNG", delayMs: 620 },
             { text: ">> Klassifizierung: ROUTING (Code 4567)", delayMs: 380 },
             { text: ">> Erzeuge Ticket #E67-19971106-0042 …… OK", delayMs: 460, beep: true },
             { text: ">> Übermittle an LEITSTELLE28@ZENTRAL.NETZ", delayMs: 380 },
-            { text: ">> Ticket angenommen. Bearbeitungszeit: unbestimmt.", delayMs: 420, kind: "system" },
+            {
+              text: ">> Ticket angenommen. Bearbeitungszeit: unbestimmt.",
+              delayMs: 420,
+              kind: "system",
+            },
             { text: ">> Vielen Dank für Ihre Mitarbeit.", delayMs: 320 },
           ],
           () => api.setFlag("troubleReported"),
@@ -871,9 +903,7 @@ export function Terminal() {
             ...(node.intro
               ? [node.content[0], "", ...node.intro(hasFlag), ...node.content.slice(1)]
               : node.content
-            ).map(
-              (t) => ({ text: applyOsVersion(t, isUpdated), kind: "out" } as Line),
-            ),
+            ).map((t) => ({ text: applyOsVersion(t, isUpdated), kind: "out" }) as Line),
           );
           newLines.push({ text: "── EOF ──────────────────────────────", kind: "system" });
           // Mira-Manifest gelesen → Trust-Voraussetzung erfüllt.
@@ -888,11 +918,7 @@ export function Terminal() {
     } else if (head === "tree") {
       const node = resolvePath(machine.root, "", cwd, machine.homePath)?.node ?? machine.root;
       newLines.push({ text: pathString(cwd), kind: "system" });
-      newLines.push(
-        ...buildTree(node, hasFlag).map(
-          (t) => ({ text: t, kind: "out" } as Line),
-        ),
-      );
+      newLines.push(...buildTree(node, hasFlag).map((t) => ({ text: t, kind: "out" }) as Line));
     } else if (head === "net") {
       newLines.push({ text: "BEKANNTE HOSTS — Sektornetz E67/E71:", kind: "system" });
       newLines.push(
@@ -924,7 +950,10 @@ export function Terminal() {
         } else if (local.id === "mira" && !host.password && !tunnel) {
           newLines.push(
             { text: `Versuche ${host.host} (${host.ip})…`, kind: "out" },
-            { text: ">> [root tunnel] Ende am gateway.e67. E71 ist ein anderes Netz.", kind: "system" },
+            {
+              text: ">> [root tunnel] Ende am gateway.e67. E71 ist ein anderes Netz.",
+              kind: "system",
+            },
           );
         } else if (tunnel && host.reply) {
           newLines.push(
@@ -934,7 +963,10 @@ export function Terminal() {
         } else if (host.tunnelOnly && !tunnel && !superuser) {
           newLines.push(
             { text: `Versuche ${host.host} (${host.ip})…`, kind: "out" },
-            { text: ">> Verbindung verweigert: nur aus dem Wartungsnetz (10.67.56.x).", kind: "out" },
+            {
+              text: ">> Verbindung verweigert: nur aus dem Wartungsnetz (10.67.56.x).",
+              kind: "out",
+            },
           );
         } else if (!host.password && !host.tunnelOnly) {
           newLines.push(
@@ -994,7 +1026,10 @@ export function Terminal() {
     } else if (head === "id") {
       newLines.push({ text: machine.identity, kind: "out" });
     } else if (head === "date") {
-      newLines.push({ text: `${gameDay(hasFlag).date} 1997 ${gameDay(hasFlag).time} MEZ`, kind: "out" });
+      newLines.push({
+        text: `${gameDay(hasFlag).date} 1997 ${gameDay(hasFlag).time} MEZ`,
+        kind: "out",
+      });
     } else if (head === "uptime") {
       newLines.push({
         text: ` ${gameDay(hasFlag).time} up ${gameDay(hasFlag).up} days, 17:14,  1 user,  load average: 1.04, 1.04, 1.04`,
@@ -1094,13 +1129,11 @@ export function Terminal() {
               kind: "out",
             },
             {
-              text:
-                "       Account 'layard' nicht in Gruppe 'hausmeister'.",
+              text: "       Account 'layard' nicht in Gruppe 'hausmeister'.",
               kind: "out",
             },
             {
-              text:
-                "       Hinweis: Block-Hausmeister: Marschke (2612).",
+              text: "       Hinweis: Block-Hausmeister: Marschke (2612).",
               kind: "system",
             },
           );
@@ -1199,9 +1232,7 @@ export function Terminal() {
         <div
           className={`flex items-center justify-between border-b bg-black px-4 py-2 ${tone.rule}`}
         >
-          <span
-            className={`font-mono-crt text-base uppercase tracking-[0.3em] ${tone.text}`}
-          >
+          <span className={`font-mono-crt text-base uppercase tracking-[0.3em] ${tone.text}`}>
             {machine.title(hasFlag)}
           </span>
           <CloseButton
@@ -1244,159 +1275,152 @@ export function Terminal() {
             }}
           />
         ) : (
-          <TerminalScreen
-            lines={lines}
-            tone={machine.tone}
-            scrollRef={scrollRef}
-          />
+          <TerminalScreen lines={lines} tone={machine.tone} scrollRef={scrollRef} />
         )}
 
         {blockfallOn || ircOn ? null : (
-        <form
-          onSubmit={handleSubmit}
-          className={`flex items-center gap-2 border-t bg-black px-4 py-2 ${tone.rule}`}
-        >
-          <span
-            className={`font-mono-crt text-[15px] sm:text-sm ${tone.text}`}
+          <form
+            onSubmit={handleSubmit}
+            className={`flex items-center gap-2 border-t bg-black px-4 py-2 ${tone.rule}`}
           >
-            {auskunftOn
-              ? auskunftStation
-                ? "amt>"
-                : "auskunft>"
-              : advState
-              ? "adventure>"
-              : lottiState
-                ? "lotti>"
-                : prompt}
-          </span>
-          <input
-            ref={inputRef}
-            value={input}
-            disabled={scriptedRunning || auskunftBusy}
-            onChange={(e) => {
-              if (e.target.value.length > input.length) {
-                playKeypress(0.3 * sfxVolume);
-              }
-              setInput(e.target.value);
-            }}
-            onKeyDown={(e) => {
-              // ── Verlaufs-Navigation mit ↑/↓ ───────────────────
-              if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                e.preventDefault();
-                const history =
-                  advState || lottiState
-                    ? advHistoryRef.current
-                    : termHistoryRef.current[machine.id];
-                if (!history.length) return;
-                let cursor = historyCursorRef.current;
-                if (e.key === "ArrowUp") {
-                  if (cursor === -1) {
-                    // Aktuelle Eingabe als Entwurf merken.
-                    draftRef.current = input;
-                    cursor = history.length - 1;
-                  } else if (cursor > 0) {
-                    cursor -= 1;
-                  }
-                } else {
-                  // ArrowDown
-                  if (cursor === -1) return;
-                  if (cursor < history.length - 1) {
-                    cursor += 1;
-                  } else {
-                    // Zurück zum gespeicherten Entwurf.
-                    historyCursorRef.current = -1;
-                    setInput(draftRef.current);
-                    return;
-                  }
+            <span className={`font-mono-crt text-[15px] sm:text-sm ${tone.text}`}>
+              {auskunftOn
+                ? auskunftStation
+                  ? "amt>"
+                  : "auskunft>"
+                : advState
+                  ? "adventure>"
+                  : lottiState
+                    ? "lotti>"
+                    : prompt}
+            </span>
+            <input
+              ref={inputRef}
+              value={input}
+              disabled={scriptedRunning || auskunftBusy}
+              onChange={(e) => {
+                if (e.target.value.length > input.length) {
+                  playKeypress(0.3 * sfxVolume);
                 }
-                historyCursorRef.current = cursor;
-                setInput(history[cursor]);
-                lastTabRef.current = null;
-                return;
-              }
+                setInput(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                // ── Verlaufs-Navigation mit ↑/↓ ───────────────────
+                if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                  e.preventDefault();
+                  const history =
+                    advState || lottiState
+                      ? advHistoryRef.current
+                      : termHistoryRef.current[machine.id];
+                  if (!history.length) return;
+                  let cursor = historyCursorRef.current;
+                  if (e.key === "ArrowUp") {
+                    if (cursor === -1) {
+                      // Aktuelle Eingabe als Entwurf merken.
+                      draftRef.current = input;
+                      cursor = history.length - 1;
+                    } else if (cursor > 0) {
+                      cursor -= 1;
+                    }
+                  } else {
+                    // ArrowDown
+                    if (cursor === -1) return;
+                    if (cursor < history.length - 1) {
+                      cursor += 1;
+                    } else {
+                      // Zurück zum gespeicherten Entwurf.
+                      historyCursorRef.current = -1;
+                      setInput(draftRef.current);
+                      return;
+                    }
+                  }
+                  historyCursorRef.current = cursor;
+                  setInput(history[cursor]);
+                  lastTabRef.current = null;
+                  return;
+                }
 
-              if (e.key !== "Tab") {
-                lastTabRef.current = null;
-                return;
-              }
-              e.preventDefault();
-              // Tab-Completion — im Adventure kontextuell, sonst klassisch.
-              let result: CompleteResult;
-              if (advState) {
-                result = adventureComplete(advState, input);
-              } else if (lottiState) {
-                result = lottiComplete(input);
-              } else if (telnetHost) {
-                const host = findHost(telnetHost);
-                const hostFiles: Record<string, string[]> = {
-                  ...(host?.files ?? {}),
-                  ...(host?.dynamicFiles?.((f) => flags.has(f)) ?? {}),
-                };
-                result = completeTelnet(input, hostFiles);
-              } else {
-                result = complete(input, {
-                  commands: completableCommands(machine, hasFlag, remote),
-                  root: machine.root,
-                  cwd,
-                  homePath: machine.homePath,
-                  hostNames: NET_HOSTS.filter((h) => !h.unlisted || local.id === "mira").flatMap((h) => [
-                    h.host,
-                    h.ip,
-                  ]),
-                  hasFlag,
-                });
-              }
-              if (!result.matches.length) {
-                playBeep(0.2 * sfxVolume);
-                return;
-              }
-              if (result.newInput !== input) {
-                // Successful expansion — single match or common-prefix grew.
-                setInput(result.newInput);
-                playKeypress(0.3 * sfxVolume);
-                lastTabRef.current = { input: result.newInput, matches: result.matches };
-                return;
-              }
-              // No expansion possible. On second consecutive Tab, list candidates.
-              const prev = lastTabRef.current;
-              if (prev && prev.input === input && result.matches.length > 1) {
-                let echoPrompt: string;
+                if (e.key !== "Tab") {
+                  lastTabRef.current = null;
+                  return;
+                }
+                e.preventDefault();
+                // Tab-Completion — im Adventure kontextuell, sonst klassisch.
+                let result: CompleteResult;
                 if (advState) {
-                  echoPrompt = "adventure>";
+                  result = adventureComplete(advState, input);
                 } else if (lottiState) {
-                  echoPrompt = "lotti>";
+                  result = lottiComplete(input);
                 } else if (telnetHost) {
                   const host = findHost(telnetHost);
-                  echoPrompt = `${host?.host ?? telnetHost}:~$`;
+                  const hostFiles: Record<string, string[]> = {
+                    ...(host?.files ?? {}),
+                    ...(host?.dynamicFiles?.((f) => flags.has(f)) ?? {}),
+                  };
+                  result = completeTelnet(input, hostFiles);
                 } else {
-                  echoPrompt = prompt;
+                  result = complete(input, {
+                    commands: completableCommands(machine, hasFlag, remote),
+                    root: machine.root,
+                    cwd,
+                    homePath: machine.homePath,
+                    hostNames: NET_HOSTS.filter((h) => !h.unlisted || local.id === "mira").flatMap(
+                      (h) => [h.host, h.ip],
+                    ),
+                    hasFlag,
+                  });
                 }
-                setLines((p) => [
-                  ...p,
-                  { text: `${echoPrompt} ${input}`, kind: "in" },
-                  { text: result.matches.join("   "), kind: "out" },
-                  { text: "", kind: "out" },
-                ]);
-                lastTabRef.current = null;
-              } else {
-                lastTabRef.current = { input, matches: result.matches };
-                playBeep(0.2 * sfxVolume);
+                if (!result.matches.length) {
+                  playBeep(0.2 * sfxVolume);
+                  return;
+                }
+                if (result.newInput !== input) {
+                  // Successful expansion — single match or common-prefix grew.
+                  setInput(result.newInput);
+                  playKeypress(0.3 * sfxVolume);
+                  lastTabRef.current = { input: result.newInput, matches: result.matches };
+                  return;
+                }
+                // No expansion possible. On second consecutive Tab, list candidates.
+                const prev = lastTabRef.current;
+                if (prev && prev.input === input && result.matches.length > 1) {
+                  let echoPrompt: string;
+                  if (advState) {
+                    echoPrompt = "adventure>";
+                  } else if (lottiState) {
+                    echoPrompt = "lotti>";
+                  } else if (telnetHost) {
+                    const host = findHost(telnetHost);
+                    echoPrompt = `${host?.host ?? telnetHost}:~$`;
+                  } else {
+                    echoPrompt = prompt;
+                  }
+                  setLines((p) => [
+                    ...p,
+                    { text: `${echoPrompt} ${input}`, kind: "in" },
+                    { text: result.matches.join("   "), kind: "out" },
+                    { text: "", kind: "out" },
+                  ]);
+                  lastTabRef.current = null;
+                } else {
+                  lastTabRef.current = { input, matches: result.matches };
+                  playBeep(0.2 * sfxVolume);
+                }
+              }}
+              className={`tap-row flex-1 bg-transparent font-mono-crt text-base outline-none disabled:opacity-40 ${tone.input}`}
+              placeholder={
+                auskunftBusy
+                  ? "… Anfrage wird bearbeitet …"
+                  : auskunftOn
+                    ? "Anfrage an die Verwaltung … ('exit' beendet)"
+                    : scriptedRunning
+                      ? "… Ausgabe läuft …"
+                      : "Befehl eingeben …"
               }
-            }}
-            className={`tap-row flex-1 bg-transparent font-mono-crt text-base outline-none disabled:opacity-40 ${tone.input}`}
-            placeholder={
-              auskunftBusy
-                ? "… Anfrage wird bearbeitet …"
-                : auskunftOn
-                  ? "Anfrage an die Verwaltung … ('exit' beendet)"
-                  : scriptedRunning
-                    ? "… Ausgabe läuft …"
-                    : "Befehl eingeben …"
-            }
-            spellCheck={false}
-            autoComplete="off"
-          />
-        </form>
+              spellCheck={false}
+              autoComplete="off"
+            />
+          </form>
         )}
       </div>
     </div>

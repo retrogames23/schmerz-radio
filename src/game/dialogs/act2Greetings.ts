@@ -45,7 +45,8 @@ const GREETINGS: Greeting[] = [
   {
     speaker: "BODO",
     text: "Morgen. Ich war schon unten, Kontrollgang. Seit Sonntag ohne meine Kanne, der Tee hier schmeckt nach heißer Leitung. — Sie sehen aus, als hätten Sie heute einen Termin.",
-    subtext: "Er sagt es ohne Neugier. Hausmeister registrieren Veränderungen, sie bewerten sie nicht.",
+    subtext:
+      "Er sagt es ohne Neugier. Hausmeister registrieren Veränderungen, sie bewerten sie nicht.",
     flag: "bodoAct2Greeted",
     known: "bodoKnownAct1",
     // Bodo ließ seine Kanne am Sonntag in 5610 stehen. Erst mit der Rückgabe
@@ -56,7 +57,8 @@ const GREETINGS: Greeting[] = [
   {
     speaker: "BODO",
     text: "Morgen. Ich war schon unten, Kontrollgang. Kanne wieder da, Tee wieder warm. — Sie sehen aus, als hätten Sie heute einen Termin.",
-    subtext: "Er sagt es ohne Neugier. Hausmeister registrieren Veränderungen, sie bewerten sie nicht.",
+    subtext:
+      "Er sagt es ohne Neugier. Hausmeister registrieren Veränderungen, sie bewerten sie nicht.",
     flag: "bodoAct2Greeted",
     known: "bodoKnownAct1",
     requires: ["gaveBodoThermos"],
@@ -110,7 +112,7 @@ const GREETINGS: Greeting[] = [
     text: "Guten Morgen. Sie waren gestern Abend schon hier, nicht wahr? Vormittags ist Sprechzeit, es wird voller.",
     flag: "receptionAct2Greeted",
     known: "receptionKnownAct1",
-    trees: ["reception"],
+    trees: ["reception", "receptionAkt2"],
   },
   {
     speaker: "OKWU",
@@ -187,14 +189,68 @@ const GREETINGS: Greeting[] = [
     trees: ["mindenKonbini"],
     saturday: true,
   },
+  {
+    speaker: "HERBERT",
+    text: "Sie auch samstags? Geöffnet ist erst morgen um zehn. Aber ich stelle gerade die Rückgaben ein, und dabei redet es sich gut.",
+    flag: "herbertAct3Greeted",
+    known: "herbertKnownAct1",
+    trees: ["herbertTalk"],
+    saturday: true,
+  },
+  {
+    speaker: "RECEPTION",
+    text: "Guten Tag. Samstags ist keine Sprechzeit, nur Besuchszeit. Haben Sie Blumen dabei? Nein? Die meisten haben welche.",
+    flag: "receptionAct3Greeted",
+    known: "receptionKnownAct1",
+    trees: ["reception", "receptionAkt2"],
+    saturday: true,
+  },
+  {
+    speaker: "MIKAEL",
+    text: "Samstag. Heute bin ich nicht im Dienst. Es kommt trotzdem etwas herein.",
+    flag: "mikaelAct3Greeted",
+    known: "mikaelKnownAct1",
+    trees: ["mikaelReject", "mikaelResonanzAkte"],
+    saturday: true,
+  },
+  {
+    speaker: "DETLEF",
+    text: "Samstag. Da dürfen wir hier sitzen, so lange wir wollen. Unter der Woche machen wir das auch, nur ohne zu dürfen.",
+    flag: "detlefAct3Greeted",
+    known: "detlefKnownAct1",
+    trees: ["e71NerdDetlef"],
+    saturday: true,
+  },
+  {
+    speaker: "SIGI",
+    text: "Schon wieder Besuch. Kaffee haben wir immer noch keinen. Aber Salzstangen.",
+    flag: "sigiAct3Greeted",
+    known: "sigiKnownAct1",
+    trees: ["e71NerdSigi"],
+    saturday: true,
+  },
+  {
+    speaker: "RUVEN",
+    text: "Nicht gegen den Tisch kommen. Die Kiste rechnet seit gestern an einem einzigen Bild.",
+    flag: "ruvenAct3Greeted",
+    known: "ruvenKnownAct1",
+    trees: ["e71NerdRuven"],
+    saturday: true,
+  },
+  {
+    speaker: "RALF",
+    text: "Auch am Samstag. Da kommen hier sonst nur die Tauben.",
+    flag: "ralfAct3Greeted",
+    known: "metRalf",
+    trees: ["ralfTalk", "ralfDeep"],
+    saturday: true,
+  },
 ];
 
 const GREETING_LINE_PREFIX = "__act2Morning";
 
 /** Hängt die Akt-II-Morgenzeile vor die genannten Dialogbäume. */
-export function withAct2Greetings(
-  dialogs: Record<string, DialogTree>,
-): Record<string, DialogTree> {
+export function withAct2Greetings(dialogs: Record<string, DialogTree>): Record<string, DialogTree> {
   const out = { ...dialogs };
   for (let gi = 0; gi < GREETINGS.length; gi++) {
     const g = GREETINGS[gi];
@@ -219,7 +275,11 @@ export function withAct2Greetings(
             subtext: g.subtext,
             requires: [g.saturday ? "act3Started" : "act2Started", g.known, ...(g.requires ?? [])],
             // Die Morgenzeilen gehören zum Freitag.
-            hiddenWhen: [g.flag, ...(g.saturday ? [] : ["act3Started" as const]), ...(g.hiddenWhen ?? [])],
+            hiddenWhen: [
+              g.flag,
+              ...(g.saturday ? [] : ["act3Started" as const]),
+              ...(g.hiddenWhen ?? []),
+            ],
             next: tree.start,
           },
         },

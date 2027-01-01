@@ -43,6 +43,8 @@ export interface LottiState {
   vorrat: Record<FutterSorte, number>;
   /** Datum der nächsten erwarteten Lieferung. */
   liefertermin: string;
+  /** Uhrzeit "HH:MM", zu der Bodos Terminal geöffnet wurde. */
+  uhrzeit: string;
   /** Beendet? */
   finished: boolean;
 }
@@ -52,8 +54,9 @@ export interface LottiState {
  * Sieben Tage Historie, plus der heutige Tag (06.11.1997).
  * Manche Tage haben Lücken — Bodo hat das selber so eingetragen,
  * weil ehrlicher Kalender wichtiger ist als vollständiger Kalender.
+ * Am Freitag und am Samstag sind die Tage dazwischen nachgetragen.
  */
-export function newLottiState(): LottiState {
+export function newLottiState(today = 6, uhrzeit = "16:14"): LottiState {
   const tage: KalenderTag[] = [
     {
       datum: "06.11.",
@@ -123,17 +126,34 @@ export function newLottiState(): LottiState {
     {
       datum: "30.10.",
       wt: "Do",
-      eintraege: [
-        { zeit: "07:15", sorte: "rind" },
-      ],
-      notiz: "den ganzen tag im flur 26 unterwegs. weiß nicht mehr, ob ich sie noch gefüttert habe.",
+      eintraege: [{ zeit: "07:15", sorte: "rind" }],
+      notiz:
+        "den ganzen tag im flur 26 unterwegs. weiß nicht mehr, ob ich sie noch gefüttert habe.",
       vergessen: true,
     },
   ];
+  if (today >= 7) {
+    tage[0].eintraege.push({ zeit: "19:40", sorte: "rind" });
+    tage.unshift({
+      datum: "07.11.",
+      wt: "Fr",
+      eintraege: [{ zeit: "06:50", sorte: "rind", notiz: "letzte rind-dose." }],
+      notiz: "lieferung ist umgeleitet. steht am brett.",
+    });
+  }
+  if (today >= 8) {
+    tage[0].eintraege.push({ zeit: "18:55", sorte: "trocken" });
+    tage.unshift({
+      datum: "08.11.",
+      wt: "Sa",
+      eintraege: [{ zeit: "08:05", sorte: "rind", notiz: "zwei dosen vom konbini geholt." }],
+    });
+  }
   return {
     tage,
-    vorrat: { rind: 2, fisch: 0, trocken: 1 },
-    liefertermin: "07.11. (Fr)",
+    vorrat: { rind: today === 6 ? 2 : today === 7 ? 0 : 1, fisch: 0, trocken: 1 },
+    liefertermin: today === 6 ? "07.11. (Fr)" : "14.11. (Fr)",
+    uhrzeit,
     finished: false,
   };
 }
@@ -156,14 +176,6 @@ function pad(s: string, n: number): string {
   return s + " ".repeat(n - s.length);
 }
 
-function nowHHMM(): string {
-  const d = new Date();
-  return `${d.getHours().toString().padStart(2, "0")}:${d
-    .getMinutes()
-    .toString()
-    .padStart(2, "0")}`;
-}
-
 const LOTTI_BANNER: string[] = [
   "── lotti · fütterungskalender v1.4 ───────────────",
   "── eigenbau, b. marschke, seit 12.10.1992 ────────",
@@ -181,10 +193,7 @@ export function lottiStart(state: LottiState): string[] {
 
 function renderHeute(s: LottiState): string[] {
   const heute = s.tage[0];
-  const out: string[] = [
-    `── heute · ${heute.wt} ${heute.datum}1997 ─────────────────────`,
-    "",
-  ];
+  const out: string[] = [`── heute · ${heute.wt} ${heute.datum}1997 ─────────────────────`, ""];
   if (heute.eintraege.length === 0) {
     out.push("  (noch keine fütterung eingetragen.)");
   } else {
@@ -320,10 +329,7 @@ export function lottiCommand(state: LottiState, input: string): LottiResult {
   if (head === "geben" || head === "feed") {
     if (!argLower) {
       return {
-        out: [
-          "geben: sorte fehlt. bitte: »geben rind« · »geben fisch« · »geben trocken«",
-          "",
-        ],
+        out: ["geben: sorte fehlt. bitte: »geben rind« · »geben fisch« · »geben trocken«", ""],
       };
     }
     let sorte: FutterSorte | null = null;
@@ -332,10 +338,7 @@ export function lottiCommand(state: LottiState, input: string): LottiResult {
     else if (argLower.startsWith("t")) sorte = "trocken";
     if (!sorte) {
       return {
-        out: [
-          `geben: »${tokens[1]}« kenne ich nicht. (sorten: rind, fisch, trocken)`,
-          "",
-        ],
+        out: [`geben: »${tokens[1]}« kenne ich nicht. (sorten: rind, fisch, trocken)`, ""],
       };
     }
     if (state.vorrat[sorte] <= 0) {
@@ -350,11 +353,11 @@ export function lottiCommand(state: LottiState, input: string): LottiResult {
     }
     state.vorrat[sorte] -= 1;
     const heute = state.tage[0];
-    heute.eintraege.push({ zeit: nowHHMM(), sorte });
+    heute.eintraege.push({ zeit: state.uhrzeit, sorte });
     return {
       out: [
-        `eingetragen: ${nowHHMM()}  ${SORTE_LABEL[sorte].trim()}`,
-        `vorrat ${sorte}: jetzt ${state.vorrat[sorte]} dose${state.vorrat[sorte] === 1 ? "" : "n"}.`,
+        `eingetragen: ${state.uhrzeit}  ${SORTE_LABEL[sorte].trim()}`,
+        `vorrat ${sorte}: jetzt ${state.vorrat[sorte]} ${sorte === "trocken" ? "beutel" : state.vorrat[sorte] === 1 ? "dose" : "dosen"}.`,
         "",
         ...renderHeute(state),
       ],
@@ -365,20 +368,13 @@ export function lottiCommand(state: LottiState, input: string): LottiResult {
     const text = restRaw.trim();
     if (!text) {
       return {
-        out: [
-          "notiz: text fehlt. bitte: »notiz <was du dir merken willst>«",
-          "",
-        ],
+        out: ["notiz: text fehlt. bitte: »notiz <was du dir merken willst>«", ""],
       };
     }
     const heute = state.tage[0];
     heute.notiz = heute.notiz ? `${heute.notiz}  /  ${text}` : text;
     return {
-      out: [
-        "notiert.",
-        "",
-        ...renderHeute(state),
-      ],
+      out: ["notiert.", "", ...renderHeute(state)],
     };
   }
 
@@ -395,24 +391,12 @@ export function lottiCommand(state: LottiState, input: string): LottiResult {
   }
 
   return {
-    out: [
-      `unbekannter befehl: »${raw}«. tippe »hilfe«.`,
-      "",
-    ],
+    out: [`unbekannter befehl: »${raw}«. tippe »hilfe«.`, ""],
   };
 }
 
 // ── Tab-Completion ────────────────────────────────────────
-const LOTTI_COMMANDS = [
-  "heute",
-  "woche",
-  "geben",
-  "notiz",
-  "vorrat",
-  "liefer",
-  "hilfe",
-  "exit",
-];
+const LOTTI_COMMANDS = ["heute", "woche", "geben", "notiz", "vorrat", "liefer", "hilfe", "exit"];
 
 const GEBEN_SORTEN = ["rind", "fisch", "trocken"];
 

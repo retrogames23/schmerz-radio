@@ -9,6 +9,7 @@ export interface BramContext {
   myShift: number | null;
 }
 
+import { npcPersonas } from "./npcPersonas";
 import { WORLD_ANCHOR } from "./promptBuilder";
 
 export function buildBramSystemPrompt(opts: BramContext): string {
@@ -22,6 +23,12 @@ export function buildBramSystemPrompt(opts: BramContext): string {
     "Die Kneipe liegt in einem Signal-Loch zwischen Gebäude E67 und E71. Hier sammeln sich verschiedene Layards aus parallelen Schichten — du nimmst das nüchtern hin.",
     "",
     WORLD_ANCHOR,
+    "",
+    "HARTE FAKTEN:",
+    ...(npcPersonas.bram.hardFacts ?? []).map((f) => `- ${f}`),
+    "DEINE LEBENSGESCHICHTE (wahr, nie leugnen):",
+    ...(npcPersonas.bram.biography ?? []).map((f) => `- ${f}`),
+    "Was hier nicht steht, erfindest du nicht. Du sagst dann, dass du es nicht weißt oder nicht darüber redest.",
     "",
     "STIL: Knappe Sätze. Trocken, ruhig. Selten Ausrufezeichen. Sprich Layard direkt mit »Layard« an, ohne zu zucken.",
     `KONTEXT: Gerade sitzen ${seated} von 5 Layards an deinem Tresen.${

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { useBackToClose } from "@/hooks/useBackButton";
 import { useAuth } from "./AuthContext";
 
 interface Props {
@@ -23,6 +24,7 @@ export function AuthDialog({ open, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useBackToClose(onClose, open);
 
   if (!open) return null;
 

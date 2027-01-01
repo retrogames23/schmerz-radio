@@ -50,34 +50,36 @@ export function PneumaticTubeOverlay() {
     // Quittung ist abgeschickt — verschwindet aus der Aktentasche.
     api.removeItem("quittungForged4317");
     closePneumatic();
-    setTimeout(() => {
+    // Die Antwort kommt direkt zurück, sonst übersieht man leicht, dass das
+    // Rohr ein zweites Mal etwas hergibt. Erst lesen, dann klackt es.
+    const answer = () => {
+      if (api.hasFlag("receivedTillaTransfer")) return;
+      api.setFlag("receivedTillaTransfer");
+      api.addItem({
+        id: "tillaTransfer",
+        name: "Transferbogen E70-K → 70-2244",
+        description:
+          "Eingehende Rohrpost-Hülse, beantwortet eine Quittung 4317-K. Inhalt: ein Transferbogen — Patientin Tilla Kowalk, von E70-K verlegt an Heim Lothenau, neue Bewohnernummer 70-2244. Stempel »ÜBERFÜHRUNG STILL«. Datum 06.11.1997.",
+      });
       api.showText([
-        "Layard rollt die Quittung zur Hülse, schraubt zu, schiebt sie ein.",
-        "Ein leises Saugen, dann das vertraute Klacken. Der Schlitten",
-        "verschwindet im Messing. Das rote Lämpchen oben blinkt jetzt grün.",
-        "Irgendwo zwei Etagen tiefer wird gerade etwas entgegengenommen.",
-        "[ Quittung 4317-K abgeschickt. ]",
+        "Kaum eine Minute später klackt es im Rohr. Eine Hülse landet im Auffangkorb.",
+        "Aufkleber: »EINGANG · QUITTUNG 4317-K · BEANTWORTET«.",
+        "Drinnen: ein Transferbogen. Eine Bewohnernummer. Ein Heim.",
+        "Tilla.",
+        "[ Transferbogen 70-2244 eingesteckt. Frau Kowalk steht drei Meter weiter. ]",
       ]);
-      // Antwort kommt direkt zurück — sonst übersehen Spieler:innen
-      // leicht, dass sie das Rohr ein zweites Mal anklicken müssten.
-      if (!api.hasFlag("receivedTillaTransfer")) {
-        setTimeout(() => {
-          api.setFlag("receivedTillaTransfer");
-          api.addItem({
-            id: "tillaTransfer",
-            name: "Transferbogen E70-K → 70-2244",
-            description:
-              "Eingehende Rohrpost-Hülse, beantwortet eine Quittung 4317-K. Inhalt: ein Transferbogen — Patientin Tilla Kowalk, von E70-K verlegt an Heim Lothenau, neue Bewohnernummer 70-2244. Stempel »ÜBERFÜHRUNG STILL«. Datum 06.11.1997.",
-          });
-          api.showText([
-            "Kaum eine Minute später klackt es im Rohr. Eine Hülse landet im Auffangkorb.",
-            "Aufkleber: »EINGANG · QUITTUNG 4317-K · BEANTWORTET«.",
-            "Drinnen: ein Transferbogen. Eine Bewohnernummer. Ein Heim.",
-            "Tilla.",
-            "[ Transferbogen 70-2244 eingesteckt. Frau Kowalk steht drei Meter weiter. ]",
-          ]);
-        }, 1200);
-      }
+    };
+    setTimeout(() => {
+      api.showText(
+        [
+          "Layard rollt die Quittung zur Hülse, schraubt zu, schiebt sie ein.",
+          "Ein leises Saugen, dann das vertraute Klacken. Der Schlitten",
+          "verschwindet im Messing. Das rote Lämpchen oben blinkt jetzt grün.",
+          "Irgendwo zwei Etagen tiefer wird gerade etwas entgegengenommen.",
+          "[ Quittung 4317-K abgeschickt. ]",
+        ],
+        answer,
+      );
     }, 80);
   };
 
@@ -103,8 +105,8 @@ export function PneumaticTubeOverlay() {
         </div>
         <h2 className="mt-1 font-display text-xl font-bold">Versand vorbereiten</h2>
         <p className="mt-2 font-mono-crt text-xs leading-relaxed text-amber-glow/80">
-          Hülse einlegen, Empfänger und Code eingeben. Schicht-B-Quittungen
-          gehen an die Ausgabestelle E70-K.
+          Hülse einlegen, Empfänger und Code eingeben. Schicht-B-Quittungen gehen an die
+          Ausgabestelle E70-K.
         </p>
 
         <div className="mt-4 space-y-3 font-mono-crt text-sm">

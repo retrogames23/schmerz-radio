@@ -23,11 +23,7 @@ import { bodoIsAway } from "./_shared";
  */
 function tryPhoneRefusal(
   api: GameApi,
-  askedFlag:
-    | "askedBodoPhone"
-    | "askedPhilippePhone"
-    | "askedEnnisPhone"
-    | "askedHelkaPhone",
+  askedFlag: "askedBodoPhone" | "askedPhilippePhone" | "askedEnnisPhone" | "askedHelkaPhone",
   dialogId: string,
   shortDialogId: string,
 ): boolean {
@@ -52,8 +48,7 @@ const miraNoteWaiting = (api: GameApi): boolean =>
 export const apartmentAct1Scenes: Record<string, Scene> = {
   apartment: {
     id: "apartment",
-    background: (api) =>
-      api.hasFlag("tookPainRadio") ? apartmentNoRadioBg : apartmentBg,
+    background: (api) => (api.hasFlag("tookPainRadio") ? apartmentNoRadioBg : apartmentBg),
     title: "Wohnung 2611 — Gebäude E67",
     intro: (api) => {
       if (isSaturday(api)) {
@@ -273,10 +268,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           }
           // Höchste Priorität: Layard ist aus E71 zurück und hat das
           // abgelehnte Protokoll noch in der Tasche → Insa anrufen.
-          if (
-            api.hasFlag("mikaelRejectedProtocol") &&
-            !api.hasFlag("calledInsaAfterE71")
-          ) {
+          if (api.hasFlag("mikaelRejectedProtocol") && !api.hasFlag("calledInsaAfterE71")) {
             api.setFlag("calledInsaAfterE71");
             api.startDialog("insaAct2Return");
           } else if (!api.hasFlag("calledInsa2")) {
@@ -490,11 +482,13 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
     background: apt2613Bg,
     title: "Wohnung 2613 — Philippe",
     intro: (api) =>
-      api.hasFlag("act2Started")
-        ? "Philippes Wohnung am Morgen. Es riecht nach frischem Kaffee. Die Wand zur 2615 bleibt still."
-        : api.hasFlag("doorBrokenOpen")
-          ? "Philippes Wohnung. Derselbe Grundriss wie bei Layard, etwas wärmer. Es riecht nach echtem Kaffee. Die Wand zur Nachbarwohnung 2615 ist still."
-          : "Philippes Wohnung. Derselbe Grundriss wie bei Layard, etwas wärmer. Es riecht nach echtem Kaffee. An der Wand zur Nachbarwohnung 2615 ist das regelmäßige Klopfen zu hören.",
+      api.hasFlag("act3Started")
+        ? "Philippes Wohnung am Samstag. Es riecht nach Kaffee, der schon länger steht. Die Wand zur 2615 bleibt still."
+        : api.hasFlag("act2Started")
+          ? "Philippes Wohnung am Morgen. Es riecht nach frischem Kaffee. Die Wand zur 2615 bleibt still."
+          : api.hasFlag("doorBrokenOpen")
+            ? "Philippes Wohnung. Derselbe Grundriss wie bei Layard, etwas wärmer. Es riecht nach echtem Kaffee. Die Wand zur Nachbarwohnung 2615 ist still."
+            : "Philippes Wohnung. Derselbe Grundriss wie bei Layard, etwas wärmer. Es riecht nach echtem Kaffee. An der Wand zur Nachbarwohnung 2615 ist das regelmäßige Klopfen zu hören.",
     hotspots: [
       {
         id: "philippeNpc",
@@ -520,30 +514,30 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             return;
           }
           if (!api.hasFlag("paramedicsArrived")) {
-          if (!api.hasFlag("knockingHeard")) {
-            api.showText([
-              "Philippe legt den Finger an die Lippen.",
-              "„Hören Sie? Da, an der Wand.“",
-            ]);
-            return;
-          }
-          if (
-            api.hasFlag("calledLeitstelle") &&
-            tryPhoneRefusal(
-              api,
-              "askedPhilippePhone",
-              "philippePhoneRefusal",
-              "philippePhoneRefusalShort",
-            )
-          ) {
-            return;
-          }
-          if (!api.hasFlag("calledLeitstelle")) {
-            api.setFlag("talkedPhilippe2613");
-            api.startDialog("philippeIn2613");
-          } else {
-            api.startDialog("philippeSmalltalk");
-          }
+            if (!api.hasFlag("knockingHeard")) {
+              api.showText([
+                "Philippe legt den Finger an die Lippen.",
+                "„Hören Sie? Da, an der Wand.“",
+              ]);
+              return;
+            }
+            if (
+              api.hasFlag("calledLeitstelle") &&
+              tryPhoneRefusal(
+                api,
+                "askedPhilippePhone",
+                "philippePhoneRefusal",
+                "philippePhoneRefusalShort",
+              )
+            ) {
+              return;
+            }
+            if (!api.hasFlag("calledLeitstelle")) {
+              api.setFlag("talkedPhilippe2613");
+              api.startDialog("philippeIn2613");
+            } else {
+              api.startDialog("philippeSmalltalk");
+            }
             return;
           }
           // Nach den Sanitätern: Philippe bleibt in seiner Wohnung 2613.
@@ -561,10 +555,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           }
           // Höchste Priorität: Layard hat die B3-Ration für Philippe und
           // hat sie noch nicht übergeben.
-          if (
-            api.hasItem("b3Ration") &&
-            !api.hasFlag("gaveB3ToPhilippe")
-          ) {
+          if (api.hasItem("b3Ration") && !api.hasFlag("gaveB3ToPhilippe")) {
             api.setFlag("gaveB3ToPhilippe");
             api.removeItem("b3Ration");
             api.startDialog("philippeReceivesB3");
@@ -669,7 +660,9 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             "„Hallo?! Jemand da?“ — Das Klopfen geht im selben Rhythmus weiter.",
             ...(api.hasFlag("talkedPhilippe2613")
               ? []
-              : ["Philippe steht hinter ihm und sieht ihn an. Er wartet darauf, dass Layard etwas sagt."]),
+              : [
+                  "Philippe steht hinter ihm und sieht ihn an. Er wartet darauf, dass Layard etwas sagt.",
+                ]),
           ]);
         },
       },
@@ -752,8 +745,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
     id: "apt2612",
     // Solange Bodo da ist: Bild mit Bodo. Sobald er für B3 unterwegs ist:
     // identisches Bild ohne Bodo.
-    background: (api) =>
-      bodoIsAway(api) ? apt2612BgEmpty : apt2612BgBodo,
+    background: (api) => (bodoIsAway(api) ? apt2612BgEmpty : apt2612BgBodo),
     title: "Wohnung 2612 — Bodo Marschke",
     intro:
       "Warmes Lampenlicht. Es riecht nach altem Kraut, das jemand „Tee“ nennt. Bodo sitzt tief im Sessel, die Katze hat den vorderen Platz auf der Decke längst für sich beansprucht.",
@@ -789,22 +781,14 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           }
           if (
             api.hasFlag("metBodo") &&
-            tryPhoneRefusal(
-              api,
-              "askedBodoPhone",
-              "bodoPhoneRefusal",
-              "bodoPhoneRefusalShort",
-            )
+            tryPhoneRefusal(api, "askedBodoPhone", "bodoPhoneRefusal", "bodoPhoneRefusalShort")
           ) {
             return;
           }
           if (!api.hasFlag("metBodo")) {
             api.setFlag("metBodo");
             api.startDialog("bodoIntro");
-          } else if (
-            api.hasFlag("tookFlyer") &&
-            !api.hasFlag("bodoSawFlyer")
-          ) {
+          } else if (api.hasFlag("tookFlyer") && !api.hasFlag("bodoSawFlyer")) {
             api.setFlag("bodoSawFlyer");
             api.startDialog("bodoFlyer");
           } else if (
@@ -908,8 +892,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             return;
           }
           if (
-            (api.hasFlag("noticedTransferCode") ||
-              api.hasFlag("kowalkOfferedForgery")) &&
+            (api.hasFlag("noticedTransferCode") || api.hasFlag("kowalkOfferedForgery")) &&
             !api.hasFlag("tookPencilStub")
           ) {
             api.showText([
@@ -1001,10 +984,8 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         kind: "use",
         onUse: (api) => {
           const bodoAway =
-            (api.hasFlag("bodoLeftForB3") &&
-              !api.hasFlag("bodoBackAfterB3")) ||
-            (api.hasFlag("bodoLeftForB3Twice") &&
-              !api.hasFlag("bodoBackAfterB3Twice"));
+            (api.hasFlag("bodoLeftForB3") && !api.hasFlag("bodoBackAfterB3")) ||
+            (api.hasFlag("bodoLeftForB3Twice") && !api.hasFlag("bodoBackAfterB3Twice"));
           if (bodoAway) {
             // Bodo ist weg → freier Zugang, eingeloggt als bodo.
             api.openTerminal(true);
@@ -1035,9 +1016,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         h: 6,
         label: "Bleistiftstummel",
         kind: "use",
-        visible: (api) =>
-          api.hasFlag("noticedTransferCode") ||
-          api.hasFlag("kowalkOfferedForgery"),
+        visible: (api) => api.hasFlag("noticedTransferCode") || api.hasFlag("kowalkOfferedForgery"),
         hiddenWhen: ["tookPencilStub"],
         onUse: (api) => {
           api.setFlag("tookPencilStub");
@@ -1066,11 +1045,9 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         onUse: (api) => {
           // Wenn Bodo gerade unterwegs ist: er kommt zurück, bevor Layard
           // den Raum verlassen kann. Beide treffen sich an der Tür.
-          const firstTrip =
-            api.hasFlag("bodoLeftForB3") && !api.hasFlag("bodoBackAfterB3");
+          const firstTrip = api.hasFlag("bodoLeftForB3") && !api.hasFlag("bodoBackAfterB3");
           const secondTrip =
-            api.hasFlag("bodoLeftForB3Twice") &&
-            !api.hasFlag("bodoBackAfterB3Twice");
+            api.hasFlag("bodoLeftForB3Twice") && !api.hasFlag("bodoBackAfterB3Twice");
           if (firstTrip) {
             // Bodo merkt es, wenn Layard etwas Sichtbares getan hat —
             // entweder das System aktualisiert oder die Wartungssperre
@@ -1110,13 +1087,14 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
     // Original, danach die Variante mit gelbem Quarantäne-Klebeband vor
     // Tür 2615. Die Aufzugs-Sperre wird ausschließlich über das Display
     // („WARTUNGSANFRAGE 4711") kommuniziert — kein Tape-Overlay mehr.
-    background: (api) =>
-      api.hasFlag("paramedicsCutsceneSeen") ? hallway2615SealedBg : hallwayBg,
+    background: (api) => (api.hasFlag("paramedicsCutsceneSeen") ? hallway2615SealedBg : hallwayBg),
     title: "Korridor 26 — Gebäude E67",
     intro: (api) =>
-      api.hasFlag("act2Started")
-        ? "Der Korridor am Vormittag. Hinter einer Tür läuft ein Wasserhahn, irgendwo klappert Geschirr. Das Siegel an 2615 hängt noch."
-        : "Der Korridor. Wie jeden Morgen. Nur dass Layard ihn jeden Morgen nicht betritt.",
+      api.hasFlag("act3Started")
+        ? "Der Korridor am Samstag. Hinter einer Tür läuft ein Teleempfänger, hinter einer anderen wird gesaugt. Das Siegel an 2615 hängt noch."
+        : api.hasFlag("act2Started")
+          ? "Der Korridor am Vormittag. Hinter einer Tür läuft ein Wasserhahn, irgendwo klappert Geschirr. Das Siegel an 2615 hängt noch."
+          : "Der Korridor. Wie jeden Morgen. Nur dass Layard ihn jeden Morgen nicht betritt.",
     hotspots: [
       {
         id: "back2611",
@@ -1170,15 +1148,19 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         kind: "look",
         requires: ["paramedicsCutsceneSeen"],
         onUse: (api) =>
-          api.showText(api.hasFlag("act2Started") ? [
-            "Das Siegel hängt noch. Über Nacht hat sich eine Ecke gelöst und rollt sich ein.",
-            "„Quarantäne — Resonanz-Überlastung — bis auf Widerruf“. Niemand hat es seitdem angefasst.",
-          ] : [
-            "Ein gelbes Siegelband klebt schräg über dem Türrahmen.",
-            "Darauf, in Maschinenschrift:",
-            "„Quarantäne — Resonanz-Überlastung — bis auf Widerruf“.",
-            "Niemand wird hier in absehbarer Zeit einziehen.",
-          ]),
+          api.showText(
+            api.hasFlag("act2Started")
+              ? [
+                  "Das Siegel hängt noch. Über Nacht hat sich eine Ecke gelöst und rollt sich ein.",
+                  "„Quarantäne — Resonanz-Überlastung — bis auf Widerruf“. Niemand hat es seitdem angefasst.",
+                ]
+              : [
+                  "Ein gelbes Siegelband klebt schräg über dem Türrahmen.",
+                  "Darauf, in Maschinenschrift:",
+                  "„Quarantäne — Resonanz-Überlastung — bis auf Widerruf“.",
+                  "Niemand wird hier in absehbarer Zeit einziehen.",
+                ],
+          ),
       },
       // Tür 2610 — Helka Vint. Nur Türgespräch, keine Szene.
       {
@@ -1196,22 +1178,14 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           }
           if (
             api.hasFlag("metHelka") &&
-            tryPhoneRefusal(
-              api,
-              "askedHelkaPhone",
-              "helkaPhoneRefusal",
-              "helkaPhoneRefusalShort",
-            )
+            tryPhoneRefusal(api, "askedHelkaPhone", "helkaPhoneRefusal", "helkaPhoneRefusalShort")
           ) {
             return;
           }
           if (!api.hasFlag("metHelka")) {
             api.setFlag("metHelka");
             api.startDialog("helkaAtDoor");
-          } else if (
-            api.hasFlag("tookFlyer") &&
-            !api.hasFlag("helkaSawFlyer")
-          ) {
+          } else if (api.hasFlag("tookFlyer") && !api.hasFlag("helkaSawFlyer")) {
             api.setFlag("helkaSawFlyer");
             api.startDialog("helkaFlyer");
           } else if (!api.hasFlag("talkedHelka2")) {
@@ -1256,22 +1230,14 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         onUse: (api) => {
           if (
             api.hasFlag("metEnnis") &&
-            tryPhoneRefusal(
-              api,
-              "askedEnnisPhone",
-              "ennisPhoneRefusal",
-              "ennisPhoneRefusalShort",
-            )
+            tryPhoneRefusal(api, "askedEnnisPhone", "ennisPhoneRefusal", "ennisPhoneRefusalShort")
           ) {
             return;
           }
           if (!api.hasFlag("metEnnis")) {
             api.setFlag("metEnnis");
             api.startDialog("ennisAtDoor");
-          } else if (
-            api.hasFlag("tookFlyer") &&
-            !api.hasFlag("ennisSawFlyer")
-          ) {
+          } else if (api.hasFlag("tookFlyer") && !api.hasFlag("ennisSawFlyer")) {
             api.setFlag("ennisSawFlyer");
             api.startDialog("ennisFlyer");
           } else if (gardenDoor2614(api)) {
@@ -1302,8 +1268,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         // (elevatorMaintCleared), wird sie ignoriert und der Aufzug ist
         // wieder benutzbar.
         visible: (api) =>
-          !api.hasFlag("elevatorMaintBlocked") ||
-          api.hasFlag("elevatorMaintCleared"),
+          !api.hasFlag("elevatorMaintBlocked") || api.hasFlag("elevatorMaintCleared"),
         onUse: (api) => api.goTo("elevator"),
       },
       // Solange Wartungssperre 4711 auf dem Aufzug liegt: er fährt nicht.

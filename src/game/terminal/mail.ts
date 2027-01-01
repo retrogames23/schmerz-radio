@@ -269,7 +269,7 @@ export const MAILBOX_LAYARD: Mailbox = {
       isNew: () => true,
       lines: [
         { text: "Von:    Bauerfeind, I. (Leitstelle E67)", kind: "out" },
-        { text: "Datum:  06.11.1997 15:55", kind: "out" },
+        { text: "Datum:  06.11.1997 16:32", kind: "out" },
         { text: "Betreff: Ausgangsmeldung — Standardprotokoll", kind: "out" },
         { text: "", kind: "out" },
         { text: "Bitte melden Sie Ihren Ausgang aus E67 elektronisch:", kind: "out" },
@@ -287,7 +287,10 @@ export const MAILBOX_LAYARD: Mailbox = {
         { text: "Datum:  06.11.1997 16:48", kind: "out" },
         { text: "Betreff: Quadrantenschleuse — Manueller Code", kind: "out" },
         { text: "", kind: "out" },
-        { text: "Herr Vossbeck hat freigegeben. Ich habe den Code extra für Sie geändert.", kind: "out" },
+        {
+          text: "Herr Vossbeck hat freigegeben. Ich habe den Code extra für Sie geändert.",
+          kind: "out",
+        },
         { text: "Sie kennen das Datum. Tippen Sie es am Keypad ein —", kind: "out" },
         { text: "ohne Punkte. Acht Ziffern.", kind: "out" },
         { text: "(Es steht auf dem Bogen, den Sie heute bekommen haben.)", kind: "out" },
@@ -301,7 +304,7 @@ export const MAILBOX_LAYARD: Mailbox = {
       isNew: (has) => !(has("centralOsUpdated") && has("troubleReported")),
       lines: [
         { text: "Von:    Pallasch (Zentral-IT)", kind: "out" },
-        { text: "Datum:  06.11.1997 16:02", kind: "out" },
+        { text: "Datum:  06.11.1997 16:36", kind: "out" },
         { text: "Betreff: Anweisung — CentralOS aktualisieren & Störung melden", kind: "out" },
         { text: "", kind: "out" },
         { text: "Sehr geehrter Bewohner Worag,", kind: "out" },
@@ -324,7 +327,7 @@ export const MAILBOX_LAYARD: Mailbox = {
       when: (has) => has("troubleReported"),
       lines: [
         { text: "Von:    ZENTRAL.NETZ — Ticket-System", kind: "out" },
-        { text: "Datum:  06.11.1997 16:31", kind: "out" },
+        { text: "Datum:  06.11.1997 16:41", kind: "out" },
         { text: "Betreff: Ticket #E67-19971106-0042 angenommen", kind: "out" },
         { text: "", kind: "out" },
         { text: "Ihr Ticket wurde aufgenommen.", kind: "out" },

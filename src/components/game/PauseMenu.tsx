@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 import { useGame, type SaveSummary } from "@/game/GameContext";
-import {
-  formatSaveDate,
-  readAutosaveMeta,
-  type AutosaveMeta,
-} from "@/game/autosave";
+import { formatSaveDate, readAutosaveMeta, type AutosaveMeta } from "@/game/autosave";
 import { useSettings } from "@/audio/SettingsContext";
 import { stopSpeech } from "@/audio/speech";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -12,6 +8,7 @@ import { registeredUser, useAuth } from "@/auth/AuthContext";
 import { AuthDialog } from "@/auth/AuthDialog";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { useTrackSwitch } from "@/hooks/useTrackSwitch";
+import { scenes } from "@/game/scenes";
 import { CloseButton } from "./CloseButton";
 
 interface Props {
@@ -19,6 +16,7 @@ interface Props {
   onClose: () => void;
 }
 
+/** Kürzer als der Titel der Szene; ohne Eintrag gilt der Titel. */
 const SCENE_LABEL: Record<string, string> = {
   apartment: "Wohnung 2611",
   hallway: "Korridor 26",
@@ -39,7 +37,8 @@ const SCENE_LABEL: Record<string, string> = {
 export function PauseMenu({ open, onClose }: Props) {
   const { saveGame, loadGame, listSaves, deleteSave } = useGame();
   const settings = useSettings();
-  const { user, signOut } = useAuth();
+  const { user: session, signOut } = useAuth();
+  const user = registeredUser(session);
   const track = useTrackSwitch();
   const fullscreen = useFullscreen();
   const [slots, setSlots] = useState<Array<SaveSummary | null>>([]);
@@ -47,9 +46,12 @@ export function PauseMenu({ open, onClose }: Props) {
   const [autosave, setAutosave] = useState<AutosaveMeta | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [busySlot, setBusySlot] = useState<number | null>(null);
+  /** Ein zweiter Klick löscht wirklich. */
+  const [confirmSlot, setConfirmSlot] = useState<number | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    setConfirmSlot(null);
     setAutosave(readAutosaveMeta());
     let cancelled = false;
     listSaves().then((s) => {
@@ -58,7 +60,7 @@ export function PauseMenu({ open, onClose }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [open, listSaves, user]);
+  }, [open, listSaves, user?.id]);
 
   useEffect(() => {
     if (!open) return;
@@ -92,9 +94,7 @@ export function PauseMenu({ open, onClose }: Props) {
 
         {/* Toggles */}
         <section className="mb-6 space-y-3 border border-border bg-black/40 p-4">
-          <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
-            Audio
-          </div>
+          <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Audio</div>
 
           <ToggleRow
             label="Hintergrundmusik"
@@ -165,7 +165,7 @@ export function PauseMenu({ open, onClose }: Props) {
             <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
               Spielstände
             </div>
-            {user && registeredUser(user) ? (
+            {user ? (
               <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted-foreground">
                 <span className="truncate max-w-[180px]">{user.email}</span>
                 <button
@@ -195,8 +195,8 @@ export function PauseMenu({ open, onClose }: Props) {
 
           {!user && (
             <p className="rounded-sm border border-amber-glow/30 bg-amber-glow/5 p-3 text-xs italic text-muted-foreground">
-              Für feste Spielstände in der Cloud bitte mit E-Mail oder Google
-              anmelden. Damit spielst du auch auf anderen Geräten weiter.
+              Für feste Spielstände in der Cloud bitte mit E-Mail oder Google anmelden. Damit
+              spielst du auch auf anderen Geräten weiter.
             </p>
           )}
 
@@ -211,15 +211,13 @@ export function PauseMenu({ open, onClose }: Props) {
                 </div>
                 {slot ? (
                   <div className="mt-1 truncate text-sm text-foreground">
-                    {SCENE_LABEL[slot.scene] ?? slot.scene}{" "}
+                    {SCENE_LABEL[slot.scene] ?? scenes[slot.scene]?.title ?? "Spielstand"}{" "}
                     <span className="text-muted-foreground">
                       · {slot.inventoryCount} Items · {formatSaveDate(slot.savedAt)}
                     </span>
                   </div>
                 ) : (
-                  <div className="mt-1 text-sm italic text-muted-foreground">
-                    — leer —
-                  </div>
+                  <div className="mt-1 text-sm italic text-muted-foreground">— leer —</div>
                 )}
               </div>
               <div className="flex shrink-0 gap-2">
@@ -237,11 +235,7 @@ export function PauseMenu({ open, onClose }: Props) {
                       setSlots(await listSaves());
                       flash(`Slot ${i + 1} gespeichert.`);
                     } catch (e) {
-                      flash(
-                        e instanceof Error
-                          ? e.message
-                          : "Speichern fehlgeschlagen.",
-                      );
+                      flash(e instanceof Error ? e.message : "Speichern fehlgeschlagen.");
                     } finally {
                       setBusySlot(null);
                     }
@@ -274,19 +268,28 @@ export function PauseMenu({ open, onClose }: Props) {
                 <button
                   type="button"
                   disabled={!slot || busySlot === i}
+                  onBlur={() => setConfirmSlot(null)}
+                  aria-label={`Slot ${i + 1} löschen`}
                   onClick={async () => {
+                    if (confirmSlot !== i) {
+                      setConfirmSlot(i);
+                      return;
+                    }
+                    setConfirmSlot(null);
                     setBusySlot(i);
                     try {
                       await deleteSave(i);
                       setSlots(await listSaves());
                       flash(`Slot ${i + 1} gelöscht.`);
+                    } catch {
+                      flash("Löschen fehlgeschlagen.");
                     } finally {
                       setBusySlot(null);
                     }
                   }}
                   className="tap rounded-sm border border-border px-2 py-1 text-xs uppercase tracking-widest text-muted-foreground transition hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-30"
                 >
-                  ✕
+                  {confirmSlot === i ? "Löschen?" : "✕"}
                 </button>
               </div>
             </div>
@@ -335,16 +338,12 @@ function ToggleRow({
         onClick={onChange}
         aria-pressed={checked}
         className={`relative h-6 w-12 origin-right rounded-full phone:[transform:scale(var(--tb))] border transition ${
-          checked
-            ? "border-amber-glow bg-amber-glow/30"
-            : "border-border bg-black/40"
+          checked ? "border-amber-glow bg-amber-glow/30" : "border-border bg-black/40"
         }`}
       >
         <span
           className={`absolute top-[2px] h-[18px] w-[18px] rounded-full transition-all ${
-            checked
-              ? "left-[26px] bg-amber-glow"
-              : "left-[2px] bg-muted-foreground"
+            checked ? "left-[26px] bg-amber-glow" : "left-[2px] bg-muted-foreground"
           }`}
         />
       </button>

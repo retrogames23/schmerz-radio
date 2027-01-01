@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
-import { useAuth } from "@/auth/AuthContext";
-import { getPersona, playedDialogIds } from "@/game/npcPersonas";
+import { registeredUser, useAuth } from "@/auth/AuthContext";
+import { AuthDialog } from "@/auth/AuthDialog";
+import { getPersona, personaFlags, playedDialogIds } from "@/game/npcPersonas";
 import { buildSystemPrompt } from "@/game/promptBuilder";
 import { getFewshotMetaDeflection } from "@/game/promptBuilder";
-import {
-  consumePatience,
-  getPatience,
-  PATIENCE_MAX,
-} from "@/game/npcPatience";
+import { consumePatience, getPatience, PATIENCE_MAX } from "@/game/npcPatience";
 import { scenes } from "@/game/scenes";
 import { playUnlock } from "@/audio/sfx";
 import { useSettings } from "@/audio/SettingsContext";
@@ -74,10 +71,9 @@ function LocalLoadingFooter({
         </span>
       </div>
       <p className="mt-3 font-display text-base leading-relaxed text-muted-foreground">
-        Das Spiel ist nicht abgestürzt. Beim ersten Mal wird ein lokales
-        Sprachmodell (~4–5 GB, je nach Hardware kleiner) in deinen Browser
-        geladen. Du kannst diesen Dialog schließen — der Download läuft im
-        Hintergrund weiter.
+        Das Spiel ist nicht abgestürzt. Beim ersten Mal wird ein lokales Sprachmodell (~4–5 GB, je
+        nach Hardware kleiner) in deinen Browser geladen. Du kannst diesen Dialog schließen — der
+        Download läuft im Hintergrund weiter.
       </p>
     </div>
   );
@@ -105,6 +101,7 @@ export function FreeChatOverlay() {
     <FreeChatInner
       npcId={npcId}
       userId={user?.id ?? null}
+      signedIn={!!registeredUser(user)}
       onClose={() => game.closeFreeChat()}
     />
   );
@@ -113,10 +110,12 @@ export function FreeChatOverlay() {
 function FreeChatInner({
   npcId,
   userId,
+  signedIn,
   onClose,
 }: {
   npcId: string;
   userId: string | null;
+  signedIn: boolean;
   onClose: () => void;
 }) {
   const game = useGame();
@@ -132,6 +131,14 @@ function FreeChatInner({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [patience, setPatience] = useState(() => getPatience(userId, npcId));
+  const [authOpen, setAuthOpen] = useState(false);
+  // Nach der Anmeldung und nach Ablauf der Pause gilt der neue Stand.
+  useEffect(() => {
+    const read = () => setPatience(getPatience(userId, npcId));
+    read();
+    const id = setInterval(read, 20_000);
+    return () => clearInterval(id);
+  }, [userId, npcId]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   // Hält die letzte Session, damit wir auch beim Unmount noch persistieren
@@ -155,8 +162,7 @@ function FreeChatInner({
   const marv: MarvUpdate | null = isMarv
     ? {
         empathyScore: game.marvState.empathyScore,
-        unlocked:
-          game.marvState.unlocked || game.flags.has("marvUnlocked"),
+        unlocked: game.marvState.unlocked || game.flags.has("marvUnlocked"),
         oiled: game.marvState.oiled,
         messageCount: game.marvState.messageCount,
         delta: 0,
@@ -190,10 +196,16 @@ function FreeChatInner({
       if (u.justUnlocked) {
         setDoorOpened(true);
         playUnlock(0.7 * sfxVolumeRef.current);
-        try { game.api.setFlag("marvUnlocked"); } catch { /* ignore */ }
+        try {
+          game.api.setFlag("marvUnlocked");
+        } catch {
+          /* ignore */
+        }
       }
     });
-    return () => { off(); };
+    return () => {
+      off();
+    };
   }, [isMarv, game]);
 
   // Marv-Save-Init: Falls die Tür laut Spielstand offen ist, das
@@ -201,7 +213,11 @@ function FreeChatInner({
   useEffect(() => {
     if (!isMarv) return;
     if (game.marvState.unlocked) {
-      try { game.api.setFlag("marvUnlocked"); } catch { /* ignore */ }
+      try {
+        game.api.setFlag("marvUnlocked");
+      } catch {
+        /* ignore */
+      }
     }
   }, [isMarv, game]);
 
@@ -226,7 +242,7 @@ function FreeChatInner({
         body: JSON.stringify({
           npcId,
           runId: game.api.getDsaSessionId(),
-          sessionMessages: session.map((m) => ({
+          sessionMessages: session.slice(-80).map((m) => ({
             role: m.role,
             content: m.content,
           })),
@@ -250,9 +266,7 @@ function FreeChatInner({
 
   const systemPrompt = useMemo(() => {
     const sceneTitle = scenes[game.scene]?.title ?? game.scene;
-    const activeFlags = (persona.contextFlags ?? []).filter((f) =>
-      game.flags.has(f),
-    );
+    const activeFlags = personaFlags(persona).filter((f) => game.flags.has(f));
     const base = buildSystemPrompt(persona, {
       sceneTitle,
       resonance: game.resonance,
@@ -266,12 +280,11 @@ function FreeChatInner({
     if (chron.length === 0 && npcs.length === 0 && !heroName) return base;
     const chronLines = chron
       .map(
-        (c, i) => `  ${i + 1}. (${getSetting(c.setting)?.title ?? c.setting}, ${c.status}) ${c.summary}`,
+        (c, i) =>
+          `  ${i + 1}. (${getSetting(c.setting)?.title ?? c.setting}, ${c.status}) ${c.summary}`,
       )
       .join("\n");
-    const npcLines = npcs
-      .map((n) => `  - ${n.name} (${n.role}): ${n.note}`)
-      .join("\n");
+    const npcLines = npcs.map((n) => `  - ${n.name} (${n.role}): ${n.note}`).join("\n");
     const heroLine = heroName
       ? `Layards Held am Tisch heißt ${heroName}${heroClass ? ` (${heroClass})` : ""}.`
       : "Layard hat (noch) keinen Helden erstellt.";
@@ -282,20 +295,17 @@ Du bist JETZT NICHT Meister — du sitzt mit Layard im Gemeinschaftsraum/in der 
 ${heroLine}
 ${chron.length > 0 ? `LETZTE ABENTEUER (chronologisch, ältestes oben):\n${chronLines}` : "Noch keine Abenteuer gespielt."}
 ${npcs.length > 0 ? `\nNAMENTLICH BEKANNTE NSCs aus früheren Sitzungen:\n${npcLines}` : ""}
-${openThreads(heroMemory).length > 0 ? `\nNOCH OFFEN:\n${openThreads(heroMemory).map((t) => `  - ${t}`).join("\n")}` : ""}
+${
+  openThreads(heroMemory).length > 0
+    ? `\nNOCH OFFEN:\n${openThreads(heroMemory)
+        .map((t) => `  - ${t}`)
+        .join("\n")}`
+    : ""
+}
 
 Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Meister-Rollenspiel ("Du betrittst …"), sondern erzähl wie ein Mitspieler/Freund ("Weißt du noch, wie …"). Wenn Layard nichts dazu fragt, brauchst du es auch nicht von dir aus zu erwähnen — außer in der ersten Begrüßung passt es.`;
     return base + block;
-  }, [
-    persona,
-    game.scene,
-    game.resonance,
-    game.flags,
-    isTjark,
-    heroMemory,
-    heroName,
-    heroClass,
-  ]);
+  }, [persona, game.scene, game.resonance, game.flags, isTjark, heroMemory, heroName, heroClass]);
 
   // === Stufe 3: Auto-Opener, sobald Tjark-Memory geladen ist ===
   // Wenn der Free-Chat leer startet und es mindestens einen Chronik-Eintrag
@@ -320,10 +330,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
     setMessages([{ role: "assistant", content: opener }]);
   }, [isTjark, heroMemory, heroName, messages.length, sending]);
 
-  const fewshotPreview = useMemo(
-    () => getFewshotMetaDeflection(persona),
-    [persona],
-  );
+  const fewshotPreview = useMemo(() => getFewshotMetaDeflection(persona), [persona]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -333,13 +340,13 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
   }, [messages, sending]);
 
   useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+    if (signedIn) inputRef.current?.focus();
+  }, [signedIn]);
 
   // Geduld nur bei Cloud durchsetzen — lokal sind Antworten „gratis".
   const isCloud = status.kind === "cloud";
-  const locked =
-    isCloud && (patience.lockedUntil > Date.now() || patience.remaining <= 0);
+  const needsLogin = isCloud && !signedIn;
+  const locked = isCloud && (patience.lockedUntil > Date.now() || patience.remaining <= 0);
   const lockMins = locked
     ? Math.max(1, Math.ceil((patience.lockedUntil - Date.now()) / 60_000))
     : 0;
@@ -350,22 +357,20 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
     setMessages(next);
     setSending(true);
     try {
-      const fewshot: ChatMsg[] = getFewshotMetaDeflection(persona).flatMap(
-        (ex) => [
-          { role: "user", content: ex.user } as ChatMsg,
-          { role: "assistant", content: ex.assistant } as ChatMsg,
-        ],
-      );
+      const fewshot: ChatMsg[] = getFewshotMetaDeflection(persona).flatMap((ex) => [
+        { role: "user", content: ex.user } as ChatMsg,
+        { role: "assistant", content: ex.assistant } as ChatMsg,
+      ]);
       const chatMsgs: ChatMsg[] = [
         { role: "system", content: systemPrompt },
         ...fewshot,
         ...next.map((m) => ({ role: m.role, content: m.content }) as ChatMsg),
       ];
+      // Die Beispiele setzt der Server selbst ein.
+      const cloudMsgs = next.map((m) => ({ role: m.role, content: m.content }) as ChatMsg);
 
       const sceneTitle = scenes[game.scene]?.title ?? game.scene;
-      const activeFlags = (persona.contextFlags ?? []).filter((f) =>
-        game.flags.has(f),
-      );
+      const activeFlags = personaFlags(persona).filter((f) => game.flags.has(f));
       const cloudContext: LlmContext = {
         kind: "persona",
         sceneTitle,
@@ -376,8 +381,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
         marvState: isMarv
           ? {
               empathyScore: game.marvState.empathyScore,
-              unlocked:
-          game.marvState.unlocked || game.flags.has("marvUnlocked"),
+              unlocked: game.marvState.unlocked || game.flags.has("marvUnlocked"),
               oiled: game.marvState.oiled,
               messageCount: game.marvState.messageCount,
             }
@@ -388,7 +392,9 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
       try {
         if (!runtime) throw new Error("Runtime nicht bereit.");
         if (status.kind === "cloud") cloudUsedRef.current = true;
-        reply = await runtime.send(chatMsgs, { context: cloudContext });
+        reply = await runtime.send(status.kind === "cloud" ? cloudMsgs : chatMsgs, {
+          context: cloudContext,
+        });
       } catch (e) {
         // Lokal kaputt → Cloud probieren.
         if (status.kind === "local") {
@@ -396,7 +402,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
             cloudFallbackRef.current = createCloudRuntime(npcId);
           }
           cloudUsedRef.current = true;
-          reply = await cloudFallbackRef.current.send(chatMsgs, {
+          reply = await cloudFallbackRef.current.send(cloudMsgs, {
             context: cloudContext,
           });
         } else {
@@ -430,18 +436,14 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
 
   function onSubmit() {
     const text = input.trim();
-    if (!text || sending || locked) return;
+    if (!text || sending || locked || needsLogin) return;
     setInput("");
     void trySend(text);
   }
 
   const speakerColor = SPEAKER_COLORS[persona.speaker] ?? "text-foreground";
   const modeLabel =
-    status.kind === "local"
-      ? status.ready
-        ? "● Lokal"
-        : "● Lokal lädt …"
-      : "☁ Cloud";
+    status.kind === "local" ? (status.ready ? "● Lokal" : "● Lokal lädt …") : "☁ Cloud";
 
   return (
     <div className="absolute inset-0 z-50 flex items-end justify-center bg-black/60 px-3 pb-4 sm:items-center sm:pb-0 phone:p-0">
@@ -449,17 +451,15 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
         {/* Header */}
         <div className="flex items-center justify-between border-b border-amber-glow/20 px-4 py-3 pr-12">
           <div className="flex items-center gap-3">
-            <span
-              className={`font-mono-crt text-base uppercase tracking-[0.3em] ${speakerColor}`}
-            >
+            <span className={`font-mono-crt text-base uppercase tracking-[0.3em] ${speakerColor}`}>
               {persona.speaker}
             </span>
             <span className="font-mono-crt text-xs uppercase tracking-widest text-muted-foreground">
-              · Free-Mode
+              · Freies Gespräch
             </span>
           </div>
           <div className="flex items-center gap-3 font-mono-crt text-xs uppercase tracking-widest text-muted-foreground">
-            <span>{modeLabel}</span>
+            {(devMode || status.kind === "local") && <span>{modeLabel}</span>}
             {/* Geduld-Counter ist eine Cloud-Schutzmaßnahme (Token-Kosten /
                 Spam). Lokale Antworten kosten nichts → kein Limit anzeigen. */}
             {status.kind === "cloud" && (
@@ -469,12 +469,10 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
             )}
             {isMarv && marv && (
               <span
-                className={
-                  marv.unlocked ? "text-phosphor" : "text-amber-glow/80"
-                }
-                title="MARV-9 hört zu. Empathie-Resonanz."
+                className={marv.unlocked ? "text-phosphor" : "text-amber-glow/80"}
+                title="So weit vertraut MARV-9 dir. Bei drei von drei öffnet er die Tür."
               >
-                Resonanz: {Math.min(3, marv.empathyScore)}/3
+                Vertrauen: {Math.min(3, marv.empathyScore)}/3
                 {marv.unlocked ? " · offen" : ""}
               </span>
             )}
@@ -495,7 +493,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
             )}
           </div>
           <span className="absolute right-3 top-3">
-            <CloseButton onClick={onClose} label="Free-Chat schließen" />
+            <CloseButton onClick={onClose} label="Gespräch beenden" />
           </span>
         </div>
 
@@ -553,8 +551,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
               <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap rounded-sm border border-phosphor/20 bg-background/80 p-2 font-mono-crt text-[11px] leading-relaxed text-foreground">
                 {fewshotPreview
                   .map(
-                    (ex, i) =>
-                      `# Beispiel ${i + 1}\nUSER: ${ex.user}\nASSISTANT: ${ex.assistant}`,
+                    (ex, i) => `# Beispiel ${i + 1}\nUSER: ${ex.user}\nASSISTANT: ${ex.assistant}`,
                   )
                   .join("\n\n")}
               </pre>
@@ -563,10 +560,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
         )}
 
         {/* Transcript */}
-        <div
-          ref={scrollRef}
-          className="min-h-0 flex-1 overflow-y-auto px-4 py-4"
-        >
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
           {messages.length === 0 && (
             <p className="font-display text-base italic leading-relaxed text-muted-foreground">
               [ Du sprichst jetzt frei mit {persona.displayName}.
@@ -588,9 +582,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
               >
                 <div
                   className={`mb-1 font-mono-crt text-xs uppercase tracking-widest ${
-                    m.role === "user"
-                      ? "text-muted-foreground"
-                      : speakerColor
+                    m.role === "user" ? "text-muted-foreground" : speakerColor
                   }`}
                 >
                   {m.role === "user" ? "LAYARD" : persona.speaker}
@@ -634,7 +626,19 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
             {error}
           </div>
         )}
-        {locked && (
+        {needsLogin && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-amber-glow/30 bg-amber-glow/5 px-4 py-3 font-display text-base text-foreground">
+            <span>Für freie Gespräche brauchst du ein Konto. Es ist kostenlos.</span>
+            <button
+              type="button"
+              onClick={() => setAuthOpen(true)}
+              className="tap rounded-sm border border-amber-glow/60 px-3 py-1 font-mono-crt text-sm uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
+            >
+              Anmelden
+            </button>
+          </div>
+        )}
+        {locked && !needsLogin && (
           <div className="border-t border-rust/40 bg-rust/10 px-4 py-3 font-mono-crt text-sm text-rust">
             {persona.displayName} braucht eine Pause. Versuch es in {lockMins}{" "}
             {lockMins === 1 ? "Minute" : "Minuten"} noch einmal.
@@ -653,12 +657,15 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
                 onSubmit();
               }
             }}
-            disabled={locked || sending}
+            disabled={locked || sending || needsLogin}
+            maxLength={1000}
             rows={2}
             placeholder={
-              locked
-                ? "Eingabe gesperrt."
-                : `Was sagst du zu ${persona.displayName}?`
+              needsLogin
+                ? "Erst anmelden."
+                : locked
+                  ? "Eingabe gesperrt."
+                  : `Was sagst du zu ${persona.displayName}?`
             }
             className="min-h-[44px] flex-1 resize-none rounded-sm border border-border bg-secondary/40 px-3 py-2 font-display text-sm text-foreground outline-none focus:border-amber-glow/60 disabled:opacity-50"
             style={{ fontSize: "1rem" }}
@@ -666,13 +673,14 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
           <button
             type="button"
             onClick={onSubmit}
-            disabled={locked || sending || !input.trim()}
+            disabled={locked || sending || needsLogin || !input.trim()}
             className="rounded-sm border border-amber-glow/40 px-4 py-2 font-mono-crt text-sm uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10 disabled:opacity-40"
           >
             Senden
           </button>
         </div>
       </div>
+      <AuthDialog open={authOpen && !signedIn} onClose={() => setAuthOpen(false)} />
     </div>
   );
 }

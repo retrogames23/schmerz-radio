@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { useGame } from "@/game/GameContext";
+import { gameDay } from "@/game/terminal/machines";
 import { useMusic } from "@/audio/MusicPlayer";
 import { useBackToClose } from "@/hooks/useBackButton";
 import { setExternalGameAudio } from "@/audio/externalGameAudio";
@@ -89,6 +90,8 @@ export function AmigaWorkbench() {
 
 function Machine({ visible, onLeave }: { visible: boolean; onLeave: () => void }) {
   useBackToClose(onLeave, visible);
+  const { flags } = useGame();
+  const today = gameDay((f) => flags.has(f));
   const [disks, setDisks] = useState<Disks>(freshDisks);
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   useEffect(() => setPrefs(loadPrefs()), []);
@@ -376,7 +379,8 @@ function Machine({ visible, onLeave }: { visible: boolean; onLeave: () => void }
     apply,
     prefs,
     setPrefs,
-    now: () => amigaNow(prefs.clock),
+    now: () =>
+      amigaNow(Number(today.date.slice(4, 6)), Number(today.time.slice(0, 2)), prefs.clock),
     free: { chip: Math.min(CHIP, memory), fast: Math.max(0, memory - CHIP) },
     scale,
     open,

@@ -417,7 +417,7 @@ export const ROOMS: Record<RoomId, Room> = {
     things: {
       pflock: {
         names: ["pflock", "pfahl", "schild", "metall"],
-        look: "Ein Vermessungspflock von 1983. Man kann die Prägung noch lesen: E67. Das Vorhaben wurde nicht weiterverfolgt. Es hat sich niemand gefunden, der dort wohnen musste.",
+        look: "Ein Vermessungspflock von 1963. Man kann die Prägung noch lesen: E67. Das Vorhaben wurde nicht weiterverfolgt. Es hat sich niemand gefunden, der dort wohnen musste.",
       },
       gras: {
         names: ["gras", "wiese", "halme", "boden"],

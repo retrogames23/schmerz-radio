@@ -96,10 +96,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
             api.showText(["Das Keypad blinkt rot.", ...missingCode(api)]);
             return;
           }
-          if (
-            api.hasFlag("port2611Locked") &&
-            !tagescodeRead(api)
-          ) {
+          if (api.hasFlag("port2611Locked") && !tagescodeRead(api)) {
             api.showText([
               "Das Keypad blinkt rot.",
               "Der Code wurde verschickt — angekommen ist er nicht. Seit der",
@@ -178,9 +175,11 @@ export const sectorAct1Scenes: Record<string, Scene> = {
     background: e71LobbyBg,
     title: "Gebäude E71 — Empfang",
     intro: (api) =>
-      api.hasFlag("act2Started")
-        ? "Andere Luft. Kühler. Sauberer. Vormittags klingelt irgendwo hinten ein Telefon, aus dem Seitengang kommen Schritte. Die Frau hinter dem Tresen sieht auf."
-        : "Andere Luft. Kühler. Sauberer. Eine Frau hinter einem Tresen sieht auf.",
+      api.hasFlag("act3Started")
+        ? "Andere Luft. Kühler. Sauberer. Heute klingelt kein Telefon. Zwei Besucher mit Blumen warten auf den Aufzug. Die Frau hinter dem Tresen sieht auf."
+        : api.hasFlag("act2Started")
+          ? "Andere Luft. Kühler. Sauberer. Vormittags klingelt irgendwo hinten ein Telefon, aus dem Seitengang kommen Schritte. Die Frau hinter dem Tresen sieht auf."
+          : "Andere Luft. Kühler. Sauberer. Eine Frau hinter einem Tresen sieht auf.",
     hotspots: [
       {
         id: "konbiniE71Door",
@@ -260,10 +259,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         onUse: (api) => {
           // Ohne offizielles Schreiben (Akt II) hält die Empfangsdame Layard
           // vom Aufzug ab — der ist den Bewohnern von E71 vorbehalten.
-          if (
-            !api.hasItem("rechercheSchreiben") &&
-            !api.hasFlag("act2LetterPickedUp")
-          ) {
+          if (!api.hasItem("rechercheSchreiben") && !api.hasFlag("act2LetterPickedUp")) {
             if (api.hasFlag("act2Started")) {
               api.showText([
                 "Die Empfangsdame sieht auf, noch bevor Layard die Hand am Türgriff hat.",
@@ -358,8 +354,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         h: 6.2,
         label: b.label,
         kind: "use" as const,
-        onUse: (api: any) =>
-          api.showText(["Auf dem Display steht: nicht berechtigt."]),
+        onUse: (api: any) => api.showText(["Auf dem Display steht: nicht berechtigt."]),
       })),
       {
         id: "e71Btn5",
@@ -414,8 +409,8 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       api.hasFlag("act3Started")
         ? "Spiegelblanker Linoleum, kein Mensch. Am Samstag hört man hier nur die Lüftung. Rechts die Tür mit dem gelben Siegelband, unverändert."
         : api.hasFlag("act2Started")
-        ? "Spiegelblanker Linoleum, frisch gewischt, es riecht nach Seife. Hinter der Tür 1532 hört man gedämpft Stimmen, Sprechstunde. Rechts die Tür mit dem gelben Siegelband, unverändert."
-        : "Spiegelblanker Linoleum. Eine Neonröhre flackert. Rechts an der Wand: eine Tür, schräg überklebt mit gelbem Siegelband. Am Ende des Korridors, in der Fluchtachse: eine Tür mit einem matten roten Status-Licht. Zimmer 1534. Halbrechts, schmal eingelassen: Tür 1530, einen Spalt offen — von drinnen Stimmen, jung, durcheinander.",
+          ? "Spiegelblanker Linoleum, frisch gewischt, es riecht nach Seife. Hinter der Tür 1532 hört man gedämpft Stimmen, Sprechstunde. Rechts die Tür mit dem gelben Siegelband, unverändert."
+          : "Spiegelblanker Linoleum. Eine Neonröhre flackert. Rechts an der Wand: eine Tür, schräg überklebt mit gelbem Siegelband. Am Ende des Korridors, in der Fluchtachse: eine Tür mit einem matten roten Status-Licht. Zimmer 1534. Halbrechts, schmal eingelassen: Tür 1530, einen Spalt offen — von drinnen Stimmen, jung, durcheinander.",
     hotspots: [
       {
         id: "door1530",

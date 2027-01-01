@@ -1,15 +1,31 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useSettings } from "@/audio/SettingsContext";
-import {
-  playDoorbell,
-  playTuningClick,
-  startResonanceDrone,
-} from "@/audio/sfx";
+import { playDoorbell, playTuningClick, startResonanceDrone } from "@/audio/sfx";
 import { CloseButton } from "./CloseButton";
-import { BURNED_NOISE_BAND, bandFor } from "@/game/radio/bands";
+import { NO_SIGNAL_BAND, bandFor } from "@/game/radio/bands";
+import type { SceneId } from "@/game/types";
 import { Waveform } from "./radio/Waveform";
 import { ResonanceMeter } from "./radio/ResonanceMeter";
+
+/** Hier reicht der Sender aus E67 nicht hin. */
+const E71_SCENES = new Set<SceneId>([
+  "e71Lobby",
+  "elevatorE71",
+  "corridor11",
+  "corridor15",
+  "corridor21",
+  "libraryE71",
+  "cinemaE71",
+  "commonRoomE71",
+  "konbiniE71",
+  "apt1102",
+  "apt1103",
+  "apt1104",
+  "room1532",
+  "room1534",
+  "room1536",
+]);
 
 const SNAP_FREQS = [100.5, 102.3, 103.8, 104.6, 105.7] as const;
 
@@ -26,6 +42,10 @@ export function RadioPanel() {
     scene,
   } = useGame();
   const { sfxVolume } = useSettings();
+
+  // In E71 kommt der Sender nicht an, und nach dem Abschalten sendet niemand mehr.
+  const onAir =
+    !E71_SCENES.has(scene) && !flags.has("act3SwitchedOff") && !flags.has("act3Arrested");
 
   const [freq, setFreq] = useState(102.3);
   const [volume, setVolume] = useState(0.5);
@@ -86,13 +106,12 @@ export function RadioPanel() {
   // Resonance build-up
   useEffect(() => {
     if (!radioOpen) return;
-    // Das Schmerz-Radio ist ein privates Phänomen und hängt nicht am
-    // Vorgangsknoten 5610 — ein Löschlauf dort ändert am Empfang nichts.
-    const burned = false;
+    // Der Vorgangsknoten 5610 hat damit nichts zu tun: Ein Löschlauf dort
+    // ändert am Empfang nichts.
     const interval = setInterval(() => {
-      const onSignal = freq === 104.6;
-      setRadioActive(onSignal && !burned);
-      if (onSignal && !burned && volume >= 0.99) {
+      const onSignal = freq === 104.6 && onAir;
+      setRadioActive(onSignal);
+      if (onSignal && volume >= 0.99) {
         bumpResonance(8);
       } else {
         bumpResonance(-4);
@@ -100,7 +119,7 @@ export function RadioPanel() {
       lastTickRef.current = Date.now();
     }, 600);
     return () => clearInterval(interval);
-  }, [radioOpen, freq, volume, bumpResonance, setRadioActive, flags]);
+  }, [radioOpen, freq, volume, bumpResonance, setRadioActive, flags, onAir]);
 
   // Schmerz-Radio-Marker
   useEffect(() => {
@@ -113,12 +132,7 @@ export function RadioPanel() {
   // Doorbell trigger
   useEffect(() => {
     // Erst klingeln, wenn die Resonanz tatsächlich überlastet (≥100 %).
-    if (
-      freq === 104.6 &&
-      volume >= 0.99 &&
-      resonance >= 100 &&
-      !flags.has("doorbellRang")
-    ) {
+    if (freq === 104.6 && volume >= 0.99 && resonance >= 100 && !flags.has("doorbellRang")) {
       const t = setTimeout(() => {
         api.setFlag("doorbellRang");
         setRadioActive(true);
@@ -155,12 +169,22 @@ export function RadioPanel() {
       }, 900);
       return () => clearTimeout(t);
     }
-  }, [freq, volume, resonance, flags, api, setRadioActive, resetResonance, closeRadio, sfxVolume, scene]);
+  }, [
+    freq,
+    volume,
+    resonance,
+    flags,
+    api,
+    setRadioActive,
+    resetResonance,
+    closeRadio,
+    sfxVolume,
+    scene,
+  ]);
 
   // E71: Kein Verbot — der Sender steht in E67, hier drüben ist das
   // Signal schlicht zu schwach. Einmaliger Gedanke, keine Folgen.
-  const inE71 =
-    scene === "e71Lobby" || scene === "corridor15" || scene === "room1534";
+  const inE71 = E71_SCENES.has(scene);
   const [e71Noted, setE71Noted] = useState(false);
   useEffect(() => {
     if (!radioOpen || !inE71 || freq !== 104.6 || e71Noted) return;
@@ -179,25 +203,18 @@ export function RadioPanel() {
     closeRadio();
   }, [setRadioActive, closeRadio]);
 
-  const handleFreqChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setFreq(parseFloat(e.target.value));
-    },
-    [],
-  );
-  const handleVolumeChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setVolume(parseFloat(e.target.value));
-    },
-    [],
-  );
+  const handleFreqChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setFreq(parseFloat(e.target.value));
+  }, []);
+  const handleVolumeChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setVolume(parseFloat(e.target.value));
+  }, []);
 
-  const burned = false;
   const currentBand = useMemo(
-    () => (burned && freq === 104.6 ? BURNED_NOISE_BAND : bandFor(freq)),
-    [burned, freq],
+    () => (!onAir && freq === 104.6 ? NO_SIGNAL_BAND : bandFor(freq)),
+    [onAir, freq],
   );
-  const onAngel = freq === 104.6 && !burned;
+  const onAngel = freq === 104.6 && onAir;
   const overloading = resonance >= 85 && onAngel;
 
   if (!radioOpen) return null;
@@ -223,19 +240,12 @@ export function RadioPanel() {
 
         {/* Frequency display */}
         <div className="clear-both mb-4 rounded-sm border border-border bg-black/60 p-4 text-center">
-          <div className="font-mono-crt text-5xl text-amber-glow amber-glow">
-            {freq.toFixed(1)}
-          </div>
-          <div className="mt-1 text-xs uppercase tracking-[0.3em] text-muted-foreground">
-            MHz
-          </div>
+          <div className="font-mono-crt text-5xl text-amber-glow amber-glow">{freq.toFixed(1)}</div>
+          <div className="mt-1 text-xs uppercase tracking-[0.3em] text-muted-foreground">MHz</div>
           {currentBand && (
             <div className="mt-3 text-sm text-foreground/90">
-              <span className="font-mono-crt text-amber-glow">▸</span>{" "}
-              {currentBand.label}
-              <span className="ml-2 text-xs italic text-muted-foreground">
-                ({currentBand.art})
-              </span>
+              <span className="font-mono-crt text-amber-glow">▸</span> {currentBand.label}
+              <span className="ml-2 text-xs italic text-muted-foreground">({currentBand.art})</span>
             </div>
           )}
         </div>
@@ -283,16 +293,9 @@ export function RadioPanel() {
           className="tap-row mb-4 w-full accent-amber-glow phone:mb-1"
         />
 
-        <Waveform
-          tick={tick}
-          freq={freq}
-          volume={volume}
-          band={currentBand}
-          onAngel={onAngel}
-        />
+        <Waveform tick={tick} freq={freq} volume={volume} band={currentBand} onAngel={onAngel} />
 
         <ResonanceMeter resonance={resonance} />
-
       </div>
     </div>
   );

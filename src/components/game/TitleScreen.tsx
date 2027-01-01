@@ -6,11 +6,7 @@ import { LogIn, LogOut, Volume2, VolumeX } from "lucide-react";
 import { AuthDialog } from "@/auth/AuthDialog";
 import { registeredUser, useAuth } from "@/auth/AuthContext";
 import titleTrackAsset from "@/assets/the-glass-hour.mp3.asset.json";
-import {
-  formatSaveDate,
-  readAutosaveMeta,
-  type AutosaveMeta,
-} from "@/game/autosave";
+import { formatSaveDate, readAutosaveMeta, type AutosaveMeta } from "@/game/autosave";
 import { ImpressumOverlay } from "./ImpressumOverlay";
 import { OpenSourceOverlay } from "./OpenSourceOverlay";
 import { CreditsOverlay } from "./CreditsOverlay";
@@ -37,8 +33,7 @@ const TITLE_CRT_DURATION_S = Math.round(TITLE_CRT_LINES.length * 1.4);
 
 const PRE_ALPHA_WARNING_UI_TEXT = {
   title: "Pre-Alpha-Warnung",
-  body:
-    "Schmerz-Radio ist ein Hobby-Projekt im pre-Alpha-Stadium. Das Spiel wird aktiv entwickelt und kann sich jederzeit ändern. Rätsel können kaputt sein und das Spiel unspielbar. Speicherstände gehen regelmäßig kaputt.",
+  body: "Schmerz-Radio ist ein Hobby-Projekt im pre-Alpha-Stadium. Das Spiel wird aktiv entwickelt und kann sich jederzeit ändern. Rätsel können kaputt sein und das Spiel unspielbar. Speicherstände gehen regelmäßig kaputt.",
   acknowledge: "Verstanden — trotzdem starten",
   cancel: "Abbrechen",
 } as const;
@@ -81,14 +76,18 @@ export function TitleScreen({ onStart }: Props) {
 
     // Try to autoplay; if the browser blocks it, start on the first user interaction.
     const tryPlay = () => {
-      a.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false));
+      a.play()
+        .then(() => setMusicOn(true))
+        .catch(() => setMusicOn(false));
     };
     tryPlay();
 
     const onFirstInteract = () => {
       if (startedRef.current) return;
       if (a.paused) {
-        a.play().then(() => setMusicOn(true)).catch(() => {});
+        a.play()
+          .then(() => setMusicOn(true))
+          .catch(() => {});
       }
       window.removeEventListener("pointerdown", onFirstInteract);
       window.removeEventListener("keydown", onFirstInteract);
@@ -123,7 +122,10 @@ export function TitleScreen({ onStart }: Props) {
       a.pause();
       setMusicOn(false);
     } else {
-      void a.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false));
+      void a
+        .play()
+        .then(() => setMusicOn(true))
+        .catch(() => setMusicOn(false));
     }
   };
 
@@ -166,7 +168,10 @@ export function TitleScreen({ onStart }: Props) {
       <div className="title-art-frame" aria-hidden="true">
         <div className="title-art-cover">
           <div className="title-crt-screen">
-            <div className="title-crt-scroll" style={{ animationDuration: `${TITLE_CRT_DURATION_S}s` }}>
+            <div
+              className="title-crt-scroll"
+              style={{ animationDuration: `${TITLE_CRT_DURATION_S}s` }}
+            >
               {[0, 1].map((copy) => (
                 <div key={copy}>
                   {TITLE_CRT_LINES.map((line, i) => (
@@ -230,9 +235,7 @@ export function TitleScreen({ onStart }: Props) {
             <span className="mx-3 phone:mx-1.5 amber-glow text-amber-glow">·</span>
             RADIO
           </span>
-          <span className="sr-only">
-            SCHMERZ·RADIO – Ein Cozypunk-Point-&-Click-Adventure
-          </span>
+          <span className="sr-only">SCHMERZ·RADIO – Ein Cozypunk-Point-&-Click-Adventure</span>
         </h1>
 
         <div className="mt-3 font-mono-crt text-xl text-amber-glow amber-glow sm:text-2xl phone:landscape:mt-0">
@@ -377,13 +380,13 @@ export function TitleScreen({ onStart }: Props) {
       {installHelpOpen && <InstallAppHelp onClose={() => setInstallHelpOpen(false)} />}
       <ImpressumOverlay open={impressumOpen} onClose={() => setImpressumOpen(false)} />
       <OpenSourceOverlay open={ossOpen} onClose={() => setOssOpen(false)} />
-      <CreditsOverlay open={creditsOpen} onClose={() => setCreditsOpen(false)} />
-      <AuthDialog open={authOpen && !user} onClose={() => setAuthOpen(false)} />
-      <DonationModal
-        open={donationOpen}
-        onClose={() => setDonationOpen(false)}
-        variant="manual"
+      <CreditsOverlay
+        open={creditsOpen}
+        onClose={() => setCreditsOpen(false)}
+        onOpenOss={() => setOssOpen(true)}
       />
+      <AuthDialog open={authOpen && !user} onClose={() => setAuthOpen(false)} />
+      <DonationModal open={donationOpen} onClose={() => setDonationOpen(false)} variant="manual" />
 
       {warningOpen && (
         <div

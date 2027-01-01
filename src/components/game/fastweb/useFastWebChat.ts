@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getChatRoom, type ChatRoomId } from "@/game/fastWebChat/rooms";
 import { getFreshAccessToken } from "@/auth/freshToken";
-import {
-  onCloudError,
-} from "@/llm/cloudLlmRuntime";
+import { onCloudError } from "@/llm/cloudLlmRuntime";
 import { chatLiveTrack } from "@/dev/chatLive";
 
 export interface FastWebChatMessage {
@@ -26,6 +24,12 @@ const HARD_CAP = 50;
 const SLEEP_DURATION_MS = 60 * 60 * 1000; // 1h
 const IDLE_MIN_MS = 10_000;
 const IDLE_MAX_MS = 15_000;
+/**
+ * So viele Zeilen plaudert der Raum von allein weiter, wenn Layard nichts
+ * schreibt. Jede kostet den Spieler eine seiner Anfragen, deshalb wird es
+ * danach still, bis er wieder etwas sagt.
+ */
+const IDLE_LINES = 3;
 
 function randInt(a: number, b: number) {
   return Math.floor(a + Math.random() * (b - a + 1));
@@ -72,10 +76,7 @@ export interface FastWebChatApi {
   reset: () => void;
 }
 
-export function useFastWebChat(
-  active: boolean,
-  roomId: ChatRoomId = "amiga",
-): FastWebChatApi {
+export function useFastWebChat(active: boolean, roomId: ChatRoomId = "amiga"): FastWebChatApi {
   const room = getChatRoom(roomId);
   const [state, setState] = useState<PersistedState>(() =>
     typeof window === "undefined"
@@ -87,10 +88,7 @@ export function useFastWebChat(
   const [playerName, setPlayerNameState] = useState<string>(() => {
     if (typeof window === "undefined") return room.defaultPlayerName;
     try {
-      return (
-        localStorage.getItem(`${room.storageKey}-username`) ??
-        room.defaultPlayerName
-      );
+      return localStorage.getItem(`${room.storageKey}-username`) ?? room.defaultPlayerName;
     } catch {
       return room.defaultPlayerName;
     }
@@ -99,6 +97,7 @@ export function useFastWebChat(
   const stateRef = useRef(state);
   stateRef.current = state;
   const busyRef = useRef(false);
+  const idleLeftRef = useRef(IDLE_LINES);
 
   const persist = useCallback(
     (next: PersistedState) => {
@@ -108,17 +107,22 @@ export function useFastWebChat(
     [room.storageKey],
   );
 
-  const setPlayerName = useCallback((n: string) => {
-    const safe =
-      n.trim().replace(/[^a-zA-Z0-9_]/g, "").slice(0, 24) ||
-      room.defaultPlayerName;
-    setPlayerNameState(safe);
-    try {
-      localStorage.setItem(`${room.storageKey}-username`, safe);
-    } catch {
-      /* ignore */
-    }
-  }, [room.defaultPlayerName, room.storageKey]);
+  const setPlayerName = useCallback(
+    (n: string) => {
+      const safe =
+        n
+          .trim()
+          .replace(/[^a-zA-Z0-9_]/g, "")
+          .slice(0, 24) || room.defaultPlayerName;
+      setPlayerNameState(safe);
+      try {
+        localStorage.setItem(`${room.storageKey}-username`, safe);
+      } catch {
+        /* ignore */
+      }
+    },
+    [room.defaultPlayerName, room.storageKey],
+  );
 
   const appendMessage = useCallback(
     (msg: FastWebChatMessage, countsTowardCap: boolean) => {
@@ -130,9 +134,8 @@ export function useFastWebChat(
     [persist],
   );
 
-  // Wake-up beim Mount, falls Cooldown abgelaufen
-  useEffect(() => {
-    if (!active) return;
+  // Wacht auf, sobald die Pause vorbei ist — auch bei offenem Fenster.
+  const wakeIfDue = useCallback(() => {
     const s = stateRef.current;
     if (s.sleepingUntil && Date.now() >= s.sleepingUntil) {
       const wake = room.wakeLines[randInt(0, room.wakeLines.length - 1)];
@@ -149,8 +152,15 @@ export function useFastWebChat(
         count: 0,
         sleepingUntil: null,
       });
+      setError(null);
     }
-  }, [active, persist, room]);
+  }, [persist, room]);
+
+  useEffect(() => {
+    if (!active) return;
+    idleLeftRef.current = IDLE_LINES;
+    wakeIfDue();
+  }, [active, wakeIfDue]);
 
   // Error-Listener (Donation-Gate)
   useEffect(() => {
@@ -165,9 +175,7 @@ export function useFastWebChat(
   const triggerSleep = useCallback(() => {
     const prev = stateRef.current;
     const until = Date.now() + SLEEP_DURATION_MS;
-    const byes = [...room.byeLines]
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
+    const byes = [...room.byeLines].sort(() => Math.random() - 0.5).slice(0, 3);
     let messages = [...prev.messages];
     let t = Date.now();
     for (const bye of byes) {
@@ -185,10 +193,7 @@ export function useFastWebChat(
   }, [persist, room]);
 
   const callServer = useCallback(
-    async (
-      trigger: "idle" | "player",
-      chooseFrom?: string[],
-    ): Promise<void> => {
+    async (trigger: "idle" | "player", chooseFrom?: string[]): Promise<void> => {
       if (busyRef.current) return;
       const s = stateRef.current;
       if (s.sleepingUntil && Date.now() < s.sleepingUntil) return;
@@ -208,8 +213,7 @@ export function useFastWebChat(
           .map((m) => ({
             persona:
               m.kind === "player"
-                ? playerName.replace(/[^a-z0-9_-]/gi, "").toLowerCase() ||
-                  room.defaultPlayerName
+                ? playerName.replace(/[^a-z0-9_-]/gi, "").toLowerCase() || room.defaultPlayerName
                 : m.persona,
             text: m.text,
           }));
@@ -242,6 +246,11 @@ export function useFastWebChat(
               setError("Cloud-Limit erreicht.");
             }
             triggerSleep();
+            return;
+          }
+          if (resp.status === 401) {
+            idleLeftRef.current = 0;
+            setError("Bitte melde dich im Spielmenü an, um mitzuschreiben.");
             return;
           }
           if (resp.status === 429) {
@@ -304,9 +313,11 @@ export function useFastWebChat(
       const wait = randInt(IDLE_MIN_MS, IDLE_MAX_MS);
       timer = setTimeout(async () => {
         if (cancelled) return;
+        wakeIfDue();
         const s = stateRef.current;
         const sleeping = !!s.sleepingUntil && Date.now() < s.sleepingUntil;
-        if (!sleeping && !document.hidden && !busyRef.current) {
+        if (!sleeping && !document.hidden && !busyRef.current && idleLeftRef.current > 0) {
+          idleLeftRef.current -= 1;
           await callServer("idle");
         }
         schedule();
@@ -317,7 +328,7 @@ export function useFastWebChat(
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [active, callServer]);
+  }, [active, callServer, wakeIfDue]);
 
   const send = useCallback(
     async (text: string) => {
@@ -326,6 +337,7 @@ export function useFastWebChat(
       const s = stateRef.current;
       if (s.sleepingUntil && Date.now() < s.sleepingUntil) return;
       if (s.count >= HARD_CAP) return;
+      idleLeftRef.current = IDLE_LINES;
       appendMessage(
         {
           id: newId(),

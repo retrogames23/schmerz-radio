@@ -2,12 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useSettings } from "@/audio/SettingsContext";
 import { noteClue, searching } from "@/game/dialogs/suche";
+import { gameDay } from "@/game/terminal/machines";
 import { playBeep, playKeypress } from "@/audio/sfx";
-import {
-  SECTOR_CHATTER,
-  chatterDelayMs,
-  chatterTimestamp,
-} from "@/game/sectorChatter";
+import { chatterFor, chatterDelayMs, chatterTimestamp } from "@/game/sectorChatter";
 import { CloseButton } from "./CloseButton";
 
 interface Line {
@@ -40,9 +37,7 @@ export function NodeTerminal() {
     if (!nodeOpen) return;
     const tapped = flags.has("tappedNode5610");
     const burned = flags.has("burnedNode5610");
-    const status = burned
-      ? "SPEICHER GELÖSCHT — keine Vorgänge"
-      : "AKTIV — Vorgänge im Umlauf: 41";
+    const status = burned ? "SPEICHER GELÖSCHT — keine Vorgänge" : "AKTIV — Vorgänge im Umlauf: 41";
     setLines([
       { text: "── NODE-MAINT 5610 · E67 ──────────────────", kind: "system" },
       { text: "── Vorgangsknoten der Hausverwaltung     ──", kind: "system" },
@@ -131,7 +126,7 @@ export function NodeTerminal() {
 
   /** Mischt die Chatter-Liste neu durch (Fisher–Yates auf einer Kopie). */
   const shuffledChatter = () => {
-    const arr = SECTOR_CHATTER.map((m) => m);
+    const arr = [...chatterFor(!api.hasFlag("act2Started"))];
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -146,18 +141,16 @@ export function NodeTerminal() {
     const tick = () => {
       const idx = listenIndexRef.current;
       const msg = stream[idx % stream.length];
-      const ts = chatterTimestamp(api.hasFlag("act2Started") ? 11 : 18);
+      const ts = chatterTimestamp(
+        api.hasFlag("act2Started") ? Number(gameDay(api.hasFlag).time.slice(0, 2)) : 18,
+      );
       // Einrückungen so wählen, dass von/an unterschiedlich gut lesbar bleiben.
       const header = `[${ts}]  ${msg.from}  →  ${msg.to}`;
       const body = `         »${msg.text}«`;
       // Leiser Beep für Eingang — im Abspann stumm, damit nur die
       // Zeilen als Atmosphäre durchscrollen.
       if (!endingRef.current) playBeep(0.18 * sfxVolume);
-      setLines((prev) => [
-        ...prev,
-        { text: header, kind: "system" },
-        { text: body, kind: "out" },
-      ]);
+      setLines((prev) => [...prev, { text: header, kind: "system" }, { text: body, kind: "out" }]);
       listenIndexRef.current = idx + 1;
       listenTimerRef.current = setTimeout(tick, chatterDelayMs());
     };
@@ -265,7 +258,12 @@ export function NodeTerminal() {
       append([echo]);
       runScripted(
         [
-          { text: ">> Öffne Bestand: HAUS E67 · lfd. Vorgänge …", delayMs: 0, kind: "system", beep: true },
+          {
+            text: ">> Öffne Bestand: HAUS E67 · lfd. Vorgänge …",
+            delayMs: 0,
+            kind: "system",
+            beep: true,
+          },
           { text: ">> Zeitraum: 01/97 – heute. Sortierung: Abschlussvermerk.", delayMs: 420 },
           { text: ">> ─── VORGANGSLISTE E67 (Auszug) ───", delayMs: 380, kind: "system" },
           { text: "   Eingegangen gesamt:            41", delayMs: 340 },
@@ -279,15 +277,36 @@ export function NodeTerminal() {
           { text: "   sachlich beschieden:            2", delayMs: 300 },
           { text: "   Alle 34 mit derselben Paraphe abgezeichnet.", delayMs: 520, kind: "warn" },
           { text: "   ─── Einzelvorgang 5245 · Wohnung 2615 ───", delayMs: 420, kind: "system" },
-          { text: "   15:22  Befund aufgenommen (Sanitätereinsatz).", delayMs: 340 },
-          { text: "   15:26  Befund zurückgenommen — »Wahrnehmungsschwankung«.", delayMs: 420, kind: "warn" },
-          { text: "   15:26  Beide Eintragungen: dieselbe Paraphe.", delayMs: 420, kind: "warn" },
+          { text: "   16:26  Befund aufgenommen (Sanitätereinsatz).", delayMs: 340 },
+          {
+            text: "   16:30  Befund zurückgenommen — »Wahrnehmungsschwankung«.",
+            delayMs: 420,
+            kind: "warn",
+          },
+          { text: "   16:30  Beide Eintragungen: dieselbe Paraphe.", delayMs: 420, kind: "warn" },
           { text: "   ─── Beteiligte im Bestand ───", delayMs: 380, kind: "system" },
-          { text: "   MARSCHKE, B.  — 12 eigenmächtige Wartungsfahrten", delayMs: 320, kind: "warn" },
-          { text: "   ARLT, M. (4601) — 11 Beschwerden, alle geschlossen", delayMs: 320, kind: "warn" },
+          {
+            text: "   MARSCHKE, B.  — 12 eigenmächtige Wartungsfahrten",
+            delayMs: 320,
+            kind: "warn",
+          },
+          {
+            text: "   ARLT, M. (4601) — 11 Beschwerden, alle geschlossen",
+            delayMs: 320,
+            kind: "warn",
+          },
           { text: "   WORAG, L. (2611) — 3 Zutritte, heute", delayMs: 420, kind: "warn" },
-          { text: ">> Kein Komplott im Bestand. Nur ein Haus, das weggeschrieben wird.", delayMs: 800, kind: "system" },
-          { text: ">> Bestand bleibt geöffnet. 'drucken' gibt ihn auf Papier aus.", delayMs: 500, kind: "system", beep: true },
+          {
+            text: ">> Kein Komplott im Bestand. Nur ein Haus, das weggeschrieben wird.",
+            delayMs: 800,
+            kind: "system",
+          },
+          {
+            text: ">> Bestand bleibt geöffnet. 'drucken' gibt ihn auf Papier aus.",
+            delayMs: 500,
+            kind: "system",
+            beep: true,
+          },
         ],
         () => {
           api.setFlag("tappedNode5610");
@@ -310,15 +329,24 @@ export function NodeTerminal() {
       append([echo]);
       runScripted(
         [
-          { text: ">> Bestand: Türsiegel E67, Stand 08.11.97", delayMs: 0, kind: "system", beep: true },
+          {
+            text: ">> Bestand: Türsiegel E67, Stand 08.11.97",
+            delayMs: 0,
+            kind: "system",
+            beep: true,
+          },
           { text: "   Korridor 26   2615   Resonanz-Überlastung   Vorgang 5245", delayMs: 380 },
           { text: "   Korridor 36   —", delayMs: 300 },
           { text: "   Korridor 46   —", delayMs: 300, kind: "warn" },
           { text: "   Korridor 56   —", delayMs: 300 },
           { text: ">> Ende des Bestands. 1 Siegel.", delayMs: 380, kind: "system" },
-          { text: "Layard liest die Zeile mit Korridor 46 zweimal. An 4603 klebt ein Siegel. Hier nicht.", delayMs: 700 },
+          {
+            text: "Layard liest die Zeile mit Korridor 46 zweimal. An 4603 klebt ein Siegel. Hier nicht.",
+            delayMs: 700,
+          },
         ],
-        () => append(noteClue(api, "act3ClueNode").map((text) => ({ text, kind: "system" as const }))),
+        () =>
+          append(noteClue(api, "act3ClueNode").map((text) => ({ text, kind: "system" as const }))),
       );
       return;
     }
@@ -351,7 +379,12 @@ export function NodeTerminal() {
       append([echo]);
       runScripted(
         [
-          { text: ">> Nadeldrucker DK-4 :: Endlospapier eingezogen …", delayMs: 0, kind: "system", beep: true },
+          {
+            text: ">> Nadeldrucker DK-4 :: Endlospapier eingezogen …",
+            delayMs: 0,
+            kind: "system",
+            beep: true,
+          },
           { text: ">> Kopfzeile: HAUS E67 · BESTANDSAUSZUG · 5610", delayMs: 500 },
           { text: ">> 41 Zeilen. Abschlussvermerke mit abgedruckt.", delayMs: 520 },
           { text: ">> Streifen abgerissen.", delayMs: 600, kind: "system", beep: true },
@@ -386,9 +419,15 @@ export function NodeTerminal() {
       // nach Bestätigung. So passiert es nicht aus Versehen.
       append([
         echo,
-        { text: ">> WARNUNG: Der Löschlauf vernichtet den Bestand E67 irreversibel.", kind: "warn" },
+        {
+          text: ">> WARNUNG: Der Löschlauf vernichtet den Bestand E67 irreversibel.",
+          kind: "warn",
+        },
         { text: ">> Danach ist nichts mehr belegbar — auch nicht Vorgang 5245.", kind: "warn" },
-        { text: ">> Aber: MARSCHKE, ARLT und WORAG stehen dann in keiner Auswertung mehr.", kind: "warn" },
+        {
+          text: ">> Aber: MARSCHKE, ARLT und WORAG stehen dann in keiner Auswertung mehr.",
+          kind: "warn",
+        },
         { text: ">> Tippe 'loeschlauf bestaetigen' zum Ausführen.", kind: "out" },
         { text: ">> Tippe 'exit' zum Abbrechen.", kind: "out" },
         { text: "", kind: "out" },
@@ -413,9 +452,19 @@ export function NodeTerminal() {
       append([echo]);
       runScripted(
         [
-          { text: ">> Löschlauf gestartet. Bestand E67 wird überschrieben.", delayMs: 0, kind: "warn", beep: true },
+          {
+            text: ">> Löschlauf gestartet. Bestand E67 wird überschrieben.",
+            delayMs: 0,
+            kind: "warn",
+            beep: true,
+          },
           { text: ">> Überspannung an PSU-1 — Gitter läuft heiß …", delayMs: 400, kind: "warn" },
-          { text: ">> Rauchmelder Etage 5/Tech: ALARM ausgelöst.", delayMs: 500, kind: "warn", beep: true },
+          {
+            text: ">> Rauchmelder Etage 5/Tech: ALARM ausgelöst.",
+            delayMs: 500,
+            kind: "warn",
+            beep: true,
+          },
           { text: ">> Vorgang 5245 :: GELÖSCHT.", delayMs: 500, kind: "warn" },
           { text: ">> 41 von 41 Zeilen :: GELÖSCHT.", delayMs: 500, kind: "warn" },
           { text: ">> Namen im Bestand :: KEINE.", delayMs: 600, kind: "system" },
@@ -504,7 +553,9 @@ export function NodeTerminal() {
                 ? "… Ausgabe läuft …"
                 : listening
                   ? "… Mitschnitt läuft. Enter beendet."
-                  : searching(api) ? "vorgang | drucken | siegel | exit" : "vorgang | mitschnitt | drucken | loeschlauf | exit"
+                  : searching(api)
+                    ? "vorgang | drucken | siegel | exit"
+                    : "vorgang | mitschnitt | drucken | loeschlauf | exit"
             }
             spellCheck={false}
             autoComplete="off"

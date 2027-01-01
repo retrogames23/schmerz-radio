@@ -91,9 +91,9 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
               originHost.startsWith("127.0.0.1") ||
               originHost === "schmerz-radio.com" ||
               originHost === "www.schmerz-radio.com";
-            if (!allowed) return json(403, { error: "Forbidden" });
+            if (!allowed) return json(403, { error: "Zugriff verweigert." });
           } catch {
-            return json(403, { error: "Forbidden" });
+            return json(403, { error: "Zugriff verweigert." });
           }
         }
 
@@ -101,7 +101,7 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
           request.headers.get("cf-connecting-ip") ??
           request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
           "unknown";
-        if (rateLimited(ip)) return json(429, { error: "Rate limit exceeded" });
+        if (rateLimited(ip)) return json(429, { error: "Zu viele Anfragen. Warte einen Moment." });
 
         // Auth + Donation-Gate (optional — Gäste dürfen mitchatten, dann
         // greift nur das IP-Rate-Limit oben)
@@ -111,16 +111,58 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
         const authHeader = request.headers.get("authorization") ?? "";
         const userToken = authHeader.replace(/^Bearer\s+/i, "");
 
+        if (!(await getRequestUserId(request))) return authRequiredResponse();
+
+        // Erst prüfen, dann zählen: Eine abgelehnte Anfrage kostet kein Kontingent.
+        let body: unknown;
+        try {
+          body = await request.json();
+        } catch {
+          return json(400, { error: "Die Anfrage ist unvollständig." });
+        }
+        const b = body as {
+          history?: unknown;
+          chooseFrom?: unknown;
+          trigger?: unknown;
+          playerName?: unknown;
+          room?: unknown;
+        };
+
+        const room = getChatRoom(typeof b.room === "string" ? b.room : null);
+        const PERSONA_SET = new Set<string>(room.personaIds);
+
+        // Nur die letzten Zeilen zählen; ein langer Verlauf ist kein Fehler.
+        const historyRaw = Array.isArray(b.history) ? b.history.slice(-40) : [];
+
+        const history: Array<{ persona: string; text: string }> = [];
+        for (const m of historyRaw) {
+          const mm = m as { persona?: unknown; text?: unknown };
+          if (
+            typeof mm.persona !== "string" ||
+            mm.persona.length < 1 ||
+            mm.persona.length > 40 ||
+            !/^[a-z0-9_-]+$/.test(mm.persona)
+          ) {
+            return json(400, { error: "Der Gesprächsverlauf ist beschädigt." });
+          }
+          if (typeof mm.text !== "string" || mm.text.length < 1 || mm.text.length > 400) {
+            return json(400, { error: "Der Gesprächsverlauf ist beschädigt." });
+          }
+          const cleanText = sanitizePromptField(mm.text, 400);
+          if (!cleanText) {
+            return json(400, { error: "Der Gesprächsverlauf ist beschädigt." });
+          }
+          history.push({ persona: mm.persona, text: cleanText });
+        }
+
         let donationUnlocked = false;
         let countAfter: number | null = null;
-        if (!(await getRequestUserId(request))) return authRequiredResponse();
         if (userToken && supabaseUrl && supabasePub && serviceKey) {
           const userClient = createClient(supabaseUrl, supabasePub, {
             global: { headers: { Authorization: `Bearer ${userToken}` } },
             auth: { persistSession: false, autoRefreshToken: false },
           });
-          const { data: u, error: authErr } =
-            await userClient.auth.getUser(userToken);
+          const { data: u, error: authErr } = await userClient.auth.getUser(userToken);
           const uid = u?.user?.id;
           if (!authErr && uid) {
             const admin = createClient(supabaseUrl, serviceKey, {
@@ -130,11 +172,7 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
               "try_increment_cloud_request_count",
               { _user_id: uid, _hard_limit: HARD_LIMIT },
             );
-            if (
-              !incErr &&
-              incRows &&
-              !(Array.isArray(incRows) && incRows.length === 0)
-            ) {
+            if (!incErr && incRows && !(Array.isArray(incRows) && incRows.length === 0)) {
               const incRow = Array.isArray(incRows) ? incRows[0] : incRows;
               donationUnlocked = !!incRow.donation_unlocked;
               if (incRow.limit_reached) {
@@ -151,52 +189,6 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
           }
         }
 
-        // Body validieren
-        let body: unknown;
-        try {
-          body = await request.json();
-        } catch {
-          return json(400, { error: "Invalid JSON" });
-        }
-        const b = body as {
-          history?: unknown;
-          chooseFrom?: unknown;
-          trigger?: unknown;
-          playerName?: unknown;
-          room?: unknown;
-        };
-
-        const room = getChatRoom(typeof b.room === "string" ? b.room : null);
-        const PERSONA_SET = new Set<string>(room.personaIds);
-
-        const historyRaw = Array.isArray(b.history) ? b.history : [];
-        if (historyRaw.length > 40) return json(400, { error: "History too long" });
-
-        const history: Array<{ persona: string; text: string }> = [];
-        for (const m of historyRaw) {
-          const mm = m as { persona?: unknown; text?: unknown };
-          if (
-            typeof mm.persona !== "string" ||
-            mm.persona.length < 1 ||
-            mm.persona.length > 40 ||
-            !/^[a-z0-9_-]+$/.test(mm.persona)
-          ) {
-            return json(400, { error: "Invalid history persona" });
-          }
-          if (
-            typeof mm.text !== "string" ||
-            mm.text.length < 1 ||
-            mm.text.length > 400
-          ) {
-            return json(400, { error: "Invalid history text" });
-          }
-          const cleanText = sanitizePromptField(mm.text, 400);
-          if (!cleanText) {
-            return json(400, { error: "Invalid history text" });
-          }
-          history.push({ persona: mm.persona, text: cleanText });
-        }
-
         const chooseFromRaw = Array.isArray(b.chooseFrom) ? b.chooseFrom : null;
         let allowedPersonas: string[];
         if (chooseFromRaw) {
@@ -210,8 +202,7 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
 
         const trigger = b.trigger === "player" ? "player" : "idle";
         const playerNameClean = sanitizePromptField(b.playerName, 32);
-        const playerName =
-          playerNameClean.length > 0 ? playerNameClean : room.defaultPlayerName;
+        const playerName = playerNameClean.length > 0 ? playerNameClean : room.defaultPlayerName;
 
         // Server-Guard: nicht überschreibbar
         const guard = room.serverGuard;
@@ -254,8 +245,7 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
               type: "function",
               function: {
                 name: "post_line",
-                description:
-                  "Postet eine neue Chat-Zeile von einer der erlaubten Personas.",
+                description: "Postet eine neue Chat-Zeile von einer der erlaubten Personas.",
                 parameters: {
                   type: "object",
                   properties: {
@@ -268,8 +258,7 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
                       type: "string",
                       minLength: 1,
                       maxLength: 200,
-                      description:
-                        "Die Chat-Zeile selbst, ohne Namens-Präfix.",
+                      description: "Die Chat-Zeile selbst, ohne Namens-Präfix.",
                     },
                   },
                   required: ["persona", "text"],
@@ -285,14 +274,14 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
         });
         if (!answer.ok) {
           console.error("fastweb-chat upstream error", answer.status);
-          if (answer.status === 429) return json(429, { error: "Rate limited" });
+          if (answer.status === 429)
+            return json(429, { error: "Gerade ist viel los. Warte einen Moment." });
           if (answer.status === 402) return json(402, { error: "AI-Kontingent erschöpft." });
           return json(502, { error: "AI-Dienst antwortet nicht." });
         }
         const data = answer.data;
 
-        const argStr =
-          data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments ?? "";
+        const argStr = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments ?? "";
         let persona: string | null = null;
         let text = "";
         if (argStr) {
