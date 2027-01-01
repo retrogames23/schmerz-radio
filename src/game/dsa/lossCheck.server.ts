@@ -1,19 +1,42 @@
 import { AI_MODEL_LIGHT, OPENROUTER_CHAT_URL, openRouterHeaders } from "@/lib/aiModel";
 import { carriedNames, lossAnswer, lostInStory, type HeroGear } from "./gear";
+import { parseMasterTurn } from "./llmAdventure";
 
 const PROMPT = `Du prüfst eine Szene aus einem Rollenspiel. Der Held wurde gerade besiegt und gefangen genommen oder ausgeraubt. Du bekommst die Szene und eine nummerierte Liste seiner Sachen. Welche davon hat er laut Szene JETZT NICHT MEHR bei sich?
 - Verloren ist auch, was ein anderer in der Hand hält, einsteckt, trägt oder durchwühlt, und was dem Helden abgerissen oder weggenommen wurde.
 - Umschreibungen zählen: „dein Schwert" ist das Langschwert, „der Schild" der Rundschild, „der Beutel" mit Münzen das Geld.
+- Wird ihm etwas in der Szene gerade erst abgenommen, zählt es schon als verloren.
+- Widerspricht sich die Szene, gilt der Verlust.
 - Heißt es, dass ihm alles genommen wurde, gehört jede Nummer dazu, außer was die Szene ausdrücklich bei ihm lässt.
-- Nicht verloren ist, was die Szene nicht erwähnt, was nur beschädigt ist oder was seinen Gefährten gehört.
+- Nicht verloren ist, was die Szene nicht erwähnt, was sie ausdrücklich bei ihm oder griffbereit neben ihm lässt, was die Räuber übersehen haben, was nur beschädigt ist oder was seinen Gefährten gehört.
 Antworte nur mit JSON: {"weg":[Nummern]}. Fehlt nichts: {"weg":[]}.`;
 
 /**
- * Fragt nach, was der Held laut Erzählung verloren hat, wenn der Meister nach
- * Gefangennahme oder Raub nichts gestrichen hat. Bleibt die Antwort aus,
- * entscheidet die Wortliste.
+ * Gleicht nach Gefangennahme oder Raub die Streichungen mit der Erzählung ab:
+ * Ein zweiter Aufruf liest die Szene und entscheidet allein, was weg ist.
+ * Bleibt die Antwort aus, gilt, was der Meister gestrichen hat, ergänzt um die
+ * Wortliste. Liefert die Antwort mit berichtigten Markern.
  */
-export async function askWhatIsLost(apiKey: string, story: string, gear: HeroGear): Promise<string[]> {
+export async function settleLosses(apiKey: string, reply: string, gear: HeroGear): Promise<string> {
+  const parsed = parseMasterTurn(reply);
+  const story = parsed.lines.map((l) => l.text).join("\n");
+  const asked = await askWhatIsLost(apiKey, story, gear);
+  const mark = (names: string[]) => names.map((n) => `\n[ITEM-: ${n}]`).join("");
+  if (asked) {
+    let out = reply.replace(/[ \t]*\[ITEM\s*-\s*:[^\]]*\]/gi, "");
+    // Ist der ganze Geldbeutel weg, gibt es nichts zusätzlich abzuziehen.
+    if (asked.includes("Geldbeutel")) out = out.replace(/[ \t]*\[GELD:\s*[-−–][^\]]*\]/gi, "");
+    return out.trimEnd() + mark(asked);
+  }
+  // Hat der Meister selbst gestrichen, fehlt höchstens noch das Geld.
+  const missing = lostInStory(story, gear).filter((n) =>
+    n === "Geldbeutel" ? parsed.moneyDelta === 0 : parsed.itemsRemoved.length === 0,
+  );
+  return reply + mark(missing);
+}
+
+/** null, wenn keine brauchbare Antwort kam. */
+async function askWhatIsLost(apiKey: string, story: string, gear: HeroGear): Promise<string[] | null> {
   const names = carriedNames(gear);
   if (names.length === 0) return [];
   try {
@@ -45,5 +68,5 @@ export async function askWhatIsLost(apiKey: string, story: string, gear: HeroGea
   } catch (e) {
     console.warn("dsa loss check failed", e);
   }
-  return lostInStory(story, gear);
+  return null;
 }
