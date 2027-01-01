@@ -1,3 +1,4 @@
+import { miraIsHome } from "../miraState";
 import type { GameApi, SceneId } from "../types";
 import { bodoIsAway, philippeWaitsInCorridor36 } from "../scenes/_shared";
 
@@ -183,6 +184,7 @@ export const FIGURE_RIGS: Partial<Record<SceneId, FigureRig>> = {
   // Mira liest: Augen gesenkt, Gesicht im Profil. Sie atmet und bewegt den Kopf.
   aptMira4601: {
     speaker: "MIRA",
+    visible: (api) => miraIsHome(api.hasFlag),
     image: [1376, 768],
     scale: 0.7,
     move: 1,

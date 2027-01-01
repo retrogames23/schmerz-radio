@@ -6,6 +6,7 @@ import commonRoomNoPosterBg from "@/assets/scene-common-room-noposter.jpg";
 import cafeteriaBg from "@/assets/scene-cafeteria-e67.jpg";
 import cafeteriaGreenBg from "@/assets/scene-cafeteria-e67-green.jpg";
 import aptMira4601Bg from "@/assets/scene-apt-mira-4601.jpg";
+import aptMira4601EmptyBg from "@/assets/scene-apt-mira-4601-leer.jpg";
 import type { Scene } from "../types";
 
 import { startMiraEncounter } from "../dialogs/mira";
@@ -312,7 +313,8 @@ export const communalE67Scenes: Record<string, Scene> = {
   },
   aptMira4601: {
     id: "aptMira4601",
-    background: aptMira4601Bg,
+    // Heizungspfad: Mira steht draußen an der Wand, das Bett ist leer.
+    background: (api) => (miraIsHome(api.hasFlag) ? aptMira4601Bg : aptMira4601EmptyBg),
     title: "Wohnung 4601 — Mira",
     intro: (api) =>
       strang46Hot(api)
