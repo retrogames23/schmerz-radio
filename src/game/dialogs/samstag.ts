@@ -22,6 +22,8 @@ export const ACT3_FLAGS: StoryFlag[] = [
   "act3Shopped",
   "act3BagDelivered",
   "act3TalkedPhilippe",
+  // Sperrt am Samstag den Weg in die Gärten (dialogs/garten.ts, `gardenDay`).
+  "act3Ending4Seen",
 ];
 
 export const isSaturday = (api: GameApi): boolean => api.hasFlag("act3Started");
@@ -112,6 +114,8 @@ export const samstagDialogs: Record<string, DialogTree> = {
             text: "[ Schlafen. ]",
             endsDialog: true,
             action: (a) => {
+              // Ältere Spielstände tragen das Ende 4 noch vom letzten Mal.
+              a.clearFlag("act3Ending4Seen");
               a.setFlag("act3Started");
               a.startCutscene("act3Morning");
             },

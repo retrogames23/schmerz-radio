@@ -781,8 +781,15 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             api.startDialog("bodoHeise");
             return;
           }
+          // Solange der Aufzug gesperrt ist, sagt Bodo nur einmal wegen des
+          // Telefons ab. Danach muss er wieder auf Lotti ansprechbar sein:
+          // Ohne Aufzug kommt Layard nicht zu Mira nach 4601, und ohne Mira
+          // bleibt das Telefon tot.
+          const liftBlocked =
+            api.hasFlag("elevatorMaintBlocked") && !api.hasFlag("elevatorMaintCleared");
           if (
             api.hasFlag("metBodo") &&
+            !(liftBlocked && api.hasFlag("askedBodoPhone")) &&
             tryPhoneRefusal(api, "askedBodoPhone", "bodoPhoneRefusal", "bodoPhoneRefusalShort")
           ) {
             return;

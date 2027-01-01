@@ -1,7 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { bodoDialogs } from "./bodo";
-import type { DialogLine } from "../types";
+import { scenes } from "../scenes";
+import type { DialogLine, GameApi } from "../types";
 
 const offered = (line: DialogLine, flags: string[]) =>
   line
@@ -34,5 +35,26 @@ describe("Bodo überzeugen", () => {
     assert.ok(second.choices!.some((c) => c.endsDialog));
     assert.ok(!offered(second, []).includes("bd2"));
     assert.ok(offered(second, ["sawLottiWater"]).includes("bd2"));
+  });
+
+  // Ohne Aufzug kein Weg zu Mira, ohne Mira kein Telefon: Wer erst das tote
+  // Telefon findet und dann den gesperrten Aufzug, muss Bodo noch losschicken können.
+  it("bleibt auf Lotti ansprechbar, wenn das Telefon schon tot ist", () => {
+    const flags = new Set(["metBodo", "knowsLotti", "elevatorMaintSeen", "elevatorMaintBlocked", "phoneBroken"]);
+    const started: string[] = [];
+    const api = {
+      hasFlag: (f: string) => flags.has(f),
+      setFlag: (f: string) => void flags.add(f),
+      hasItem: () => false,
+      startDialog: (id: string) => void started.push(id),
+    } as unknown as GameApi;
+    const talk = () =>
+      scenes.apt2612.hotspots.find((h) => h.id === "bodoNpc")!.onUse(api);
+    talk();
+    talk();
+    assert.deepEqual(started, ["bodoPhoneRefusal", "bodoConvinceLeave"]);
+    flags.add("elevatorMaintCleared");
+    talk();
+    assert.equal(started.at(-1), "bodoPhoneRefusalShort");
   });
 });

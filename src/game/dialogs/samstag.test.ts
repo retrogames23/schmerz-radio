@@ -2,6 +2,7 @@ import { describe, test as it } from "node:test";
 import assert from "node:assert/strict";
 import { ACT3_FLAGS, backToFriday, samstagDialogs, saturdayBed } from "./samstag";
 import { evening } from "./bericht";
+import { gardenReachable } from "./garten";
 import { warnbriefDialogs, warnbriefWaiting } from "./warnbrief";
 import { getActiveHints } from "../hints";
 import { scenes } from "../scenes";
@@ -124,6 +125,25 @@ describe("Akt III: der Samstag", () => {
     backToFriday(g.api);
     assert.ok(!ACT3_FLAGS.some((f) => g.api.hasFlag(f)));
     playSaturday(g);
+  });
+
+  it("gibt nach Ende 4 den Weg in die Gärten wieder frei", () => {
+    const g = game(friday);
+    playSaturday(g);
+    g.api.setFlag("act3Ending4Seen");
+    g.api.setFlag("gardenMet");
+    assert.ok(!gardenReachable(g.api));
+    backToFriday(g.api);
+    playSaturday(g);
+    g.api.setFlag("gardenMet");
+    assert.ok(gardenReachable(g.api));
+  });
+
+  it("gibt ihn auch in Spielständen frei, die vor der Korrektur zurückgekehrt sind", () => {
+    const g = game([...friday, "act3Ending4Seen"]);
+    playSaturday(g);
+    g.api.setFlag("gardenMet");
+    assert.ok(gardenReachable(g.api));
   });
 
   it("verweist nur auf vorhandene Zeilen", () => {
