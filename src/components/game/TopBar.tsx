@@ -161,13 +161,13 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
           <button
             type="button"
             onClick={() => onOpenHelp("hints")}
-            title="Stuck? Tipps anzeigen"
+            title="Tipps anzeigen"
             aria-label="Tipps anzeigen — wenn du nicht weiterkommst"
             className="tap group inline-flex h-8 items-center gap-1.5 phone:justify-center phone:p-0 rounded-sm border border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent px-2 text-amber-glow/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow hover:shadow-[0_0_12px_rgba(255,170,60,0.25)]"
           >
             <Lightbulb className="h-4 w-4" strokeWidth={2.25} />
             <span className="font-display text-[10px] uppercase tracking-[0.2em] hidden sm:inline phone:hidden">
-              Stuck?
+              Tipps
             </span>
           </button>
         </div>

@@ -156,7 +156,7 @@ const fuller = {
   ...chain(
     "fu",
     [
-      ["HANNE", "Einer davon heißt Buckminster Fuller. Ingenieur, Gestalter, Dichter, gelegentlich unerträglich überzeugt von sich. Gerade genug Größenwahn, um die Gegenwart nicht für unvermeidlich zu halten."],
+      ["HANNE", "Buckminster Fuller. Ingenieur, Gestalter, Dichter, gelegentlich unerträglich überzeugt von sich. Gerade genug Größenwahn, um die Gegenwart nicht für unvermeidlich zu halten."],
     ],
     [
       {
@@ -751,7 +751,7 @@ const rumors = {
     [
       ["HANNE", "Neulich hat mir eine Frau aus E67 erzählt, ihr Nachbar verlässt die Wohnung nicht mehr, ohne vorher eingeschaltet zu haben. Immer dieselbe Stelle auf der Skala. Hundertvierkommasechs."],
       ["LAYARD", "Eine Gewohnheit."],
-      ["HANNE", "So fängt es an. Dann wird die Gewohnheit eine Bedingung. Sie sagt, es sind viele. Und mehrere von denen sind inzwischen versiegelt."],
+      ["HANNE", "So fängt es an. Dann wird die Gewohnheit eine Bedingung. Sie sagt, es sind viele. Und mehrere von denen hat man inzwischen abgeholt. Die Türen sind versiegelt."],
       ["LAYARD", "Die Resonanz-Überlastungen."],
       ["HANNE", "Ich wollte erst sagen: wie Fernsehen oder Valium. Aber das stimmt nicht. Fernsehen betäubt. Das hier weckt. Und wer zu lange geweckt wird, bricht genauso zusammen."],
     ],
@@ -887,7 +887,7 @@ const invest = {
   ...chain(
     "invq",
     [
-      ["HANNE", "Ach. Sie sind also im Dienst. Ich hatte gehofft, Sie schauen aus Neugier vorbei.", "Sie legt das Brotmesser hin, ohne dass es ein Vorwurf ist."],
+      ["HANNE", "Also doch der Dienst. Ich hatte gehofft, der wartet noch fünf Minuten.", "Sie legt das Brotmesser hin, ohne dass es ein Vorwurf ist."],
       ["HANNE", "Aber nein. Über die Zusammenbrüche, über dieses Radio, über das, wovon im Korridor geflüstert wird — darüber rede ich nicht mit jemandem, den ich seit fünf Minuten kenne. Lernen wir uns erst ein bisschen kennen: ein Gedanke, eine Platte, ein Brot. Danach reden wir über das, warum Sie eigentlich hier sind."],
       ["LAYARD", "Einverstanden."],
     ],
@@ -913,6 +913,7 @@ const elsnerGreeting = {
 
 // Hat er ihr am Samstag schon davon erzählt, stimmt der Satz nicht mehr.
 elsnerGreeting.kon_5.hiddenWhen = ["act3HanneTold"];
+elsnerGreeting.kon_5.requires = ["elsnerOrderTold"];
 
 /** Akt III: Hanne erkennt ihr eigenes Geld (dialogs/suche.ts). */
 const bankscheck = {
@@ -1117,8 +1118,14 @@ export const hanneDialogs: Record<string, DialogTree> = {
   },
   hanneHub: {
     id: "hanneHub",
-    start: "tease1",
+    start: "hi",
     lines: {
+      hi: {
+        id: "hi",
+        speaker: "HANNE",
+        text: "Da sind Sie wieder. Setzen Sie sich, oder bleiben Sie stehen. Wir müssen nicht schneller reden, nur weil der Korridor lang ist.",
+        next: "tease1",
+      },
       // Andeutung, dass sie noch etwas zu erzählen hat — bis zum Erfinder.
       tease1: {
         id: "tease1",
@@ -1135,7 +1142,7 @@ export const hanneDialogs: Record<string, DialogTree> = {
         hiddenWhen: ["hanneSleeveHint"],
         next: HUB,
       },
-      [HUB]: hubLine("Da sind Sie wieder. Setzen Sie sich, oder bleiben Sie stehen. Wir müssen nicht schneller reden, nur weil der Korridor lang ist."),
+      [HUB]: hubLine("Worüber wollen Sie reden?"),
       ...strands,
     },
   },
@@ -1162,7 +1169,8 @@ export const hanneDialogs: Record<string, DialogTree> = {
       s_wrong: {
         id: "s_wrong",
         speaker: "HANNE",
-        text: "Nein, nicht die. Hören Sie genauer hin — das Ausgeliefertsein. ‚It's Alright, Ma‘. Die Hülle steckt wieder im Regal.",
+        text: "Nein, nicht die. Hören Sie genauer hin — das Ausgeliefertsein. ‚It's Alright, Ma‘.",
+        subtext: "Die Hülle steckt wieder im Regal.",
         next: "s1",
       },
       s_found_1: {

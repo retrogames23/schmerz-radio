@@ -299,7 +299,7 @@ const trustTail: Record<string, DialogLine> = {
   mtpHold: {
     id: "mtpHold",
     speaker: "MIRA",
-    text: "Komm wieder, wenn du beides hast. Du weißt, was zu tun ist.",
+    text: "Komm wieder, wenn du beides hast: das Manifest und den Beleg. Dann reden wir weiter.",
     hiddenWhen: ["miraTrustEarned"],
     end: true,
   },
@@ -397,7 +397,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       mi4: {
         id: "mi4",
         speaker: "MIRA",
-        text: "Andere Etagen ansehen. — Weißt du, wie selten das jemand macht? Die meisten bleiben in ihrem Gebäude, bis sie transferiert werden. Du nicht.",
+        text: "Andere Etagen ansehen. — Weißt du, wie selten das jemand macht? Die meisten bleiben auf ihrer Etage, bis sie transferiert werden. Du nicht.",
         subtext: "Sie wartet auf deine Reaktion.",
         hiddenWhen: ["sawEmptyOffice"],
         next: "mi4b",
@@ -630,10 +630,21 @@ export const miraDialogs: Record<string, DialogTree> = {
         text: "Wieder hier. Hast du ihn gefunden? Den Abschnittsverantwortlichen, meine ich.",
         subtext: "Sie weiß die Antwort schon.",
         requires: ["sawEmptyOffice", "miraOfferedFlyer"],
+        hiddenWhen: ["act2Started"],
+        next: "mr1c",
+        choices: [
+          { text: "Sein Büro ist leer. Gib mir das Blatt.", next: "mr2" },
+          { text: "Nein. Ich wollte nur reden.", next: "mrTalk" },
+        ],
+      },
+      mr1c: {
+        id: "mr1c",
+        speaker: "MIRA",
+        text: "Wieder hier. Das Blatt habe ich noch, falls du es dir überlegt hast.",
+        requires: ["sawEmptyOffice", "miraOfferedFlyer", "act2Started"],
         next: "mrFresh1",
         choices: [
           { text: "Ja. Gib mir das Blatt.", next: "mr2" },
-          { text: "Nein. Aber gib mir trotzdem das Blatt.", next: "mr2" },
           { text: "Nein. Ich wollte nur reden.", next: "mrTalk" },
         ],
       },
@@ -659,7 +670,7 @@ export const miraDialogs: Record<string, DialogTree> = {
         speaker: "MIRA",
         text: "Angequatscht. Gut. — Worüber denn?",
         choices: [
-          { text: "Über das, was du vorhin meintest.", next: "mrOpen1" },
+          { text: "Über das, was du mit dem Wort gemeint hast.", next: "mrOpen1" },
           { text: "Eigentlich über nichts." },
         ],
       },
@@ -904,35 +915,56 @@ export const miraDialogs: Record<string, DialogTree> = {
         speaker: "MIRA",
         text: "Du bist nochmal da. Mit dem Blatt. Quatschst mich an. Und jetzt willst du was?",
         subtext: "Sie wirkt nicht überrascht. Eher: bereit.",
+        hiddenWhen: ["miraTrustAnswered"],
         next: "mtp2",
       },
       mtp2: {
         id: "mtp2",
         speaker: "MIRA",
         text: "Bevor ich dir mehr sage: zwei Sachen. Erstens — in Korridor 56, oben im fünften Stock, am Drucker, hängt ein freier Port. Wenn du einen Rechner hast, der Telnet kann, kommst du auf eine Maschine. Da liegt ein Manifest. Lies es. Nicht jetzt. Allein.",
+        hiddenWhen: ["miraTrustAnswered"],
         next: "mtp3",
       },
       mtp3: {
         id: "mtp3",
         speaker: "MIRA",
         text: "Zweitens — bring mir einen Beleg. Irgendeinen Aushang, ein Merkblatt, irgendwas Amtliches, auf dem „Resonanz-Hygiene“ steht. Nicht abgeschrieben. Gelesen und gemerkt. Ich will wissen, ob du hinschaust oder nur zuhörst.",
+        hiddenWhen: ["miraTrustAnswered"],
         next: "mtp4",
       },
       mtp4: {
         id: "mtp4",
         speaker: "MIRA",
-        text: "Und eine Frage. Wenn morgen alle Merkblätter, Aushänge und Durchsagen ausfallen — ein ganzer Tag ohne Verlautbarung: Was tust du als erstes?",
+        text: "Und eine Frage. Wenn morgen alle Merkblätter, Aushänge und Durchsagen ausfallen — ein ganzer Tag ohne Verlautbarung: Was tust du als Erstes?",
+        hiddenWhen: ["miraTrustAnswered"],
+        next: "mtpAgain",
         choices: [
-          { text: "Ich gehe raus. Ohne Meldung.", next: "mtpAnswerGood" },
+          {
+            text: "Ich gehe raus. Ohne Meldung.",
+            next: "mtpAnswerGood",
+            action: (api) => api.setFlag("miraTrustAnswered"),
+          },
           { text: "Ich rufe die Leitstelle und frage, was los ist.", next: "mtpAnswerBad" },
           { text: "Ich warte auf die nächste Anweisung.", next: "mtpAnswerBad" },
-          { text: "Nichts. Ich sitze und höre, was übrig ist.", next: "mtpAnswerGood" },
+          {
+            text: "Nichts. Ich sitze und höre, was übrig ist.",
+            next: "mtpAnswerGood",
+            action: (api) => api.setFlag("miraTrustAnswered"),
+          },
         ],
+      },
+      // Die Frage ist beantwortet, es fehlen nur noch die beiden Papiere.
+      mtpAgain: {
+        id: "mtpAgain",
+        speaker: "MIRA",
+        text: "Und? Das Manifest und der Beleg. Hast du beides gelesen?",
+        requires: ["miraTrustAnswered"],
+        next: "mtpCheck",
       },
       mtpAnswerGood: {
         id: "mtpAnswerGood",
         speaker: "MIRA",
-        text: "Gute Antwort. — Komm wieder, wenn du das Manifest gelesen UND einen Beleg gesehen hast. Dann reden wir weiter.",
+        text: "Gute Antwort.",
         next: "mtpCheck",
       },
       mtpAnswerBad: {
@@ -982,6 +1014,7 @@ export const miraDialogs: Record<string, DialogTree> = {
             text: "Hat gedauert.",
             action: (api) => {
               api.clearFlag("miraTrustWithheld");
+              api.setFlag("miraTrustAnswered");
               improveMiraEndState(api);
             },
             next: "mtpCheck",
@@ -1028,7 +1061,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       mwb4h: {
         id: "mwb4h",
         speaker: "MIRA",
-        text: "Die habe ich selbst abgedreht. Unten, von Hand. Nach gestern traue ich dem Strang nicht mehr. Den Drucker auch. Zu hören ist nichts, das Messgerät zeigt nichts. Ich merke es nur, wenn ich liege.",
+        text: "Die habe ich selbst abgedreht. Unten, von Hand. Seit Donnerstag traue ich dem Strang nicht mehr. Den Drucker auch. Zu hören ist nichts, das Messgerät zeigt nichts. Ich merke es nur, wenn ich liege.",
         subtext: "Sie nimmt die Hand als Letzte weg.",
         requires: ["heatingStrang46Raised"],
         next: "mwb5",
@@ -1055,7 +1088,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       mdb2: {
         id: "mdb2",
         speaker: "MIRA",
-        text: "Solange ich hier sitze, sitzt hier niemand sonst. Und ich sitze hier gern — außer im Sommer '95, als der Steigstrang durchgedreht ist. Da stand ich zwei Stunden im Korridor und habe die Wand gekühlt.",
+        text: "Solange ich hier sitze, sitzt hier niemand sonst. Und ich sitze hier gern — außer im Sommer '95, als der Steigstrang durchgedreht ist. Da stand ich zwei Stunden im Korridor und habe mich an der Wand gekühlt.",
         subtext: "Sie sagt es beiläufig, ohne den Blick vom Schirm zu nehmen.",
         end: true,
       },
@@ -1137,7 +1170,7 @@ export const miraDialogs: Record<string, DialogTree> = {
   miraHubGeholfen: hub(
     "miraHubGeholfen",
     "Ach, du. Gut. Setz dich irgendwohin, wo kein Papier liegt.",
-    "Du. Gut. Ich habe die ganze Nacht auf das Rohr gehört. Es kam nichts, aber es klang offen.",
+    "Du. Gut. Ich höre dauernd auf das Rohr. Es kam noch nichts, aber es klingt offen.",
     "Du, am Samstag. Auf die Eingabe hat noch keiner geantwortet. Ich zähle erst ab Montag.",
   ),
   miraHubGestanden: hub(
@@ -1380,7 +1413,7 @@ export const miraDialogs: Record<string, DialogTree> = {
         id: "mrs7b",
         speaker: "MIRA",
         requires: ["miraTrustEarned"],
-        text: "Mein Vater hat solche Klemmen gesetzt. Unten, in 56. Als er nicht mehr hochkam, stand im Bericht „menschliches Versagen“. Zwei Wörter für einen Mann.",
+        text: "Mein Vater hat solche Klemmen gesetzt. Unten, im Schacht 56. Als er nicht mehr hochkam, stand im Bericht „menschliches Versagen“. Zwei Wörter für einen Mann.",
         subtext: "Sie sagt es beiläufig. Das ist das Schlimmste daran.",
         next: "mrs8b",
       },
@@ -1414,7 +1447,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       me1: {
         id: "me1",
         speaker: "MIRA",
-        text: "Gut, dass du nochmal kommst. Ich brauche jemanden, der durch drei Etagen laufen kann, ohne dass jemand fragt, warum.",
+        text: "Gut, dass du nochmal kommst. Ich brauche jemanden, der durchs halbe Haus laufen kann, ohne dass jemand fragt, warum.",
         hiddenWhen: ["miraConfrontedTrespass"],
         next: "me1b",
       },
@@ -1422,7 +1455,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       me1b: {
         id: "me1b",
         speaker: "MIRA",
-        text: "An etwas, wofür man durch drei Etagen laufen muss, ohne dass es auffällt. Das kannst du ja.",
+        text: "An etwas, wofür man durchs halbe Haus laufen muss, ohne dass es auffällt. Das kannst du ja.",
         requires: ["miraConfrontedTrespass"],
         next: "me2",
       },

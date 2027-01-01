@@ -764,17 +764,9 @@ const duelEndgameResult: DialogTree = {
     checkWon: {
       id: "checkWon",
       speaker: "VOSSBECK",
-      text: "Bewohner Worag. Sie sind im Behörden-Ton zu Hause. — Es ergeht: Antrag auf Tagescode für Quadrantenschleuse E67/E71 bewilligt, vorbehaltlich. Der Code geht an Ihr Terminal-Postfach. Mündlich gebe ich ihn nicht heraus.",
+      text: "Bewohner Worag. Sie sind im Behörden-Ton zu Hause. — Es ergeht: Antrag auf Tagescode für Quadrantenschleuse E67/E71 bewilligt, vorbehaltlich. Der Code geht an Ihr Postfach. Mündlich gebe ich ihn nicht heraus.",
       subtext:
         "Er sagt es ohne Hohn. Der Bleistift steht nicht mehr senkrecht. Er liegt jetzt waagerecht auf der Akte.",
-      requires: ["duelEndgameWon"],
-      next: "codeDelivered",
-      end: true,
-    },
-    codeDelivered: {
-      id: "codeDelivered",
-      speaker: "SYSTEM",
-      text: "[ Der Tagescode ist verschickt. Layard sollte an seinem Terminal das Postfach öffnen. ]",
       requires: ["duelEndgameWon"],
       next: "checkLost",
       end: true,

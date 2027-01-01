@@ -526,7 +526,7 @@ export const raetselAkt2Dialogs: Record<string, DialogTree> = {
       ),
       system(
         "f36",
-        "Es faucht, und die Büchse ist weg. Er hört sie steigen, erst laut, dann leise. Zwei Etagen weiter oben klackt es in einem Auffangkorb.",
+        "Es faucht, und die Büchse ist weg. Er hört sie steigen, erst laut, dann leise. Drei Etagen weiter oben klackt es in einem Auffangkorb.",
         "f36b",
       ),
       system(

@@ -30,7 +30,11 @@ export const herbertDialogs: Record<string, DialogTree> = {
     id: "herbertTalk",
     start: "hb1",
     npcId: "herbert",
-    onStart: (api) => api.setFlag("metHerbert"),
+    onStart: (api) => {
+      api.setFlag("metHerbert");
+      // Vor Freitag kommt niemand mit dem Aufzug in die Bibliothek.
+      if (!api.hasFlag("act3Started")) api.setFlag("herbertKnownAct1");
+    },
     lines: {
       ...faktLines,
       hb1: {

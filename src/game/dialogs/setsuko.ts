@@ -85,12 +85,14 @@ export const setsukoDialogs: Record<string, DialogTree> = {
                   text: api.hasFlag("setsukoOshoStarted")
                     ? "Noch mal zu diesem Satz mit dem gefährlichen Leben."
                     : "Wovon haben Sie das eigentlich alles?",
-                  next: "osho1",
+                  next: api.hasFlag("setsukoOshoStarted") ? "osho2" : "osho1",
                   action: (a: GameApi) => a.setFlag("setsukoOshoStarted"),
                 },
               ]
             : []),
-          ...(api.hasFlag("setsukoArtTalk") && api.hasFlag("setsukoBodyTalk")
+          ...(api.hasFlag("setsukoArtTalk") &&
+          api.hasFlag("setsukoBodyTalk") &&
+          !api.hasFlag("heardZeroIsInfinity")
             ? [
                 {
                   text: "Machen das hier noch andere so wie Sie?",
@@ -469,7 +471,7 @@ export const setsukoDialogs: Record<string, DialogTree> = {
       shOsho3: {
         id: "shOsho3",
         speaker: "SETSUKO",
-        text: "Drei Gefahren. Erstens: die Rüstung ablegen und sagen, was Sie fühlen, obwohl man Sie zurückweisen kann. Zweitens: aus der Routine heraus, weil Bequemlichkeit den Geist einschläfert. Drittens: echt bleiben, die Rollenspiele beenden — auch wenn man dann allein wohnt wie ich.",
+        text: "Drei Gefahren. Erstens: die Rüstung ablegen und sagen, was Sie fühlen, zu einem Menschen, der Nein sagen kann. Zweitens: aus der Routine heraus, weil Bequemlichkeit den Geist einschläfert. Drittens: echt bleiben, die Rollenspiele beenden — auch wenn man dann allein wohnt wie ich.",
         next: "shOsho4",
       },
       shOsho4: {

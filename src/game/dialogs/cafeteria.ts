@@ -84,7 +84,12 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             text: "[ Wegen des Formblatts 17/V — was brauchen Sie noch mal von mir? ]",
             next: "kForgeRecap",
             requires: ["kowalkOfferedForgery"],
-            hiddenWhen: ["usedForgeryRoute", "forgedQuittung4317"],
+            hiddenWhen: [
+              "usedForgeryRoute",
+              "forgedQuittung4317",
+              "vossbeckSummoned",
+              "duelEndgameWon",
+            ],
           },
           {
             // Übergabe an Kowalk. Sichtbar, sobald Layard den
@@ -94,13 +99,13 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             text: "[ Hier — Bleistift, Quittungsblanko und der Siegelabdruck. ]",
             next: "kForgeHandover1",
             requires: ["kowalkOfferedForgery", "extractedSiegelAbdruck"],
-            hiddenWhen: ["usedForgeryRoute"],
+            hiddenWhen: ["usedForgeryRoute", "vossbeckSummoned", "duelEndgameWon"],
           },
           {
             text: "Ich habe eine Vollmacht. Vier-Drei-Eins-Sieben.",
             next: "kAuth1",
             requires: ["gotB3Authorization"],
-            hiddenWhen: ["gotB3Ration"],
+            hiddenWhen: ["gotB3Ration", "act3Started"],
           },
           {
             // Optionale Nebenakte: Layard fragt aktiv nach Tilla. Sichtbar,
@@ -128,7 +133,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             text: "Brust wimmelt mich mit Phrasen ab. Hat den je jemand stehen lassen?",
             next: "kPhrase1",
             requires: ["knowsVossbeckPath"],
-            hiddenWhen: ["kowalkHintedBodoHelka"],
+            hiddenWhen: ["kowalkHintedBodoHelka", "duelEndgameWon"],
           },
           {
             text: "Sie streiten ständig über die Hygieneordnung.",
@@ -197,7 +202,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       kCode4: {
         id: "kCode4",
         speaker: "KOWALK",
-        text: "Mit dem Formblatt in der Hand dürfen Sie bei Vossbeck vorsprechen. Den Code legt er Ihnen dann direkt ins Terminal-Postfach.",
+        text: "Mit dem Formblatt in der Hand dürfen Sie bei Vossbeck vorsprechen. Den Code schickt er Ihnen dann ins Postfach.",
         choices: [
           {
             text: "Verstanden. Ich rede mit Brust.",
@@ -681,7 +686,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       kAuthLater: {
         id: "kAuthLater",
         speaker: "KOWALK",
-        text: "Tun Sie das. Aber heute Abend ist Schichtwechsel.",
+        text: "Tun Sie das. Aber warten Sie nicht bis zum Schichtwechsel.",
         next: "k0",
       },
       kRecap: {
@@ -724,7 +729,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             text: "Ich habe eine Vollmacht. 4317.",
             next: "bAuth1",
             requires: ["gotB3Authorization"],
-            hiddenWhen: ["gotB3Ration"],
+            hiddenWhen: ["gotB3Ration", "act3Started"],
           },
           {
             // Trainingsfall — fiktive Kantinenfälle, lehrt Konter fürs Phrasenbuch.
@@ -787,6 +792,8 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         text: "Oberverwalter Vossbeck empfängt nur satisfaktionsfähige Bewohner. Mir ist die Prüfung übertragen. — Setzen Sie sich. Wir gehen einen Fall durch.",
         subtext:
           "Er sagt »satisfaktionsfähig« mit der Ehrfurcht eines Mannes, der das Wort jeden Morgen einmal vor dem Spiegel übt.",
+        hiddenWhen: ["duelEndgameWon"],
+        next: "bAuth3b",
         choices: [
           {
             text: "Gut. Fangen wir an.",
@@ -802,6 +809,13 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
             action: (api) => api.setFlag("knowsVossbeckPath"),
           },
         ],
+      },
+      bAuth3b: {
+        id: "bAuth3b",
+        speaker: "BRUST",
+        text: "Sie kennen den Weg. Tür 3603, nebenan. Geprüft sind Sie ja bereits.",
+        requires: ["duelEndgameWon"],
+        next: "b0",
       },
       bVossbeckHint: {
         id: "bVossbeckHint",
@@ -837,7 +851,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       bTube2: {
         id: "bTube2",
         speaker: "BRUST",
-        text: "Heute morgen drei Sendungen ausgegangen. Eingehend: keine. Das Licht oben blinkt seit gestern. Frau Kowalk sagt, das blinkt manchmal einfach.",
+        text: "Heute Morgen drei Sendungen ausgegangen. Eingehend: keine. Das Licht oben blinkt seit gestern. Frau Kowalk sagt, das blinkt manchmal einfach.",
         hiddenWhen: ["sentForgedQuittung", "act2Started"],
         next: "bTube2b",
       },
@@ -916,6 +930,22 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         id: "v5",
         speaker: "VOSSBECK",
         text: "Vier Runden. Zwei Treffer — und ich gebe den Code frei. Sie haben drei Versuche. Danach wird der Antrag abschlägig beschieden, und Sie üben wieder bei Herrn Brust.",
+        hiddenWhen: ["duelEndgameWon", "vossbeckAttempt1Lost"],
+        next: "v5b",
+      },
+      v5b: {
+        id: "v5b",
+        speaker: "VOSSBECK",
+        text: "Vier Runden. Zwei Treffer — und ich gebe den Code frei. Ein Versuch ist verbraucht, zwei bleiben Ihnen.",
+        requires: ["vossbeckAttempt1Lost"],
+        hiddenWhen: ["duelEndgameWon", "vossbeckAttempt2Lost"],
+        next: "v5c",
+      },
+      v5c: {
+        id: "v5c",
+        speaker: "VOSSBECK",
+        text: "Vier Runden. Zwei Treffer — und ich gebe den Code frei. Das ist Ihr letzter Versuch. Danach wird der Antrag abschlägig beschieden, und Sie üben wieder bei Herrn Brust.",
+        requires: ["vossbeckAttempt2Lost"],
         hiddenWhen: ["duelEndgameWon"],
         next: "v6",
       },

@@ -407,10 +407,10 @@ export const sectorAct1Scenes: Record<string, Scene> = {
     title: "Korridor 15 — Gebäude E71",
     intro: (api) =>
       api.hasFlag("act3Started")
-        ? "Spiegelblanker Linoleum, kein Mensch. Am Samstag hört man hier nur die Lüftung. Rechts die Tür mit dem gelben Siegelband, unverändert."
+        ? "Spiegelblankes Linoleum, kein Mensch. Am Samstag hört man hier nur die Lüftung. Rechts die Tür mit dem gelben Siegelband, unverändert."
         : api.hasFlag("act2Started")
-          ? "Spiegelblanker Linoleum, frisch gewischt, es riecht nach Seife. Hinter der Tür 1532 hört man gedämpft Stimmen, Sprechstunde. Rechts die Tür mit dem gelben Siegelband, unverändert."
-          : "Spiegelblanker Linoleum. Eine Neonröhre flackert. Rechts an der Wand: eine Tür, schräg überklebt mit gelbem Siegelband. Am Ende des Korridors, in der Fluchtachse: eine Tür mit einem matten roten Status-Licht. Zimmer 1534. Halbrechts, schmal eingelassen: Tür 1530, einen Spalt offen — von drinnen Stimmen, jung, durcheinander.",
+          ? "Spiegelblankes Linoleum, frisch gewischt, es riecht nach Seife. Hinter der Tür 1532 hört man gedämpft Stimmen, Sprechstunde. Rechts die Tür mit dem gelben Siegelband, unverändert."
+          : "Spiegelblankes Linoleum. Eine Neonröhre flackert. Rechts an der Wand: eine Tür, schräg überklebt mit gelbem Siegelband. Am Ende des Korridors, in der Fluchtachse: eine Tür mit einem matten roten Status-Licht. Zimmer 1534. Halbrechts, schmal eingelassen: Tür 1530, einen Spalt offen — von drinnen Stimmen, jung, durcheinander.",
     hotspots: [
       {
         id: "door1530",
@@ -651,13 +651,13 @@ export const sectorAct1Scenes: Record<string, Scene> = {
             api.setFlag("okwuAct2Asked");
             api.startDialog("okwuRecherche");
           } else if (!api.hasFlag("okwuLayer2")) {
-            api.startDialog("okwu1");
+            api.startDialog("okwuWieder");
           } else if (!api.hasFlag("okwuLayer3")) {
             api.startDialog("okwu2");
           } else if (!api.hasFlag("okwuLayer4")) {
             api.startDialog("okwu3");
           } else {
-            api.startDialog("okwu4");
+            api.startDialog("okwuSpaeter");
           }
         },
       },
@@ -672,7 +672,12 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "Ein bernsteinfarbenes Terminal. Auf dem Schirm laufen ruhig Datenzeilen — Wartezimmer leer, drei Termine heute, alle bestätigt.",
+            "Ein bernsteinfarbenes Terminal. Auf dem Schirm laufen ruhig Datenzeilen — " +
+              (api.hasFlag("act3Started")
+                ? "Wartezimmer leer, heute keine Termine."
+                : api.hasFlag("act2Started")
+                  ? "Vormittagssprechstunde, neun Termine, alle bestätigt."
+                  : "Wartezimmer leer, drei Termine heute, alle bestätigt."),
             "Daneben, säuberlich ausgerichtet, ein Stapel Papierformulare. Beides nebeneinander, ohne Hierarchie.",
             "„Papier ist geduldig, Terminal-Daten sind die Ruhe selbst.“ — sagt jemand hier offenbar oft.",
           ]),
@@ -786,7 +791,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "Von hier sieht man E67. Irgendwo da drüben, dritte Fensterreihe von unten, wohnt Layard.",
+            "Von hier sieht man E67. Irgendwo da drüben, zweite Fensterreihe von unten, wohnt Layard.",
           ]),
       },
       {

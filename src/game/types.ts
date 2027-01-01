@@ -420,6 +420,12 @@ export type StoryFlag =
   | "okwuLayer2"
   | "okwuLayer3"
   | "okwuLayer4"
+  /** Bodo hat gefragt, was Layard durch die Etagen treibt. */
+  | "bodoAskedErrand"
+  /** Ralf hat das Du angeboten. */
+  | "ralfSaidDu"
+  /** Miras Frage nach dem Tag ohne Durchsagen ist gut beantwortet. */
+  | "miraTrustAnswered"
   // ── DSA-Runde im Gemeinschaftsraum (Erdgeschoss-Lobby) ──
   | "metRpgGroup"
   | "dsaCharacterRolled"

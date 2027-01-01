@@ -250,7 +250,7 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Insa hat dir gesagt: Vossbeck (3603) gibt den Tagescode — aber geh nicht direkt rein. Sprich vorher mit Frau Kowalk.",
       "Frau Kowalk steht am linken Tresen der Kantine 3602, im Korridor 36 (Etage 3). Sie kennt die ungeschriebene Regel für Vossbeck.",
-      "Fahr ins 3. OG, geh in die Kantine 3602 und sprich Frau Kowalk an. Wähle »Insa sagt, Sie wissen, wie man bei Vossbeck reinkommt«.",
+      "Fahr auf Etage 3, geh in die Kantine 3602 und sprich Frau Kowalk an. Wähle »Insa sagt, Sie wissen, wie man bei Vossbeck reinkommt«.",
     ],
   },
   // 13b) Bei Brust das Formblatt 17/V erspielen (oder Forgery-Pfad)
@@ -474,7 +474,7 @@ export const HINT_QUESTS: HintQuest[] = [
     id: "act1.b3Authorization",
     title: "B3-Ration für Philippe (optional)",
     priority: 50,
-    isActive: (a) => a.hasFlag("philippeAskedFavor"),
+    isActive: (a) => a.hasFlag("philippeAskedFavor") && !a.hasFlag("act3Started"),
     isResolved: (a) =>
       a.hasFlag("gaveB3ToPhilippe") || a.hasFlag("refusedB3Favor"),
     hints: [

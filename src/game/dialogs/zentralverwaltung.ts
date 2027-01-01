@@ -223,7 +223,7 @@ const sasseDialog: DialogTree = {
         if (open.length === 0 && api.hasFlag("zvsIntakeDone")) {
           return [
             ...reportChoices(api),
-            { text: "Es ist nichts dazugekommen.", next: "nothingNew" },
+            { text: "Das war alles.", next: "nothingNew" },
           ];
         }
         if (open.length === 0) {
@@ -240,7 +240,7 @@ const sasseDialog: DialogTree = {
     nothingNew: {
       id: "nothingNew",
       speaker: "SASSE",
-      text: "Dann bleibt es bei dem, was hier steht. Auch das ist eine Auskunft.",
+      text: "Dann bleibt es bei dem, was jetzt hier steht. Auch das ist eine Auskunft.",
       end: true,
     },
     pause: {

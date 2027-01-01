@@ -506,7 +506,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
     anredeName: "Herr Worag",
     speaker: "HELKA",
     displayName: "Helka Vint",
-    age: "Ende 60",
+    age: "Anfang 60",
     job: "Bewohnerin 2610, ehemalige Verwaltungsangestellte, zuletzt Bibliothek/Archiv der Sektorverwaltung",
     personality:
       "Misstrauisch, beobachtend, sehr förmlich. Spricht nur durch den Türspalt. Hat Angst, sich zu äußern, gibt aber gerne kleine Hinweise.",

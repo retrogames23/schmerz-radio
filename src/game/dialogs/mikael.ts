@@ -152,6 +152,14 @@ export const mikaelDialogs: Record<string, DialogTree> = {
         id: "mh1",
         speaker: "MIKAEL",
         text: "Sie sind noch hier. Suchen Sie etwas, Herr Worag?",
+        hiddenWhen: ["act2Started"],
+        next: "mh1b",
+      },
+      mh1b: {
+        id: "mh1b",
+        speaker: "MIKAEL",
+        text: "Suchen Sie etwas, Herr Worag?",
+        requires: ["act2Started"],
         next: "mh2",
       },
       mh2: {

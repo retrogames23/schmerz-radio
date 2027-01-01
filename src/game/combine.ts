@@ -35,7 +35,7 @@ const PHILIPPE_REACTIONS: ItemReactionMap = {
   flyer: [
     "Philippe liest. Bewegt die Lippen mit. Wird sehr still.",
     "„Z.K.S. — das hab’ ich seit der Schulzeit nicht mehr gehört.“",
-    "„Stecken Sie das weg, ja? Hier hat das Wand’ Ohren.“",
+    "„Stecken Sie das weg, ja? Hier haben die Wände Ohren.“",
   ],
 };
 
@@ -46,7 +46,7 @@ const HELKA_REACTIONS: ItemReactionMap = {
   ],
   flyer: [
     "Helka schweigt lange. Dann, kaum hörbar:",
-    "„Z.K.S. Mein Mann hat das mal gesagt. Bevor er gegangen ist.“",
+    "„Z.K.S. Das hat Karsten mal gesagt. Mein Verlobter. Kurz bevor er starb.“",
     "„Lassen Sie es draußen, ja? Ich will das nicht in meiner Wohnung.“",
   ],
 };

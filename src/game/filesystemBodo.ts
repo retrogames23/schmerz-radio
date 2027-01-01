@@ -554,7 +554,7 @@ const HOME_BODO: FsDir = {
         "── mieterliste, hausmeister-notizen ──────────",
         "── nicht weitergeben. nicht in akte. ─────────",
         "",
-        "2610  helka vint, ende 60.",
+        "2610  helka vint, anfang 60.",
         "      ehemals zentralverwaltung, 41 jahre.",
         "      dreißig jahre verlobt, nie verheiratet.",
         "      karsten, 1991, lunge. öffnet die tür nur",
