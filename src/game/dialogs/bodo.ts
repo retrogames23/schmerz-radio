@@ -121,6 +121,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
   bodoSmalltalk: {
     id: "bodoSmalltalk",
     start: "bk1",
+    onEnd: (api) => api.setFlag("bodoAskedErrand"),
     lines: {
       bk1: {
         id: "bk1",
@@ -133,12 +134,14 @@ export const bodoDialogs: Record<string, DialogTree> = {
         id: "bk2",
         speaker: "BODO",
         text: "Was treibt Sie eigentlich heute durch die Etagen, Herr Worag? Ich hab Sie noch nie aus 2611 rauskommen sehen. Nicht in den letzten Jahren.",
+        hiddenWhen: ["bodoAskedErrand", "act2Started"],
         next: "bk3",
       },
       bk3: {
         id: "bk3",
         speaker: "LAYARD",
         text: "Heute habe ich Urlaub. Ich wollte … weiter.",
+        hiddenWhen: ["bodoAskedErrand", "act2Started"],
         next: "bk4",
       },
       bk4: {
@@ -146,6 +149,13 @@ export const bodoDialogs: Record<string, DialogTree> = {
         speaker: "BODO",
         text: "Weiter. Schönes Wort.",
         subtext: "Er trinkt einen Schluck.",
+        hiddenWhen: ["bodoAskedErrand", "act2Started"],
+        next: "bk5",
+      },
+      bk5: {
+        id: "bk5",
+        speaker: "BODO",
+        text: "Und sonst, Herr Worag?",
         choices: [
           {
             text: "Da bewegt sich etwas auf dem Hocker.",
@@ -171,7 +181,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
           {
             text: "Kowalk sagt, Sie haben Brust mal im Phrasen-Duell kleingekriegt. Wie?",
             requires: ["kowalkHintedBodoHelka"],
-            hiddenWhen: ["learnedAttackVorgesetzten"],
+            hiddenWhen: ["learnedAttackVorgesetzten", "duelEndgameWon"],
             next: "bodoTeachAttack1",
           },
           { text: "[ Beenden ]" },
@@ -246,7 +256,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bodoLeitstelle4: {
         id: "bodoLeitstelle4",
         speaker: "BODO",
-        text: "Sie können das Mädchen fragen. Umsonst macht die das nicht. — Und wenn Sie nicht fragen wollen: Betriebstechnik sitzt nie in der eigenen Wohnung, wenn der Steigstrang hochläuft — dann stehen die im Korridor wie alle anderen. Die Stränge stehen unten im Keller. Da fährt nur der Aufzug hin, und nur mit Vierkant.",
+        text: "Sie können das Mädchen fragen. Umsonst macht die das nicht. — Und wenn Sie nicht fragen wollen: Betriebstechnik sitzt nie in der eigenen Wohnung, wenn der Steigstrang hochläuft — dann stehen die im Korridor wie alle anderen. Die Stränge stehen unten im Keller. Mit dem Aufzug kommt man hin, aber nur mit Vierkant.",
         subtext: "Er sagt es so beiläufig, dass es kein Rat sein kann. Es ist trotzdem einer.",
         choices: [
           {
@@ -334,7 +344,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bf5: {
         id: "bf5",
         speaker: "BODO",
-        text: "Stadtwerke-Logbücher, neunzehnhunderteinundneunzig. Seitdem läuft hier vieles nur, weil jemand von Hand nachregelt — Schicht für Schicht. Ein Mensch, eine Liste, ein Schraubenzieher.",
+        text: "Die Logbücher der Stadtwerke, von neunzehnhunderteinundneunzig. Ein alter Kollege hat sie mir gezeigt. Seitdem läuft hier vieles nur, weil jemand von Hand nachregelt — Schicht für Schicht. Ein Mensch, eine Liste, ein Schraubenzieher.",
         next: "bf5b",
       },
       bf5b: {
@@ -1044,14 +1054,14 @@ export const bodoDialogs: Record<string, DialogTree> = {
         text: "Kommt man. Wenn man einen Vierkant hat. Und einen Grund.",
         subtext: "Er sieht Layard an, als würde er beides gleichzeitig prüfen.",
         choices: [
-          { text: "Mein Anschluss ist gesperrt. Ich brauche einen anderen Weg.", next: "bkk3" },
+          { text: "Meine Post läuft bei der Leitstelle auf. Ich brauche einen anderen Weg.", next: "bkk3" },
           { text: "Nur mal sehen, wie das Haus warm wird.", next: "bkk3b" },
         ],
       },
       bkk3: {
         id: "bkk3",
         speaker: "BODO",
-        text: "Prüfsperre. Ja. Die kennen wir. Da unten liegt der Anschluss nicht, aber egal — Sie kriegen den Schlüssel.",
+        text: "Umgemeldet. Ja. Das kennen wir. Da unten liegt Ihre Post nicht, aber egal — Sie kriegen den Schlüssel.",
         next: "bkk4",
       },
       bkk3b: {
@@ -1097,7 +1107,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bkr2: {
         id: "bkr2",
         speaker: "BODO",
-        text: "Erst mal das, was Sie mir schon versprochen haben. Meine Kanne steht noch in 5610 und wird nicht wärmer.",
+        text: "Erst mal etwas anderes. Meine Kanne steht noch in 5610 und wird nicht wärmer.",
         subtext: "Er sagt es freundlich. Und trotzdem ist es ein Nein.",
         next: "bkr3",
       },

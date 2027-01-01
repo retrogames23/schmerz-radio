@@ -87,7 +87,7 @@ export const ennisDialogs: Record<string, DialogTree> = {
       es1: {
         id: "es1",
         speaker: "SYSTEM",
-        text: "[ Diesmal öffnet Ennis nur einen Spalt. Die Schichtarbeiterjacke sitzt nicht mehr — er war wohl gerade aufgewacht. ]",
+        text: "[ Diesmal öffnet Ennis nur einen Spalt. Die Schichtarbeiterjacke sitzt nicht mehr — er ist wohl gerade aufgewacht. ]",
         next: "es2",
       },
       es2: {
@@ -215,7 +215,7 @@ export const ennisDialogs: Record<string, DialogTree> = {
       ea2: {
         id: "ea2",
         speaker: "ENNIS",
-        text: "Wenn Sie noch mal an meinem Rechner sind — Passwort steht in einem Wort, das ich heute zum ersten Mal seit Jahren laut gesagt habe. Sie waren dabei. Mehr sage ich nicht.",
+        text: "Wenn Sie noch mal an meinem Rechner sind — das Passwort ist ein Wort, das ich vor Ihnen zum ersten Mal seit Jahren laut gesagt habe. Mehr sage ich nicht.",
         next: "ea3",
       },
       ea3: {

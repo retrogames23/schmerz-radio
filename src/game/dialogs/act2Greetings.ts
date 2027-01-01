@@ -12,7 +12,7 @@ interface Greeting {
   text: string;
   subtext?: string;
   flag: StoryFlag;
-  /** Wird gesetzt, sobald Layard die Figur in Akt I gesprochen hat. */
+  /** Wird gesetzt, sobald Layard die Figur vor dem Samstag gesprochen hat (Name aus Akt I). */
   known: StoryFlag;
   trees: string[];
   /** Zusätzliche Flags, die gesetzt sein müssen, damit die Zeile erscheint. */
@@ -101,13 +101,6 @@ const GREETINGS: Greeting[] = [
     trees: ["krollKonbini"],
   },
   {
-    speaker: "HERBERT",
-    text: "Ah! Der Herr von gestern Abend. Freitags ist eigentlich zu, aber ich sortiere, und die Tür steht offen. Da hört man die Regale atmen. Wussten Sie, dass Papier nachts Feuchtigkeit aufnimmt?",
-    flag: "herbertAct2Greeted",
-    known: "herbertKnownAct1",
-    trees: ["herbertTalk"],
-  },
-  {
     speaker: "RECEPTION",
     text: "Guten Morgen. Sie waren gestern Abend schon hier, nicht wahr? Vormittags ist Sprechzeit, es wird voller.",
     flag: "receptionAct2Greeted",
@@ -119,18 +112,18 @@ const GREETINGS: Greeting[] = [
     text: "Herr Worag. Vormittagssprechstunde. Ich habe drei Leute vor Ihnen gehabt und zwei nach Ihnen. Setzen Sie sich, wenn Sie wollen.",
     flag: "okwuAct2Greeted",
     known: "okwuKnownAct1",
-    trees: ["okwu1", "okwu2", "okwu3", "okwu4"],
+    trees: ["okwuRecherche", "okwuWieder", "okwu2", "okwu3", "okwuSpaeter"],
   },
   {
     speaker: "MIKAEL",
     text: "Sie schon wieder. Um diese Zeit bin ich wenigstens offiziell im Dienst. Das macht es nicht besser.",
     flag: "mikaelAct2Greeted",
     known: "mikaelKnownAct1",
-    trees: ["mikaelReject", "mikaelResonanzAkte"],
+    trees: ["mikaelRecherche", "mikaelReject", "mikaelResonanzAkte"],
   },
   {
     speaker: "DETLEF",
-    text: "Morgen. Wir sind nicht über Nacht hiergeblieben, falls Sie das denken. Nur fast.",
+    text: "Morgen. Wir sind nicht über Nacht hiergeblieben, falls du das denkst. Nur fast.",
     flag: "detlefAct2Greeted",
     known: "detlefKnownAct1",
     trees: ["e71NerdDetlef"],
@@ -286,8 +279,11 @@ export function withAct2Greetings(dialogs: Record<string, DialogTree>): Record<s
         onEnd: (api) => {
           if (g.saturday) {
             if (api.hasFlag("act3Started")) api.setFlag(g.flag);
-          } else if (api.hasFlag("act2Started")) api.setFlag(g.flag);
-          else api.setFlag(g.known);
+          } else {
+            if (api.hasFlag("act2Started")) api.setFlag(g.flag);
+            // Wer sich erst am Freitag vorstellt, ist am Samstag auch kein Fremder mehr.
+            if (!api.hasFlag("act3Started")) api.setFlag(g.known);
+          }
           originalEnd?.(api);
         },
       };

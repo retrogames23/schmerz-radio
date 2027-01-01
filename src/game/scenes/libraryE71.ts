@@ -16,7 +16,7 @@ export const libraryE71Scenes: Record<string, Scene> = {
       api.hasFlag("act3Started")
         ? "Graues Licht fällt durch das große Fenster, Regen läuft an der Scheibe herunter. Holzregale, ein Teppich, der jedes Geräusch schluckt, ein Tresen wie in einer kleinen Schulbibliothek von 1995. Geöffnet ist heute nicht, aber die Tür stand offen."
         : api.hasFlag("act2Started")
-          ? "Vormittagslicht fällt schräg durch das große Fenster, Staub tanzt darin. Holzregale, ein Teppich, der jedes Geräusch schluckt, ein Tresen wie in einer kleinen Schulbibliothek von 1995. Es ist ruhiger als gestern Abend."
+          ? "Graues Vormittagslicht fällt durch das große Fenster. Holzregale, ein Teppich, der jedes Geräusch schluckt, ein Tresen wie in einer kleinen Schulbibliothek von 1995. Hinter dem Tresen sortiert ein älterer Mann Karteikarten und nickt freundlich. Es riecht nach Papier und Holz, nicht nach Reiniger."
           : "Helles Licht fällt durch das große Fenster. Holzregale, ein Teppich, der jedes Geräusch schluckt, und ein Tresen wie in einer kleinen Schulbibliothek von 1995. Hinter dem Tresen sortiert ein älterer Mann Karteikarten und nickt freundlich. Auf dem Tresen steht ein Computer mit einem dicken Röhrenmonitor, dessen Bildschirm mattgrün schimmert. Es riecht nach Papier, Holz und frischer Farbe — nicht nach Reiniger.",
     hotspots: [
       {
@@ -117,7 +117,7 @@ export const libraryE71Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "DI 17–20 · DO 17–20 · SO 10–12.",
+            "DI 17–19 · DO 17–19 · SO 10–12.",
             "Darunter, kleiner: „Bei Abwesenheit bitte klopfen. Ich bin meistens da.“",
           ]),
       },

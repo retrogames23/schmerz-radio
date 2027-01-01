@@ -147,6 +147,21 @@ export function SceneView() {
   // <img> unsichtbar. Sobald onLoad (oder der Cache-Hit-Pfad) feuert
   // und die Geometrie neu berechnet ist, wird es eingeblendet.
   const [bgReady, setBgReady] = useState(false);
+  // Bricht die Leitung beim Szenenwechsel ab, holt das Spiel das Bild nach:
+  // nach kurzer Pause und sofort, wenn der Browser wieder online ist.
+  const [bgFailed, setBgFailed] = useState(0);
+  const [bgTry, setBgTry] = useState(0);
+  useEffect(() => setBgFailed(0), [backgroundSrc]);
+  useEffect(() => {
+    if (!bgFailed) return;
+    const retry = () => setBgTry((n) => n + 1);
+    const t = window.setTimeout(retry, Math.min(1000 * 2 ** (bgFailed - 1), 15000));
+    window.addEventListener("online", retry);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("online", retry);
+    };
+  }, [bgFailed]);
 
   const recomputeImgRect = useCallback(() => {
     const stage = stageRef.current;
@@ -305,6 +320,7 @@ export function SceneView() {
     >
       {/* Passt das Bild nicht auf die Bühne, füllt es den Rand unscharf. */}
       <img
+        key={`rand-${bgTry}`}
         src={backgroundSrc}
         alt=""
         aria-hidden="true"
@@ -321,6 +337,7 @@ export function SceneView() {
         style={layerStyle}
       >
         <img
+          key={bgTry}
           ref={imgRef}
           src={backgroundSrc}
           alt={current.title}
@@ -329,9 +346,13 @@ export function SceneView() {
           onLoad={() => {
             recomputeImgRect();
             setBgReady(true);
+            setBgFailed(0);
             markEssentialAssetsLoaded();
           }}
-          onError={() => markEssentialAssetsLoaded()}
+          onError={() => {
+            setBgFailed((n) => n + 1);
+            markEssentialAssetsLoaded();
+          }}
           style={{ opacity: bgReady ? 1 : 0 }}
           className={`pointer-events-none block h-full w-full select-none transition-opacity duration-150 ${
             scene === "corridor56" && flags.has("burnedNode5610")

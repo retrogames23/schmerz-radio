@@ -32,9 +32,9 @@ const TITLE_CRT_LINES = [
 const TITLE_CRT_DURATION_S = Math.round(TITLE_CRT_LINES.length * 1.4);
 
 const PRE_ALPHA_WARNING_UI_TEXT = {
-  title: "Pre-Alpha-Warnung",
-  body: "Schmerz-Radio ist ein Hobby-Projekt im pre-Alpha-Stadium. Das Spiel wird aktiv entwickelt und kann sich jederzeit ändern. Rätsel können kaputt sein und das Spiel unspielbar. Speicherstände gehen regelmäßig kaputt.",
-  acknowledge: "Verstanden — trotzdem starten",
+  title: "Bevor es losgeht",
+  body: "Schmerz-Radio ist ein Hobbyprojekt und wird weiterentwickelt. Wenn dir ein Fehler auffällt, schreib mir gern.",
+  acknowledge: "Spiel starten",
   cancel: "Abbrechen",
 } as const;
 

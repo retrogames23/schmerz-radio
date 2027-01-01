@@ -22,7 +22,8 @@ function lightTopics(api: GameApi, du = false): DialogChoice[] {
     out.push({ text: du ? "Erzähl mir was über die Leute hier." : "Erzählen Sie mir was über die Leute hier.", next: "tBewohner", action: (a) => a.setFlag("ralfToldBewohner") });
   if (!api.hasFlag("ralfToldRollo"))
     out.push({ text: du ? "Und du stehst wirklich den ganzen Tag hier?" : "Und Sie stehen wirklich den ganzen Tag hier?", next: "tRollo", action: (a) => a.setFlag("ralfToldRollo") });
-  if (!api.hasFlag("ralfToldBoxbude"))
+  // Vom Archiv erzählt er erst, wenn er nach Layards Arbeit gefragt hat.
+  if (api.hasFlag("ralfAskedWork") && !api.hasFlag("ralfToldBoxbude"))
     out.push({ text: du ? "Was hast du eigentlich vor dem Archiv gemacht?" : "Was haben Sie eigentlich vor dem Archiv gemacht?", next: "tBoxbude", action: (a) => a.setFlag("ralfToldBoxbude") });
   // Kleine Gefallen — Vertrauen wächst über Handlungen, nicht nur über Themen.
   if (api.hasFlag("ralfAskedWork") && !api.hasFlag("ralfWantsTea"))
@@ -130,7 +131,7 @@ function lightTopicLines(hubIds: string[], du = false): Record<string, DialogLin
     tBoxbude2: {
       id: "tBoxbude2",
       speaker: "RALF",
-      text: "Die große Lüge ist der K.o. Der K.o. ist die Show, die das Zelt füllt. In Wahrheit führen die Jungs den Herausforderer durch die Runden, blocken das Wilde ab, teilen dosiert aus. Zwei Runden à einer Minute, Unentschieden heißt das Geld bleibt in der Bude. Wer wirklich ausgeknockt wird, ist entweder gefährlich geworden oder blind in eine Faust gelaufen. Die meisten gehen auf die Knie, weil die Luft weg ist — Leberhaken, keine Köpfe. Das ist sauberer und sieht von außen genug nach Niederlage aus.",
+      text: "Die große Lüge ist der K.o. Der K.o. ist die Show, die das Zelt füllt. In Wahrheit führen die Jungs den Herausforderer durch die Runden, blocken das Wilde ab, teilen dosiert aus. Zwei Runden à eine Minute, Unentschieden heißt, das Geld bleibt in der Bude. Wer wirklich ausgeknockt wird, ist entweder gefährlich geworden oder blind in eine Faust gelaufen. Die meisten gehen auf die Knie, weil die Luft weg ist — Leberhaken, keine Köpfe. Das ist sauberer und sieht von außen genug nach Niederlage aus.",
       subtext: "Er zählt es auf wie eine Inventarliste, ohne Stolz, ohne Reue.",
       next: "tBoxbude3",
     },
@@ -237,6 +238,8 @@ export const ralfDialogs: Record<string, DialogTree> = {
       rQ1d: {
         id: "rQ1d",
         requires: ["act2Started"],
+        hiddenWhen: ["act3Started"],
+        next: "rQ1s",
         speaker: "RALF",
         text: "Also: Was verschlägt einen am Vormittag in einen Verbindungsgang, in dem es nichts gibt? Die Schuhe, der Schritt — Sie klingen nach Termin.",
         choices: [
@@ -244,6 +247,24 @@ export const ralfDialogs: Record<string, DialogTree> = {
           { text: "„Ich schaue mich um. Beruflich fällt mir das schwer.“", next: "rA2", action: (a) => a.setFlag("ralfKnowsLayardWriter") },
           { text: "„Nichts. Ich gehe gleich weiter.“", next: "rA3" },
         ],
+      },
+      rQ1s: {
+        id: "rQ1s",
+        requires: ["act3Started"],
+        speaker: "RALF",
+        text: "Also: Was verschlägt einen am Samstag in einen Verbindungsgang, in dem es nichts gibt?",
+        choices: [
+          { text: "„Worag, aus E67, 2611. Ich habe frei.“", next: "rA1s" },
+          { text: "„Ich schaue mich um. Beruflich fällt mir das schwer.“", next: "rA2", action: (a) => a.setFlag("ralfKnowsLayardWriter") },
+          { text: "„Nichts. Ich gehe gleich weiter.“", next: "rA3" },
+        ],
+      },
+      rA1s: {
+        id: "rA1s",
+        speaker: "RALF",
+        text: "Worag. Frei, und dann ausgerechnet hierher. Das macht samstags sonst keiner.",
+        subtext: "Die Zigarette wird kurz heller.",
+        next: "rEnd",
       },
       rA1d: {
         id: "rA1d",
@@ -291,6 +312,7 @@ export const ralfDialogs: Record<string, DialogTree> = {
       api.setFlag("ralfStage2");
       // In Akt II kennengelernt: keine „Gestern Abend“-Begrüßung hinterher.
       if (api.hasFlag("act2Started")) api.setFlag("ralfAct2Greeted");
+      if (api.hasFlag("act3Started")) api.setFlag("ralfAct3Greeted");
     },
   },
 
@@ -406,6 +428,7 @@ export const ralfDialogs: Record<string, DialogTree> = {
   ralfDeep: {
     id: "ralfDeep",
     start: "hi",
+    onEnd: (api) => api.setFlag("ralfSaidDu"),
     npcId: "ralf",
     lines: {
       hi: {
@@ -413,6 +436,14 @@ export const ralfDialogs: Record<string, DialogTree> = {
         speaker: "RALF",
         text: "Da bist du wieder. — Ja, ich duze dich jetzt. Wer zweimal freiwillig hier steht, kann sich das Siezen sparen.",
         subtext: "Die Hand dreht sich kurz, Handfläche nach oben. Fast eine Geste.",
+        hiddenWhen: ["ralfSaidDu"],
+        next: "hi2",
+      },
+      hi2: {
+        id: "hi2",
+        speaker: "RALF",
+        text: "Da bist du wieder.",
+        requires: ["ralfSaidDu"],
         next: "hubA",
       },
       hubA: { id: "hubA", speaker: "RALF", text: "Frag. Heute halte ich auch die unangenehmen Sachen aus.", choicesFn: stage3Choices },

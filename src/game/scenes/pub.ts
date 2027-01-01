@@ -135,7 +135,7 @@ export const pubScenes: Record<string, Scene> = {
     background: pubToiletBg,
     title: "Toilette — „Zum stillen Funk“",
     intro:
-      "Eine Wand voller Schichten: Stift auf Stift, Layard auf Layard. Hier hat jeder seine Spur hinterlassen.",
+      "Eine Wand voller Schichten: Stift auf Stift, Satz auf Satz. Hier hat jeder seine Spur hinterlassen.",
     hotspots: [
       // Die Kritzeleien und das Eingabefeld liegen im <ToiletWallOverlay/>.
       {

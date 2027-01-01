@@ -15,6 +15,15 @@ export const krollDialogs: Record<string, DialogTree> = {
         speaker: "KROLL",
         hiddenWhen: ["act2Started"],
         text: "Abend. Wenn Sie was kaufen wollen: nur mit Schein. Nach neunzehn Uhr ruht der Regelverkauf — Schichtarbeiter mit Berechtigungsschein S/D kriegen trotzdem was. Steht im Handbuch, Paragraph fünf Punkt zwei.",
+        next: "k1d",
+      },
+      // Erste Begegnung erst nach Akt I.
+      k1d: {
+        id: "k1d",
+        speaker: "KROLL",
+        requires: ["act2Started"],
+        hiddenWhen: ["krollKnownAct1", "krollAct2Greeted", "krollAct3Greeted", "act3Shopped"],
+        text: "Tag. Regelverkauf bis neunzehn Uhr. Wenn Sie was suchen, fragen Sie.",
         next: "hub",
       },
       hub: {
@@ -23,7 +32,8 @@ export const krollDialogs: Record<string, DialogTree> = {
         text: "Noch was?",
         choices: [
           { text: "Warum sitzen Sie hier, wenn der Laden doch zu ist?", next: "w1", hiddenWhen: ["act2Started"] },
-          { text: "Sie sind immer noch da?", next: "w1", requires: ["act2Started"] },
+          { text: "Sie sind immer noch da?", next: "w1", requires: ["act2Started", "krollKnownAct1"] },
+          { text: "Sitzen Sie hier schon die ganze Nacht?", next: "w1", requires: ["act2Started"], hiddenWhen: ["krollKnownAct1"] },
           { text: "Was sagt die Kasse da immer?", next: "j1" },
           krollFachVierChoice,
           { text: "Woher kommen die ganzen Geräte?", next: "g1" },
@@ -50,7 +60,7 @@ export const krollDialogs: Record<string, DialogTree> = {
       w1b: {
         id: "w1b",
         speaker: "KROLL",
-        text: "Brandschutz. Und Meldekopf für den Flurabschnitt. Ich bin nachts das einzige Licht im Erdgeschoss, das nicht von allein angeht. Um acht löst mich die Kollegin ab — heute ist sie spät.",
+        text: "Brandschutz. Und Meldekopf für den Flurabschnitt. Ich bin nachts das einzige Licht im Erdgeschoss, das nicht von allein angeht. Um acht sollte mich die Kollegin ablösen. Sie kommt nicht.",
         requires: ["act2Started"],
         next: "w2",
       },

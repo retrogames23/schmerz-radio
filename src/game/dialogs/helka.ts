@@ -36,7 +36,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
       h1: {
         id: "h1",
         speaker: "SYSTEM",
-        text: "[ Layard klopft an 2610. Die Tür öffnet sich nur einen Spalt. Eine Frau Ende sechzig, grau-meliertes Haar, randlose Brille, mustert ihn von oben. ]",
+        text: "[ Layard klopft an 2610. Die Tür öffnet sich nur einen Spalt. Eine Frau Anfang sechzig, grau-meliertes Haar, randlose Brille, mustert ihn von oben. ]",
         next: "h2",
       },
       h2: {
@@ -155,7 +155,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
       helkaCondom2: {
         id: "helkaCondom2",
         speaker: "HELKA",
-        text: "Sie sind unverschämt, Herr Worag. Steckt's wieder ein. — Aber merken Sie sich: 1979, vor der Schließung, lief in der Bibliothek mal ein Aushang. ›Hygiene ist Bürgersinn.‹ Es hat niemand verstanden, was sie meinten.",
+        text: "Sie sind unverschämt, Herr Worag. Stecken Sie das wieder ein. — Aber merken Sie sich: 1979, lange vor der Schließung, hing in der Bibliothek mal ein Aushang. ›Hygiene ist Bürgersinn.‹ Es hat niemand verstanden, was sie meinten.",
         end: true,
       },
     },
@@ -190,7 +190,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
           {
             text: "Kowalk sagt, Sie haben Brust mal im Phrasen-Duell stehen lassen. Womit?",
             requires: ["kowalkHintedBodoHelka"],
-            hiddenWhen: ["learnedAttackTuerschild"],
+            hiddenWhen: ["learnedAttackTuerschild", "duelEndgameWon"],
             next: "helkaTeachAttack1",
           },
           { text: "[ Beenden ]" },
@@ -410,6 +410,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
           },
           {
             text: "Tut mir leid, ich blicke immer noch nicht ganz durch. Können Sie Heidegger noch mal in einem Satz zusammenfassen?",
+            requires: ["helkaHeideggerStarted"],
             next: "sum1",
             action: (api) => {
               api.setFlag("helkaHeideggerStarted");
@@ -503,7 +504,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
       gw5: {
         id: "gw5",
         speaker: "HELKA",
-        text: "Einundvierzig Jahre. Danach das Archiv. Ich habe das Aktensystem mit aufgebaut, das heute alle sortiert. Geworfen war ich nur am Anfang. Alles danach habe ich getan.",
+        text: "Einundvierzig Jahre, die letzten davon im Archiv. Ich habe das Aktensystem mit aufgebaut, das heute alle sortiert. Geworfen war ich nur am Anfang. Alles danach habe ich getan.",
         subtext: "Das ist das erste Mal, dass sie etwas zugibt.",
         next: "gw6",
       },
@@ -530,7 +531,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
       ma3: {
         id: "ma3",
         speaker: "HELKA",
-        text: "Das ist der Handel: Das Man nimmt Ihnen die Entscheidung ab, und Sie zahlen mit Ihrem Leben. Sie leben es dann, aber Sie haben es nicht gewählt. Er nennt das uneigentlich. Ein häßliches Wort für etwas sehr Gemütliches.",
+        text: "Das ist der Handel: Das Man nimmt Ihnen die Entscheidung ab, und Sie zahlen mit Ihrem Leben. Sie leben es dann, aber Sie haben es nicht gewählt. Er nennt das uneigentlich. Ein hässliches Wort für etwas sehr Gemütliches.",
         choices: [
           {
             text: "Sie beschreiben unsere Dienstsprache.",

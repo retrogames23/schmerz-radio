@@ -22,9 +22,22 @@ export const e71NerdsDialogs: Record<string, DialogTree> = {
   // ─────────────────────────────────────────────────────────────
   e71NerdDetlef: {
     id: "e71NerdDetlef",
-    start: "d0",
+    start: "dHub",
     onStart: (api) => api.setFlag("metE71Nerd1"),
     lines: {
+      dHub: {
+        id: "dHub",
+        speaker: "DETLEF",
+        text: "Na, was willst du noch wissen? Ich kann das stundenlang.",
+        requires: ["metE71Nerd1"],
+        next: "d0",
+        choices: [
+          { text: "Was steht da auf dem Bildschirm?", next: "dAmiga1" },
+          { text: "Woher habt ihr den Computer?", next: "dImport1" },
+          { text: "Was war das mit „Original-Chipsatz“?", next: "dChip1" },
+          { text: "Ich hör euch eine Weile zu.", endsDialog: true },
+        ],
+      },
       d0: {
         id: "d0",
         speaker: "DETLEF",
@@ -54,9 +67,9 @@ export const e71NerdsDialogs: Record<string, DialogTree> = {
       dAmiga2: {
         id: "dAmiga2",
         speaker: "DETLEF",
-        text: "Drüben in den Staaten haben das viele zuhause. Hier im Mandatsgebiet — Glück, wenn du überhaupt einen Schwarzweiß-Terminal in der Wohnung hast. Tja, unser E71 ist etwas fortschrittlicher, wohlhabender und offener als E67.",
+        text: "Drüben in den Staaten haben das viele zuhause. Hier im Mandatsgebiet — Glück, wenn du überhaupt ein Schwarzweiß-Terminal in der Wohnung hast. Tja, unser E71 ist etwas fortschrittlicher, wohlhabender und offener als E67.",
         subtext: "Er sagt das nicht hämisch. Er sagt das, als wäre es Wetter.",
-        next: "d0",
+        next: "dHub",
       },
       // — Import
       dImport1: {
@@ -69,7 +82,7 @@ export const e71NerdsDialogs: Record<string, DialogTree> = {
         id: "dImport2",
         speaker: "DETLEF",
         text: "Der Trick ist: keine Anmeldung beim Sektor. Steht offiziell als „Bauteil-Konvolut für Lehrzwecke“ in den Papieren. Niemand fragt nach, solange wir hier drin bleiben.",
-        next: "d0",
+        next: "dHub",
       },
       // — Chipsatz
       dChip1: {
@@ -82,7 +95,7 @@ export const e71NerdsDialogs: Record<string, DialogTree> = {
         id: "dChip2",
         speaker: "DETLEF",
         text: "Dieser hier hat 512 Kilobyte Chip-RAM, mit der Erweiterung im Trapdoor-Slot ein Megabyte. Reicht für eigentlich alles, was wir hier laufen lassen.",
-        next: "d0",
+        next: "dHub",
       },
       dByeListen: {
         id: "dByeListen",
@@ -104,7 +117,7 @@ export const e71NerdsDialogs: Record<string, DialogTree> = {
       s0: {
         id: "s0",
         speaker: "SIGI",
-        text: "(blättert in einem Diktat-Heft mit Schrägstrichen) Moment, das pack ich gerade um. Der Ordner ist voll.",
+        text: "(steckt Disketten von einem Ordner in den nächsten) Red ruhig, ich sortiere nur um. Der alte ist voll.",
         choices: [
           { text: "Was ist da drin?", next: "sDisk1" },
           { text: "Was ist „Demo-Szene“?", next: "sDemo1" },
@@ -116,7 +129,15 @@ export const e71NerdsDialogs: Record<string, DialogTree> = {
       sBox1: {
         id: "sBox1",
         speaker: "SIGI",
+        hiddenWhen: ["act3Started"],
+        next: "sBox1b",
+        text: "Ach ja, dieses komische Gerät ist seit heute früh da drin. In der Box liegt sonst höchstens mal eine abgelaufene Dose Fisch oder, wenn man Glück hat, ein paar Comichefte.",
+      },
+      sBox1b: {
+        id: "sBox1b",
+        speaker: "SIGI",
         text: "Ach ja, dieses komische Gerät ist seit gestern da drin. In der Box liegt sonst höchstens mal eine abgelaufene Dose Fisch oder, wenn man Glück hat, ein paar Comichefte.",
+        requires: ["act3Started"],
         next: "sBox2",
       },
       sBox2: {
@@ -186,7 +207,7 @@ export const e71NerdsDialogs: Record<string, DialogTree> = {
       rModem1: {
         id: "rModem1",
         speaker: "RUVEN",
-        text: "2400 Baud. Klein, langsam, ehrlich. Das schnellste, was wir hier ohne Anmeldung kriegen. Drüben gibt's schon 9600er-Modems, aber die fallen am Zoll auf wie ein roter Hut.",
+        text: "2400 Baud. Klein, langsam, ehrlich. Das Schnellste, was wir hier ohne Anmeldung kriegen. Drüben gibt's schon 9600er-Modems, aber die fallen am Zoll auf wie ein roter Hut.",
         next: "rModem2",
       },
       rModem2: {
@@ -268,7 +289,7 @@ export const e71NerdsDialogs: Record<string, DialogTree> = {
       q2: {
         id: "q2",
         speaker: "DETLEF",
-        text: "Zweite: Wieviel speichert eine 3,5-Zoll-DD-Diskette, wenn der Amiga sie formatiert?",
+        text: "Zweite: Wie viel speichert eine 3,5-Zoll-DD-Diskette, wenn der Amiga sie formatiert?",
         choices: [
           { text: "720 Kilobyte.", next: "q3" },
           { text: "880 Kilobyte.", action: (api) => api.setFlag("e71QuizQ2Right"), next: "q3" },
@@ -290,7 +311,7 @@ export const e71NerdsDialogs: Record<string, DialogTree> = {
       q4: {
         id: "q4",
         speaker: "DETLEF",
-        text: "Vierte: Wieviele Tonkanäle hat der Paula-Chip?",
+        text: "Vierte: Wie viele Tonkanäle hat der Paula-Chip?",
         choices: [
           { text: "Zwei.", next: "q5" },
           { text: "Vier.", action: (api) => api.setFlag("e71QuizQ4Right"), next: "q5" },

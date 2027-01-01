@@ -129,8 +129,8 @@ export const philippeDialogs: Record<string, DialogTree> = {
       q3: {
         id: "q3",
         speaker: "PHILIPPE",
-        text: "Hier wohnt ein alleinstehender Mann. Schlank, hager, vielleicht Mitte, Ende vierzig. Ich weiß nicht, wie er heißt. Ich habe geklingelt. Niemand öffnet.",
-        subtext: "Obwohl auf diesem Korridor nur wenige Wohnungen sind, leben die meisten hier recht anonym.",
+        text: "Hier wohnt ein alleinstehender Mann. Schlank, hager, vielleicht um die vierzig. Ich weiß nicht, wie er heißt. Ich habe geklingelt. Niemand öffnet.",
+        subtext: "Obwohl sie Tür an Tür wohnen, leben die meisten hier recht anonym.",
         next: "q4",
       },
       q4: {
@@ -292,7 +292,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       pe3: {
         id: "pe3",
         speaker: "PHILIPPE",
-        text: "Unten. Ich war ewig nicht mehr unten. Wenn Sie zurückkommen, klopfen Sie. Ich höre das. Ich höre alles.",
+        text: "Ach ja. Es ist immer etwas zu erledigen. Wenn Sie zurückkommen, klopfen Sie. Ich höre das. Ich höre alles.",
         subtext: "Versprechen klingen anders. Das ist eher: ein Ankerpunkt.",
         next: "pe4",
       },
@@ -317,7 +317,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       pa1: {
         id: "pa1",
         speaker: "PHILIPPE",
-        text: "Sie waren also wirklich oben. Beim Abschnittsverantwortlichen. Nur eine Etage höher, und ich war trotzdem schon ewig nicht mehr da.",
+        text: "Sie waren also wirklich oben. Beim Abschnittsverantwortlichen. Nur eine Etage höher, und bei dem war ich trotzdem schon ewig nicht mehr.",
         subtext: "Er hat heute Kaffee gemacht. Echten. Für sich allein.",
         next: "pa2",
       },
@@ -580,8 +580,8 @@ export const philippeDialogs: Record<string, DialogTree> = {
       ps1: {
         id: "ps1",
         speaker: "PHILIPPE",
-        text: "Sie haben vorhin „Schreiben“ gesagt. Was haben Sie denn geschrieben?",
-        subtext: "Er hat sich das Wort gemerkt. Er merkt sich alles.",
+        text: "Sie schreiben, oder? Man sieht es an den Fingern. Was haben Sie denn geschrieben?",
+        subtext: "Er hat sich die Finger gemerkt. Er merkt sich alles.",
         next: "ps2",
       },
       ps2: {
@@ -649,7 +649,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
         id: "pt5",
         speaker: "PHILIPPE",
         text: "Ja. Ja, das verstehe ich. — Ich meine, ich glaube, das verstehe ich.",
-        subtext: "Er versteht es nicht. Er wird es heute nacht aufschreiben.",
+        subtext: "Er versteht es nicht. Er wird es heute Nacht aufschreiben.",
         end: true,
       },
     },
@@ -671,13 +671,13 @@ export const philippeDialogs: Record<string, DialogTree> = {
       pu2: {
         id: "pu2",
         speaker: "LAYARD",
-        text: "Es gibt kein Verhältnis. Sie ist die Stimme am Telefon. Heute zum dritten Mal.",
+        text: "Es gibt kein Verhältnis. Sie ist die Stimme am Telefon. Dreimal bisher.",
         next: "pu3",
       },
       pu3: {
         id: "pu3",
         speaker: "PHILIPPE",
-        text: "Dreimal. An einem Tag. — Sagt sie etwas, das nicht im Protokoll steht?",
+        text: "Dreimal. Und Sie haben mitgezählt. — Sagt sie etwas, das nicht im Protokoll steht?",
         next: "pu4",
       },
       pu4: {
@@ -806,7 +806,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
                 id: "b3Authorization",
                 name: "Vollmacht 4317 — B3-Ausgabe",
                 description:
-                  "Pinkes Carbon-Formular auf das Layards Nachbar Philippe Marteau vier Ziffern und seine Unterschrift gesetzt hat: 4317. Daneben das Trockensiegel »BEWOHNERVERTRETUNG E67 / SCHICHT A«. Berechtigt zur einmaligen Abholung einer B3-Ration in der Kantine 3602.",
+                  "Pinkes Carbon-Formular, auf das Layards Nachbar Philippe Marteau vier Ziffern und seine Unterschrift gesetzt hat: 4317. Daneben das Trockensiegel »BEWOHNERVERTRETUNG E67 / SCHICHT A«. Berechtigt zur einmaligen Abholung einer B3-Ration in der Kantine 3602.",
               });
             },
           },
@@ -893,13 +893,13 @@ export const philippeDialogs: Record<string, DialogTree> = {
       pr2: {
         id: "pr2",
         speaker: "LAYARD",
-        text: "Brust hat erst nicht. Kowalk dann doch.",
+        text: "Erst wollte keiner zuständig sein. Dann ging es doch.",
         next: "pr3",
       },
       pr3: {
         id: "pr3",
         speaker: "PHILIPPE",
-        text: "Frau Kowalk, ja. Sie kennt mich noch von früher. — Ich habe etwas für Sie. Behalten Sie es. Sehen Sie es sich an, wenn niemand zuschaut.",
+        text: "So ist das da oben. Nur Frau Kowalk kennt mich noch von früher. — Ich habe etwas für Sie. Behalten Sie es. Sehen Sie es sich an, wenn niemand zuschaut.",
         next: "pr4",
       },
       pr4: {

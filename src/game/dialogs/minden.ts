@@ -15,6 +15,15 @@ export const mindenDialogs: Record<string, DialogTree> = {
         speaker: "MINDEN",
         hiddenWhen: ["act2Started"],
         text: "Guten Abend. Leise, bitte — der Flur hört mit. Wenn Sie etwas brauchen: nach neunzehn Uhr nur gegen Schein. S/D für Schichtarbeiter, Notfall-Bezugsschein von der Leitstelle. Paragraph fünf Punkt zwei.",
+        next: "m1d",
+      },
+      // Erste Begegnung erst nach Akt I.
+      m1d: {
+        id: "m1d",
+        speaker: "MINDEN",
+        requires: ["act2Started"],
+        hiddenWhen: ["mindenKnownAct1", "mindenAct2Greeted", "mindenAct3Greeted"],
+        text: "Guten Tag. Leise, bitte — der Flur hört mit. Wenn Sie etwas suchen, fragen Sie.",
         next: "hub",
       },
       hub: {
@@ -81,7 +90,7 @@ export const mindenDialogs: Record<string, DialogTree> = {
       n1: {
         id: "n1",
         speaker: "MINDEN",
-        text: "Dann ist das ein Notfall, und der Notfall geht vor dem Paragraphen. Aber melden müssen Sie ihn trotzdem — Leitstelle drüben in E67, Etage 3, Aufgang 5, Zimmer 3502. Oder über Telefon, Null-Null-Eins. Der Zettel kommt hinterher. Der Zettel kommt immer hinterher.",
+        text: "Dann ist das ein Notfall, und der Notfall geht dem Paragraphen vor. Aber melden müssen Sie ihn trotzdem — Leitstelle drüben in E67, Etage 3, Aufgang 5, Zimmer 3502. Oder über Telefon, Null-Null-Eins. Der Zettel kommt hinterher. Der Zettel kommt immer hinterher.",
         next: "hub",
       },
     },

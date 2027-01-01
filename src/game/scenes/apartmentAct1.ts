@@ -578,6 +578,8 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             // → er war oben). Einmalig.
             api.hasFlag("sawEmptyOffice") &&
             !api.hasFlag("philippeAskedFavor") &&
+            // Samstags gibt die Kantine nichts aus.
+            !api.hasFlag("act3Started") &&
             !api.hasFlag("ending")
           ) {
             api.setFlag("philippeAskedFavor");
@@ -1197,6 +1199,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           } else if (
             api.hasFlag("kowalkHintedBodoHelka") &&
             !api.hasFlag("learnedAttackTuerschild") &&
+            !api.hasFlag("duelEndgameWon") &&
             !api.hasFlag("act2Started")
           ) {
             api.startDialog("helkaPhrase");

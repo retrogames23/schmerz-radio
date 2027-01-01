@@ -331,6 +331,8 @@ export const samstagDialogs: Record<string, DialogTree> = {
       },
     },
     onEnd: (api) => {
+      // Von der Wand hat sie jetzt erzählt, „Du siehst müde aus“ entfällt.
+      api.setFlag("miraWallHum");
       api.removeItem("miraEinkauf");
       api.setFlag("act3BagDelivered");
       // Wer sucht, wird gleich noch um etwas gebeten.

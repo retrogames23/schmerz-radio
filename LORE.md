@@ -631,3 +631,6 @@ vorgetragene Härte, Verwaltung als Tragödie und Geborgenheit zugleich.
 - **2027-01-01** — Herbert sortiert freitags und samstags bei offener Tür.
   Bodo ist seit 1983 Hausmeister in E67; Lotti ist vierzehn. Helka trägt den
   Namen ihres Vaters. Auf 104,6 ist in E71 kein Signal zu empfangen.
+- **2027-01-01** — Helka ist Anfang sechzig: Lehre mit sechzehn, 41 Jahre
+  Verwaltung, die letzten davon im Archiv, bis nach 1991. Die Bibliothek 1101
+  hat dienstags und donnerstags von 17 bis 19 Uhr geöffnet, sonntags 10 bis 12.

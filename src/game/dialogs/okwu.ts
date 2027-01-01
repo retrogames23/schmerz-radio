@@ -183,7 +183,7 @@ const trees: Record<string, DialogTree> = {
       ok1: {
         id: "ok1",
         speaker: "OKWU",
-        text: "Sie sehen ein bisschen verloren aus. Tür gesucht oder nur Gegend angeguckt?",
+        text: "Sie sehen ein bisschen verloren aus. Falsche Tür, oder wollen Sie wirklich zu mir?",
         subtext: "Sie schiebt die Lesebrille von der Stirn, lächelt knapp.",
         next: "ok2",
       },
@@ -197,8 +197,8 @@ const trees: Record<string, DialogTree> = {
       ok3: {
         id: "ok3",
         speaker: "OKWU",
-        text: "Stegmann. Aha. Heute haben Sie's gut getroffen, der Korridor ist fast erstaunlich ruhig. Manchmal steh' ich hier zwischen zwei Visiten und höre tatsächlich die Lüftung.",
-        subtext: "Sie tippt mit dem Klemmbrett gegen den Oberschenkel, ruhig.",
+        text: "Stegmann. Aha. Heute haben Sie's gut getroffen, der Korridor ist fast erstaunlich ruhig. Manchmal steh' ich zwischen zwei Visiten draußen und höre tatsächlich die Lüftung.",
+        subtext: "Sie legt das Klemmbrett neben die Teetasse, ganz ruhig.",
         hiddenWhen: ["act2Started"],
         next: "okLook",
       },
@@ -212,8 +212,8 @@ const trees: Record<string, DialogTree> = {
       okLook2: {
         id: "okLook2",
         speaker: "OKWU",
-        text: "Dann haben Sie's gut getroffen, der Korridor ist fast erstaunlich ruhig. Manchmal steh' ich hier zwischen zwei Visiten und höre tatsächlich die Lüftung.",
-        subtext: "Sie tippt mit dem Klemmbrett gegen den Oberschenkel, ruhig.",
+        text: "Dann haben Sie's gut getroffen. Gerade ist niemand dran, da hört man hier tatsächlich die Lüftung.",
+        subtext: "Sie legt das Klemmbrett neben die Teetasse, ganz ruhig.",
         requires: ["act2Started"],
         next: "ok4",
       },
@@ -374,7 +374,7 @@ const trees: Record<string, DialogTree> = {
       ok3f: {
         id: "ok3f",
         speaker: "OKWU",
-        text: "Ihr seid die Eigenbrödler in der Gegend. Die, die sich komplett aus der Welt rausgenommen haben. Nichts Persönliches. Eher … folkloristisch.",
+        text: "Ihr seid die Eigenbrötler in der Gegend. Die, die sich komplett aus der Welt rausgenommen haben. Nichts Persönliches. Eher … folkloristisch.",
         choices: [
           {
             text: "Und was glauben Sie wirklich über E67?",
@@ -409,14 +409,14 @@ const trees: Record<string, DialogTree> = {
       ok4b: {
         id: "ok4b",
         speaker: "OKWU",
-        text: "Manche Leute räumen ihre Wohnung jeden Sonntag auf. Manche Gebäude räumen sich selber weg. Das ist ein Unterschied von Grad, nicht von Art.",
+        text: "Manche Leute räumen ihre Wohnung jeden Sonntag auf. Manche Gebäude räumen sich selber weg. Das ist ein Unterschied des Grades, nicht der Art.",
         subtext: "Sie sagt's leise, ohne Schärfe.",
         next: "ok4c",
       },
       ok4c: {
         id: "ok4c",
         speaker: "OKWU",
-        text: "Aber Sie sind ja heute hier. Sie stehen in meinem Korridor und unterhalten sich mit mir. Das ist mehr, als die meisten von euch je tun. Vielleicht ist das schon der Anfang von etwas.",
+        text: "Aber Sie sind ja heute hier. Sie sind in meinem Sprechzimmer und unterhalten sich mit mir. Das ist mehr, als die meisten von euch je tun. Vielleicht ist das schon der Anfang von etwas.",
         next: "ok4d",
       },
       ok4d: {
@@ -436,6 +436,16 @@ const trees: Record<string, DialogTree> = {
         speaker: "OKWU",
         text: "Und jetzt entschuldigen Sie mich. Frau Aldenhoff in 1538 wartet auf ihre Sprechstunde, und sie wartet ungern.",
         subtext: "Sie hebt das Klemmbrett in einer kleinen, freundlichen Geste.",
+        hiddenWhen: ["act3Started"],
+        next: "ok4fSa",
+        end: true,
+      },
+      ok4fSa: {
+        id: "ok4fSa",
+        speaker: "OKWU",
+        text: "Und jetzt entschuldigen Sie mich. Samstags ist keine Sprechstunde, da hole ich die Akten der Woche nach.",
+        subtext: "Sie hebt das Klemmbrett in einer kleinen, freundlichen Geste.",
+        requires: ["act3Started"],
         end: true,
       },
     },
@@ -445,8 +455,66 @@ const trees: Record<string, DialogTree> = {
 // Wer weiterfragt, bekommt die Antwort sofort. Die späteren Schichten bleiben
 // eigene Bäume, damit ein abgebrochenes Gespräch dort weitergeht.
 const { okwu1, okwu2, okwu3, okwu4 } = trees;
+
+// Wer schon vorgestellt ist, wird nicht noch einmal vorgestellt.
+const okwuWieder: DialogTree = {
+  id: "okwuWieder",
+  start: "ow1",
+  lines: {
+    ow1: {
+      id: "ow1",
+      speaker: "OKWU",
+      text: "Wieder da, Nachbar aus E67. Ist etwas?",
+      subtext: "Sie schiebt die Lesebrille hoch.",
+      choices: [
+        {
+          text: "Sie haben gesagt, von uns kommt selten jemand. Wie meinen Sie das?",
+          action: (api) => api.setFlag("okwuLayer2"),
+          next: "ok_handoff",
+        },
+        { text: "Nein. Ich wollte nur grüßen.", endsDialog: true },
+      ],
+    },
+    ok_handoff: okwu1.lines.ok_handoff,
+    ...okwu2.lines,
+    ...okwu3.lines,
+    ...okwu4.lines,
+  },
+};
+
+// Alles ist gesagt. Nachfragen darf man trotzdem.
+const okwuSpaeter: DialogTree = {
+  id: "okwuSpaeter",
+  start: "os1",
+  lines: {
+    os1: {
+      id: "os1",
+      speaker: "OKWU",
+      text: "Zwischen zwei Terminen habe ich immer eine Minute. Ist noch etwas, Herr Worag?",
+      hiddenWhen: ["act3Started"],
+      next: "os1Sa",
+      choices: [
+        { text: "Was Sie über E67 glauben: Sagen Sie es mir noch einmal?", next: "ok4a" },
+        { text: "Nein. Ich wollte nur grüßen.", endsDialog: true },
+      ],
+    },
+    os1Sa: {
+      id: "os1Sa",
+      speaker: "OKWU",
+      text: "Samstags bin ich nur wegen der Akten hier. Ist etwas, Herr Worag?",
+      requires: ["act3Started"],
+      choices: [
+        { text: "Was Sie über E67 glauben: Sagen Sie es mir noch einmal?", next: "ok4a" },
+        { text: "Nein. Ich wollte nur grüßen.", endsDialog: true },
+      ],
+    },
+    ...okwu4.lines,
+  },
+};
 export const okwuDialogs: Record<string, DialogTree> = {
   ...trees,
+  okwuWieder,
+  okwuSpaeter,
   okwu1: { ...okwu1, lines: { ...okwu1.lines, ...okwu2.lines, ...okwu3.lines, ...okwu4.lines } },
   okwu2: { ...okwu2, lines: { ...okwu2.lines, ...okwu3.lines, ...okwu4.lines } },
   okwu3: { ...okwu3, lines: { ...okwu3.lines, ...okwu4.lines } },

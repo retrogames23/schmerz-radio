@@ -180,7 +180,7 @@ export const sector28Places: MapPlace[] = [
     kicker: "Blöcke 59-A bis 59-D",
     x: 13,
     y: 30,
-    text: "Verwaltet als Mischbestand: unten Werkstätten, oben Wohnen. Der einzige Quadrant mit einem Laden, der auch nachmittags offen hat.",
+    text: "Verwaltet als Mischbestand: unten Werkstätten, oben Wohnen. Im Erdgeschoss repariert jemand Schuhe und Radios, solange das Licht reicht.",
   },
 ];
 

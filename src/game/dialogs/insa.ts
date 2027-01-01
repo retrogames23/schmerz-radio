@@ -347,7 +347,7 @@ export const insaDialogs: Record<string, DialogTree> = {
       ar12: {
         id: "ar12",
         speaker: "INSA",
-        text: "Ich möchte einfach jemanden treffen, der ein Protokoll zwei Quadranten weit getragen hat, ohne es unterwegs „zu verlieren“.",
+        text: "Ich möchte einfach jemanden treffen, der ein Protokoll in den Nachbarquadranten und zurück getragen hat, ohne es unterwegs „zu verlieren“.",
         subtext: "Bitte. Sie hat noch nicht „bitte“ gesagt. Aber es ist einer.",
         next: "ar13",
       },
@@ -615,7 +615,7 @@ export const insaDialogs: Record<string, DialogTree> = {
       ipa2: {
         id: "ipa2",
         speaker: "INSA",
-        text: "Gehen Sie nach Hause. Auf Wiederhören, Worag.",
+        text: "Gehen Sie nach Hause. Auf Wiedersehen, Worag.",
         end: true,
       },
     },
