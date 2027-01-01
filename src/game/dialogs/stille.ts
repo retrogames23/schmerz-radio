@@ -12,7 +12,7 @@ import { l, tree as plainTree } from "./zeilen";
  * danach noch läuft, steht hinter 4603 und zählt als Spur.
  */
 
-/** Alles, was die Stunde setzt. „Zurück zum Freitagabend“ räumt es ab. */
+/** Alles, was die Stunde setzt. „Ab Freitagabend neu spielen“ räumt es ab. */
 export const QUIET_FLAGS: StoryFlag[] = [
   "act3QuietOffered",
   "act3QuietAsked",

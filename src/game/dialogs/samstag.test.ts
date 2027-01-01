@@ -16,6 +16,8 @@ function game(flags: StoryFlag[]) {
     hasFlag: (x: string) => f.has(x),
     setFlag: (x: string) => void f.add(x),
     clearFlag: (x: string) => void f.delete(x),
+    markFriday: () => {},
+    restoreFriday: () => false,
     hasItem: (x: string) => items.has(x),
     addItem: (x: { id: string }) => void items.add(x.id),
     removeItem: (x: string) => void items.delete(x),
@@ -125,6 +127,23 @@ describe("Akt III: der Samstag", () => {
     backToFriday(g.api);
     assert.ok(!ACT3_FLAGS.some((f) => g.api.hasFlag(f)));
     playSaturday(g);
+  });
+
+  it("nimmt den gemerkten Stand, wenn es einen gibt", () => {
+    const g = game(friday);
+    let marked: boolean | undefined;
+    g.api.markFriday = () => void (marked = g.api.hasFlag("act3Started"));
+    g.api.restoreFriday = () => true;
+    playSaturday(g);
+    assert.equal(marked, false, "gemerkt wird vor dem ersten Samstagsmerker");
+    backToFriday(g.api);
+    assert.ok(!g.log.includes("goto:apartment"), "kein zusätzliches Aufräumen");
+  });
+
+  it("begrüßt auch in älteren Spielständen wieder wie beim ersten Mal", () => {
+    const g = game([...friday, "act3Started", "ralfAct3Greeted", "detlefAct3Greeted"]);
+    backToFriday(g.api);
+    assert.ok(!g.api.hasFlag("ralfAct3Greeted") && !g.api.hasFlag("detlefAct3Greeted"));
   });
 
   it("gibt nach Ende 4 den Weg in die Gärten wieder frei", () => {

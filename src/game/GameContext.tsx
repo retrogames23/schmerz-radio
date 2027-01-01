@@ -21,6 +21,7 @@ import {
   restorePersisted,
   type MarvSaveState,
   type PersistedState,
+  type RestoredState,
 } from "./persistence";
 import { askedList, restoreAsked } from "./askedChoices";
 import { courtTime, setCourtTime } from "./court/clock";
@@ -370,8 +371,105 @@ export function GameProvider({
   const endingRef = useRef(ending);
   endingRef.current = ending;
 
+  // Stand beim Schlafengehen am Freitag: Wer den Samstag neu spielt, soll nichts
+  // vom ersten Mal mitbringen, weder Gegenstände noch Gespräche.
+  const fridayRef = useRef<PersistedState | null>(restored?.friday ?? null);
+
+  /** Vollständiger Spielstand aus den aktuellen Refs — für Slot und Autosave. */
+  const snapshot = useCallback(
+    (): PersistedState => ({
+      scene: sceneRef.current,
+      flags: Array.from(flagsRef.current),
+      knowledge: Array.from(knowledgeRef.current),
+      disclosures: disclosuresRef.current,
+      inventory: inventoryRef.current,
+      resonance: resonanceRef.current,
+      ending: endingRef.current,
+      savedAt: new Date().toISOString(),
+      miraFloors: miraFloorsRef.current,
+      philippeFloor: philippeFloorRef.current,
+      dsaCharacter: dsaCharacterRef.current,
+      dsaSessionId: dsaSessionIdRef.current,
+      learnedParagraphs: Array.from(learnedParagraphsRef.current),
+      brustWinStreak: brustWinStreakRef.current,
+      marvState: marvStateRef.current,
+      courtMs: courtTime(),
+      askedChoices: askedList(),
+      friday: fridayRef.current,
+    }),
+    [],
+  );
+
+  /** Setzt einen geladenen Stand ein und schließt alles, was noch offen ist. */
+  const applyState = useCallback((r: RestoredState) => {
+    setScene(r.scene);
+    setPreviousScene(null);
+    setFlags(r.flags);
+    setKnowledge(r.knowledge);
+    disclosuresRef.current = r.disclosures;
+    setDisclosures(r.disclosures);
+    setInventory(r.inventory);
+    setResonance(r.resonance);
+    setEnding(r.ending);
+    learnedParagraphsRef.current = r.learnedParagraphs;
+    setLearnedParagraphs(r.learnedParagraphs);
+    brustWinStreakRef.current = r.brustWinStreak;
+    duelHitsRef.current = 0;
+    marvStateRef.current = r.marvState;
+    setMarvStateInternal(r.marvState);
+    dsaCharacterRef.current = r.dsaCharacter;
+    setDsaCharacterState(r.dsaCharacter);
+    dsaSessionIdRef.current = r.dsaSessionId;
+    setCourtTime(r.courtMs);
+    restoreAsked(r.askedChoices);
+    fridayRef.current = r.friday;
+    miraFloorsRef.current = [4];
+    philippeFloorRef.current = 5;
+    setCaption(null);
+    setTextOverlay(null);
+    setDialogId(null);
+    setDialogLineId(null);
+    setRadioOpen(false);
+    setTerminalOpen(false);
+    setKeypadOpen(false);
+    setRadioActive(false);
+    setNodeOpen(false);
+    setDsaCreatorOpen(false);
+    // Nichts aus dem alten Stand darf weiterlaufen: Eine Busfahrt käme sonst
+    // im neuen Stand an, ein offenes Fenster stünde über der falschen Szene.
+    endBusRide();
+    setCutscene(null);
+    setBurnSequence(false);
+    setTvOpen(false);
+    setAmigaWorkbenchOpen(false);
+    setPneumaticOpen(false);
+    setCondomAutomatOpen(false);
+    setDsaAdventureOpen(false);
+    setDsaBeatState(null);
+    setDsaSheetOpen(false);
+    setHandbookOpen(false);
+    setBookOpen(false);
+    setCurrentBookId(null);
+    setIdCardOpen(false);
+    setMapOpen(false);
+    setLobbyGateOpen(false);
+    setNotizbuchOpen(false);
+    setKantinenverordnungOpen(false);
+    setFreeChatNpcId(null);
+    setTerminalBodoMode(false);
+    setTerminalMiraMode(false);
+  }, []);
+
   const api = useMemo<GameApi>(
     () => ({
+      markFriday: () => {
+        fridayRef.current = { ...snapshot(), friday: null };
+      },
+      restoreFriday: () => {
+        const r = restorePersisted(fridayRef.current, isKnownScene);
+        if (r) applyState(r);
+        return r !== null;
+      },
       goTo: (s) => {
         setPreviousScene(sceneRef.current);
         setScene(s);
@@ -675,7 +773,7 @@ export function GameProvider({
         setDsaBeatState(beatId);
       },
     }),
-    [],
+    [snapshot, applyState],
   );
 
   // Insa-Rückruf nach burn: einmalig, sobald Layard nach der Sequenz wieder
@@ -937,30 +1035,6 @@ export function GameProvider({
     setDialogLineId(null);
   }, [dialogId, api]);
 
-  /** Vollständiger Spielstand aus den aktuellen Refs — für Slot und Autosave. */
-  const snapshot = useCallback(
-    (): PersistedState => ({
-      scene: sceneRef.current,
-      flags: Array.from(flagsRef.current),
-      knowledge: Array.from(knowledgeRef.current),
-      disclosures: disclosuresRef.current,
-      inventory: inventoryRef.current,
-      resonance: resonanceRef.current,
-      ending: endingRef.current,
-      savedAt: new Date().toISOString(),
-      miraFloors: miraFloorsRef.current,
-      philippeFloor: philippeFloorRef.current,
-      dsaCharacter: dsaCharacterRef.current,
-      dsaSessionId: dsaSessionIdRef.current,
-      learnedParagraphs: Array.from(learnedParagraphsRef.current),
-      brustWinStreak: brustWinStreakRef.current,
-      marvState: marvStateRef.current,
-      courtMs: courtTime(),
-      askedChoices: askedList(),
-    }),
-    [],
-  );
-
   // Automatischer Spielstand. Gesichert wird nur in ruhigen Momenten: Mitten
   // in einem Dialog oder einer Sequenz sind Flags oft erst halb gesetzt, ein
   // Neuladen an dieser Stelle könnte das Spiel blockieren.
@@ -1077,63 +1151,9 @@ export function GameProvider({
     if (error || !data) return false;
     const r = restorePersisted(data.payload, isKnownScene);
     if (!r) return false;
-    setScene(r.scene);
-    setPreviousScene(null);
-    setFlags(r.flags);
-    setKnowledge(r.knowledge);
-    disclosuresRef.current = r.disclosures;
-    setDisclosures(r.disclosures);
-    setInventory(r.inventory);
-    setResonance(r.resonance);
-    setEnding(r.ending);
-    learnedParagraphsRef.current = r.learnedParagraphs;
-    setLearnedParagraphs(r.learnedParagraphs);
-    brustWinStreakRef.current = r.brustWinStreak;
-    duelHitsRef.current = 0;
-    marvStateRef.current = r.marvState;
-    setMarvStateInternal(r.marvState);
-    dsaCharacterRef.current = r.dsaCharacter;
-    setDsaCharacterState(r.dsaCharacter);
-    dsaSessionIdRef.current = r.dsaSessionId;
-    setCourtTime(r.courtMs);
-    restoreAsked(r.askedChoices);
-    miraFloorsRef.current = [4];
-    philippeFloorRef.current = 5;
-    setCaption(null);
-    setTextOverlay(null);
-    setDialogId(null);
-    setDialogLineId(null);
-    setRadioOpen(false);
-    setTerminalOpen(false);
-    setKeypadOpen(false);
-    setRadioActive(false);
-    setNodeOpen(false);
-    setDsaCreatorOpen(false);
-    // Nichts aus dem alten Stand darf weiterlaufen: Eine Busfahrt käme sonst
-    // im neuen Stand an, ein offenes Fenster stünde über der falschen Szene.
-    endBusRide();
-    setCutscene(null);
-    setBurnSequence(false);
-    setTvOpen(false);
-    setAmigaWorkbenchOpen(false);
-    setPneumaticOpen(false);
-    setCondomAutomatOpen(false);
-    setDsaAdventureOpen(false);
-    setDsaBeatState(null);
-    setDsaSheetOpen(false);
-    setHandbookOpen(false);
-    setBookOpen(false);
-    setCurrentBookId(null);
-    setIdCardOpen(false);
-    setMapOpen(false);
-    setLobbyGateOpen(false);
-    setNotizbuchOpen(false);
-    setKantinenverordnungOpen(false);
-    setFreeChatNpcId(null);
-    setTerminalBodoMode(false);
-    setTerminalMiraMode(false);
+    applyState(r);
     return true;
-  }, []);
+  }, [applyState]);
 
   const listSaves = useCallback(async (): Promise<Array<SaveSummary | null>> => {
     const u = userRef.current;

@@ -12,7 +12,7 @@ import { l, tree as plainTree } from "./zeilen";
  * gesagt haben, während er draußen war, erfährt er nicht.
  */
 
-/** Alles, was dieser Tag setzt. „Zurück zum Freitagabend“ räumt es ab. */
+/** Alles, was dieser Tag setzt. „Ab Freitagabend neu spielen“ räumt es ab. */
 export const COURT_FLAGS: StoryFlag[] = [
   "act3SummonsReceived",
   "act3CourtDay",

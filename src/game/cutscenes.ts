@@ -523,7 +523,7 @@ export const ACT3_UI_TEXT = {
       : "In Korridor 26 hat jemand einen Satz nicht zu Ende gesagt.",
   ending1Title: "ENDE — VOLLSTÄNDIG",
   ending3Title: "ENDE — ALS ZEUGE",
-  backToFriday: "▸ Zurück zum Freitagabend",
+  backToFriday: "▸ Ab Freitagabend neu spielen",
   /** Abgegebene Beweise bleiben abgegeben, und den Brief hat nicht jeder. */
   backHint: (evidence: boolean, letter: boolean) => {
     const ways = [
@@ -532,8 +532,8 @@ export const ACT3_UI_TEXT = {
     ];
     return [
       ways.length
-        ? `Dort kannst du anders entscheiden: ${ways.join(" oder ")}.`
-        : "Von dort kannst du den Samstag noch einmal erleben.",
+        ? `Dann kannst du dich anders entscheiden: ${ways.join(" oder ")}.`
+        : "Du kannst den Samstag noch einmal spielen und dich anders entscheiden.",
       ...(evidence ? ["Was in 5011 abgegeben ist, bleibt abgegeben."] : []),
       ...(letter
         ? []

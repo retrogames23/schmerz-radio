@@ -857,7 +857,7 @@ export const HINT_QUESTS: HintQuest[] = [
     isActive: (a) => studioOver(a) && !gardenSunday(a),
     isResolved: () => false,
     hints: [
-      "Leg dich in Wohnung 2611 ins Bett. Dann siehst du das Ende noch einmal und kannst zum Freitagabend zurück, um anders zu entscheiden.",
+      "Leg dich in Wohnung 2611 ins Bett. Dann siehst du das Ende noch einmal und kannst ab Freitagabend neu spielen, um dich anders zu entscheiden.",
     ],
   },
 

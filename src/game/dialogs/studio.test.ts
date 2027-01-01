@@ -16,6 +16,8 @@ function game(flags: StoryFlag[]) {
     hasFlag: (x: string) => f.has(x),
     setFlag: (x: string) => void f.add(x),
     clearFlag: (x: string) => void f.delete(x),
+    markFriday: () => {},
+    restoreFriday: () => false,
     hasItem: () => false,
     removeItem: () => {},
     showText: (t: string[]) => void log.push(`text:${t.join(" ")}`),

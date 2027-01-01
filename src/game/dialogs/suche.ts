@@ -21,7 +21,7 @@ export const SEARCH_CLUES: StoryFlag[] = [
   "act3ClueQuiet",
 ];
 
-/** Alles, was die Suche setzt. „Zurück zum Freitagabend“ räumt es ab. */
+/** Alles, was die Suche setzt. „Ab Freitagabend neu spielen“ räumt es ab. */
 export const SEARCH_FLAGS: StoryFlag[] = [
   ...SEARCH_CLUES,
   "act3HanneTold",

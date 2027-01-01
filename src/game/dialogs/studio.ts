@@ -16,7 +16,7 @@ import { l, tree as plainTree } from "./zeilen";
 
 const CONVINCED: StoryFlag[] = ["act3KoraConvinced", "act3TorbenConvinced", "act3SetsukoConvinced"];
 
-/** Alles, was der Abend setzt. „Zurück zum Freitagabend“ räumt es ab. */
+/** Alles, was der Abend setzt. „Ab Freitagabend neu spielen“ räumt es ab. */
 export const STUDIO_FLAGS: StoryFlag[] = [
   "act3StudioEntered",
   "act3GroupWarned",
