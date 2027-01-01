@@ -209,7 +209,7 @@ export function NodeTerminal() {
       return;
     }
 
-    if (raw === "help" || raw === "?") {
+    if (raw === "help" || raw === "hilfe" || raw === "?") {
       append([
         echo,
         {

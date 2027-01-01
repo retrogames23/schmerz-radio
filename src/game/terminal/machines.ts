@@ -267,6 +267,7 @@ export function machineByTelnetHost(host: string): Machine | null {
 /** Aliasse und Schreibweisen, unter denen ein Befehl ebenfalls läuft. */
 const ALIASES: Record<string, string> = {
   "?": "help",
+  hilfe: "help",
   dir: "ls",
   more: "cat",
   type: "cat",
@@ -431,5 +432,9 @@ export function gameDay(has: (f: StoryFlag) => boolean): {
 } {
   if (has("act3Started")) return { date: "Sam 08 Nov", up: 4014, time: "11:14:42" };
   if (has("act2Started")) return { date: "Fre 07 Nov", up: 4013, time: "09:14:42" };
-  return { date: "Don 06 Nov", up: 4012, time: has("calledForCode") ? "16:52:42" : "16:14:42" };
+  // Wer schon in einem Konbini stand, hat die Nachtsperre ab 19 Uhr erlebt.
+  const evening =
+    has("krollKnownAct1") || has("mindenKnownAct1") || has("sectorDoorOpen");
+  const time = evening ? "19:24:42" : has("calledForCode") ? "16:52:42" : "16:14:42";
+  return { date: "Don 06 Nov", up: 4012, time };
 }

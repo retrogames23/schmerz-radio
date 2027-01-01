@@ -57,6 +57,8 @@ export interface PersistedState {
   marvState?: MarvSaveState;
   /** Uhr im Gerichtsgebäude in Millisekunden (Akt III). Fehlt sie, beginnt sie bei null. */
   courtMs?: number;
+  /** Schon gewählte Antworten (askedChoices.ts). */
+  askedChoices?: string[];
 }
 
 export interface RestoredState {
@@ -73,6 +75,7 @@ export interface RestoredState {
   dsaCharacter: DsaCharacterSummary | null;
   dsaSessionId: string;
   courtMs: number;
+  askedChoices: string[];
 }
 
 export function newDsaSessionId(): string {
@@ -137,6 +140,7 @@ export function restorePersisted(
     resonance: typeof p.resonance === "number" ? p.resonance : 0,
     ending: Boolean(p.ending),
     learnedParagraphs,
+    askedChoices: Array.isArray(p.askedChoices) ? p.askedChoices : [],
     brustWinStreak,
     marvState,
     dsaCharacter: c

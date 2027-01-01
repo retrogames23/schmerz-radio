@@ -99,7 +99,15 @@ export const krollDialogs: Record<string, DialogTree> = {
       n1: {
         id: "n1",
         speaker: "KROLL",
+        hiddenWhen: ["act2Started"],
         text: "Dann gehen Sie zur Leitstelle — Etage 3, ein Aufgang weiter, Zimmer 3502 — und holen sich einen Dringlichkeits-Bezugsschein. Oder Sie sind Reisender mit Berechtigungsschein S/D. Sonst bleibt das Fach zu.",
+        next: "n1b",
+      },
+      n1b: {
+        id: "n1b",
+        speaker: "KROLL",
+        requires: ["act2Started"],
+        text: "Jetzt ist offen, da braucht der Notfall nur Geld. Nach neunzehn Uhr holen Sie sich vorher einen Dringlichkeits-Bezugsschein. Leitstelle, Etage 3, Zimmer 3502.",
         next: "n2",
       },
       n2: {

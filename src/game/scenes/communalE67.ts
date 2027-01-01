@@ -98,10 +98,17 @@ export const communalE67Scenes: Record<string, Scene> = {
         label: "Yelva (Elfe)",
         kind: "talk",
         onUse: (api) =>
-          api.showText([
-            "Yelva mustert dich kurz, dann das Regelwerk.",
-            "„Wenn du dich setzt, würfelst du erstmal sieben Eigenschaften. 1W6 plus 7.“",
-          ]),
+          api.showText(
+            api.hasFlag("dsaCharacterRolled")
+              ? [
+                  "Yelva hat ihren Bogen schon ausgefüllt, den Bleistift gespitzt und die Würfel der Größe nach sortiert.",
+                  "„Von mir aus können wir“, sagt sie. „Brem sucht noch seinen Helden.“",
+                ]
+              : [
+                  "Yelva mustert Layard kurz, dann das Regelwerk.",
+                  "„Wenn du dich setzt, würfelst du erstmal sieben Eigenschaften. 1W6 plus 7.“",
+                ],
+          ),
       },
       {
         id: "bremSpot",
@@ -113,10 +120,14 @@ export const communalE67Scenes: Record<string, Scene> = {
         label: "Brem (Streuner)",
         kind: "talk",
         onUse: (api) =>
-          api.showText([
-            "Brem grinst schief.",
-            "„Bloß keinen Magier. Magier sind langweilig.“",
-          ]),
+          api.showText(
+            api.hasFlag("dsaCharacterRolled")
+              ? [
+                  "Brem hebt nacheinander das Regelwerk, die Chipstüte und Tjarks Notizen hoch.",
+                  "„Mein Bogen war eben noch da“, sagt er. „Ein Streuner verliert nichts. Er hat es nur woanders.“",
+                ]
+              : ["Brem grinst schief.", "„Bloß keinen Magier. Magier sind langweilig.“"],
+          ),
       },
       {
         id: "rulebook",

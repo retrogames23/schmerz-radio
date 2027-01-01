@@ -588,7 +588,7 @@ export function Terminal() {
       } else if (tHead === "pwd") {
         const user = host?.host.split(".")[0] ?? "guest";
         out.push({ text: `/home/${user}`, kind: "out" });
-      } else if (tHead === "help" || tHead === "?") {
+      } else if (tHead === "help" || tHead === "hilfe" || tHead === "?") {
         out.push(
           { text: "Verfügbar in dieser Sitzung:", kind: "system" },
           { text: "  ls [-a]        — Verzeichnis anzeigen", kind: "out" },

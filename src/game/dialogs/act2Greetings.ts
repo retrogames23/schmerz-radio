@@ -19,6 +19,8 @@ interface Greeting {
   requires?: StoryFlag[];
   /** Flags, bei denen die Zeile übersprungen wird. */
   hiddenWhen?: StoryFlag[];
+  /** Zeile für den Samstag (Akt III) statt für den Freitag. */
+  saturday?: true;
 }
 
 const GREETINGS: Greeting[] = [
@@ -42,12 +44,11 @@ const GREETINGS: Greeting[] = [
   },
   {
     speaker: "BODO",
-    text: "Morgen. Ich war schon unten, Kontrollgang. Seit vorgestern ohne meine Kanne, der Tee hier schmeckt nach heißer Leitung. — Sie sehen aus, als hätten Sie heute einen Termin.",
+    text: "Morgen. Ich war schon unten, Kontrollgang. Seit Sonntag ohne meine Kanne, der Tee hier schmeckt nach heißer Leitung. — Sie sehen aus, als hätten Sie heute einen Termin.",
     subtext: "Er sagt es ohne Neugier. Hausmeister registrieren Veränderungen, sie bewerten sie nicht.",
     flag: "bodoAct2Greeted",
     known: "bodoKnownAct1",
-    // Bodo ließ seine Kanne am Akt-I-Abend in 5610 stehen ("gestern").
-    // Am Akt-II-Morgen ist das vorgestern — erst mit der Rückgabe
+    // Bodo ließ seine Kanne am Sonntag in 5610 stehen. Erst mit der Rückgabe
     // (`gaveBodoThermos`) übernimmt die zweite Variante unten.
     hiddenWhen: ["gaveBodoThermos"],
     trees: ["bodoSmalltalk"],
@@ -154,6 +155,38 @@ const GREETINGS: Greeting[] = [
     known: "mindenKnownAct1",
     trees: ["mindenKonbini"],
   },
+  {
+    speaker: "KOWALK",
+    text: "Samstags ist zu, Worag. Ich zähle nur den Bestand. Reden können wir trotzdem.",
+    flag: "kowalkAct3Greeted",
+    known: "kowalkKnownAct1",
+    trees: ["cafeteriaKowalk"],
+    saturday: true,
+  },
+  {
+    speaker: "BRUST",
+    text: "Samstag. Kein Ausgabetag. Ich prüfe, ob die Aushänge noch hängen. Bisher: ja.",
+    flag: "brustAct3Greeted",
+    known: "brustKnownAct1",
+    trees: ["cafeteriaBrust"],
+    saturday: true,
+  },
+  {
+    speaker: "KROLL",
+    text: "Tag. Samstags bis neunzehn Uhr, wie immer. Der Münzzähler kennt kein Wochenende.",
+    flag: "krollAct3Greeted",
+    known: "krollKnownAct1",
+    trees: ["krollKonbini"],
+    saturday: true,
+  },
+  {
+    speaker: "MINDEN",
+    text: "Guten Tag. Am Wochenende kommen mehr. Die meisten kaufen nichts. Sie stehen nur kurz im Licht.",
+    flag: "mindenAct3Greeted",
+    known: "mindenKnownAct1",
+    trees: ["mindenKonbini"],
+    saturday: true,
+  },
 ];
 
 const GREETING_LINE_PREFIX = "__act2Morning";
@@ -184,14 +217,16 @@ export function withAct2Greetings(
             speaker: g.speaker,
             text: g.text,
             subtext: g.subtext,
-            requires: ["act2Started", g.known, ...(g.requires ?? [])],
+            requires: [g.saturday ? "act3Started" : "act2Started", g.known, ...(g.requires ?? [])],
             // Die Morgenzeilen gehören zum Freitag.
-            hiddenWhen: [g.flag, "act3Started", ...(g.hiddenWhen ?? [])],
+            hiddenWhen: [g.flag, ...(g.saturday ? [] : ["act3Started" as const]), ...(g.hiddenWhen ?? [])],
             next: tree.start,
           },
         },
         onEnd: (api) => {
-          if (api.hasFlag("act2Started")) api.setFlag(g.flag);
+          if (g.saturday) {
+            if (api.hasFlag("act3Started")) api.setFlag(g.flag);
+          } else if (api.hasFlag("act2Started")) api.setFlag(g.flag);
           else api.setFlag(g.known);
           originalEnd?.(api);
         },
