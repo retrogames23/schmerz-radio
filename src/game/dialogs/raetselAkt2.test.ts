@@ -80,7 +80,7 @@ const click = (api: GameApi, id: string) => {
 const reportHint = (api: GameApi) =>
   getActiveHints(api)
     .map((q) => q.id)
-    .filter((id) => id === "act2.stamp" || id === "act2.report")
+    .filter((id) => ["act2.stamp", "act2.report", "act2.reportHand"].includes(id))
     .join();
 const friday: StoryFlag[] = ["act2Started", "zvsIntakeDone", "tookReportFolder"];
 
@@ -98,7 +98,7 @@ describe("Eingangsstempel", () => {
     assert.ok(f.has("reportReceived"));
     assert.match(inv.get("erhebungsmappe")!, /eingegangen/);
     assert.equal(reportChoices(api)[0].next, "mStamped");
-    assert.equal(reportHint(api), "act2.report");
+    assert.equal(reportHint(api), "act2.reportHand");
     click(api, "cafeteriaPneumaticTube");
     assert.equal(g.texts.length, 2);
   });

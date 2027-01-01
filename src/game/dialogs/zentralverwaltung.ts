@@ -325,7 +325,7 @@ const sasseDialog: DialogTree = {
     close4: {
       id: "close4",
       speaker: "SASSE",
-      text: "Den Bericht zu 28/1194 brauche ich heute noch. Mit dem, was dazugehört. Und, Herr Worag: dazugehören wird etwas.",
+      text: "Den Bericht zu 28/1194 brauche ich heute noch. Die Mappe wird bei Ihnen zu Hause liegen. Bringen Sie mit, was dazugehört. Und, Herr Worag: dazugehören wird etwas.",
       subtext:
         "Sie sagt es freundlich, wie eine Terminvereinbarung. Genau das macht es schlimm.",
       end: true,

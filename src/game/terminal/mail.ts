@@ -236,7 +236,7 @@ export const MAILBOX_LAYARD: Mailbox = {
         { text: "Datum:  06.11.1997 16:48", kind: "out" },
         { text: "Betreff: Quadrantenschleuse — Manueller Code", kind: "out" },
         { text: "", kind: "out" },
-        { text: "Wie besprochen. Ich habe den Code extra für Sie geändert.", kind: "out" },
+        { text: "Herr Vossbeck hat freigegeben. Ich habe den Code extra für Sie geändert.", kind: "out" },
         { text: "Sie kennen das Datum. Tippen Sie es am Keypad ein —", kind: "out" },
         { text: "ohne Punkte. Acht Ziffern.", kind: "out" },
         { text: "(Es steht auf dem Bogen, den Sie heute bekommen haben.)", kind: "out" },

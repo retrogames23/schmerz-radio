@@ -6,11 +6,51 @@ import room1534Bg from "@/assets/scene-room-1534.jpg";
 import room1532Bg from "@/assets/scene-room-1532.jpg";
 import room1536Bg from "@/assets/scene-room-1536.jpg";
 import { neighborDrawer, neighborVisit, searching } from "../dialogs/suche";
+import { tagescodeRead } from "../tagescode";
 import type { GameApi, Scene } from "../types";
 
 /** Akt II, solange Layard im Rechercheauftrag unterwegs ist. */
 const duringResearch = (api: GameApi) =>
   api.hasFlag("act2Started") && !api.hasFlag("act3Started") && !api.hasFlag("reportFiled");
+
+/** Was das Keypad sagt, solange der Tagescode nicht verschickt ist. */
+function missingCode(api: GameApi): string[] {
+  if (api.hasItem("formblatt17V") || api.hasItem("formblatt17VForged")) {
+    return [
+      "Layard hat noch keinen Code. Aber er hat das Formblatt 17/V.",
+      "[ Damit kommt er bei Oberverwalter Vossbeck hinein, Etage 3, Tür 3603. ]",
+    ];
+  }
+  if (api.hasFlag("knowsVossbeckPath")) {
+    return [
+      "Layard hat noch keinen Code. Den gibt nur Oberverwalter Vossbeck heraus, und der will vorher ein Formblatt 17/V sehen.",
+      "[ Das Formblatt stellt Herr Brust aus, Kantine 3602. ]",
+    ];
+  }
+  if (api.hasFlag("insaSentToKowalkForCode")) {
+    return [
+      "Layard hat noch keinen Code. Den gibt nur Oberverwalter Vossbeck heraus, Tür 3603.",
+      "[ Insa hat gesagt: vorher zu Frau Kowalk, Kantine 3602. ]",
+    ];
+  }
+  if (api.hasFlag("protocolReceived") && api.hasFlag("sawEmptyOffice")) {
+    return [
+      "Layard hat noch keinen Code. Wer einen herausgibt, weiß die Leitstelle: 001.",
+      "[ Geh zurück in deine Wohnung und benutze dein Telefon. ]",
+    ];
+  }
+  if (api.hasFlag("protocolReceived")) {
+    return [
+      "Auf dem Protokoll steht E71, Zimmer 1534. Das liegt auf der anderen Seite dieser Tür.",
+      "Einen Code hat Layard nicht.",
+    ];
+  }
+  return [
+    "Layard kennt keinen Code. Er hat hier auch nichts zu suchen —",
+    "noch nicht. Er hat keinen Auftrag, der ihn hindurchschickt.",
+    "[ Layard betrachtet die Tür eine Weile. Dann dreht er sich um. ]",
+  ];
+}
 
 export const sectorAct1Scenes: Record<string, Scene> = {
   sectorDoor: {
@@ -52,26 +92,13 @@ export const sectorAct1Scenes: Record<string, Scene> = {
             ]);
             return;
           }
-          if (!api.hasFlag("calledInsa2")) {
-            api.showText([
-              "Das Keypad blinkt rot.",
-              "Layard kennt keinen Code. Er hat hier auch nichts zu suchen —",
-              "noch nicht. Er hat keinen Auftrag, der ihn hindurchschickt.",
-              "[ Layard betrachtet die Tür eine Weile. Dann dreht er sich um. ]",
-            ]);
-            return;
-          }
           if (!api.hasFlag("calledForCode")) {
-            api.showText([
-              "Das Keypad blinkt rot.",
-              "Layard hat noch keinen Code. Es gibt nur einen Weg: 001 anrufen.",
-              "[ Geh zurück in deine Wohnung und benutze dein Telefon. ]",
-            ]);
+            api.showText(["Das Keypad blinkt rot.", ...missingCode(api)]);
             return;
           }
           if (
             api.hasFlag("port2611Locked") &&
-            !api.hasFlag("readTagescodeViaMira")
+            !tagescodeRead(api)
           ) {
             api.showText([
               "Das Keypad blinkt rot.",
@@ -82,6 +109,14 @@ export const sectorAct1Scenes: Record<string, Scene> = {
               api.hasFlag("knowsMiraNetAccess")
                 ? "[ Layard muss an Miras Rechner, Tür 4601. Er könnte sie fragen. ]"
                 : "[ Mira hat beim Reparieren gesagt, dass ihr Rechner dort hineinkommt. Sie wohnt in Korridor 46. ]",
+            ]);
+            return;
+          }
+          if (!tagescodeRead(api)) {
+            api.showText([
+              "Das Keypad blinkt rot.",
+              "Vossbeck hat den Code freigegeben, aber Layard hat ihn noch nicht gelesen.",
+              "[ Er liegt in seinem Postfach, zu Hause am Terminal. ]",
             ]);
             return;
           }
@@ -228,6 +263,14 @@ export const sectorAct1Scenes: Record<string, Scene> = {
             !api.hasItem("rechercheSchreiben") &&
             !api.hasFlag("act2LetterPickedUp")
           ) {
+            if (api.hasFlag("act2Started")) {
+              api.showText([
+                "Die Empfangsdame sieht auf, noch bevor Layard die Hand am Türgriff hat.",
+                "„Der Aufzug ist für Bewohner von E71. Wenn Sie hier Leute befragen wollen, brauchen Sie ein Schreiben.“",
+                "Das Schreiben liegt noch in E67, in der Kantinenverwaltung, Tür 3603.",
+              ]);
+              return;
+            }
             api.showText([
               "Die Empfangsdame sieht auf, noch bevor Layard die Hand am Türgriff hat.",
               "„Das Büro von Herrn Stegmann befindet sich im Gang geradeaus. Der Aufzug ist für Bewohner von E71.“",
@@ -437,6 +480,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
           if (api.hasFlag("act3OkwuList")) return api.goTo("room1536");
           api.showText([
             "Tür 1536. Ein Krankenzimmer. Am Rahmen steckt ein Kärtchen: „Besuch nur nach Rücksprache, Praxis 1532“.",
+            ...(searching(api) ? [] : ["Layard kennt hier niemanden, den er besuchen könnte."]),
           ]);
         },
       },

@@ -487,6 +487,8 @@ export type StoryFlag =
   | "miraTerminalTrespass"
   /** Layard hat den Tagescode im Verteiler der Leitstelle gelesen. */
   | "readTagescodeViaMira"
+  /** Layard hat den Tagescode im eigenen Postfach gelesen (Anschluss nie umgemeldet). */
+  | "readTagescodeMail"
   /** Layard weiß, dass nur eine Maschine im Wartungsnetz an die Leitstelle kommt. */
   | "knowsMiraNetAccess"
   /** Mira hat den unerlaubten Zugriff angesprochen. */

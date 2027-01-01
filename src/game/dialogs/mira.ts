@@ -114,6 +114,7 @@ function miraHubChoices(api: GameApi): DialogChoice[] {
     api.hasFlag("port2611Locked") &&
     !api.hasFlag("act2Started") &&
     !api.hasFlag("readTagescodeViaMira") &&
+    !api.hasFlag("readTagescodeMail") &&
     !api.hasFlag("miraTerminalUnlocked") &&
     !api.hasFlag("miraConfrontedTrespass")
   ) {
@@ -1435,7 +1436,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       me3: {
         id: "me3",
         speaker: "MIRA",
-        text: "Drei Stück reichen: das Schwarze Brett in der Eingangshalle E67, das Plakat im Korridor 46 und der Aushang im Gemeinschaftsraum. Lies sie. Wirklich lesen, nicht angucken. Dann komm zurück und sag mir, was drin steht.",
+        text: "Drei Stück reichen: das Schwarze Brett in der Eingangshalle E67, das Plakat im Korridor 46 und der Aushang im Gemeinschaftsraum. Lies sie. Wirklich lesen, nicht angucken. Und nimm sie mit, ich brauche das Papier.",
         next: "me4",
       },
       me4: {
@@ -1469,7 +1470,7 @@ export const miraDialogs: Record<string, DialogTree> = {
       mw1: {
         id: "mw1",
         speaker: "MIRA",
-        text: "Drei Fundstellen, Worag: das Schwarze Brett in der Eingangshalle, das Plakat im Korridor 46, der Aushang im Gemeinschaftsraum. Lies sie und komm wieder. Ich kann die Eingabe nicht abschicken, solange sie auf nichts verweist.",
+        text: "Drei Fundstellen, Worag: das Schwarze Brett in der Eingangshalle, das Plakat im Korridor 46, der Aushang im Gemeinschaftsraum. Lies sie, nimm sie ab und komm wieder. Ich kann die Eingabe nicht abschicken, solange sie auf nichts verweist.",
         end: true,
       },
     },

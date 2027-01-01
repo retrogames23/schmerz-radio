@@ -36,7 +36,7 @@ import {
   missingCommand,
   type MachineId,
 } from "@/game/terminal/machines";
-import { inboxLines, mailLines } from "@/game/terminal/mail";
+import { inboxLines, MAILBOX_LAYARD, mailLines } from "@/game/terminal/mail";
 import {
   applyOsVersion,
   buildTree,
@@ -667,6 +667,14 @@ export function Terminal() {
       newLines.push(...inboxLines(machine.mailbox, hasFlag));
     } else if (head === "read" && machine.mailbox) {
       newLines.push(...mailLines(machine.mailbox, args[0] ?? "", hasFlag));
+      if (
+        machine.mailbox === MAILBOX_LAYARD &&
+        (args[0] ?? "").padStart(3, "0") === "003" &&
+        flags.has("calledForCode") &&
+        !machine.mailbox.locked?.(hasFlag)
+      ) {
+        api.setFlag("readTagescodeMail");
+      }
     } else if (head === "report") {
       if (args[0]?.toLowerCase() !== "exit") {
         newLines.push({

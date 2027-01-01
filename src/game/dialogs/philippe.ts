@@ -54,7 +54,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
         next: "p3",
       },
       // Wiedersehen — Philippe stand vorher schon Layard im Komplex
-      // gegenüber (Lobby / Korridor 36 / Korridor 46).
+      // gegenüber (Lobby / Korridor 36 / Korridor 46 / Korridor 56).
       pR1: {
         id: "pR1",
         speaker: "SYSTEM",
@@ -82,7 +82,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
         speaker: "LAYARD",
         text: "Was für ein Problem?",
         hiddenWhen: ["metPhilippeBefore"],
-        next: "p4",
+        next: "pR1",
       },
       p4: {
         id: "p4",
@@ -193,7 +193,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       k6: {
         id: "k6",
         speaker: "SYSTEM",
-        text: "[ Aus dem Korridor: schnelle Schritte. Ein Team der lokalen Noteinsatzkräfte. ]",
+        text: "[ Aus dem Korridor: nichts. Bis die Sanitäter kommen, bleibt nur das Warten. ]",
         end: true,
       },
     },
@@ -317,7 +317,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
       pa1: {
         id: "pa1",
         speaker: "PHILIPPE",
-        text: "Sie gehen also wirklich. Zum Abschnittsverantwortlichen. Nur eine Etage höher — aber ich war auch schon ewig nicht mehr oben.",
+        text: "Sie waren also wirklich oben. Beim Abschnittsverantwortlichen. Nur eine Etage höher, und ich war trotzdem schon ewig nicht mehr da.",
         subtext: "Er hat heute Kaffee gemacht. Echten. Für sich allein.",
         next: "pa2",
       },
@@ -351,13 +351,6 @@ export const philippeDialogs: Record<string, DialogTree> = {
         hiddenWhen: ["metPhilippeBefore"],
         next: "pl2",
       },
-      pl1: {
-        id: "pl1",
-        speaker: "SYSTEM",
-        text: "[ Wieder Philippe. Beiger Cardigan, jetzt am Tresen. Er sieht auf, halbes Lächeln. ]",
-        requires: ["metPhilippeBefore"],
-        next: "plR1",
-      },
       pl2: {
         id: "pl2",
         speaker: "PHILIPPE",
@@ -365,21 +358,6 @@ export const philippeDialogs: Record<string, DialogTree> = {
         subtext: "Er nuschelt. Er probiert die Begrüßung im Kopf, bevor er sie ausspricht.",
         hiddenWhen: ["metPhilippeBefore"],
         next: "pl3",
-      },
-      plR1: {
-        id: "plR1",
-        speaker: "PHILIPPE",
-        text: "Worag. Wir laufen uns heute oft über den Weg.",
-        subtext: "Er klingt fast erleichtert, ein bekanntes Gesicht zu sehen.",
-        requires: ["metPhilippeBefore"],
-        next: "plR2",
-      },
-      plR2: {
-        id: "plR2",
-        speaker: "LAYARD",
-        text: "Sieht so aus.",
-        requires: ["metPhilippeBefore"],
-        next: "pl4",
       },
       pl3: {
         id: "pl3",
@@ -417,33 +395,11 @@ export const philippeDialogs: Record<string, DialogTree> = {
         hiddenWhen: ["metPhilippeBefore"],
         next: "pc2",
       },
-      pc1: {
-        id: "pc1",
-        speaker: "SYSTEM",
-        text: "[ Philippe wieder. Vor derselben verschlossenen Verwaltungstür. Er hebt kurz die Hand. ]",
-        requires: ["metPhilippeBefore"],
-        next: "pcR1",
-      },
       pc2: {
         id: "pc2",
         speaker: "PHILIPPE",
         text: "Worag, oder? Aus 2611. Ich bin Philippe — von nebenan, 2613.",
         hiddenWhen: ["metPhilippeBefore"],
-        next: "pc3",
-      },
-      pcR1: {
-        id: "pcR1",
-        speaker: "PHILIPPE",
-        text: "Worag. Sie auch nochmal hier oben.",
-        subtext: "Halb Frage, halb Trost. Als hätte er Gesellschaft gesucht.",
-        requires: ["metPhilippeBefore"],
-        next: "pcR2",
-      },
-      pcR2: {
-        id: "pcR2",
-        speaker: "LAYARD",
-        text: "Immer noch niemand drin?",
-        requires: ["metPhilippeBefore"],
         next: "pc3",
       },
       pc3: {
@@ -482,33 +438,11 @@ export const philippeDialogs: Record<string, DialogTree> = {
         hiddenWhen: ["metPhilippeBefore"],
         next: "pq2",
       },
-      pq1: {
-        id: "pq1",
-        speaker: "SYSTEM",
-        text: "[ Philippe vor dem alten Plakat. Er dreht sich nicht überrascht um — er hat Layards Schritte schon gehört. ]",
-        requires: ["metPhilippeBefore"],
-        next: "pqR1",
-      },
       pq2: {
         id: "pq2",
         speaker: "PHILIPPE",
         text: "Sie auch hier? — Entschuldigung. Ich bin Philippe, wir wohnen Tür an Tür. 2611, 2613.",
         hiddenWhen: ["metPhilippeBefore"],
-        next: "pq3",
-      },
-      pqR1: {
-        id: "pqR1",
-        speaker: "PHILIPPE",
-        text: "Schon wieder, Worag. Heute ist so ein Tag.",
-        subtext: "Er meint nicht das Wetter.",
-        requires: ["metPhilippeBefore"],
-        next: "pqR2",
-      },
-      pqR2: {
-        id: "pqR2",
-        speaker: "LAYARD",
-        text: "Sieht so aus.",
-        requires: ["metPhilippeBefore"],
         next: "pq3",
       },
       pq3: {
@@ -526,7 +460,7 @@ export const philippeDialogs: Record<string, DialogTree> = {
           {
             text: "Hier oben läuft ein Kabel hinter der Wand entlang. Wissen Sie, wohin?",
             requires: ["port2611Locked"],
-            hiddenWhen: ["readTagescodeViaMira"],
+            hiddenWhen: ["readTagescodeViaMira", "readTagescodeMail"],
             next: "pqKabel1",
           },
           { text: "[ Verabschieden ]" },
@@ -566,26 +500,11 @@ export const philippeDialogs: Record<string, DialogTree> = {
         hiddenWhen: ["metPhilippeBefore"],
         next: "pd2",
       },
-      pd1: {
-        id: "pd1",
-        speaker: "SYSTEM",
-        text: "[ Philippe steht wieder am Fenster. Diesmal dreht er sich nicht um. ]",
-        requires: ["metPhilippeBefore"],
-        next: "pdR1",
-      },
       pd2: {
         id: "pd2",
         speaker: "PHILIPPE",
         text: "Oh — Worag. Aus 2611, oder? Ich bin Philippe, von nebenan. Ich komme hier manchmal hoch. Wegen der Aussicht.",
         hiddenWhen: ["metPhilippeBefore"],
-        next: "pd3",
-      },
-      pdR1: {
-        id: "pdR1",
-        speaker: "PHILIPPE",
-        text: "Hier oben hört man es nicht so. Das Klopfen, meine ich.",
-        subtext: "Er sagt es leise. Als wollte er es selbst nicht hören.",
-        requires: ["metPhilippeBefore"],
         next: "pd3",
       },
       pd3: {
@@ -922,6 +841,40 @@ export const philippeDialogs: Record<string, DialogTree> = {
           {
             text: "[ Beenden ]",
             action: (api) => api.setFlag("refusedB3Favor"),
+          },
+        ],
+      },
+    },
+  },
+  // Layard hat abgelehnt und braucht die Vollmacht jetzt doch (Kowalks Weg).
+  philippeFavorAgain: {
+    id: "philippeFavorAgain",
+    start: "pg1",
+    lines: {
+      pg1: {
+        id: "pg1",
+        speaker: "LAYARD",
+        text: "Philippe. Ihre Vollmacht von vorhin. Ich nehme sie doch mit.",
+        next: "pg2",
+      },
+      pg2: {
+        id: "pg2",
+        speaker: "PHILIPPE",
+        text: "Wirklich? … Ich frage nicht, warum. Hier. Vier-Drei-Eins-Sieben.",
+        subtext: "Sie lag noch griffbereit auf dem Tisch.",
+        choices: [
+          {
+            text: "[ Vollmacht einstecken ]",
+            action: (api) => {
+              api.clearFlag("refusedB3Favor");
+              api.setFlag("gotB3Authorization");
+              api.addItem({
+                id: "b3Authorization",
+                name: "Vollmacht 4317 — B3-Ausgabe",
+                description:
+                  "Pinkes Carbon-Formular, Philippe Marteaus Hand, Code 4317. Trockensiegel »BEWOHNERVERTRETUNG E67 / SCHICHT A«. Einmalige B3-Ausgabe.",
+              });
+            },
           },
         ],
       },

@@ -21,12 +21,29 @@ export const ennisDialogs: Record<string, DialogTree> = {
         id: "e3",
         speaker: "LAYARD",
         text: "Ich habe heute Urlaub. Layard Worag, 2611.",
+        hiddenWhen: ["act2Started"],
         next: "e4",
       },
       e4: {
         id: "e4",
         speaker: "ENNIS",
         text: "Urlaub. Schön. — Ich hab Nachtschicht in der Logistik. Sektor-Frachten. Ohne mich kommt Ihre B2 nicht in den Schacht. Behalten Sie das im Kopf.",
+        hiddenWhen: ["act2Started"],
+        next: "e3b",
+      },
+      // Der Urlaubstag war der Donnerstag.
+      e3b: {
+        id: "e3b",
+        speaker: "LAYARD",
+        text: "Ich wohne hier. Layard Worag, 2611.",
+        requires: ["act2Started"],
+        next: "e4b",
+      },
+      e4b: {
+        id: "e4b",
+        speaker: "ENNIS",
+        text: "Ach, der. — Ich hab Nachtschicht in der Logistik. Sektor-Frachten. Ohne mich kommt Ihre B2 nicht in den Schacht. Behalten Sie das im Kopf.",
+        requires: ["act2Started"],
         next: "e5",
       },
       e5: {
@@ -45,6 +62,14 @@ export const ennisDialogs: Record<string, DialogTree> = {
         id: "e7",
         speaker: "ENNIS",
         text: "Den Namen sagen Sie hier nicht. Nicht in meiner Tür. Schönen Urlaub, Worag.",
+        hiddenWhen: ["act2Started"],
+        next: "e7b",
+      },
+      e7b: {
+        id: "e7b",
+        speaker: "ENNIS",
+        text: "Den Namen sagen Sie hier nicht. Nicht in meiner Tür. Schönen Tag, Worag.",
+        requires: ["act2Started"],
         next: "e8",
       },
       e8: {

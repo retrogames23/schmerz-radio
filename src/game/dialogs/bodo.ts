@@ -159,7 +159,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
           {
             text: "Meine Post läuft seit der Reparatur bei der Leitstelle auf. Kommt man da irgendwie ran?",
             requires: ["port2611Locked"],
-            hiddenWhen: ["readTagescodeViaMira"],
+            hiddenWhen: ["readTagescodeViaMira", "readTagescodeMail"],
             next: "bodoLeitstelle1",
           },
           {

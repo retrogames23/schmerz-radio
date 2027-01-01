@@ -163,9 +163,9 @@ const trees: Record<string, DialogTree> = {
   ]),
   // Akt II: der Rechercheauftrag nennt ärztliches Personal ausdrücklich.
   okwuRecherche: tree("okwuRecherche", [
-    l("rq1", "OKWU", "Sie haben eine Mappe dabei, Herr Worag. Also dienstlich.", "rq2"),
+    l("rq1", "OKWU", "Sie haben ein Schreiben dabei, Herr Worag. Also dienstlich.", "rq2"),
     l("rq2", "LAYARD", "Rechercheauftrag 28/1194. Im Sektor häufen sich die Resonanz-Überlastungen. Ich soll ärztliches Personal befragen.", "rq3"),
-    l("rq3", "OKWU", "Dann befragen Sie mich. Antworten darf ich nicht. Die Schweigepflicht gilt auch gegenüber Mappen.", undefined, {
+    l("rq3", "OKWU", "Dann befragen Sie mich. Antworten darf ich nicht. Die Schweigepflicht gilt auch gegenüber Schreiben.", undefined, {
       end: undefined,
       choices: [
         { text: "Keine Namen. Werden es mehr?", next: "rq4" },
@@ -191,6 +191,7 @@ const trees: Record<string, DialogTree> = {
         id: "ok2",
         speaker: "LAYARD",
         text: "Ich bringe nur was vorbei. Zimmer 1534.",
+        hiddenWhen: ["act2Started"],
         next: "ok3",
       },
       ok3: {
@@ -198,6 +199,22 @@ const trees: Record<string, DialogTree> = {
         speaker: "OKWU",
         text: "Stegmann. Aha. Heute haben Sie's gut getroffen, der Korridor ist fast erstaunlich ruhig. Manchmal steh' ich hier zwischen zwei Visiten und höre tatsächlich die Lüftung.",
         subtext: "Sie tippt mit dem Klemmbrett gegen den Oberschenkel, ruhig.",
+        hiddenWhen: ["act2Started"],
+        next: "okLook",
+      },
+      okLook: {
+        id: "okLook",
+        speaker: "LAYARD",
+        text: "Ich sehe mich um.",
+        requires: ["act2Started"],
+        next: "okLook2",
+      },
+      okLook2: {
+        id: "okLook2",
+        speaker: "OKWU",
+        text: "Dann haben Sie's gut getroffen, der Korridor ist fast erstaunlich ruhig. Manchmal steh' ich hier zwischen zwei Visiten und höre tatsächlich die Lüftung.",
+        subtext: "Sie tippt mit dem Klemmbrett gegen den Oberschenkel, ruhig.",
+        requires: ["act2Started"],
         next: "ok4",
       },
       ok4: {

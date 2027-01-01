@@ -81,7 +81,7 @@ export const krollDialogs: Record<string, DialogTree> = {
       j3: {
         id: "j3",
         speaker: "KROLL",
-        text: "Zweimal mit der flachen Hand aufs Gehäuse. Dann ist sie still. Sagt der Techniker, das hilft nicht. Sagt die Kasse, doch.",
+        text: "Zweimal mit der flachen Hand aufs Gehäuse. Dann ist sie still. Sagt der Techniker, das hilft nicht. Sagt die Kasse, doch. Hören Sie ruhig mal genau hin.",
         next: "hub",
       },
       g1: {

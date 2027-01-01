@@ -276,6 +276,8 @@ export interface Act3Context {
   evidence: boolean;
   pursued: boolean;
   dropped: boolean;
+  /** Liegt der Brief ohne Absender auf dem Tisch? */
+  letter?: boolean;
   /** Hat Layard aus 4603 selbst angerufen? */
   called: boolean;
   /** Ende 3: Der Ordnungsdienst traf Layard in 4603 an. */
@@ -301,7 +303,9 @@ export const act3MorningFrames = (c: Act3Context): string[][] => [
       ? "Layard liegt da und hört ins Haus. Etwas brummt, sehr tief, vielleicht eine Leitung. Er zählt Stockwerke, bis er einschläft."
       : c.dropped
         ? "Layard schließt die Tür ab und prüft es noch einmal. Draußen geht jemand vorbei, bleibt stehen, geht weiter. Es betrifft ihn nicht. Er sagt es sich ordentlich auf."
-        : "Suchen oder nicht: Danach fragt ihn heute niemand mehr. Er fragt sich selbst auch nicht.",
+        : c.letter
+          ? "Der Umschlag liegt noch auf dem Tisch. Auf der Rückseite steht nichts. Layard legt sich so hin, dass er ihn nicht sieht."
+          : "Layard liegt da und hört ins Haus. Er hat heute mehr gefragt als sonst in einem Jahr. Keiner hat zurückgefragt.",
   ],
   [
     "Samstag, 8. November 1997.",
@@ -503,9 +507,15 @@ export const ACT3_UI_TEXT = {
       ...(letter ? ["am Brief auf dem Tisch"] : []),
       ...(evidence ? [] : ["mit weiteren Belegen in Zimmer 5011"]),
     ];
-    return ways.length
-      ? `Dort kannst du anders entscheiden: ${ways.join(" oder ")}.`
-      : "Von dort kannst du den Samstag noch einmal erleben.";
+    return [
+      ways.length
+        ? `Dort kannst du anders entscheiden: ${ways.join(" oder ")}.`
+        : "Von dort kannst du den Samstag noch einmal erleben.",
+      ...(evidence ? ["Was in 5011 abgegeben ist, bleibt abgegeben."] : []),
+      ...(letter
+        ? []
+        : ["Manches erfährst du in E71 nur, wenn du länger nachfragst, zum Beispiel bei Hanne in 1104."]),
+    ].join(" ");
   },
   stay: "Am Samstag bleiben",
   stayCourt: "Noch im Gericht bleiben",

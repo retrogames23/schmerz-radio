@@ -51,7 +51,11 @@ export function saturdayBed(api: GameApi) {
     api.startCutscene(api.hasFlag("act3SwitchedOff") ? "act3Ending2" : "act3Ending3");
     return;
   }
-  if (!saturdayDone(api)) {
+  if (!saturdayDone(api) && api.hasFlag("act3Shopped") && !api.hasFlag("act3StudioEntered")) {
+    api.showText(["Noch nicht.", "Miras Tüte steht noch hier, und sie wohnt in 4601."]);
+    return;
+  }
+  if (!saturdayDone(api) && !api.hasFlag("act3StudioEntered")) {
     api.showText([
       "Er ist eben erst aufgestanden. Im Brotfach liegt nur noch die Tüte.",
       "Der Konbini unten in der Lobby hat offen.",
@@ -304,6 +308,17 @@ export const samstagDialogs: Record<string, DialogTree> = {
         text: "Klar. — Danke für die Tüte.",
         subtext:
           "Sie nimmt sie ihm ab. Es ist erst Mittag. Der Rest vom Samstag vergeht von allein.",
+        hiddenWhen: ["searchPursued"],
+        end: true,
+        next: "m8b",
+      },
+      // Wer sucht, wird gleich noch aufgehalten.
+      m8b: {
+        id: "m8b",
+        speaker: "MIRA",
+        text: "Klar. — Danke für die Tüte.",
+        subtext: "Sie nimmt sie ihm ab. Es ist erst Mittag.",
+        requires: ["searchPursued"],
         end: true,
       },
     },

@@ -266,8 +266,13 @@ export const gerichtDialogs: Record<string, DialogTree> = {
         "e6",
         { hiddenWhen: ["act3RoomKnown"], end: true },
       ),
-      l("e6", "PFÖRTNERIN", "Saal 105. Die Treppe hoch.", undefined, {
+      l("e6", "PFÖRTNERIN", "Saal 105. Die Treppe hoch.", "e7", {
+        hiddenWhen: ["act3Testified"],
+        end: true,
         subtext: "Sie sagt es, ohne den Finger aus dem Buch zu nehmen.",
+      }),
+      l("e7", "PFÖRTNERIN", "Fertig? Dann geht es da hinaus, wo Sie hereingekommen sind.", undefined, {
+        requires: ["act3Testified"],
       }),
     ],
     { onEnd: (api) => api.setFlag("act3RoomKnown") },
