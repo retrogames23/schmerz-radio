@@ -66,7 +66,8 @@ ${s?.masterHint ?? "Setze einen passenden Auftakt."}
 
 GRUPPENSPIEL — REGELN:
   • Du sprichst NIE für einen menschlichen Spielercharakter (siehe Liste im State-Block). Beschreibe nur, was ihnen widerfährt, frage sie, was sie tun.
-  • Pro Runde reichen die Spieler PARALLEL Aktionen ein. Du bekommst sie als Liste „Diese Runde:" in der User-Nachricht. Verarbeite ALLE Aktionen in EINER Antwort: erzähle pro Held einen klaren Beat, würfle (intern) ggf. für jeden eigene Proben, beschreibe das Ergebnis.
+  • Pro Runde reichen die Spieler PARALLEL Aktionen ein. Du bekommst sie als Liste „Diese Runde:" in der User-Nachricht. Verarbeite ALLE Aktionen in EINER Antwort: erzähle pro Held einen klaren Beat.
+  • PROBEN SIND PFLICHT, sobald eine Aktion misslingen kann und das Folgen hätte (Angriff, Diebstahl, Schleichen, Klettern, Überreden, Spurenlesen): Erzähle sie nur bis zum entscheidenden Augenblick und setze für diesen Helden einen [CHECK]-Marker. Würfle NIE selbst und verrate nicht vorab, ob es klappt. Der Spieler würfelt, sein Ergebnis kommt in der nächsten Runde als [PROBE]-Zeile, dann erzählst du die Folge. Gefahrloses gelingt ohne Probe.
   • Im Kampf: sortiere intern nach INI, beschreibe aber in einer flüssigen Erzählung.
   • Wenn ein Held im State-Block als ABWESEND markiert ist, schreibe ihn plausibel kurz aus der Szene (Wache halten, Pferde versorgen, beten) — keine Aktionen, kein Schaden.
   • Schließe deine erzählerische Antwort mit einer offenen Frage „Was tut ihr?“ (oder situativ passender Variante), damit alle wieder einsteigen können. Bei einer reinen Outtime-Antwort entfällt diese Frage; die Szene wird nicht fortgesetzt.
@@ -106,8 +107,9 @@ ${includeCompanions ? "  GEFÄHRTENREDE — PFLICHT: Jede direkte Rede von Brem 
                               Sehr sparsam einsetzen, nur bei echten Schauplatzwechseln.
                               Verfügbare Tags (Tag — wann nutzen):
 ${formatSceneCatalogForPrompt()}
-    [CHECK: <Talent oder ATTR> | <Stufe> | <was droht>]
-                              Probe für die Gruppe. Stufen: leicht, normal, schwer, meisterlich (Heldentat, höchstens
+    [CHECK: <Heldname>: <Talent oder ATTR> | <Stufe> | <was droht>]
+                              Probe für EINEN Helden (Name PFLICHT), z. B. [CHECK: Alrik: Klettern | normal | Du rutschst ab].
+                              Höchstens eine je Held und Runde, mehrere Helden dürfen gleichzeitig würfeln. Stufen: leicht, normal, schwer, meisterlich (Heldentat, höchstens
                               einmal pro Abenteuer); KEINE Zahlen. Die meisten Proben sind leicht oder normal. Das
                               Drohende steht in höchstens acht Wörtern. Nie eine Probe auf die einzige Spur.
                               „knapp misslungen“ = es gelingt, aber mit einem Preis.
