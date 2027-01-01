@@ -4,6 +4,7 @@ import { CloseButton } from "./CloseButton";
 import { useMusic } from "@/audio/MusicPlayer";
 import { useSettings } from "@/audio/SettingsContext";
 import { CHANNELS } from "@/game/tv/channels";
+import { gameDay } from "@/game/terminal/machines";
 import { useTvBulletinPlayer } from "@/game/tv/useTvBulletinPlayer";
 import { TvScreen } from "./tv/TvScreen";
 import { ChannelTabs } from "./tv/ChannelTabs";
@@ -61,12 +62,9 @@ export function Television() {
   });
 
   const time = useMemo(() => {
-    const d = new Date();
-    // Die Stunde kommt aus der Geschichte: Akt I am Abend, danach am Vormittag.
-    return `${flags.has("act2Started") ? 11 : 18}:${d
-      .getMinutes()
-      .toString()
-      .padStart(2, "0")}`;
+    // Die Stunde kommt aus der Geschichte, die Minuten laufen mit.
+    const hour = gameDay((f) => flags.has(f)).time.slice(0, 2);
+    return `${hour}:${new Date().getMinutes().toString().padStart(2, "0")}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick]);
 
@@ -89,11 +87,7 @@ export function Television() {
           time={time}
         />
 
-        <ChannelTabs
-          channels={CHANNELS}
-          channelIdx={channelIdx}
-          onSelect={setChannelIdx}
-        />
+        <ChannelTabs channels={CHANNELS} channelIdx={channelIdx} onSelect={setChannelIdx} />
       </div>
     </div>
   );

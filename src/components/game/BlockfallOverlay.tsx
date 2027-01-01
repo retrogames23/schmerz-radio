@@ -25,66 +25,210 @@ type Board = Cell[][];
 const SHAPES: number[][][][] = [
   // Stange
   [
-    [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
-    [[0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0]],
-    [[0, 0, 0, 0], [0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0]],
-    [[0, 1, 0, 0], [0, 1, 0, 0], [0, 1, 0, 0], [0, 1, 0, 0]],
+    [
+      [0, 0, 0, 0],
+      [1, 1, 1, 1],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ],
+    [
+      [0, 0, 1, 0],
+      [0, 0, 1, 0],
+      [0, 0, 1, 0],
+      [0, 0, 1, 0],
+    ],
+    [
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [1, 1, 1, 1],
+      [0, 0, 0, 0],
+    ],
+    [
+      [0, 1, 0, 0],
+      [0, 1, 0, 0],
+      [0, 1, 0, 0],
+      [0, 1, 0, 0],
+    ],
   ],
   // Block
   [
-    [[1, 1], [1, 1]],
-    [[1, 1], [1, 1]],
-    [[1, 1], [1, 1]],
-    [[1, 1], [1, 1]],
+    [
+      [1, 1],
+      [1, 1],
+    ],
+    [
+      [1, 1],
+      [1, 1],
+    ],
+    [
+      [1, 1],
+      [1, 1],
+    ],
+    [
+      [1, 1],
+      [1, 1],
+    ],
   ],
   // Nase
   [
-    [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
-    [[0, 1, 0], [0, 1, 1], [0, 1, 0]],
-    [[0, 0, 0], [1, 1, 1], [0, 1, 0]],
-    [[0, 1, 0], [1, 1, 0], [0, 1, 0]],
+    [
+      [0, 1, 0],
+      [1, 1, 1],
+      [0, 0, 0],
+    ],
+    [
+      [0, 1, 0],
+      [0, 1, 1],
+      [0, 1, 0],
+    ],
+    [
+      [0, 0, 0],
+      [1, 1, 1],
+      [0, 1, 0],
+    ],
+    [
+      [0, 1, 0],
+      [1, 1, 0],
+      [0, 1, 0],
+    ],
   ],
   // Stufe rechts
   [
-    [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
-    [[0, 1, 0], [0, 1, 1], [0, 0, 1]],
-    [[0, 0, 0], [0, 1, 1], [1, 1, 0]],
-    [[1, 0, 0], [1, 1, 0], [0, 1, 0]],
+    [
+      [0, 1, 1],
+      [1, 1, 0],
+      [0, 0, 0],
+    ],
+    [
+      [0, 1, 0],
+      [0, 1, 1],
+      [0, 0, 1],
+    ],
+    [
+      [0, 0, 0],
+      [0, 1, 1],
+      [1, 1, 0],
+    ],
+    [
+      [1, 0, 0],
+      [1, 1, 0],
+      [0, 1, 0],
+    ],
   ],
   // Stufe links
   [
-    [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
-    [[0, 0, 1], [0, 1, 1], [0, 1, 0]],
-    [[0, 0, 0], [1, 1, 0], [0, 1, 1]],
-    [[0, 1, 0], [1, 1, 0], [1, 0, 0]],
+    [
+      [1, 1, 0],
+      [0, 1, 1],
+      [0, 0, 0],
+    ],
+    [
+      [0, 0, 1],
+      [0, 1, 1],
+      [0, 1, 0],
+    ],
+    [
+      [0, 0, 0],
+      [1, 1, 0],
+      [0, 1, 1],
+    ],
+    [
+      [0, 1, 0],
+      [1, 1, 0],
+      [1, 0, 0],
+    ],
   ],
   // Haken links
   [
-    [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
-    [[0, 1, 1], [0, 1, 0], [0, 1, 0]],
-    [[0, 0, 0], [1, 1, 1], [0, 0, 1]],
-    [[0, 1, 0], [0, 1, 0], [1, 1, 0]],
+    [
+      [1, 0, 0],
+      [1, 1, 1],
+      [0, 0, 0],
+    ],
+    [
+      [0, 1, 1],
+      [0, 1, 0],
+      [0, 1, 0],
+    ],
+    [
+      [0, 0, 0],
+      [1, 1, 1],
+      [0, 0, 1],
+    ],
+    [
+      [0, 1, 0],
+      [0, 1, 0],
+      [1, 1, 0],
+    ],
   ],
   // Haken rechts
   [
-    [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
-    [[0, 1, 0], [0, 1, 0], [0, 1, 1]],
-    [[0, 0, 0], [1, 1, 1], [1, 0, 0]],
-    [[1, 1, 0], [0, 1, 0], [0, 1, 0]],
+    [
+      [0, 0, 1],
+      [1, 1, 1],
+      [0, 0, 0],
+    ],
+    [
+      [0, 1, 0],
+      [0, 1, 0],
+      [0, 1, 1],
+    ],
+    [
+      [0, 0, 0],
+      [1, 1, 1],
+      [1, 0, 0],
+    ],
+    [
+      [1, 1, 0],
+      [0, 1, 0],
+      [0, 1, 0],
+    ],
   ],
   // Kreuz (eigene Form)
   [
-    [[0, 1, 0], [1, 1, 1], [0, 1, 0]],
-    [[0, 1, 0], [1, 1, 1], [0, 1, 0]],
-    [[0, 1, 0], [1, 1, 1], [0, 1, 0]],
-    [[0, 1, 0], [1, 1, 1], [0, 1, 0]],
+    [
+      [0, 1, 0],
+      [1, 1, 1],
+      [0, 1, 0],
+    ],
+    [
+      [0, 1, 0],
+      [1, 1, 1],
+      [0, 1, 0],
+    ],
+    [
+      [0, 1, 0],
+      [1, 1, 1],
+      [0, 1, 0],
+    ],
+    [
+      [0, 1, 0],
+      [1, 1, 1],
+      [0, 1, 0],
+    ],
   ],
   // Bügel (eigene Form)
   [
-    [[1, 0, 1], [1, 1, 1], [0, 0, 0]],
-    [[0, 1, 1], [0, 1, 0], [0, 1, 1]],
-    [[0, 0, 0], [1, 1, 1], [1, 0, 1]],
-    [[1, 1, 0], [0, 1, 0], [1, 1, 0]],
+    [
+      [1, 0, 1],
+      [1, 1, 1],
+      [0, 0, 0],
+    ],
+    [
+      [0, 1, 1],
+      [0, 1, 0],
+      [0, 1, 1],
+    ],
+    [
+      [0, 0, 0],
+      [1, 1, 1],
+      [1, 0, 1],
+    ],
+    [
+      [1, 1, 0],
+      [0, 1, 0],
+      [1, 1, 0],
+    ],
   ],
 ];
 
@@ -169,6 +313,7 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
   const [paused, setPaused] = useState(false);
   const [highscore, setHighscore] = useState(0);
   const [newBest, setNewBest] = useState(false);
+  const [listed, setListed] = useState(true);
   const [ranking, setRanking] = useState<BlockfallScoreRow[]>([]);
   const [rankingState, setRankingState] = useState<"idle" | "loading" | "ready">("idle");
   const submittedRef = useRef(false);
@@ -191,7 +336,7 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
     setNewBest(writeLocalHighscore(score));
     setHighscore((h) => Math.max(h, score));
     void (async () => {
-      if (score > 0) await submitScore({ score, lines, level });
+      setListed(score <= 0 || (await submitScore({ score, lines, level })));
       await loadRanking();
     })();
   }, [over, score, lines, level, loadRanking]);
@@ -295,7 +440,22 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const k = e.key;
-      if (["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", " ", "p", "P", "q", "Q", "r", "R"].includes(k)) {
+      if (
+        [
+          "ArrowLeft",
+          "ArrowRight",
+          "ArrowDown",
+          "ArrowUp",
+          " ",
+          "p",
+          "P",
+          "q",
+          "Q",
+          "r",
+          "R",
+          "Escape",
+        ].includes(k)
+      ) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -307,7 +467,7 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
       if (k === "ArrowRight") return move(1);
       if (k === "ArrowUp") return rotate();
       if (k === "ArrowDown") {
-        setScore((s) => s + 1);
+        if (!pausedRef.current) setScore((s) => s + 1);
         return step();
       }
       if (k === " ") return hardDrop();
@@ -341,8 +501,7 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
   const textClass =
     tone === "destructive" ? "text-destructive" : tone === "sepia" ? "text-sepia" : "text-phosphor";
 
-  const btn =
-    "rounded border border-current/40 px-3 py-2 font-mono-crt text-sm active:opacity-60";
+  const btn = "rounded border border-current/40 px-3 py-2 font-mono-crt text-sm active:opacity-60";
 
   return (
     <div className={`min-h-0 flex-1 overflow-y-auto bg-black px-4 py-3 font-mono-crt ${textClass}`}>
@@ -352,11 +511,11 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
         </pre>
         <div className="text-[13px] leading-relaxed sm:text-sm">
           <div>BLOCKFALL</div>
-          <div className="mt-2">SCORE  {String(score).padStart(6, "0")}</div>
-          <div>BEST   {String(Math.max(highscore, score)).padStart(6, "0")}</div>
+          <div className="mt-2">SCORE {String(score).padStart(6, "0")}</div>
+          <div>BEST {String(Math.max(highscore, score)).padStart(6, "0")}</div>
           <div>REIHEN {String(lines).padStart(4, "0")}</div>
-          <div>STUFE  {String(level).padStart(2, "0")} / 99</div>
-          <div className="opacity-70">TAKT   {dropInterval(level)} ms</div>
+          <div>STUFE {String(level).padStart(2, "0")} / 99</div>
+          <div className="opacity-70">TAKT {dropInterval(level)} ms</div>
           <div className="mt-3">NÄCHSTER:</div>
           <pre className="text-[13px] leading-tight">{nextRows.join("\n")}</pre>
           <div className="mt-4 opacity-70">
@@ -370,8 +529,11 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
       {paused && !over && <div className="mt-3">— PAUSE — [P]</div>}
       {over && (
         <div className="mt-3">
-          <div>— SPIEL ENDE — Stufe {level}, {lines} Reihen, {score} Punkte.</div>
+          <div>
+            — SPIEL ENDE — Stufe {level}, {lines} Reihen, {score} Punkte.
+          </div>
           {newBest && <div>NEUER PERSÖNLICHER BESTWERT.</div>}
+          {!listed && <div>Das Ergebnis konnte nicht in die Bestenliste eingetragen werden.</div>}
           <div className="mt-3">
             <div>— BESTENLISTE (SEKTORWEIT) —</div>
             {rankingState !== "ready" && <div className="opacity-70">wird abgerufen …</div>}
@@ -399,14 +561,30 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
 
       {/* Touch-Steuerung (Mobil) */}
       <div className="mt-4 flex flex-wrap gap-2 sm:hidden">
-        <button type="button" className={btn} onClick={() => move(-1)}>←</button>
-        <button type="button" className={btn} onClick={rotate}>DREHEN</button>
-        <button type="button" className={btn} onClick={() => move(1)}>→</button>
-        <button type="button" className={btn} onClick={step}>↓</button>
-        <button type="button" className={btn} onClick={hardDrop}>FALLEN</button>
-        <button type="button" className={btn} onClick={() => setPaused((v) => !v)}>PAUSE</button>
-        <button type="button" className={btn} onClick={restart}>NEU</button>
-        <button type="button" className={btn} onClick={onExit}>ENDE</button>
+        <button type="button" className={btn} onClick={() => move(-1)}>
+          ←
+        </button>
+        <button type="button" className={btn} onClick={rotate}>
+          DREHEN
+        </button>
+        <button type="button" className={btn} onClick={() => move(1)}>
+          →
+        </button>
+        <button type="button" className={btn} onClick={step}>
+          ↓
+        </button>
+        <button type="button" className={btn} onClick={hardDrop}>
+          FALLEN
+        </button>
+        <button type="button" className={btn} onClick={() => setPaused((v) => !v)}>
+          PAUSE
+        </button>
+        <button type="button" className={btn} onClick={restart}>
+          NEU
+        </button>
+        <button type="button" className={btn} onClick={onExit}>
+          ENDE
+        </button>
       </div>
     </div>
   );

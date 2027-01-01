@@ -53,13 +53,12 @@ import { useDevMode } from "@/dev/devMode";
 import { ToiletWallOverlay } from "./ToiletWallOverlay";
 import { useMusic } from "@/audio/MusicPlayer";
 import { useGame } from "@/game/GameContext";
+import { backStack } from "@/game/backStack";
 import { useSettings } from "@/audio/SettingsContext";
 import { DonationGate } from "@/components/donation/DonationGate";
 import { OverlayErrorBoundary } from "./OverlayErrorBoundary";
 
-const Terminal = lazyWithRetry(() =>
-  import("./Terminal").then((m) => ({ default: m.Terminal })),
-);
+const Terminal = lazyWithRetry(() => import("./Terminal").then((m) => ({ default: m.Terminal })));
 const DsaCharacterCreator = lazyWithRetry(() =>
   import("./DsaCharacterCreator").then((m) => ({
     default: m.DsaCharacterCreator,
@@ -139,17 +138,12 @@ function DsaMusicBridge() {
     // Cutscene-Overrides (Play-Once) gehören der jeweiligen Cutscene und
     // lösen sich selbst auf. Bis dahin nicht überschreiben — sonst würde
     // ein Szenenwechsel (target=null) den Song abbrechen.
-    const CUTSCENE_OVERRIDES = [
-      "sectorThreshold",
-      "act2Assignment",
-      "miraRepair",
-    ];
+    const CUTSCENE_OVERRIDES = ["sectorThreshold", "act2Assignment", "miraRepair"];
     if (activeOverride && CUTSCENE_OVERRIDES.includes(activeOverride)) return;
     setOverride(target);
   }, [scene, dsaAdventureOpen, dsaBeat, setOverride, activeOverride, lobbyGateOpen]);
   return null;
 }
-
 
 export default function GameShell({ resume = false }: { resume?: boolean }) {
   const [pauseOpen, setPauseOpen] = useState(false);
@@ -157,8 +151,17 @@ export default function GameShell({ resume = false }: { resume?: boolean }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // Offene Hilfe schließt sich selbst (preventDefault), dann kein Pausenmenü.
-      if (e.key === "Escape" && !e.defaultPrevented) setPauseOpen((v) => !v);
+      // Esc schließt das oberste Fenster. Erst wenn keins offen ist und auch
+      // keine Zwischensequenz die Taste für sich nimmt, kommt das Pausenmenü.
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        if (backStack.closeTop()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        } else
+          setTimeout(() => {
+            if (!e.defaultPrevented) setPauseOpen(true);
+          });
+      }
       if (e.key === "F1") {
         e.preventDefault();
         setHelpOpen((v) => (v ? false : "cheatsheet"));
@@ -226,10 +229,7 @@ function GameStage({
     [setHelpOpen],
   );
   useBackButton(pauseOpen, handleOpenPause);
-  const handleClosePause = useCallback(
-    () => setPauseOpen(false),
-    [setPauseOpen],
-  );
+  const handleClosePause = useCallback(() => setPauseOpen(false), [setPauseOpen]);
   const handleCloseHelp = useCallback(() => setHelpOpen(false), [setHelpOpen]);
 
   useEffect(() => {
@@ -237,29 +237,16 @@ function GameStage({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "c" && e.key !== "C") return;
       const t = e.target as HTMLElement | null;
-      if (
-        t &&
-        (t.tagName === "INPUT" ||
-          t.tagName === "TEXTAREA" ||
-          t.isContentEditable)
-      ) {
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) {
         return;
       }
-      if (terminalOpen || nodeOpen || dsaCreatorOpen || dsaAdventureOpen)
-        return;
+      if (terminalOpen || nodeOpen || dsaCreatorOpen || dsaAdventureOpen) return;
       e.preventDefault();
       toggleDsaSheet();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [
-    dsaCharacter,
-    terminalOpen,
-    nodeOpen,
-    dsaCreatorOpen,
-    dsaAdventureOpen,
-    toggleDsaSheet,
-  ]);
+  }, [dsaCharacter, terminalOpen, nodeOpen, dsaCreatorOpen, dsaAdventureOpen, toggleDsaSheet]);
   const consoleOpen =
     terminalOpen ||
     nodeOpen ||
@@ -270,85 +257,76 @@ function GameStage({
     !!freeChatNpcId;
   return (
     <>
-    <MobileStage
-      uprightOnPortrait={consoleOpen}
-      overlay={
-        <>
-          <ActiveItemBanner />
-          <FocusSheet />
-        </>
-      }
-    >
-      <div className="flex h-full flex-col overflow-hidden bg-bureaucracy mobile-stage-host">
-        <TopBar
-          onOpenPause={handleOpenPause}
-          onOpenHelp={handleOpenHelp}
-        />
-        <main className="relative flex min-h-0 flex-1 items-center justify-center px-2 py-2 sm:px-4">
-          <div className="relative flex h-full w-full items-center justify-center">
-            <SceneView />
-            <CourtHearing paused={pauseOpen || helpOpen !== false} />
-            <TextOverlay />
-            <DialogOverlay />
-            <RadioPanel />
-            <Keypad />
-            <Television />
-            <AmigaWorkbench />
-            <NodeTerminal />
-            <BurnSequence />
-            <ParamedicsCutscene />
-            <DsaCharacterSheet />
-            <DsaMusicBridge />
-      <KonbiniAmbienceBridge />
-            <IdCardOverlay open={idCardOpen} onClose={closeIdCard} />
-            <LobbyGate />
-            <PneumaticTubeOverlay />
-            <CondomAutomatOverlay />
-            <ParagraphenNotizbuchOverlay />
-            <KantinenverordnungOverlay />
-            <PubOverlay />
-            <MapOverlay />
-            <BusRide />
-            <ToiletWallOverlay />
-            <Ending />
-            <SectorThresholdCutscene />
-            <Act2AssignmentCutscene />
-            <Act3Cutscene />
-            <MiraRepairCutscene />
-            <PauseMenu open={pauseOpen} onClose={handleClosePause} />
-            <OverlayErrorBoundary onClose={closeBook}>
-            <Suspense fallback={null}>
-              {terminalOpen && <Terminal />}
-              {dsaCreatorOpen && <DsaCharacterCreator />}
-              {dsaAdventureOpen && <DsaAdventureScene />}
-              {handbookOpen && (
-                <HandbookOverlay open={handbookOpen} onClose={closeHandbook} />
-              )}
-              {bookOpen && currentBook && (
-                <BookOverlay
-                  open={bookOpen}
-                  onClose={closeBook}
-                  title={currentBook.title}
-                  subtitle={currentBook.subtitle}
-                  chapters={currentBook.chapters}
-                  uiText={currentBook.uiText}
-                />
-              )}
-              {helpOpen !== false && (
-                <HelpOverlay
-                  open
-                  initialTab={helpOpen}
-                  onClose={handleCloseHelp}
-                />
-              )}
-              <FreeChatGate />
-            </Suspense>
-            </OverlayErrorBoundary>
-          </div>
-        </main>
-        <Inventory />
-      </div>
-    </MobileStage>
+      <MobileStage
+        uprightOnPortrait={consoleOpen}
+        overlay={
+          <>
+            <ActiveItemBanner />
+            <FocusSheet />
+          </>
+        }
+      >
+        <div className="flex h-full flex-col overflow-hidden bg-bureaucracy mobile-stage-host">
+          <TopBar onOpenPause={handleOpenPause} onOpenHelp={handleOpenHelp} />
+          <main className="relative flex min-h-0 flex-1 items-center justify-center px-2 py-2 sm:px-4">
+            <div className="relative flex h-full w-full items-center justify-center">
+              <SceneView />
+              <CourtHearing paused={pauseOpen || helpOpen !== false} />
+              <TextOverlay />
+              <DialogOverlay />
+              <RadioPanel />
+              <Keypad />
+              <Television />
+              <AmigaWorkbench />
+              <NodeTerminal />
+              <BurnSequence />
+              <ParamedicsCutscene />
+              <DsaCharacterSheet />
+              <DsaMusicBridge />
+              <KonbiniAmbienceBridge />
+              <IdCardOverlay open={idCardOpen} onClose={closeIdCard} />
+              <LobbyGate />
+              <PneumaticTubeOverlay />
+              <CondomAutomatOverlay />
+              <ParagraphenNotizbuchOverlay />
+              <KantinenverordnungOverlay />
+              <PubOverlay />
+              <MapOverlay />
+              <BusRide />
+              <ToiletWallOverlay />
+              <Ending />
+              <SectorThresholdCutscene />
+              <Act2AssignmentCutscene />
+              <Act3Cutscene />
+              <MiraRepairCutscene />
+              <PauseMenu open={pauseOpen} onClose={handleClosePause} />
+              <OverlayErrorBoundary onClose={closeBook}>
+                <Suspense fallback={null}>
+                  {terminalOpen && <Terminal />}
+                  {dsaCreatorOpen && <DsaCharacterCreator />}
+                  {dsaAdventureOpen && <DsaAdventureScene />}
+                  {handbookOpen && <HandbookOverlay open={handbookOpen} onClose={closeHandbook} />}
+                  {bookOpen && currentBook && (
+                    <BookOverlay
+                      open={bookOpen}
+                      onClose={closeBook}
+                      title={currentBook.title}
+                      subtitle={currentBook.subtitle}
+                      chapters={currentBook.chapters}
+                      uiText={currentBook.uiText}
+                    />
+                  )}
+                  {helpOpen !== false && (
+                    <HelpOverlay open initialTab={helpOpen} onClose={handleCloseHelp} />
+                  )}
+                  <FreeChatGate />
+                </Suspense>
+              </OverlayErrorBoundary>
+            </div>
+          </main>
+          <Inventory />
+        </div>
+      </MobileStage>
       <ChatLiveOverlay />
       {dev && <RoomSwitcher />}
       {dev && <BookSwitcher />}

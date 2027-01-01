@@ -12,9 +12,10 @@ export const elevatorE67Scenes: Record<string, Scene> = {
     id: "elevator",
     background: elevatorBg,
     title: "Aufzug — E67",
-    intro: (api) => api.hasFlag("act2Started")
-      ? "Der Käfig riecht nach dem Rasierwasser von jemandem, der eben ausgestiegen ist. Am Bedienfeld fünf Knöpfe, über der Tür der Etagen-Indikator."
-      : "Käfig aus Edelstahl, halb so groß wie eine Wohnung. An der rechten Seitenwand: ein Bedienfeld mit fünf Knöpfen. Über der Tür blinzelt der Etagen-Indikator.",
+    intro: (api) =>
+      api.hasFlag("act2Started")
+        ? "Der Käfig riecht nach dem Rasierwasser von jemandem, der eben ausgestiegen ist. Am Bedienfeld fünf Knöpfe, über der Tür der Etagen-Indikator."
+        : "Käfig aus Edelstahl, halb so groß wie eine Wohnung. An der rechten Seitenwand: ein Bedienfeld mit fünf Knöpfen. Über der Tür blinzelt der Etagen-Indikator.",
     hotspots: [
       // Knöpfe von oben (5) nach unten (1) — Werte in Prozent der
       // 16:9-Bühne, rechtes Bedienfeld.
@@ -147,9 +148,12 @@ export const elevatorE67Scenes: Record<string, Scene> = {
     background: (api) =>
       api.hasFlag("belegAushangAufzug") ? floor1LobbyNoPosterBg : floor1LobbyBg,
     title: "Lobby — Etage 1, E67",
-    intro: (api) => api.hasFlag("act2Started")
-      ? "Vormittag in der Lobby. Der Tresen ist leer wie immer. Im Konbini zählt das Münzwerk wieder. Hinten: die Quadrantenschleuse."
-      : "Ein leerer Empfangstresen. Eine Anzeigetafel. Rechts der Aufzug, daneben hell erleuchtet die Glastür des Konbini. Hinten: die schwere Quadrantenschleuse.",
+    intro: (api) =>
+      api.hasFlag("act3Started")
+        ? "Samstag in der Lobby. Der Tresen ist leer wie immer, aber im Konbini stehen mehr Leute als sonst. Hinten: die Quadrantenschleuse."
+        : api.hasFlag("act2Started")
+          ? "Vormittag in der Lobby. Der Tresen ist leer wie immer. Im Konbini zählt das Münzwerk wieder. Hinten: die Quadrantenschleuse."
+          : "Ein leerer Empfangstresen. Eine Anzeigetafel. Rechts der Aufzug, daneben hell erleuchtet die Glastür des Konbini. Hinten: die schwere Quadrantenschleuse.",
     decals: [
       {
         id: "tvE67",
@@ -252,9 +256,7 @@ export const elevatorE67Scenes: Record<string, Scene> = {
         label: "Durchgang → Trakte 1–5",
         kind: "look",
         onUse: (api) =>
-          api.showText([
-            "Ich weiß nicht, was ich dort soll. Meine Wohnung liegt in Aufgang 6.",
-          ]),
+          api.showText(["Ich weiß nicht, was ich dort soll. Meine Wohnung liegt in Aufgang 6."]),
       },
       {
         id: "lobbySectorDoor",
@@ -308,9 +310,11 @@ export const elevatorE67Scenes: Record<string, Scene> = {
     background: passageBg,
     title: "Verbindungsgang E67 ↔ E71",
     intro: (api) =>
-      api.hasFlag("act2Started")
-        ? "Außenluft, Vormittag. Auf dem nassen Beton frische Schuhabdrücke in beide Richtungen. Ein Geländer, kalter Beton, irgendwo ein Lautsprecher, der nichts sagt."
-        : "Außenluft. Das erste Mal seit Jahren. Ein Geländer, kalter Beton, irgendwo ein Lautsprecher, der nichts sagt.",
+      api.hasFlag("act3Started")
+        ? "Außenluft und Regen. Der Beton glänzt, von Schuhabdrücken keine Spur. Ein Geländer, irgendwo ein Lautsprecher, der nichts sagt."
+        : api.hasFlag("act2Started")
+          ? "Außenluft, Vormittag. Auf dem nassen Beton frische Schuhabdrücke in beide Richtungen. Ein Geländer, kalter Beton, irgendwo ein Lautsprecher, der nichts sagt."
+          : "Außenluft. Das erste Mal seit Jahren. Ein Geländer, kalter Beton, irgendwo ein Lautsprecher, der nichts sagt.",
     hotspots: [
       {
         id: "lookE67",

@@ -60,7 +60,11 @@ export function onMarvUpdate(cb: (e: MarvUpdate) => void): () => void {
 }
 function emitMarv(e: MarvUpdate) {
   for (const cb of marvListeners) {
-    try { cb(e); } catch { /* ignore */ }
+    try {
+      cb(e);
+    } catch {
+      /* ignore */
+    }
   }
 }
 
@@ -83,11 +87,7 @@ export function createCloudRuntime(npcId: string): LlmRuntime {
         content: m.content,
       }));
       // LLM-Live-Mitschrift (Cheat »chatlivecheat«).
-      const live = chatLiveTrack(
-        `npc:${npcId}`,
-        "npc",
-        getPersona(npcId)?.displayName ?? npcId,
-      );
+      const live = chatLiveTrack(`npc:${npcId}`, "npc", getPersona(npcId)?.displayName ?? npcId);
       live.user(last.content);
 
       // User-Token mitsenden (falls eingeloggt) — sonst Anon-ID
@@ -151,7 +151,7 @@ export function createCloudRuntime(npcId: string): LlmRuntime {
       });
 
       if (!resp.ok) {
-        let err = `HTTP ${resp.status}`;
+        let err = "Gerade kommt keine Antwort. Versuch es gleich noch einmal.";
         let code: string | undefined;
         try {
           const j = (await resp.json()) as { error?: string; code?: string };
@@ -161,9 +161,11 @@ export function createCloudRuntime(npcId: string): LlmRuntime {
           /* ignore */
         }
         if (resp.status === 429) {
-          throw new Error(
-            "Zu viele Anfragen. Versuch es in einer Minute noch einmal.",
-          );
+          throw new Error("Zu viele Anfragen. Versuch es in einer Minute noch einmal.");
+        }
+        if (resp.status === 401) {
+          if (code === "auth_required") emitError({ code: "auth_required", message: err });
+          throw new Error(err);
         }
         if (resp.status === 402) {
           if (code === "donation_required") {
@@ -171,9 +173,7 @@ export function createCloudRuntime(npcId: string): LlmRuntime {
           } else if (code === "auth_required") {
             emitError({ code: "auth_required", message: err });
           }
-          throw new Error(
-            err || "Cloud-Limit erreicht. Bitte unterstützen, um weiter zu chatten.",
-          );
+          throw new Error(err || "Cloud-Limit erreicht. Bitte unterstützen, um weiter zu chatten.");
         }
         throw new Error(err);
       }

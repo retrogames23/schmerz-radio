@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/auth/AuthContext";
 import { AuthDialog } from "@/auth/AuthDialog";
+import { useBackToClose } from "@/hooks/useBackButton";
 import { getFreshAccessToken } from "@/auth/freshToken";
 
 interface Props {
@@ -18,19 +19,14 @@ const PRESETS = [
   { cents: 1000, label: "10 €" },
 ];
 
-export function DonationModal({
-  open,
-  onClose,
-  variant,
-  count,
-  hardLimit = 50,
-}: Props) {
+export function DonationModal({ open, onClose, variant, count, hardLimit = 50 }: Props) {
   const { user } = useAuth();
   const [selected, setSelected] = useState<number>(500);
   const [custom, setCustom] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
+  useBackToClose(onClose, open);
 
   if (!open) return null;
 
@@ -116,26 +112,22 @@ export function DonationModal({
           {variant === "hard" ? (
             <>
               <p>
-                Du hast{" "}
-                <span className="text-amber-glow">{count ?? hardLimit}</span>{" "}
-                Cloud-Antworten verbraucht. Cloud-KI kostet Geld pro Anfrage —
-                und die fließt aus meiner Tasche, nicht aus Werbung.
+                Du hast <span className="text-amber-glow">{count ?? hardLimit}</span>{" "}
+                Cloud-Antworten verbraucht. Cloud-KI kostet Geld pro Anfrage — und die fließt aus
+                meiner Tasche, nicht aus Werbung.
               </p>
               <p>
                 Mit einer einmaligen Unterstützung schaltest du{" "}
-                <span className="text-amber-glow">unbegrenzten Cloud-Chat</span>{" "}
-                für deinen Account frei. Lokal weiterspielen geht jederzeit
-                kostenlos.
+                <span className="text-amber-glow">unbegrenzten Cloud-Chat</span> für deinen Account
+                frei. Lokal weiterspielen geht jederzeit kostenlos.
               </p>
             </>
           ) : variant === "soft" ? (
             <>
               <p>
-                Schon{" "}
-                <span className="text-amber-glow">{count ?? 30}</span> Cloud-
-                Antworten verbraucht. Wenn dir das Spiel gefällt: Ein kleiner
-                Beitrag deckt die laufenden KI-Kosten und schaltet unbegrenzten
-                Chat frei.
+                Schon <span className="text-amber-glow">{count ?? 30}</span> Cloud- Antworten
+                verbraucht. Wenn dir das Spiel gefällt: Ein kleiner Beitrag deckt die laufenden
+                KI-Kosten und schaltet unbegrenzten Chat frei.
               </p>
               <p className="text-xs text-muted-foreground">
                 Du kannst weiterhin chatten — bis 50 Anfragen ist alles offen.
@@ -143,9 +135,9 @@ export function DonationModal({
             </>
           ) : (
             <p>
-               Schmerz-Radio läuft auf einem Lovable-Server und Cloud-KI. Mit
-              einem Beitrag schaltest du unbegrenzten Cloud-Chat für deinen
-              Account frei und hilfst, dass das Projekt online bleibt.
+              Schmerz-Radio läuft auf einem Lovable-Server und Cloud-KI. Mit einem Beitrag schaltest
+              du unbegrenzten Cloud-Chat für deinen Account frei und hilfst, dass das Projekt online
+              bleibt.
             </p>
           )}
         </div>
@@ -203,9 +195,7 @@ export function DonationModal({
         >
           {busy
             ? "…"
-            : !user ||
-                (user as { is_anonymous?: boolean }).is_anonymous ||
-                !user.email
+            : !user || (user as { is_anonymous?: boolean }).is_anonymous || !user.email
               ? "Anmelden & unterstützen"
               : `${(amountCents / 100).toLocaleString("de-DE", { minimumFractionDigits: amountCents % 100 ? 2 : 0 })} € beitragen`}
         </button>
@@ -225,9 +215,8 @@ export function DonationModal({
         </p>
 
         <p className="mt-2 text-center text-[10px] leading-relaxed text-muted-foreground/80">
-          Freiwilliges Trinkgeld zur Deckung der Cloud- und KI-Kosten — kein
-          Entgelt für das Spiel oder dessen DSA-Anteile. Schmerz-Radio bleibt
-          kostenlos spielbar.
+          Freiwilliges Trinkgeld zur Deckung der Cloud- und KI-Kosten — kein Entgelt für das Spiel
+          oder dessen DSA-Anteile. Schmerz-Radio bleibt kostenlos spielbar.
         </p>
 
         <div className="mt-3 text-center">

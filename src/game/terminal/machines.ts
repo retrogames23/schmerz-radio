@@ -391,10 +391,7 @@ export function helpLines(m: Machine, has: HasFlag, remote: boolean): Line[] {
     sys("VERFÜGBARE BEFEHLE:"),
     out("  help          — Diese Liste anzeigen"),
     ...(m.mailbox
-      ? [
-          out("  inbox         — Posteingang anzeigen"),
-          out("  read <id>     — Nachricht öffnen"),
-        ]
+      ? [out("  inbox         — Posteingang anzeigen"), out("  read <id>     — Nachricht öffnen")]
       : []),
     out("  status        — Systemstatus"),
     out(""),
@@ -430,11 +427,15 @@ export function gameDay(has: (f: StoryFlag) => boolean): {
   up: number;
   time: string;
 } {
-  if (has("act3Started")) return { date: "Sam 08 Nov", up: 4014, time: "11:14:42" };
+  if (has("act3Started"))
+    return {
+      date: "Sam 08 Nov",
+      up: 4014,
+      time: has("act3StudioEntered") ? "20:14:42" : "11:14:42",
+    };
   if (has("act2Started")) return { date: "Fre 07 Nov", up: 4013, time: "09:14:42" };
   // Wer schon in einem Konbini stand, hat die Nachtsperre ab 19 Uhr erlebt.
-  const evening =
-    has("krollKnownAct1") || has("mindenKnownAct1") || has("sectorDoorOpen");
+  const evening = has("krollKnownAct1") || has("mindenKnownAct1") || has("sectorDoorOpen");
   const time = evening ? "19:24:42" : has("calledForCode") ? "16:52:42" : "16:14:42";
   return { date: "Don 06 Nov", up: 4012, time };
 }

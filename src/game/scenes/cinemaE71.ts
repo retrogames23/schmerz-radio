@@ -21,9 +21,11 @@ export const cinemaE71Scenes: Record<string, Scene> = {
     background: cinemaBg,
     title: "Lichtspielsaal 5 — Gebäude E71",
     intro: (api) =>
-      api.hasFlag("act2Started")
-        ? "Reihen roter Klappsitze, alle leer. Am Vormittag gibt es keine Vorstellung, nur die Notbeleuchtung brennt. Hinten surrt der Projektor im Leerlauf."
-        : "Reihen roter Klappsitze, alle leer. Vorn eine große, gealterte Leinwand. Hinten surrt ein Projektor, ohne etwas zu zeigen. Die Luft riecht nach warmem Staub und altem Zelluloid.",
+      api.hasFlag("act3Started")
+        ? "Reihen roter Klappsitze, alle leer. Auch samstags läuft hier nichts, nur die Notbeleuchtung brennt. Hinten surrt der Projektor im Leerlauf."
+        : api.hasFlag("act2Started")
+          ? "Reihen roter Klappsitze, alle leer. Am Vormittag gibt es keine Vorstellung, nur die Notbeleuchtung brennt. Hinten surrt der Projektor im Leerlauf."
+          : "Reihen roter Klappsitze, alle leer. Vorn eine große, gealterte Leinwand. Hinten surrt ein Projektor, ohne etwas zu zeigen. Die Luft riecht nach warmem Staub und altem Zelluloid.",
     hotspots: [
       {
         id: "cinemaScreen",

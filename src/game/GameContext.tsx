@@ -14,7 +14,7 @@ import { getDialog } from "./dialogs/lookup";
 import { scenes } from "./scenes";
 import { STARTER_COUNTERS } from "./bureaucracyDuel";
 import { readAutosaveState, writeAutosave } from "./autosave";
-import { getBusRide } from "./busRideState";
+import { endBusRide, getBusRide } from "./busRideState";
 import {
   INITIAL_MARV_STATE,
   newDsaSessionId,
@@ -193,9 +193,8 @@ const NUM_SLOTS = 3;
 // Keep the context identity when Vite refreshes this module: an already
 // mounted provider and freshly loaded consumers must use the same object.
 const GameContext =
-  (import.meta.hot?.data.gameContext as
-    | Context<GameContextValue | null>
-    | undefined) ?? createContext<GameContextValue | null>(null);
+  (import.meta.hot?.data.gameContext as Context<GameContextValue | null> | undefined) ??
+  createContext<GameContextValue | null>(null);
 if (import.meta.hot) {
   import.meta.hot.data.gameContext = GameContext;
 }
@@ -219,9 +218,7 @@ export function GameProvider({
 }) {
   const [autosaveEnabled] = useState(() => !isDebugJump());
   const [restored] = useState(() =>
-    resume && autosaveEnabled
-      ? restorePersisted(readAutosaveState(), isKnownScene)
-      : null,
+    resume && autosaveEnabled ? restorePersisted(readAutosaveState(), isKnownScene) : null,
   );
   // Die Gerichtsuhr liegt außerhalb von React (court/clock.ts).
   useState(() => setCourtTime(restored?.courtMs));
@@ -232,24 +229,16 @@ export function GameProvider({
     userRef.current = user;
   }, [user]);
 
-  const [scene, setScene] = useState<SceneId>(
-    () => restored?.scene ?? "apartment",
-  );
+  const [scene, setScene] = useState<SceneId>(() => restored?.scene ?? "apartment");
   const [previousScene, setPreviousScene] = useState<SceneId | null>(null);
-  const [flags, setFlags] = useState<Set<StoryFlag>>(
-    () => restored?.flags ?? new Set(),
-  );
+  const [flags, setFlags] = useState<Set<StoryFlag>>(() => restored?.flags ?? new Set());
   const [knowledge, setKnowledge] = useState<Set<KnowledgeFlag>>(
     () => restored?.knowledge ?? new Set(),
   );
   // Offenlegen/Verschweigen pro Wissensstück. Wird wie `knowledge`
   // persistiert und ist die Grundlage für spätere Entscheidungen.
-  const [disclosures, setDisclosures] = useState<DisclosureMap>(
-    () => restored?.disclosures ?? {},
-  );
-  const [inventory, setInventory] = useState<InventoryItem[]>(
-    () => restored?.inventory ?? [],
-  );
+  const [disclosures, setDisclosures] = useState<DisclosureMap>(() => restored?.disclosures ?? {});
+  const [inventory, setInventory] = useState<InventoryItem[]>(() => restored?.inventory ?? []);
   const [caption, setCaption] = useState<string | null>(null);
   const [textOverlay, setTextOverlay] = useState<string[] | null>(null);
   const textOverlayCloseRef = useRef<(() => void) | null>(null);
@@ -275,18 +264,15 @@ export function GameProvider({
   const [cutscene, setCutscene] = useState<CutsceneId | null>(null);
   const [dsaCreatorOpen, setDsaCreatorOpen] = useState(false);
   const [dsaSheetOpen, setDsaSheetOpen] = useState(false);
-  const [dsaCharacter, setDsaCharacterState] =
-    useState<DsaCharacterSummary | null>(
-      () => restored?.dsaCharacter ?? null,
-    );
+  const [dsaCharacter, setDsaCharacterState] = useState<DsaCharacterSummary | null>(
+    () => restored?.dsaCharacter ?? null,
+  );
   const dsaCharacterRef = useRef<DsaCharacterSummary | null>(null);
   dsaCharacterRef.current = dsaCharacter;
   // UUID für die laufende DSA-Sitzung (= Save-Slot oder frischer
   // Spielstart). Neue Spielinstanz → frische UUID → frisches
   // LLM-Gedächtnis serverseitig. Load eines Saves → restored.
-  const [initialDsaSessionId] = useState(
-    () => restored?.dsaSessionId ?? newDsaSessionId(),
-  );
+  const [initialDsaSessionId] = useState(() => restored?.dsaSessionId ?? newDsaSessionId());
   const dsaSessionIdRef = useRef<string>(initialDsaSessionId);
   const [dsaAdventureOpen, setDsaAdventureOpen] = useState(false);
   const [dsaBeat, setDsaBeatState] = useState<string | null>(null);
@@ -307,10 +293,9 @@ export function GameProvider({
   learnedParagraphsRef.current = learnedParagraphs;
   const brustWinStreakRef = useRef(restored?.brustWinStreak ?? 0);
   const duelHitsRef = useRef(0);
-  const [marvState, setMarvStateInternal] =
-    useState<MarvSaveState>(
-      () => restored?.marvState ?? INITIAL_MARV_STATE,
-    );
+  const [marvState, setMarvStateInternal] = useState<MarvSaveState>(
+    () => restored?.marvState ?? INITIAL_MARV_STATE,
+  );
   const marvStateRef = useRef(marvState);
   marvStateRef.current = marvState;
   const updateMarvState = useCallback((next: MarvSaveState) => {
@@ -437,8 +422,7 @@ export function GameProvider({
               )
             : [...prev, item],
         ),
-      hasItem: (id: InventoryItemId) =>
-        inventoryRef.current.some((i) => i.id === id),
+      hasItem: (id: InventoryItemId) => inventoryRef.current.some((i) => i.id === id),
       getItemCount: (id: InventoryItemId) => {
         const it = inventoryRef.current.find((i) => i.id === id);
         if (!it) return 0;
@@ -451,9 +435,7 @@ export function GameProvider({
           const cur = it.count ?? 1;
           const next = cur - n;
           if (next <= 0) return prev.filter((i) => i.id !== id);
-          return prev.map((i) =>
-            i.id === id ? { ...i, count: next } : i,
-          );
+          return prev.map((i) => (i.id === id ? { ...i, count: next } : i));
         }),
       showText: (lines, onClose) => {
         textOverlayCloseRef.current = onClose ?? null;
@@ -468,22 +450,17 @@ export function GameProvider({
         const seen = new Set<string>();
         while (cursor && !seen.has(cursor)) {
           seen.add(cursor);
-          const candidate: (typeof tree.lines)[string] | undefined =
-            tree.lines[cursor];
+          const candidate: (typeof tree.lines)[string] | undefined = tree.lines[cursor];
           if (!candidate) {
             cursor = undefined;
             break;
           }
           const reqOk =
             !candidate.requires ||
-            candidate.requires.every((f: StoryFlag) =>
-              flagsRef.current.has(f),
-            );
+            candidate.requires.every((f: StoryFlag) => flagsRef.current.has(f));
           const hideOk =
             !candidate.hiddenWhen ||
-            !candidate.hiddenWhen.some((f: StoryFlag) =>
-              flagsRef.current.has(f),
-            );
+            !candidate.hiddenWhen.some((f: StoryFlag) => flagsRef.current.has(f));
           if (reqOk && hideOk) break;
           // Wichtig: `end: true` heißt nur „schließe beim Advance, wenn
           // sichtbar" — beim Auflösen der Start-Zeile MUSS der Resolver
@@ -630,7 +607,7 @@ export function GameProvider({
           ...cur,
           oiled: true,
           empathyScore,
-          unlocked: cur.unlocked || empathyScore >= 3,
+          // Die Tür öffnet erst das nächste Gespräch, nie das Öl allein.
         });
       },
       setEnding: () => setEnding(true),
@@ -742,7 +719,8 @@ export function GameProvider({
           "Eine geheftete Broschüre mit Eselsohren. Trägt den Stempel der Leitstelle E67. Acht Kapitel und ein Anhang. Wohlmeinend formuliert. Trotzdem: kompliziert.",
       });
     }
-    if (!inventoryRef.current.some((i) => i.id === "reichsmark")) {
+    // Nur zum Spielstart: Wer alles ausgegeben hat, bekommt es nicht beim Neuladen zurück.
+    if (!restored && !inventoryRef.current.some((i) => i.id === "reichsmark")) {
       api.addItem({
         id: "reichsmark",
         name: "Reichsmark",
@@ -786,18 +764,9 @@ export function GameProvider({
     if (scene !== "floor1Lobby") return;
     if (flags.has("lobbyClearedDay")) return;
     if (flags.has("enteredE71")) return;
-    if (dialogId || textOverlay || keypadOpen || nodeOpen || terminalOpen)
-      return;
+    if (dialogId || textOverlay || keypadOpen || nodeOpen || terminalOpen) return;
     setLobbyGateOpen(true);
-  }, [
-    scene,
-    flags,
-    dialogId,
-    textOverlay,
-    keypadOpen,
-    nodeOpen,
-    terminalOpen,
-  ]);
+  }, [scene, flags, dialogId, textOverlay, keypadOpen, nodeOpen, terminalOpen]);
 
   // Free-Chat per Custom-Event öffnen (z. B. MARV-9 aus dem Vorraum-Hotspot).
   useEffect(() => {
@@ -807,8 +776,7 @@ export function GameProvider({
       if (id) setFreeChatNpcId(id);
     }
     window.addEventListener("freechat:open", onOpen as EventListener);
-    return () =>
-      window.removeEventListener("freechat:open", onOpen as EventListener);
+    return () => window.removeEventListener("freechat:open", onOpen as EventListener);
   }, []);
 
   const advanceDialog = useCallback(
@@ -827,11 +795,9 @@ export function GameProvider({
           const candidate = tree.lines[cursor];
           if (!candidate) return null;
           const reqOk =
-            !candidate.requires ||
-            candidate.requires.every((f) => flagsRef.current.has(f));
+            !candidate.requires || candidate.requires.every((f) => flagsRef.current.has(f));
           const hideOk =
-            !candidate.hiddenWhen ||
-            !candidate.hiddenWhen.some((f) => flagsRef.current.has(f));
+            !candidate.hiddenWhen || !candidate.hiddenWhen.some((f) => flagsRef.current.has(f));
           if (reqOk && hideOk) return cursor;
           // Skip past this line even if it is marked `end: true` — `end`
           // only means "close on advance when displayed", it must not stop
@@ -955,8 +921,7 @@ export function GameProvider({
         setDsaCharacterState(c);
       },
       setRadioActive,
-      bumpResonance: (d: number) =>
-        setResonance((r) => Math.max(0, Math.min(100, r + d))),
+      bumpResonance: (d: number) => setResonance((r) => Math.max(0, Math.min(100, r + d))),
       resetResonance: () => setResonance(0),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1069,6 +1034,9 @@ export function GameProvider({
     async (slot: number): Promise<SaveSummary> => {
       const u = userRef.current;
       if (!u) throw new Error("Nicht angemeldet.");
+      // Mitten in einem Gespräch oder im Bus fehlte dem Stand die Hälfte.
+      if (!calmRef.current || getBusRide())
+        throw new Error("Gerade geht das nicht. Beende erst, was läuft.");
       const payload = snapshot();
       const summary: SaveSummary = {
         slot,
@@ -1077,22 +1045,20 @@ export function GameProvider({
         flagCount: payload.flags.length,
         inventoryCount: payload.inventory.length,
       };
-      const { error } = await supabase
-        .from("game_saves")
-        .upsert(
-          [
-            {
-              user_id: u.id,
-              slot: slot + 1,
-              payload: payload as unknown as never,
-              scene: payload.scene,
-              inventory_count: payload.inventory.length,
-              flag_count: payload.flags.length,
-              saved_at: payload.savedAt,
-            },
-          ],
-          { onConflict: "user_id,slot" },
-        );
+      const { error } = await supabase.from("game_saves").upsert(
+        [
+          {
+            user_id: u.id,
+            slot: slot + 1,
+            payload: payload as unknown as never,
+            scene: payload.scene,
+            inventory_count: payload.inventory.length,
+            flag_count: payload.flags.length,
+            saved_at: payload.savedAt,
+          },
+        ],
+        { onConflict: "user_id,slot" },
+      );
       if (error) throw new Error(error.message);
       return summary;
     },
@@ -1143,12 +1109,33 @@ export function GameProvider({
     setRadioActive(false);
     setNodeOpen(false);
     setDsaCreatorOpen(false);
+    // Nichts aus dem alten Stand darf weiterlaufen: Eine Busfahrt käme sonst
+    // im neuen Stand an, ein offenes Fenster stünde über der falschen Szene.
+    endBusRide();
+    setCutscene(null);
+    setBurnSequence(false);
+    setTvOpen(false);
+    setAmigaWorkbenchOpen(false);
+    setPneumaticOpen(false);
+    setCondomAutomatOpen(false);
+    setDsaAdventureOpen(false);
+    setDsaBeatState(null);
+    setDsaSheetOpen(false);
+    setHandbookOpen(false);
+    setBookOpen(false);
+    setCurrentBookId(null);
+    setIdCardOpen(false);
+    setMapOpen(false);
+    setLobbyGateOpen(false);
+    setNotizbuchOpen(false);
+    setKantinenverordnungOpen(false);
+    setFreeChatNpcId(null);
+    setTerminalBodoMode(false);
+    setTerminalMiraMode(false);
     return true;
   }, []);
 
-  const listSaves = useCallback(async (): Promise<
-    Array<SaveSummary | null>
-  > => {
+  const listSaves = useCallback(async (): Promise<Array<SaveSummary | null>> => {
     const u = userRef.current;
     const out: Array<SaveSummary | null> = Array(NUM_SLOTS).fill(null);
     if (!u) return out;
@@ -1174,57 +1161,58 @@ export function GameProvider({
   const deleteSave = useCallback(async (slot: number): Promise<void> => {
     const u = userRef.current;
     if (!u) return;
-    await supabase
+    const { error } = await supabase
       .from("game_saves")
       .delete()
       .eq("user_id", u.id)
       .eq("slot", slot + 1);
+    if (error) throw new Error(error.message);
   }, []);
 
   const value = useMemo<GameContextValue>(
     () => ({
-    scene,
-    previousScene,
-    flags,
-    knowledge,
-    inventory,
-    caption,
-    textOverlay,
-    dialogId,
-    dialogLineId,
-    radioOpen,
-    terminalOpen,
-    terminalBodoMode,
-    terminalMiraMode,
-    keypadOpen,
-    tvOpen,
-    amigaWorkbenchOpen,
-    keypadTarget,
-    nodeOpen,
-    pneumaticOpen,
-    condomAutomatOpen,
-    radioActive,
-    resonance,
-    ending,
-    burnSequence,
-    cutscene,
-    dsaCreatorOpen,
-    dsaCharacter,
-    dsaAdventureOpen,
-    dsaBeat,
-    dsaSheetOpen,
-    handbookOpen,
-    bookOpen,
-    currentBookId,
-    idCardOpen,
-    lobbyGateOpen,
-    notizbuchOpen,
-    learnedParagraphs,
-    kantinenverordnungOpen,
-    freeChatNpcId,
-    marvState,
-    updateMarvState,
-    resetMarvState,
+      scene,
+      previousScene,
+      flags,
+      knowledge,
+      inventory,
+      caption,
+      textOverlay,
+      dialogId,
+      dialogLineId,
+      radioOpen,
+      terminalOpen,
+      terminalBodoMode,
+      terminalMiraMode,
+      keypadOpen,
+      tvOpen,
+      amigaWorkbenchOpen,
+      keypadTarget,
+      nodeOpen,
+      pneumaticOpen,
+      condomAutomatOpen,
+      radioActive,
+      resonance,
+      ending,
+      burnSequence,
+      cutscene,
+      dsaCreatorOpen,
+      dsaCharacter,
+      dsaAdventureOpen,
+      dsaBeat,
+      dsaSheetOpen,
+      handbookOpen,
+      bookOpen,
+      currentBookId,
+      idCardOpen,
+      lobbyGateOpen,
+      notizbuchOpen,
+      learnedParagraphs,
+      kantinenverordnungOpen,
+      freeChatNpcId,
+      marvState,
+      updateMarvState,
+      resetMarvState,
       isEssentialAssetsLoaded,
       mapOpen,
       api,
@@ -1292,9 +1280,7 @@ export function GameProvider({
   );
 
   // expose scenes for components
-  return (
-    <GameContext.Provider value={value}>{children}</GameContext.Provider>
-  );
+  return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }
 
 export function useGame() {

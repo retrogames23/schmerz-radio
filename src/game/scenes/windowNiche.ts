@@ -7,9 +7,11 @@ export const windowNicheScenes: Record<string, Scene> = {
     background: windowNicheBg,
     title: "Fensternische — Ostseite E71",
     intro: (api) =>
-      api.hasFlag("act2Started")
-        ? "Der Gehweg macht einen Knick. Eine Betonwand, ein Fenster, das Rollo fast unten. Im Vormittagslicht sieht man die sortierten Kippen auf der Fensterbank besser. Aus dem Schlitz: eine Hand mit Zigarette."
-        : "Der Gehweg macht einen Knick. Eine Betonwand, ein Fenster, ein Rollo, das fast ganz unten ist. Aus dem Schlitz darunter: eine Hand. Zwischen zwei Fingern eine Zigarette. Auf der Fensterbank ein kleiner Friedhof aus Kippen.",
+      api.hasFlag("act3Started")
+        ? "Der Gehweg macht einen Knick. Eine Betonwand, ein Fenster, das Rollo fast unten. Der Regen hat die Kippen auf der Fensterbank aufgeweicht. Aus dem Schlitz: eine Hand mit Zigarette, trocken."
+        : api.hasFlag("act2Started")
+          ? "Der Gehweg macht einen Knick. Eine Betonwand, ein Fenster, das Rollo fast unten. Im Vormittagslicht sieht man die sortierten Kippen auf der Fensterbank besser. Aus dem Schlitz: eine Hand mit Zigarette."
+          : "Der Gehweg macht einen Knick. Eine Betonwand, ein Fenster, ein Rollo, das fast ganz unten ist. Aus dem Schlitz darunter: eine Hand. Zwischen zwei Fingern eine Zigarette. Auf der Fensterbank ein kleiner Friedhof aus Kippen.",
     hotspots: [
       {
         id: "shutter",
@@ -52,7 +54,11 @@ export const windowNicheScenes: Record<string, Scene> = {
         requires: ["metRalf"],
         onUse: (api) => {
           // Akt II: einmalige Begrüßung am Morgen danach.
-          if (api.hasFlag("act2Started") && !api.hasFlag("ralfAct2Greeted")) {
+          if (
+            api.hasFlag("act2Started") &&
+            !api.hasFlag("act3Started") &&
+            !api.hasFlag("ralfAct2Greeted")
+          ) {
             api.startDialog("ralfAct2");
             return;
           }

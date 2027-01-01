@@ -8,10 +8,7 @@ import { CreditsOverlay } from "@/components/game/CreditsOverlay";
 import { DonationModal } from "@/components/donation/DonationModal";
 import { registeredUser, useAuth } from "@/auth/AuthContext";
 import { AuthDialog } from "@/auth/AuthDialog";
-import {
-  DSA_ATTRIBUTION_HEADLINE,
-  DSA_ATTRIBUTION_PARAGRAPHS,
-} from "@/lib/dsaAttribution";
+import { DSA_ATTRIBUTION_HEADLINE, DSA_ATTRIBUTION_PARAGRAPHS } from "@/lib/dsaAttribution";
 
 const CANONICAL = "https://schmerz-radio.com/dsa";
 const TITLE = "DSA-Soloabenteuer mit KI-Meister – kostenlos online spielen";
@@ -96,10 +93,7 @@ function DsaLanding() {
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-[#1a120a] text-[#f1e6c8]">
       {/* Stimmungsvolles Aventurien-Hintergrundbild mit sanfter Animation */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-      >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <LandingScene />
         {/* Lesbarkeits-Overlay */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#1a120a]/40 via-[#1a120a]/70 to-[#1a120a]/95" />
@@ -109,12 +103,8 @@ function DsaLanding() {
       <header className="relative z-10 border-b border-[#3a2c1a] bg-[#241a0e]/80 backdrop-blur-sm">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <div>
-            <div className="text-[10px] uppercase tracking-[0.3em] opacity-60">
-              Schmerz-Radio
-            </div>
-            <h1 className="font-serif text-xl sm:text-2xl">
-              DSA-Soloabenteuer mit KI-Meister
-            </h1>
+            <div className="text-[10px] uppercase tracking-[0.3em] opacity-60">Schmerz-Radio</div>
+            <h1 className="font-serif text-xl sm:text-2xl">DSA-Soloabenteuer mit KI-Meister</h1>
           </div>
           <AuthControl />
         </div>
@@ -123,12 +113,10 @@ function DsaLanding() {
       {/* Pitch + CTA */}
       <section className="relative z-10 mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16 text-center">
         <p className="font-serif text-base sm:text-lg leading-relaxed text-[#f1e6c8]/90">
-          Spiele <strong>Das Schwarze Auge</strong> als Soloabenteuer im
-          Browser. Würfle deinen Helden, wähle ein Setting und erlebe rund
-          eine Stunde klassische Pen-&-Paper-Tafelrunde mit dem KI-Meister
-          Tjark. Aventurien im Jahr 20 nach Hal — Reichsbehüter Brin verteidigt
-          das Mittelreich gegen den Dritten Orkensturm. Dein Tisch, dein Held,
-          dein Bogen.
+          Spiele <strong>Das Schwarze Auge</strong> als Soloabenteuer im Browser. Würfle deinen
+          Helden, wähle ein Setting und erlebe rund eine Stunde klassische Pen-&-Paper-Tafelrunde
+          mit dem KI-Meister Tjark. Aventurien im Jahr 20 nach Hal — Reichsbehüter Brin verteidigt
+          das Mittelreich gegen den Dritten Orkensturm. Dein Tisch, dein Held, dein Bogen.
         </p>
         <div className="mt-8">
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
@@ -156,9 +144,7 @@ function DsaLanding() {
           {FAQS.map((f) => (
             <div key={f.q}>
               <dt className="font-serif text-base text-[#f1e6c8]">{f.q}</dt>
-              <dd className="mt-1 text-sm leading-relaxed text-[#f1e6c8]/80">
-                {f.a}
-              </dd>
+              <dd className="mt-1 text-sm leading-relaxed text-[#f1e6c8]/80">{f.a}</dd>
             </div>
           ))}
         </dl>
@@ -193,8 +179,7 @@ function DsaFooter() {
     <footer className="relative z-10 border-t border-[#3a2c1a] bg-[#1a120a]/80 px-4 py-6 sm:px-6">
       <div className="mx-auto max-w-3xl space-y-4 text-center">
         <p className="text-sm leading-relaxed text-[#f1e6c8]/80">
-          Dieses DSA-Online-Abenteuer ist ein Spiel innerhalb des
-          Point&amp;Click-Adventures{" "}
+          Dieses DSA-Online-Abenteuer ist ein Spiel innerhalb des Point&amp;Click-Adventures{" "}
           <a
             href="https://schmerz-radio.com/"
             className="underline decoration-[#c9a84c]/60 underline-offset-2 hover:text-[#c9a84c]"
@@ -212,7 +197,9 @@ function DsaFooter() {
           >
             ☕ Buy me a coffee
           </button>
-          <span aria-hidden="true" className="opacity-40">·</span>
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
           <a
             href="https://lovable.dev/invite/LN0I260"
             target="_blank"
@@ -222,7 +209,9 @@ function DsaFooter() {
             <span className="text-base leading-none">♥</span>
             <span>Built with Lovable</span>
           </a>
-          <span aria-hidden="true" className="opacity-40">·</span>
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
           <button
             type="button"
             onClick={() => setImpressumOpen(true)}
@@ -230,7 +219,9 @@ function DsaFooter() {
           >
             Impressum
           </button>
-          <span aria-hidden="true" className="opacity-40">·</span>
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
           <button
             type="button"
             onClick={() => setCreditsOpen(true)}
@@ -238,14 +229,15 @@ function DsaFooter() {
           >
             Inspirationen &amp; Dank
           </button>
-          <span aria-hidden="true" className="opacity-40">·</span>
-          <a
-            href="mailto:stephan.doerner@posteo.de"
-            className="transition hover:text-[#c9a84c]"
-          >
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
+          <a href="mailto:stephan.doerner@posteo.de" className="transition hover:text-[#c9a84c]">
             Kontakt: stephan.doerner@posteo.de
           </a>
-          <span aria-hidden="true" className="opacity-40">·</span>
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
           <button
             type="button"
             onClick={() => setOssOpen(true)}
@@ -258,12 +250,12 @@ function DsaFooter() {
 
       <ImpressumOverlay open={impressumOpen} onClose={() => setImpressumOpen(false)} />
       <OpenSourceOverlay open={ossOpen} onClose={() => setOssOpen(false)} />
-      <CreditsOverlay open={creditsOpen} onClose={() => setCreditsOpen(false)} />
-      <DonationModal
-        open={donationOpen}
-        onClose={() => setDonationOpen(false)}
-        variant="manual"
+      <CreditsOverlay
+        open={creditsOpen}
+        onClose={() => setCreditsOpen(false)}
+        onOpenOss={() => setOssOpen(true)}
       />
+      <DonationModal open={donationOpen} onClose={() => setDonationOpen(false)} variant="manual" />
     </footer>
   );
 }
@@ -277,9 +269,7 @@ function AuthControl() {
     <div className="text-xs">
       {user ? (
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline max-w-[180px] truncate opacity-70">
-            {user.email}
-          </span>
+          <span className="hidden sm:inline max-w-[180px] truncate opacity-70">{user.email}</span>
           <button
             type="button"
             onClick={() => void signOut()}

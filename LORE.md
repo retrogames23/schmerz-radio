@@ -499,7 +499,7 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
 - **Philippe** — Nachbar in 2613. Wärmer als der Sektor erlaubt. Trinkt
   echten Kaffee.
 - **Bodo Marschke** — Nachbar in 2612. Hausmeister, früher
-  Fernmeldetechniker bei den Stadtwerken, im Vorruhestand. Hat eine Katze und ein heimlich gut gepflegtes Terminal.
+  Fernmeldetechniker bei den Stadtwerken, seit 1983 im Vorruhestand und Hausmeister. Hat eine Katze und ein heimlich gut gepflegtes Terminal.
 - **Mira** — E67/4601. Anwärterin der Sektor-Wartung, Korridor 46. Schreibt
   das Manifest „Z.K.S.“ (Zentrum, Käfig, Stille).
 - **Mikael Stegmann** — Sachbearbeiter in E71/1534. Erstickt in Vorgängen.
@@ -509,7 +509,7 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
   keine Funktionsträger.
 - **Konrad Elsner** — Erfinder des Schmerz-Radios, Sektor 14. Im Spiel nur
   telefonisch erreichbar; öffentlich unbekannt.
-- **Herbert** — Bibliothekar der Bewohnerbibliothek 1101 in E71. Leiht Bücher
+- **Herbert Aumann** — Bibliothekar der Bewohnerbibliothek 1101 in E71 (DI/DO 17–19, SO 10–12). Leiht Bücher
   aus, spricht wenig, legt lieber den Finger auf eine Zeile.
 - **Setsuko Arai** — Künstlerin, E71/1102 (gegenüber der Bibliothek).
   Japanischer Herkunft, exzentrisch, arbeitet mit Punktmustern, Spiegeln und
@@ -628,3 +628,6 @@ vorgetragene Härte, Verwaltung als Tragödie und Geborgenheit zugleich.
   (Nachtsperre). Samstags ist die Kantine 3602 ohne Ausgabe (§5 Handbuch);
   Kowalk zählt den Bestand, Brust prüft die Aushänge. Layard: Donnerstag ein
   einzelner Urlaubstag, Freitag Dienst, Samstag und Sonntag frei.
+- **2027-01-01** — Herbert sortiert freitags und samstags bei offener Tür.
+  Bodo ist seit 1983 Hausmeister in E67; Lotti ist vierzehn. Helka trägt den
+  Namen ihres Vaters. Auf 104,6 ist in E71 kein Signal zu empfangen.

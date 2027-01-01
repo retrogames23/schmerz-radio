@@ -838,10 +838,10 @@ const SYSTEM_DIR_WORAG: FsDir = {
       content: [
         "── Anrufliste 001, Korridor 26 [Auszug] ───────",
         "",
-        "1997-11-06 15:21:02  Anruf 001 von Anschluss 2613",
-        "1997-11-06 15:21:11  angenommen [BAUERFEIND, I.]",
-        "1997-11-06 15:22:42  aufgelegt",
-        "1997-11-06 15:22:50  Vorgang angelegt, Technik + Sanitäter",
+        "1997-11-06 16:21:02  Anruf 001 von Anschluss 2613",
+        "1997-11-06 16:21:11  angenommen [BAUERFEIND, I.]",
+        "1997-11-06 16:22:42  aufgelegt",
+        "1997-11-06 16:22:50  Vorgang angelegt, Technik + Sanitäter",
         "",
         "── Hinweis: Eintrag wird in 30 Tagen rotiert. ──",
       ],
@@ -963,10 +963,7 @@ export const FILESYSTEM_WORAG: FsDir = {
           kind: "text",
           size: 90,
           date: "—",
-          content: [
-            "CentralOS v2.3 — Gebäude E67",
-            "Login: \\u   TTY: \\l",
-          ],
+          content: ["CentralOS v2.3 — Gebäude E67", "Login: \\u   TTY: \\l"],
         },
         {
           type: "file",
@@ -1087,13 +1084,11 @@ export const FILESYSTEM_WORAG: FsDir = {
           children: [
             {
               type: "file",
-                  name: "layard",
+              name: "layard",
               kind: "mail",
               size: 80,
               date: "—",
-              content: [
-                "Mailbox-Verweis — siehe 'inbox' im Terminal.",
-              ],
+              content: ["Mailbox-Verweis — siehe 'inbox' im Terminal."],
             },
           ],
         },
@@ -1141,10 +1136,7 @@ export const FILESYSTEM_WORAG: FsDir = {
               kind: "config",
               size: 524288,
               date: "06.11.1997",
-              content: [
-                "[binary — 524288 Bytes]",
-                "Pegelaufzeichnung TF-Hausnetz 120 kHz, 6h.",
-              ],
+              content: ["[binary — 524288 Bytes]", "Pegelaufzeichnung TF-Hausnetz 120 kHz, 6h."],
             },
           ],
         },
@@ -1410,10 +1402,7 @@ export const FILESYSTEM_WORAG: FsDir = {
           kind: "config",
           size: 0,
           date: "—",
-          content: [
-            "[device — Zufallszahlen]",
-            "Hinweis: Auf CentralOS deterministisch.",
-          ],
+          content: ["[device — Zufallszahlen]", "Hinweis: Auf CentralOS deterministisch."],
         },
         {
           type: "file",

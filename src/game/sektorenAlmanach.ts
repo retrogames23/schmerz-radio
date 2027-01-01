@@ -14,8 +14,7 @@ import type { HandbookChapter } from "./e67Handbook";
 
 export type AlmanachChapter = HandbookChapter;
 
-export const ALMANACH_TITLE =
-  "Sektoren-Almanach 1997 — Bewohner-Ausgabe";
+export const ALMANACH_TITLE = "Sektoren-Almanach 1997 — Bewohner-Ausgabe";
 
 export const ALMANACH_SUBTITLE =
   "Mandatsgebiet Mitteleuropa · 26. fortlaufend revidierte Auflage · zur freien Entnahme im Gebäude";
@@ -132,7 +131,7 @@ export const ALMANACH_CHAPTERS: AlmanachChapter[] = [
       "- **CENTRALOS / ZENTRAL.NETZ.** Das staatlich kuratierte Verzeichnis- und Botensystem auf den verbreiteten bernsteinfarbenen Terminals; daneben kommen je nach Behörde und Baujahr auch Geräte mit grüner oder weißer Bildröhre vor. Zugang über die Terminal-Stationen in Postämtern und Verwaltungsstellen, in einzelnen Wohnungen auch privat.",
       "- **Festnetztelefon und Rohrpost.** Die beiden tragenden Säulen des Schriftverkehrs. Das Telefon für das Dringliche, die Rohrpost für das, was eine Unterschrift braucht.",
       "- **UKW-Radio, Tonband, Vinyl.** Die übliche Hör-Ausstattung. Bandkopien werden seit Jahrzehnten von Hand zu Hand weitergegeben.",
-      "- **Fernsehen.** Schwarzweiß ist die Regel, Farbgeräte gibt es vereinzelt. Programm: drei Sektor-Kanäle und ein Konventions-Kanal.",
+      "- **Fernsehen.** Schwarzweiß ist die Regel, Farbgeräte gibt es vereinzelt. Programm: drei Kanäle, nämlich Sektorbericht, Bürgerfunk und Wetter.",
       "- **Solarpanels.** Auf den Sims- und Dachflächen vieler Gebäude. Reichen für rund 48 Stunden Notstrom.",
       "- **Heimcomputer.** Außerhalb der Bastlerkreise nicht weit verbreitet. Wer rechnet, geht ins Postamt oder zur Sektor-Verwaltung.",
       "*Es ist eine geordnete Technik. Sie hält, was auf ihr steht — und das oft länger, als ihre Hersteller versprochen haben.*",

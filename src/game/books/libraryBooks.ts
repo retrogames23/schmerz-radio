@@ -32,11 +32,7 @@ import imgSperrmuellSektorbericht from "@/assets/books/sperrmuell-sektorbericht.
 import imgSperrmuellWetter from "@/assets/books/sperrmuell-wetter.jpg";
 import imgSperrmuellRueckseite from "@/assets/books/sperrmuell-rueckseite.jpg";
 import imgSperrmuellDuell from "@/assets/books/sperrmuell-duell.jpg";
-import {
-  registerBook,
-  type BookUiText,
-  type ReadableBook,
-} from "./registry";
+import { registerBook, type BookUiText, type ReadableBook } from "./registry";
 
 const libraryReadableBooks = new Map<string, ReadableBook>();
 
@@ -864,8 +860,7 @@ const sperrmuellChapters: HandbookChapter[] = [
     shortTitle: "Duell",
     title: "Sachbearbeiter gegen Sachbearbeiter (ohne Worte)",
     image: imgSperrmuellDuell,
-    imageCaption:
-      "„Zuständigkeit ist der Zustand, in dem sich zwei Menschen einig sind.“",
+    imageCaption: "„Zuständigkeit ist der Zustand, in dem sich zwei Menschen einig sind.“",
     body: [],
   },
 
@@ -1021,7 +1016,7 @@ const resbegriffChapters: HandbookChapter[] = [
     shortTitle: "Schluss",
     title: "VII. Schluss: Die Randnische",
     body: [
-      "Bleibt der Rest, den ein Buch wie dieses gewöhnlich verschweigt. Seit den sechziger Jahren gibt es Bastler, die den Doppelsinn des Wortes wörtlich nehmen und behaupten, das soziale Klima eines Komplexes lasse sich mit einem Empfänger tatsächlich abhören. Man findet sie in Kellern, in Kleinanzeigen und gelegentlich in Beschwerdeakten.",
+      "Bleibt der Rest, den ein Buch wie dieses gewöhnlich verschweigt. Seit den siebziger Jahren gibt es Bastler, die den Doppelsinn des Wortes wörtlich nehmen und behaupten, das soziale Klima eines Komplexes lasse sich mit einem Empfänger tatsächlich abhören. Man findet sie in Kellern, in Kleinanzeigen und gelegentlich in Beschwerdeakten.",
       "Ich halte das für eine Verwechslung, aber für eine aufschlussreiche: Sie entsteht nur, weil der Begriff selbst zwei Dinge meint. Wo ein Wort zugleich einen Messwert und ein Gefühl bezeichnet, wird früher oder später jemand ein Gerät bauen, das beides verwechselt.",
       "Die Verwaltung nennt so etwas eine Fehldeutung. Sie hat recht. Sie sollte nur dazusagen, dass die Fehldeutung im Wort angelegt ist und dass sie das Wort in dieser Form seit fast vierzig Jahren selbst benutzt.",
       "Der Rest ist Praxis. Nachts leiser sein, dem Nachbarn nicht ins Treppenhaus schreien, den Aufzug nicht als Bühne benutzen. Dagegen ist nichts zu sagen. Nur sagen sollte man, was man tut.",
@@ -1277,7 +1272,7 @@ const grundgesetzChapters: HandbookChapter[] = [
     title: "Präambel",
     body: [
       "Im Bewußtsein seiner Verantwortung vor der Geschichte, von dem Willen beseelt, dem Frieden in Europa zu dienen, und in der Absicht, dem staatlichen Leben für eine Übergangszeit eine neue Ordnung zu geben, hat der Mandatsrat, handelnd auf Grund des Mandatsfriedens von 1946, dieses Grundgesetz beschlossen.",
-      "Es gilt, bis ein Friedensvertrag mit dem Deutschen Reich in Kraft getreten ist und das deutsche Volk in freier Selbstbestimmung sich eine Verfassung gegeben hat.",
+      "Es gilt, bis eine endgültige Regelung für Mitteleuropa in Kraft getreten ist und das deutsche Volk in freier Selbstbestimmung sich eine Verfassung gegeben hat.",
       "Die Bewohner des Mandatsgebiets sind aufgefordert, bis dahin an der Erhaltung der öffentlichen Ordnung und der Versorgung mitzuwirken.",
     ],
   },
@@ -1378,10 +1373,10 @@ const grundgesetzChapters: HandbookChapter[] = [
       "**Artikel 65** Der Vorbehalt des Alliierten Kontrollrats (Artikel 70 alter Fassung) ist mit dem 3. Oktober 1986 entfallen.",
       "**Artikel 66** Verweisungen auf Vorschriften, die durch die Sektor-Reform 1996 aufgehoben worden sind, gelten als Verweisungen auf die an ihre Stelle getretenen Vorschriften.",
       "**Artikel 67** Die Bezeichnungen „Provisorium“ und „Mandatsgebiet“ sind gleichbedeutend. In amtlichen Schriftstücken ist die Bezeichnung „Mandatsgebiet Mitteleuropa“ zu verwenden.",
-      "**Artikel 68** Bis zum Abschluß eines Friedensvertrages führt der Mandatsrat die Geschäfte weiter, auch wenn die im Mandatsfrieden vorgesehene Übergangszeit abgelaufen ist.",
-      "**Artikel 69** Der Mandatsrat berichtet alle fünf Jahre über den Stand der Friedensvertragsverhandlungen. Der Bericht wird veröffentlicht.",
+      "**Artikel 68** Bis zum Abschluß der endgültigen Regelung für Mitteleuropa führt der Mandatsrat die Geschäfte weiter, auch wenn die im Mandatsfrieden vorgesehene Übergangszeit abgelaufen ist.",
+      "**Artikel 69** Der Mandatsrat berichtet alle fünf Jahre über den Stand der Verhandlungen über die endgültige Regelung. Der Bericht wird veröffentlicht.",
       "**Artikel 70** Dieses Grundgesetz ist am Tage seiner Verkündung in Kraft getreten.",
-      "**Artikel 71** Es verliert seine Gültigkeit an dem Tage, an dem ein Friedensvertrag mit dem Deutschen Reich in Kraft tritt und eine Verfassung in Kraft tritt, die von dem deutschen Volke in freier Entscheidung beschlossen worden ist.",
+      "**Artikel 71** Es verliert seine Gültigkeit an dem Tage, an dem die endgültige Regelung für Mitteleuropa und eine Verfassung in Kraft treten, die von dem deutschen Volke in freier Entscheidung beschlossen worden ist.",
       "**Artikel 72** Bis zu diesem Tage gilt es fort.",
     ],
   },
@@ -1417,7 +1412,7 @@ const grundgesetzChapters: HandbookChapter[] = [
       "| 24 | 04.04.1984 | Bildungszugang nach Bedarf, Art. 7 Abs. 2",
       "| 25 | 03.10.1986 | Mandatsbundgesetz; Wegfall des Kontrollratsvorbehalts und der Art. 42 bis 45",
       "| 26 | 15.05.1988 | Unterrichtungsrecht der Mandatsmächte, Art. 20 Abs. 2",
-      "| 27 | 20.01.1990 | Berichtspflicht Friedensvertrag, Art. 69",
+      "| 27 | 20.01.1990 | Berichtspflicht endgültige Regelung, Art. 69",
       "| 28 | 11.11.1991 | Ordnung des Sendewesens, Art. 5 Abs. 2",
       "| 29 | 26.06.1993 | Fortgeltungsklausel, Art. 68",
       "| 30 | 08.02.1995 | Archivordnung, Art. 59 Satz 2",

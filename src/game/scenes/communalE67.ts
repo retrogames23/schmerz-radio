@@ -15,9 +15,7 @@ export const communalE67Scenes: Record<string, Scene> = {
   commonRoomE67: {
     id: "commonRoomE67",
     background: (api) =>
-      api.hasFlag("belegAushangGemeinschaftsraum")
-        ? commonRoomNoPosterBg
-        : commonRoomBg,
+      api.hasFlag("belegAushangGemeinschaftsraum") ? commonRoomNoPosterBg : commonRoomBg,
     title: "Gemeinschaftsraum — Erdgeschoss, E67",
     intro:
       "Warmes Lampenlicht über einem viel zu großen Tisch. Würfel, ein aufgeschlagenes Regelwerk, ein Plan auf Karopapier. Drei Jugendliche schauen auf, als die Tür aufgeht.",
@@ -159,8 +157,7 @@ export const communalE67Scenes: Record<string, Scene> = {
   },
   cafeteriaE67: {
     id: "cafeteriaE67",
-    background: (api) =>
-      api.hasFlag("sentForgedQuittung") ? cafeteriaGreenBg : cafeteriaBg,
+    background: (api) => (api.hasFlag("sentForgedQuittung") ? cafeteriaGreenBg : cafeteriaBg),
     title: "Kantine 3602 — Nährstoffausgabe E67",
     intro: (api) => {
       const licht = api.hasFlag("sentForgedQuittung")
@@ -168,6 +165,8 @@ export const communalE67Scenes: Record<string, Scene> = {
         : api.hasFlag("act2Started")
           ? "Unter den Rohren blinkt noch immer das rote Licht."
           : "Unter den Rohren blinkt ein rotes Licht, das niemand quittiert.";
+      if (api.hasFlag("act3Started"))
+        return `Samstag, keine Ausgabe. Zwei Kittel, ein Regal voller Dosen, eine Liste auf der Theke. ${licht}`;
       return api.hasFlag("act2Started")
         ? `Frühstücksausgabe. Zwei Kittel, ein Regal voller Dosen, eine blank gewischte Theke. ${licht}`
         : `Zwei Kittel, ein Regal voller Dosen. Ein Schild zeigt, wo man sich anstellt. ${licht}`;
@@ -233,9 +232,7 @@ export const communalE67Scenes: Record<string, Scene> = {
         label: "Quittungsblock Schicht B",
         kind: "use",
         // Tillas Akte ODER Kowalks Fälschungs-Angebot schickt Layard hierher.
-        visible: (api) =>
-          api.hasFlag("noticedTransferCode") ||
-          api.hasFlag("kowalkOfferedForgery"),
+        visible: (api) => api.hasFlag("noticedTransferCode") || api.hasFlag("kowalkOfferedForgery"),
         hiddenWhen: ["tookQuittungBlanko"],
         onUse: (api) => {
           api.setFlag("tookQuittungBlanko");
@@ -264,10 +261,7 @@ export const communalE67Scenes: Record<string, Scene> = {
         onUse: (api) => {
           // Sobald Layard die gefälschte Quittung schon abgeschickt hat,
           // bringt das Rohr die eingehende Antwort: Tillas Transferbogen.
-          if (
-            api.hasFlag("sentForgedQuittung") &&
-            !api.hasFlag("receivedTillaTransfer")
-          ) {
+          if (api.hasFlag("sentForgedQuittung") && !api.hasFlag("receivedTillaTransfer")) {
             api.setFlag("receivedTillaTransfer");
             api.addItem({
               id: "tillaTransfer",
@@ -289,9 +283,7 @@ export const communalE67Scenes: Record<string, Scene> = {
           // Vor der Fälschung: das Overlay öffnet sich nur, wenn Layard
           // wirklich versuchen kann, etwas zu verschicken (Trigger gesetzt).
           // Sonst nur der alte Beobachtungs-Text.
-          if (
-            !api.hasFlag("forgedQuittung4317")
-          ) {
+          if (!api.hasFlag("forgedQuittung4317")) {
             api.showText([
               "Messing, blank gewienert. Das Licht oben blinkt rot.",
               "Niemand schaut hin. Vielleicht blinkt es schon eine Weile.",
@@ -353,8 +345,7 @@ export const communalE67Scenes: Record<string, Scene> = {
         label: "Mira",
         kind: "talk",
         // Heizungspfad: Mira steht im Korridor, nicht in der Wohnung.
-        visible: (api) =>
-          miraIsHome(api.hasFlag),
+        visible: (api) => miraIsHome(api.hasFlag),
         onUse: (api) => startMiraEncounter(api, { atHome: true }),
       },
       {
@@ -366,10 +357,7 @@ export const communalE67Scenes: Record<string, Scene> = {
         label: "Miras Terminal (FuckTheSystemOS)",
         kind: "use",
         onUse: (api) => {
-          if (
-            !api.hasFlag("miraTerminalUnlocked") &&
-            api.hasFlag("miraFlatOpen")
-          ) {
+          if (!api.hasFlag("miraTerminalUnlocked") && api.hasFlag("miraFlatOpen")) {
             // Heizungspfad: Mira steht im Korridor, die Tür ist angelehnt.
             if (miraIsHome(api.hasFlag)) {
               // Sie weiß Bescheid (Aussprache in Akt I) oder sitzt selbst davor.
@@ -380,10 +368,7 @@ export const communalE67Scenes: Record<string, Scene> = {
               }
               api.showText(
                 miraLiedTo(api.hasFlag)
-                  ? [
-                      "Mira dreht sich zur Wand und liest weiter.",
-                      "„Bitte. Da sitzt ja niemand.“",
-                    ]
+                  ? ["Mira dreht sich zur Wand und liest weiter.", "„Bitte. Da sitzt ja niemand.“"]
                   : ["„Mach“, sagt Mira. „Du weißt ja, wie er angeht.“ Sie bleibt daneben sitzen."],
                 () => api.openTerminal({ mira: true }),
               );

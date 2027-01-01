@@ -43,7 +43,10 @@ export const BUS_COUPLE_TOPICS: ReadonlyArray<BusCoupleTopic> = [
       { npc: "sie", text: "Ich sehe kein Loch." },
       { npc: "er", text: "Das Loch ist auf der Rückseite." },
       { npc: "sie", text: "Ein Loch geht durch, Manfred. Ein Loch hat keine Rückseite." },
-      { npc: "er", text: "Dann war es kein Loch, sondern ein Abdruck. In Regel ist das ausreichend." },
+      {
+        npc: "er",
+        text: "Dann war es kein Loch, sondern ein Abdruck. In der Regel ist das ausreichend.",
+      },
     ],
   },
   {
@@ -53,7 +56,10 @@ export const BUS_COUPLE_TOPICS: ReadonlyArray<BusCoupleTopic> = [
       { npc: "sie", text: "Ich habe sie aufgewärmt." },
       { npc: "er", text: "Sie hat gekocht. Ich habe es gehört." },
       { npc: "sie", text: "Du hast den Wasserkocher gehört." },
-      { npc: "er", text: "Ich kenne den Unterschied zwischen unserem Wasserkocher und unserer Suppe." },
+      {
+        npc: "er",
+        text: "Ich kenne den Unterschied zwischen unserem Wasserkocher und unserer Suppe.",
+      },
       { npc: "sie", text: "Das wäre das Erste." },
     ],
   },
@@ -104,7 +110,10 @@ export const BUS_COUPLE_TOPICS: ReadonlyArray<BusCoupleTopic> = [
       { npc: "er", text: "Absichtlich." },
       { npc: "sie", text: "Und du rechnest die vier Minuten jedes Mal wieder ab." },
       { npc: "er", text: "Natürlich. Sonst wäre ich ja zu früh." },
-      { npc: "sie", text: "Manfred, das ist eine sehr aufwendige Art, die richtige Uhrzeit zu haben." },
+      {
+        npc: "sie",
+        text: "Manfred, das ist eine sehr aufwendige Art, die richtige Uhrzeit zu haben.",
+      },
     ],
   },
   {
@@ -133,7 +142,10 @@ export const BUS_COUPLE_TOPICS: ReadonlyArray<BusCoupleTopic> = [
       { npc: "sie", text: "Jetzt fängst du an." },
       { npc: "er", text: "Das war ein Kompliment." },
       { npc: "sie", text: "Nach zwölf Minuten Streit ist ein Kompliment eine Kapitulation." },
-      { npc: "er", text: "Dann kapituliere ich eben. Aber die Eier sind trotzdem wegen der Hühner braun." },
+      {
+        npc: "er",
+        text: "Dann kapituliere ich eben. Aber die Eier sind trotzdem wegen der Hühner braun.",
+      },
     ],
   },
 ];

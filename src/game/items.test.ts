@@ -112,6 +112,13 @@ describe("Zeit und Wiedersehen", () => {
     assert.match(first("cafeteriaKowalk", ...fri, "act3Started"), /Samstags ist zu/);
     assert.match(first("cafeteriaKowalk", ...fri, "act3Started", "kowalkAct3Greeted"), /Liste/);
   });
+  it("grüßt auch in E71 am Samstag nicht wie am Vormittag danach", () => {
+    const sat: StoryFlag[] = ["act2Started", "act3Started"];
+    assert.match(first("herbertTalk", ...sat, "herbertKnownAct1"), /auch samstags/);
+    assert.match(first("receptionAkt2", ...sat, "receptionKnownAct1"), /Besuchszeit/);
+    assert.match(first("mikaelReject", ...sat, "mikaelKnownAct1"), /nicht im Dienst/);
+    assert.match(first("ralfTalk", ...sat, "metRalf"), /Tauben/);
+  });
   it("sagt bei offenem Laden nicht, das Fach bleibe zu", () => {
     const k = dialogs.krollKonbini;
     const at = (...fl: StoryFlag[]) => visibleLineId(k, "n1", (f) => fl.includes(f));
