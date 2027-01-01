@@ -1,6 +1,7 @@
 # Der Garten: Bauplan für das fünfte Ende
 
-Stand: 1.1.2027. Entwurf, noch nichts gebaut. Offene Fragen in Abschnitt 11.
+Stand: 1.1.2027. Etappe 1 (Hinweise und Brief) ist gebaut, siehe „Stand“
+in Abschnitt 10. Stephan hat alle Empfehlungen aus Abschnitt 11 angenommen.
 
 ## 1. Worum es geht
 
@@ -39,16 +40,16 @@ die Liste. Alles andere ist Wissen. Das Spiel meldet nicht, dass etwas wichtig w
 | 1 | Ennis, 2614 | Flugblatt, Passwort „Vater“, die Zeitungsnotiz „ein satz. mein vater war ein satz.“ | Wer die Notiz gelesen hat, kann ihn darauf ansprechen. Er zeigt ein altes Schild von einer Brotdose. Es hängt an Kupferdraht: **drei Windungen, das Ende nach innen gebogen, „damit sich keiner sticht“**. |
 | 2 | Miras Rechner | `brieffreunde.txt`: E81, »haar«, vor 47 Tagen | nichts. Wer zurückrechnet, kommt auf den 20. September. |
 | 3 | Fernseher, Bürgerfunk | Tauschbörse | ein Zettel ohne Namen: Boskop gegen Flachbatterien, abzulegen am Tor. Der Sprecher wundert sich, wie ordentlich er festgebunden war: drei Windungen, das Ende nach innen. |
-| 4 | Zentralverwaltung, Forum | Wegweisertafel | daneben die Liste der Kleingärten: 24 Parzellen, 23 Namen. |
+| 4 | Zentralverwaltung, Forum | Wegweisertafel | darunter klemmt ein Blatt mit der Belegung der Kleingärten. |
 
 **Bodo** bestätigt Hinweis 1, wenn man fragt. Er war selbst Fernmelder und hat
 Korr gekannt (steht schon in seinen Notizen).
 
 **Die Liste** hat drei auffällige Zeilen, damit man nachdenken muss:
 
-- Parzelle 9: „gekündigt zum 31.10.“
-- Parzelle 17: „ruht, Krankheit“
-- Parzelle 24: „E. Wolny, E81, verstorben 20.9. Nachfolge in Bearbeitung. Heise“
+- Parzelle 9: J. Thoma, E12, gekündigt zum 31.10.
+- Parzelle 17: R. Behnke, E70, ruht seit 20.9., Krankheit
+- Parzelle 24: M. Wolny, E81, verstorben 20.9., Nachfolge in Bearbeitung
 
 Nur bei 24 passen Gebäude und Datum zusammen. Zugleich erfährt man, wer die
 Warteliste führt: Torben Heise. Die Karte sagt schon heute, dass dieser Jemand
@@ -68,9 +69,10 @@ gesprochen hat, kann am Samstag klopfen:
 >
 > ENNIS: Wohin?
 >
-> LAYARD: Das weiß ich erst, wenn ich dort war.
+> LAYARD: Zu den Kleingärten.
 
-Er gibt ihm den Umschlag und fragt nicht weiter. Layard verspricht nichts.
+Nennt Layard ein falsches Ziel, behält Ennis den Brief, und man kann wiederkommen.
+Sonst gibt er ihm den Umschlag. Layard verspricht nichts.
 
 ## 5. Die Fahrt
 
@@ -196,6 +198,12 @@ bekommt im Abspann die Tafel mit Ennis im Bus. Der Weg war also nie umsonst.
 Jede bekommt einen eigenen Pull Request. Veröffentlicht wird erst nach Etappe 3,
 sonst führt die Spur ins Leere.
 
+**Stand Etappe 1** (`dialogs/garten.ts`): Schild, Brief, Bodo, Bürgerfunk und
+Liste sind im Spiel. Ennis zeigt das Schild nur in Akt II oder III und nur, wer
+`.versteckt_presse.txt` auf seinem Rechner gelesen hat (`gardenNote`). Die Karte
+ist noch unverändert, weil es den Ort noch nicht gibt. Etappe 2 fragt dafür
+`gardenReachable()`.
+
 **Technisch:**
 
 - `mapSector28.ts`: Ziel nur unter einer Bedingung, bisher steht `travelTo` fest.
@@ -216,9 +224,9 @@ sonst führt die Spur ins Leere.
 - Alle vier bisherigen Enden unverändert, mit und ohne Garten.
 - Länge des Abspanns: Das Lied gibt sie vor.
 
-## 11. Offene Fragen
+## 11. Entscheidungen (1.1.2027, alle wie empfohlen)
 
-| | Frage | Empfehlung |
+| | Frage | Entschieden |
 |---|---|---|
 | 1 | Soll das Spiel verraten, dass es ein fünftes Ende gibt? | Ja, aber nur nach Ende 2 und nur so: „In Korridor 26 hat jemand einen Satz nicht zu Ende gesagt.“ Die Hilfe im Spiel schweigt dazu. |
 | 2 | Darf man auch in den Garten, wenn man den Sender gar nicht sucht? | Ja. Der Brief hat mit dem Sender nichts zu tun. Das fünfte Ende gibt es dann aber nicht. |
