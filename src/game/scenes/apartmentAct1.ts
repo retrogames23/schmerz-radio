@@ -111,7 +111,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           .filter(Boolean)
           .join(" ");
       }
-      return "Layard. Ein-Zimmer-Wohnung, Gebäude E67. Auf dem Tisch:  das Schmerz-Radio. Heute hat er Urlaub. Heute will er weiter — tiefer. Stell die Frequenz auf 104,6 und dreh die Lautstärke voll auf.";
+      return "Layard. Ein-Zimmer-Wohnung, Gebäude E67. Auf dem Tisch: das Schmerz-Radio. Es ist Donnerstag, und er hat Urlaub, nur diesen einen Tag. Heute will er weiter — tiefer. Stell die Frequenz auf 104,6 und dreh die Lautstärke voll auf.";
     },
     // Umschlag auf dem Boden (ungelesen) bzw. auf dem Tisch (gelesen).
     // Die beiden ersten Einträge entsprechen `warnbriefWaiting`.

@@ -221,10 +221,10 @@ export interface Act2BridgeBeat {
  */
 export const ACT2_ASSIGNMENT_BEATS: Act2BridgeBeat[] = [
   {
-    header: "E67 · Wohnung 2611 · Morgen",
+    header: "E67 · Wohnung 2611 · Freitag, 7. November 1997",
     style: "black",
     lines: [
-      "Layard wacht ohne Wecker auf. Auf dem Tisch liegt das Protokoll, daneben der Zettel: Tür 3502.",
+      "Der Urlaubstag ist vorbei. Layard wacht ohne Wecker auf. Auf dem Tisch liegt das Protokoll, daneben der Zettel: Tür 3502.",
       "Er kocht Wasser, setzt sich vor das Terminal und tut, was er seit elf Jahren jeden Morgen tut: Postfach.",
     ],
   },

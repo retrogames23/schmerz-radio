@@ -44,12 +44,11 @@ const GREETINGS: Greeting[] = [
   },
   {
     speaker: "BODO",
-    text: "Morgen. Ich war schon unten, Kontrollgang. Seit vorgestern ohne meine Kanne, der Tee hier schmeckt nach heißer Leitung. — Sie sehen aus, als hätten Sie heute einen Termin.",
+    text: "Morgen. Ich war schon unten, Kontrollgang. Seit Sonntag ohne meine Kanne, der Tee hier schmeckt nach heißer Leitung. — Sie sehen aus, als hätten Sie heute einen Termin.",
     subtext: "Er sagt es ohne Neugier. Hausmeister registrieren Veränderungen, sie bewerten sie nicht.",
     flag: "bodoAct2Greeted",
     known: "bodoKnownAct1",
-    // Bodo ließ seine Kanne am Akt-I-Abend in 5610 stehen ("gestern").
-    // Am Akt-II-Morgen ist das vorgestern — erst mit der Rückgabe
+    // Bodo ließ seine Kanne am Sonntag in 5610 stehen. Erst mit der Rückgabe
     // (`gaveBodoThermos`) übernimmt die zweite Variante unten.
     hiddenWhen: ["gaveBodoThermos"],
     trees: ["bodoSmalltalk"],

@@ -70,7 +70,7 @@ export const HINT_QUESTS: HintQuest[] = [
       !a.hasFlag("metPhilippe"),
     isResolved: (a) => a.hasFlag("doorbellRang"),
     hints: [
-      "Layard hat heute Urlaub — und einen ganz konkreten Plan, womit er anfangen will. Auf seinem Tisch steht das wichtigste Gerät seines Alltags.",
+      "Layard hat heute, am Donnerstag, einen Tag Urlaub — und einen ganz konkreten Plan, womit er anfangen will. Auf seinem Tisch steht das wichtigste Gerät seines Alltags.",
       "Klick in der Wohnung das Schmerz-Radio an, dann steckt Layard es ein. Öffnen kannst du es danach oben in der Leiste mit „Radio“. Du brauchst die richtige Frequenz UND die richtige Lautstärke — beides muss zusammenkommen.",
       "Öffne das Schmerz-Radio, drehe die Frequenz exakt auf 104,6 MHz und schiebe die Lautstärke ganz nach rechts (voll auf). Dann passiert von selbst etwas an deiner Tür.",
     ],

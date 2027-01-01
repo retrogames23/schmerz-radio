@@ -115,7 +115,7 @@ export const libraryE71Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "DI 17–19 · DO 17–19 · SO 10–12.",
+            "DI 17–20 · DO 17–20 · SO 10–12.",
             "Darunter, kleiner: „Bei Abwesenheit bitte klopfen. Ich bin meistens da.“",
           ]),
       },
