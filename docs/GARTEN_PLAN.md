@@ -200,9 +200,16 @@ sonst führt die Spur ins Leere.
 
 **Stand Etappe 1** (`dialogs/garten.ts`): Schild, Brief, Bodo, Bürgerfunk und
 Liste sind im Spiel. Ennis zeigt das Schild nur in Akt II oder III und nur, wer
-`.versteckt_presse.txt` auf seinem Rechner gelesen hat (`gardenNote`). Die Karte
-ist noch unverändert, weil es den Ort noch nicht gibt. Etappe 2 fragt dafür
-`gardenReachable()`.
+`.versteckt_presse.txt` auf seinem Rechner gelesen hat (`gardenNote`).
+
+**Stand Etappe 2** (`dialogs/garten.ts`, `scenes/garten.ts`): Mit dem Brief wird
+der Garten auf der Karte zum Busziel (`gardenReachable()`). Der Weg mit drei
+Toren, die Laube, das Gespräch mit Korr und die Rückkehr zu Ennis sind spielbar.
+Merker für Etappe 3: `gardenInvited` (Korr hat eingeladen) und `gardenEnnisTold`
+(Ennis weiß Ort und Uhrzeit). Ennis bindet das Blechschild an den Umschlag, daran
+erkennt Korr den Absender. Im Regal der Laube steht, dass er Miras Brieffreund
+„haar“ ist. **`scene-garten-weg.jpg` und `scene-garten-laube.jpg` sind noch
+Platzhalter.** Kommen die Bilder, müssen die Klickzonen angepasst werden.
 
 **Technisch:**
 
@@ -216,8 +223,7 @@ ist noch unverändert, weil es den Ort noch nicht gibt. Etappe 2 fragt dafür
 
 **Zu prüfen:**
 
-- Ist das Flugblatt auch in Akt II noch zu bekommen? Ohne Flugblatt redet Ennis
-  nicht.
+- Flugblatt in Akt II: geprüft, Mira gibt es weiterhin heraus (`miraReturn`).
 - Kommt die Tauschanzeige im Bürgerfunk früh genug? Eine ganze Runde dauert
   knapp fünf Minuten. Platz direkt nach Frau Petraschs Winterjacke.
 - Alte Spielstände, auch solche, die schon am Samstag stehen.

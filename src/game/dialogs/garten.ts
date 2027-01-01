@@ -1,14 +1,22 @@
-import type { DialogTree, GameApi, StoryFlag } from "../types";
+import type { DialogChoice, DialogTree, GameApi, StoryFlag } from "../types";
 import { l, tree } from "./zeilen";
 
 /**
- * Der Garten (docs/GARTEN_PLAN.md), Etappe 1: die Hinweise auf den Vater von
- * Ennis und der Brief an ihn. Freiwillig. Nichts hier meldet dem Spieler, dass
+ * Der Garten (docs/GARTEN_PLAN.md): die Hinweise auf den Vater von Ennis, der
+ * Brief an ihn und der Besuch in der Laube. Freiwillig. Nichts hier meldet dem Spieler, dass
  * er etwas Wichtiges gefunden hat, und die Hilfe schweigt dazu.
  */
 
 /** Was der Samstag setzt. „Zurück zum Freitagabend“ räumt es ab. */
-export const GARDEN_SATURDAY_FLAGS: StoryFlag[] = ["gardenLetter"];
+export const GARDEN_SATURDAY_FLAGS: StoryFlag[] = [
+  "gardenLetter",
+  "gardenMet",
+  "gardenKorrTalked",
+  "gardenNumb",
+  "gardenWolny",
+  "gardenInvited",
+  "gardenEnnisTold",
+];
 
 /** Samstag bei Tag: Layard ist unterwegs und noch nicht in 4603. */
 const gardenDay = (api: GameApi): boolean =>
@@ -19,7 +27,7 @@ const gardenDay = (api: GameApi): boolean =>
 
 /** Darf Layard mit der Linie 28 zu den Kleingärten fahren? */
 export const gardenReachable = (api: GameApi): boolean =>
-  gardenDay(api) && api.hasItem("briefAnVater");
+  gardenDay(api) && (api.hasItem("briefAnVater") || api.hasFlag("gardenMet"));
 
 /** Tür 2614, alles rund um den Vater. `true`: abgefangen. */
 export function gardenDoor2614(api: GameApi): boolean {
@@ -31,6 +39,21 @@ export function gardenDoor2614(api: GameApi): boolean {
   }
   if (gardenDay(api) && api.hasFlag("gardenList") && !api.hasFlag("gardenLetter")) {
     api.startDialog("ennisBrief");
+    return true;
+  }
+  if (gardenDay(api) && api.hasFlag("gardenInvited") && !api.hasFlag("gardenEnnisTold")) {
+    api.startDialog("ennisMorgen");
+    return true;
+  }
+  if (api.hasFlag("gardenEnnisTold")) {
+    api.showText(["Layard klopft nicht. Drinnen pfeift Ennis. Diesmal fängt er vorn an."]);
+    return true;
+  }
+  if (api.hasFlag("gardenMet")) {
+    api.showText([
+      "Layard hebt die Hand und lässt sie wieder sinken.",
+      "Was soll er sagen? Er hat drüben noch nicht zu Ende geredet.",
+    ]);
     return true;
   }
   api.showText(
@@ -45,6 +68,75 @@ export function gardenDoor2614(api: GameApi): boolean {
         ],
   );
   return true;
+}
+
+/** Die drei Tore. Wer den Brief am falschen durchschiebt, behält ihn. */
+export function gardenGate(api: GameApi, gate: "9" | "17" | "24") {
+  if (gate === "24" && api.hasFlag("gardenMet")) return enterHut(api);
+  api.startDialog(`tor${gate}`);
+}
+
+function enterHut(api: GameApi) {
+  api.goTo("gartenLaube");
+  if (!api.hasFlag("gardenKorrTalked")) api.startDialog("korrAnkunft");
+}
+
+/** Korr ansprechen. Wer das erste Gespräch abgebrochen hat, beginnt von vorn. */
+export const gardenKorr = (api: GameApi) =>
+  api.startDialog(api.hasFlag("gardenKorrTalked") ? "korr" : "korrAnkunft");
+
+/** Brief auf ein Tor gezogen. `true`: abgefangen. */
+export function combineGarden(api: GameApi, item: string, target: string): boolean {
+  if (item !== "briefAnVater") return false;
+  if (target === "gate24") api.startDialog("torAuf");
+  else if (target === "gate9" || target === "gate17") api.startDialog("torZu");
+  else return false;
+  return true;
+}
+
+const gateLine = (text: string, opens: boolean): DialogTree["lines"][string] =>
+  l("t1", "SYSTEM", text, undefined, {
+    end: undefined,
+    choicesFn: (a) => [
+      { text: "[ Rufen. ]", next: "t2" },
+      ...(a.hasItem("briefAnVater")
+        ? [
+            {
+              text: "[ Den Umschlag durch das Tor schieben. ]",
+              nextDialog: opens ? "torAuf" : "torZu",
+            },
+          ]
+        : []),
+      { text: "[ Weitergehen. ]", endsDialog: true },
+    ],
+  });
+const gateCall = l("t2", "SYSTEM", "„Hallo?“ Eine Krähe fliegt auf. Sonst antwortet niemand.");
+
+/** Was Korr gefragt werden kann. */
+function korrChoices(a: GameApi): DialogChoice[] {
+  const numb = a.hasFlag("gardenNumb");
+  const wolny = a.hasFlag("gardenWolny");
+  return [
+    { text: "Wie sind Sie hierhergekommen?", next: "h1" },
+    ...(numb ? [] : [{ text: "Warum haben Sie sich nie bei Ennis gemeldet?", next: "g1" }]),
+    ...(numb && !wolny
+      ? [
+          { text: "Was hilft dagegen?", next: "m1" },
+          { text: "Und wann war es Ihnen nicht mehr gleich?", next: "w1" },
+        ]
+      : []),
+    ...(wolny && !a.hasFlag("gardenInvited")
+      ? [
+          a.hasFlag("act3VisitedNeighbor")
+            ? { text: "In E71 sitzt einer, dem geht es wie Ihnen damals.", next: "n1" }
+            : {
+                text: "Bei uns im Haus brechen Leute zusammen. Sie hören nachts ein Radio.",
+                next: "r1",
+              },
+        ]
+      : []),
+    { text: "[ Aufstehen. ]", next: a.hasFlag("gardenInvited") ? "z2" : "z1" },
+  ];
 }
 
 export const gartenDialogs: Record<string, DialogTree> = {
@@ -161,24 +253,281 @@ export const gartenDialogs: Record<string, DialogTree> = {
       subtext: "Das sagt er erst nach einer Weile.",
     }),
     l("b7", "LAYARD", "Vielleicht ist dort niemand.", "b8"),
-    l("b8", "ENNIS", "Dann bringen Sie ihn wieder mit. Den Brief, meine ich.", undefined, {
+    l("b8", "ENNIS", "Dann bringen Sie ihn wieder mit. Den Brief, meine ich.", "b9"),
+    l(
+      "b9",
+      "SYSTEM",
+      "Der Umschlag hat keine Adresse. Ennis bindet das Blechschild von der Brotdose daran fest. Drei Windungen.",
+      undefined,
+      {
+        end: undefined,
+        choices: [
+          {
+            text: "[ Den Umschlag einstecken. ]",
+            endsDialog: true,
+            action: (a) => {
+              a.setFlag("gardenLetter");
+              a.addItem({
+                id: "briefAnVater",
+                name: "Brief an den Vater",
+                description:
+                  "Ein zugeklebter Umschlag ohne Adresse, in der Mitte geknickt. Daran hängt an Kupferdraht ein kleines Blechschild: ENNIS, BROT. Layard macht ihn nicht auf.",
+              });
+            },
+          },
+        ],
+      },
+    ),
+  ]),
+
+  ennisMorgen: tree("ennisMorgen", [
+    l("m1", "SYSTEM", "Die Tür geht auf, bevor Layard geklopft hat.", "m2"),
+    l("m2", "LAYARD", "Er ist angekommen.", "m3"),
+    l("m3", "ENNIS", "Der Brief.", "m4"),
+    l("m4", "LAYARD", "Der auch.", "m5"),
+    l(
+      "m5",
+      "SYSTEM",
+      "Ennis hält sich am Türrahmen fest. Er sieht aus, als hätte man ihm etwas Schweres abgenommen und noch nicht gesagt, wohin damit.",
+      "m6",
+    ),
+    l("m6", "LAYARD", "Morgen um vier. Kleingärten, Parzelle 24.", "m7"),
+    l("m7", "ENNIS", "Sonntags habe ich frei.", undefined, {
+      end: undefined,
+      choices: [
+        { text: "[ Gehen. ]", action: (a) => a.setFlag("gardenEnnisTold"), endsDialog: true },
+      ],
+    }),
+  ]),
+
+  tor9: tree("tor9", [
+    gateLine(
+      "Parzelle 9. Ein Tor aus Maschendraht, davor eine Kette. Das Blechschild hängt an grünem Blumendraht, die Enden stehen ab.",
+      false,
+    ),
+    gateCall,
+  ]),
+  tor17: tree("tor17", [
+    gateLine(
+      "Parzelle 17. Bretter, ein Vorhängeschloss, sauber geölt. Das Blechschild hängt an Paketschnur, mit einer Schleife.",
+      false,
+    ),
+    gateCall,
+  ]),
+  tor24: tree("tor24", [
+    gateLine(
+      "Parzelle 24. Grüne Latten, frisch gestrichen. Das Blechschild hängt an Kupferdraht. Layard fährt mit dem Daumen über das Ende und sticht sich nicht.",
+      true,
+    ),
+    gateCall,
+  ]),
+
+  torZu: tree("torZu", [
+    l(
+      "z1",
+      "SYSTEM",
+      "Layard schiebt den Umschlag halb durch und hält ihn fest. Er zählt bis hundert.",
+      "z2",
+    ),
+    l("z2", "SYSTEM", "Nichts rührt sich. Er zieht ihn wieder heraus."),
+  ]),
+  torAuf: tree("torAuf", [
+    l(
+      "o1",
+      "SYSTEM",
+      "Layard schiebt den Umschlag durch die Latten. Das kleine Schild schlägt zweimal gegen das Holz.",
+      "o2",
+    ),
+    l(
+      "o2",
+      "SYSTEM",
+      "Eine Weile ist es still. Dann knirscht drinnen der Kies, und jemand nimmt ihm den Umschlag aus der Hand. Ganz vorsichtig.",
+      "o3",
+    ),
+    l("o3", "KORR", "Die Brotdose.", "o4", {
+      subtext: "Man hört, dass er schon länger mit niemandem gesprochen hat.",
+    }),
+    l("o4", "SYSTEM", "Der Riegel geht auf.", undefined, {
       end: undefined,
       choices: [
         {
-          text: "[ Den Umschlag einstecken. ]",
-          endsDialog: true,
+          text: "[ Hineingehen. ]",
           action: (a) => {
-            a.setFlag("gardenLetter");
-            a.addItem({
-              id: "briefAnVater",
-              name: "Brief an den Vater",
-              description:
-                "Ein Umschlag ohne Adresse, in der Mitte geknickt. Ennis hat ihn zwei Tage in der Jacke getragen. Zugeklebt. Layard macht ihn nicht auf.",
-            });
+            a.removeItem("briefAnVater");
+            a.setFlag("gardenMet");
+            a.goTo("gartenLaube");
           },
+          nextDialog: "korrAnkunft",
         },
       ],
     }),
+  ]),
+
+  korrAnkunft: tree(
+    "korrAnkunft",
+    [
+      l(
+        "a1",
+        "SYSTEM",
+        "Er liest den Brief im Stehen. Dann setzt er sich hin und liest ihn noch einmal.",
+        "a2",
+      ),
+      l("a2", "KORR", "Weiß er, dass ich hier bin?", "a3"),
+      l("a3", "LAYARD", "Nein. Ich habe ihm gesagt, vielleicht ist hier niemand.", "a4"),
+      l("a4", "KORR", "Das war anständig.", "a5"),
+      l("a5", "LAYARD", "Worag. Ich wohne drei Türen neben ihm.", "a6"),
+      l("a6", "KORR", "Korr. — Pfeift er noch?", "a7"),
+      l("a7", "LAYARD", "Die zweite Hälfte.", "a8"),
+      l(
+        "a8",
+        "SYSTEM",
+        "Korr nickt. Er streicht den Draht an dem kleinen Schild glatt, obwohl er schon glatt ist.",
+      ),
+    ],
+    { onEnd: (a) => a.setFlag("gardenKorrTalked") },
+  ),
+
+  korr: tree("korr", [
+    l("k0", "KORR", "Setzen Sie sich. Der linke Hocker wackelt nicht.", undefined, {
+      end: undefined,
+      choicesFn: korrChoices,
+    }),
+
+    l("h1", "KORR", "Gemeldet bin ich in E81. Hier bin ich nur.", "h2"),
+    l(
+      "h2",
+      "KORR",
+      "Der Garten gehörte Frau Wolny, vom selben Flur. Sie ist im September gestorben. Den Schlüssel hatte ich noch vom Gießen.",
+      "h3",
+    ),
+    l(
+      "h3",
+      "KORR",
+      "Abends sieht man von hier die Fenster von E67. Wenn seins dunkel ist, hat er Nachtschicht.",
+      "h4",
+    ),
+    l("h4", "SYSTEM", "Es ist fast immer dunkel.", "k0"),
+
+    l(
+      "g1",
+      "KORR",
+      "Die ersten Jahre, weil es mir gleich war. Das ist keine Ausrede. Es war so.",
+      "g2",
+    ),
+    l(
+      "g2",
+      "KORR",
+      "Ich wusste, dass ich einen Sohn habe. Ich wusste auch, wie viele Stufen das Treppenhaus hat.",
+      "g3",
+    ),
+    l(
+      "g3",
+      "SYSTEM",
+      "Layard kennt solche Sätze. Er hat sie bisher nur nie von jemand anderem gehört.",
+      "g4",
+    ),
+    l(
+      "g4",
+      "KORR",
+      "Und später, weil es mir nicht mehr gleich war. Wer sich nicht abmeldet, bringt seinen Sohn in ein Formular.",
+      undefined,
+      {
+        end: undefined,
+        choices: [
+          { text: "[ Nichts dazu sagen. ]", action: (a) => a.setFlag("gardenNumb"), next: "k0" },
+        ],
+      },
+    ),
+
+    l(
+      "m1",
+      "SYSTEM",
+      "Korr sieht ihn freundlich an, nimmt einen Apfel vom Fensterbrett und legt ihn vor Layard auf den Tisch.",
+      "m2",
+    ),
+    l(
+      "m2",
+      "SYSTEM",
+      "Mehr kommt nicht. Offenbar war das die falsche Frage, aber der Apfel ist gut.",
+      "k0",
+    ),
+
+    l(
+      "w1",
+      "KORR",
+      "Im vierten Winter. Frau Wolny kam jeden Tag um vier. Ich hatte sie nicht darum gebeten.",
+      "w2",
+    ),
+    l(
+      "w2",
+      "KORR",
+      "Sie hat nie gefragt, wie es mir geht. Sie hat erzählt, was ihre Bohnen machen. Dann ist sie wieder gegangen.",
+      "w3",
+    ),
+    l("w3", "LAYARD", "Und das hat geholfen?", "w4"),
+    l("w4", "KORR", "Drei Jahre lang nicht.", "w5"),
+    l(
+      "w5",
+      "KORR",
+      "Dann hat sie einmal das Fenster aufgelassen, und ich habe gesagt: Machen Sie zu, mir ist kalt.",
+      "w6",
+    ),
+    l("w6", "KORR", "Da hat sie sich so gefreut, dass sie vergessen hat, es zuzumachen.", "w7"),
+    l("w7", "SYSTEM", "Er lacht nicht. Aber man sieht, wo das Lachen hingehört.", "w8"),
+    l("w8", "KORR", "Ob es an ihr lag, weiß ich nicht. Ich bin Fernmelder, kein Arzt.", undefined, {
+      end: undefined,
+      choices: [
+        {
+          text: "[ Zum Fenster sehen. Es ist zu. ]",
+          action: (a) => a.setFlag("gardenWolny"),
+          next: "k0",
+        },
+      ],
+    }),
+
+    l(
+      "n1",
+      "LAYARD",
+      "Er hat ein Radio gehört, auf dem jemand atmet. Er hat an die Wand geklopft, damit der andere weiß, dass er ihn hört. Vier Tage lang.",
+      "n2",
+    ),
+    l("n2", "KORR", "Atmen kann so ein Ding. Antworten kann es nicht.", "n3"),
+    l("n3", "KORR", "Waren Sie bei ihm?", "n4"),
+    l("n4", "LAYARD", "Einmal.", "n5"),
+    l("n5", "KORR", "Einmal ist nachsehen. Ab zweimal ist es Besuch.", "e1"),
+
+    l("r1", "KORR", "Und was sagt das Radio?", "r2"),
+    l("r2", "LAYARD", "Nichts. Pulse, dann Pausen.", "r3"),
+    l(
+      "r3",
+      "KORR",
+      "Dann wartet man in den Pausen, dass einer etwas sagt. Und er sagt nichts.",
+      "e1",
+    ),
+
+    l(
+      "e1",
+      "SYSTEM",
+      "Er legt ein Scheit nach und zählt die Hocker. Dann zählt er sie noch einmal, mit dem Bett.",
+      "e2",
+    ),
+    l(
+      "e2",
+      "KORR",
+      "Morgen ist Sonntag. Um vier heize ich ein. Hier passen zehn Leute hinein, wenn keiner die Ellbogen ausstellt.",
+      "e3",
+    ),
+    l("e3", "LAYARD", "Sie sind hier nicht gemeldet. Wenn das jemand aufschreibt …", "e4"),
+    l("e4", "KORR", "Dann war wenigstens jemand da.", "e5"),
+    l("e5", "KORR", "Sagen Sie es, wem Sie wollen. Und Ennis sagen Sie es zuerst.", undefined, {
+      end: undefined,
+      choices: [
+        { text: "„Morgen um vier.“", action: (a) => a.setFlag("gardenInvited"), endsDialog: true },
+      ],
+    }),
+
+    l("z1", "KORR", "Das Tor bitte zuziehen. Nicht abschließen."),
+    l("z2", "KORR", "Morgen um vier. Bringen Sie einen Becher mit, ich habe nur zwei."),
   ]),
 
   zvsTafel: tree("zvsTafel", [

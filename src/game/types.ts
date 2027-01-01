@@ -18,6 +18,9 @@ export type SceneId =
   | "room1532"
   | "room1536"
   | "studio4603"
+  // Kleingartenanlage (Akt III, freiwillig)
+  | "gartenWeg"
+  | "gartenLaube"
   // Mandatsgericht (Akt III, Januar 1998)
   | "courtExterior"
   | "courtHall"
@@ -368,6 +371,18 @@ export type StoryFlag =
   | "gardenList"
   /** Samstag: Ennis hat Layard den Brief mitgegeben. */
   | "gardenLetter"
+  /** Der Brief ist angekommen, Tor 24 ist offen. */
+  | "gardenMet"
+  /** Korr hat den Brief gelesen. */
+  | "gardenKorrTalked"
+  /** Korr hat erzählt, warum er sich nie gemeldet hat. */
+  | "gardenNumb"
+  /** Korr hat von Frau Wolny erzählt. */
+  | "gardenWolny"
+  /** „Morgen um vier.“ */
+  | "gardenInvited"
+  /** Ennis weiß Ort und Uhrzeit. */
+  | "gardenEnnisTold"
   // Akt 1, Erweiterung: defekter Aufzug nach Protokoll-Übergabe.
   // Anfangs setzt das System (post-protocolReceived) eine Wartungssperre
   // 4711, die nur über Bodos Hausmeister-Account gelöscht werden kann.
@@ -985,6 +1000,7 @@ export interface DialogLine {
     | "WALTER"
     | "HANNE"
     | "ELSNER"
+    | "KORR"
     | "ZVSEMPFANG"
     | "SASSE"
     | "KROLL"

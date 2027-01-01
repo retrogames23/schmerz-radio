@@ -54,6 +54,7 @@ export type Speaker =
   | "WALTER"
   | "HANNE"
   | "ELSNER"
+  | "KORR"
   | "ZVSEMPFANG"
   | "SASSE"
   | "KROLL"
@@ -350,6 +351,12 @@ export const PROFILES: Record<Speaker, VoiceProfile> = {
     voiceId: "N2lVS1w4EtoT3dr4eOWO", // Callum
     speed: 0.88,
     settings: { stability: 0.6, similarity_boost: 0.8, style: 0.2, use_speaker_boost: true },
+  },
+  KORR: {
+    // Der Vater von Ennis, Parzelle 24. Ruhig, warm, spricht wenig.
+    voiceId: "nPczCjzI2devNBz1zQrb", // Brian
+    speed: 0.9,
+    settings: { stability: 0.6, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true },
   },
   ZVSEMPFANG: {
     // Empfang der Zentralverwaltungsstelle — knapp, geübt, unbeteiligt.

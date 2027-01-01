@@ -1,6 +1,7 @@
 import { describe, test as it } from "node:test";
 import assert from "node:assert/strict";
-import { gardenReachable, gartenDialogs } from "./garten";
+import { combineGarden, gardenReachable, gartenDialogs } from "./garten";
+import { mapPlaces } from "../mapSector28";
 import { backToFriday } from "./samstag";
 import { NET_HOSTS } from "../netHosts";
 import { CHANNELS } from "../tv/channels";
@@ -11,6 +12,7 @@ function game(flags: StoryFlag[]) {
   const f = new Set<string>(flags);
   const items = new Set<string>();
   const log: string[] = [];
+  const places: string[] = [];
   const api = {
     hasFlag: (x: string) => f.has(x),
     setFlag: (x: string) => void f.add(x),
@@ -20,9 +22,9 @@ function game(flags: StoryFlag[]) {
     removeItem: (x: string) => void items.delete(x),
     showText: (t: string[]) => void log.push(`text:${t.join(" ")}`),
     startDialog: (id: string) => void log.push(`dialog:${id}`),
-    goTo: () => {},
+    goTo: (s: string) => void places.push(s),
   } as unknown as GameApi;
-  return { api, last: () => log[log.length - 1] };
+  return { api, last: () => log[log.length - 1], place: () => places[places.length - 1] };
 }
 const knock = (g: ReturnType<typeof game>) => {
   const spot = Object.values(scenes)
@@ -50,16 +52,18 @@ function play(g: ReturnType<typeof game>, id: string, picks: RegExp[]) {
       continue;
     }
     seen.push(line.id);
-    if (line.choices) {
+    const choices = line.choicesFn?.(g.api) ?? line.choices;
+    if (choices) {
       const want = queue.shift();
       assert.ok(want, `${id}: keine Antwort für ${line.id}`);
-      const c: DialogChoice | undefined = line.choices.find((x) => want.test(x.text));
+      const c: DialogChoice | undefined = choices.find((x) => want.test(x.text));
       assert.ok(c, `${id}: ${want} fehlt`);
       c.action?.(g.api);
-      next = c.endsDialog ? undefined : c.next;
+      next = c.endsDialog || c.nextDialog ? undefined : c.next;
     } else next = line.end ? undefined : line.next;
   }
   assert.equal(queue.length, 0);
+  t.onEnd?.(g.api);
   return seen;
 }
 
@@ -154,5 +158,82 @@ describe("Die übrigen Hinweise", () => {
     const sign = /Kupferdraht.*[Dd]rei Windungen.*nach innen/;
     assert.match(gartenDialogs.ennisSchild.lines.s9.text, sign);
     assert.ok(CHANNELS.find((c) => c.id === "z2")!.bulletins.some((b) => sign.test(b)));
+  });
+});
+
+const use = (g: ReturnType<typeof game>, scene: string, id: string) => {
+  scenes[scene].hotspots.find((h) => h.id === id)!.onUse(g.api);
+  return g.last();
+};
+const garden = (g: ReturnType<typeof game>) =>
+  mapPlaces(g.api).find((p) => p.id === "gaerten")!.travelTo;
+const withLetter = (extra: StoryFlag[] = []) => {
+  const g = game([...SATURDAY, "gardenLetter", ...extra]);
+  g.api.addItem({ id: "briefAnVater" } as never);
+  return g;
+};
+
+describe("Die Fahrt", () => {
+  it("steht nur mit dem Brief auf der Karte und nur bis zum Abend in 4603", () => {
+    assert.equal(garden(game(SATURDAY)), undefined);
+    assert.equal(garden(withLetter()), "gartenWeg");
+    assert.equal(garden(withLetter(["act3StudioEntered"])), undefined);
+    assert.equal(garden(game([...SATURDAY, "gardenMet"])), "gartenWeg");
+  });
+  it("lässt den Brief an den falschen Toren nicht verloren gehen", () => {
+    const g = withLetter();
+    for (const no of ["9", "17"]) {
+      assert.equal(use(g, "gartenWeg", `gate${no}`), `dialog:tor${no}`);
+      assert.ok(combineGarden(g.api, "briefAnVater", `gate${no}`));
+      assert.equal(g.last(), "dialog:torZu");
+      play(g, `tor${no}`, [/durch das Tor/]);
+      play(g, "torZu", []);
+    }
+    assert.ok(g.api.hasItem("briefAnVater"));
+    assert.equal(g.place(), undefined);
+  });
+  it("öffnet Tor 24 mit dem Brief und danach immer", () => {
+    const g = withLetter();
+    assert.ok(combineGarden(g.api, "briefAnVater", "gate24"));
+    assert.equal(g.last(), "dialog:torAuf");
+    play(g, "torAuf", [/Hineingehen/]);
+    assert.equal(g.place(), "gartenLaube");
+    assert.equal(g.api.hasItem("briefAnVater"), false);
+    assert.equal(use(g, "gartenWeg", "gate24"), "dialog:korrAnkunft");
+    play(g, "korrAnkunft", []);
+    assert.equal(use(g, "gartenLaube", "korr"), "dialog:korr");
+  });
+});
+
+describe("Korr", () => {
+  const inHut = (extra: StoryFlag[] = []) =>
+    game([...SATURDAY, "gardenLetter", "gardenMet", "gardenKorrTalked", ...extra]);
+  const TALK = [/nie bei Ennis/, /Nichts dazu/, /nicht mehr gleich/, /Fenster/];
+
+  it("erzählt auf die falsche Frage nichts, und man kann weiterfragen", () => {
+    const g = inHut();
+    play(g, "korr", [/nie bei Ennis/, /Nichts dazu/, /Was hilft/, /Aufstehen/]);
+    assert.equal(g.api.hasFlag("gardenWolny"), false);
+    play(g, "korr", [/nicht mehr gleich/, /Fenster/, /Aufstehen/]);
+    assert.equal(g.api.hasFlag("gardenWolny"), true);
+  });
+  it("lädt für Sonntag ein, mit und ohne Besuch beim Nachbarn", () => {
+    for (const [visited, question] of [
+      [[], /brechen Leute zusammen/],
+      [["act3VisitedNeighbor"], /In E71 sitzt einer/],
+    ] as [StoryFlag[], RegExp][]) {
+      const g = inHut(visited);
+      play(g, "korr", [...TALK, question, /Morgen um vier/]);
+      assert.equal(g.api.hasFlag("gardenInvited"), true);
+      assert.equal(knock(g), "dialog:ennisMorgen");
+      play(g, "ennisMorgen", [/Gehen/]);
+      assert.match(knock(g), /pfeift Ennis/);
+    }
+  });
+  it("vergisst beim Zurückspringen auf Freitag den ganzen Besuch", () => {
+    const g = inHut(["gardenInvited", "gardenEnnisTold"]);
+    backToFriday(g.api);
+    for (const f of ["gardenMet", "gardenKorrTalked", "gardenInvited", "gardenEnnisTold"] as const)
+      assert.equal(g.api.hasFlag(f), false, f);
   });
 });

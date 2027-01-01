@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useGame } from "@/game/GameContext";
-import { sector28Places, type MapPlace } from "@/game/mapSector28";
+import { mapPlaces, type MapPlace } from "@/game/mapSector28";
 import { CloseButton } from "./CloseButton";
 import { courtDay, leaveCourt } from "@/game/dialogs/gericht";
 import { startBusRide } from "@/game/busRideState";
@@ -92,7 +92,7 @@ export function MapOverlay() {
               <span className="text-lg leading-none">↑</span>
               <span className="font-mono-crt text-[10px] tracking-[0.2em]">N</span>
             </div>
-            {sector28Places.map((p) => {
+            {mapPlaces(api).map((p) => {
               const isHere = p.travelTo === scene;
               const active = selected?.id === p.id;
               return (
