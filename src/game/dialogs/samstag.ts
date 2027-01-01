@@ -234,6 +234,22 @@ export const samstagDialogs: Record<string, DialogTree> = {
         speaker: "MIRA",
         text: "Und du trägst sie mir hinterher. Steht das jetzt in deiner Akte oder in meiner?",
         requires: ["miraEndSkeptical"],
+        hiddenWhen: ["miraConfrontedTrespass"],
+        next: "m3l",
+      },
+      m3l: {
+        id: "m3l",
+        speaker: "MIRA",
+        text: "Niemand trägt mir den Einkauf hinterher. Nett von ihm.",
+        requires: ["miraConfrontedTrespass"],
+        hiddenWhen: ["miraTrespassAdmitted"],
+        next: "m3f",
+      },
+      m3f: {
+        id: "m3f",
+        speaker: "MIRA",
+        text: "Erst die Aushänge, jetzt die Milch. Du bringst Sachen zu Ende. Das fällt hier auf.",
+        requires: ["miraEndFriendly"],
         next: "m4",
       },
       m4: {

@@ -5,6 +5,7 @@ import corridor46NoPosterBg from "@/assets/scene-corridor-46-noposter.jpg";
 import corridor56Bg from "@/assets/scene-corridor-56.jpg";
 import serverRoom5610Bg from "@/assets/scene-server-room-5610.jpg";
 import miraSprite from "@/assets/npc-mira.png";
+import { miraIsHome } from "../miraState";
 import { startMiraEncounter } from "../dialogs/mira";
 import { deliverBag, isSaturday } from "../dialogs/samstag";
 import { searchDoor4603, searching } from "../dialogs/suche";
@@ -15,6 +16,7 @@ import {
   miraFlatAccess,
   quietMira,
   quietMiraDoor,
+  strang46Hot,
 } from "../dialogs/stille";
 import philippeSprite from "@/assets/npc-philippe.png";
 import oilCanSprite from "@/assets/item-oil-can-scene.png";
@@ -165,7 +167,14 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       api.hasFlag("belegAushangKorridor46") ? corridor46NoPosterBg : corridor46Bg,
     title: "Korridor 46 — Wohnetage",
     intro: (api) =>
-      api.hasFlag("calledForCode") &&
+      strang46Hot(api)
+        ? [
+            "Die Wärme steht im Korridor wie in einer Waschküche. Die Farbe riecht, irgendwo tropft es. Hinter einer Tür läuft ein Ventilator, hinter einer anderen pfeift jemand.",
+            miraIsHome(api.hasFlag)
+              ? "Unter Tür 4601 zieht es heiß heraus."
+              : "Tür 4601 ist nur angelehnt. Dort kommt es am heißesten heraus.",
+          ].join(" ")
+        : api.hasFlag("calledForCode") &&
       api.hasFlag("port2611Locked") &&
       !api.hasFlag("readTagescodeViaMira")
         ? "Wie zuhause, nur eine Etage höher. Ein Plakat „RESONANZ-HYGIENE“ blättert ab. — Layards Post liegt seit heute bei der Leitstelle, und dort kommt nur rein, wer im Wartungsnetz hängt. Hinter einer dieser Türen steht so ein Anschluss."
@@ -248,7 +257,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
             api.goTo("aptMira4601");
             return;
           }
-          api.startDialog("miraDoorBlock");
+          api.startDialog("miraTuerZu");
         },
       },
       {

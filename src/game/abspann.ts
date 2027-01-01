@@ -1,3 +1,4 @@
+import { miraMood } from "./miraState";
 import type { StoryFlag } from "./types";
 
 /**
@@ -56,6 +57,7 @@ const sum = (ps: AbspannPanel[]) => ps.reduce((n, p) => n + readingTime(p), 0);
 export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): AbspannPanel[] {
   const on = end === 4;
   const court = end === 1 || end === 3;
+  const mood = miraMood(has);
   const all: (AbspannPanel | false)[] = [
     {
       id: "abend",
@@ -147,9 +149,28 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
       lines: on
         ? [
             "Mira hat aufgehört zu messen. Es zeigt ja nichts an.",
-            "Sie schreibt jetzt auf, wie oft sie nachts wach wird. Das zweite Heft ist fast voll.",
+            mood === "belogen"
+              ? "Sie schreibt auf, wie oft sie nachts wach wird. Wenn jemand fragt, sagt sie, es sei niemand."
+              : mood === "geholfen"
+                ? "Sie schreibt auf, wie oft sie nachts wach wird. Das zweite Heft ist fast voll. Das dritte hat ihr Layard gebracht."
+                : "Sie schreibt jetzt auf, wie oft sie nachts wach wird. Das zweite Heft ist fast voll.",
           ]
-        : [
+        : mood === "belogen"
+          ? [
+              "Mira schläft wieder, meistens. Ihr Rechner fragt jetzt nach einem Passwort.",
+              "Es lautet „niemand“. Layard könnte darauf kommen. Er hat es nicht versucht.",
+            ]
+          : mood === "gestanden"
+            ? [
+                "Mira schläft wieder, meistens. Manchmal klopft Layard, und sie ruft: „Ist offen.“",
+                "An ihrem Rechner hängt ein Zettel: „Fragen.“",
+              ]
+            : mood === "geholfen" && !has("act3QuietDone")
+              ? [
+                  "Mira hat eine Antwort auf ihre Eingabe. Der Begriff sei „in Abstimmung“.",
+                  "Sie hat den Brief eingerahmt. Er hängt neben der Tür, da, wo früher ein Aushang war.",
+                ]
+              : [
             "Mira schläft wieder, meistens. Heute ist sie wach, weil das Buch gut ist.",
             has("act3QuietDone")
               ? "Der Tag der Stille war dann an einem Donnerstag. Auf der Vier wussten sie schon, wie es geht."

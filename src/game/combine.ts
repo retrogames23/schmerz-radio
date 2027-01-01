@@ -76,12 +76,17 @@ const ENNIS_REACTIONS: ItemReactionMap = {
 const MIRA_REACTIONS: ItemReactionMap = {
   protocol: [
     "Mira mustert das Protokoll. „Verschlüsselt, ja? Standardprotokoll.“",
-    "„Macht Sie auch nicht zum Helden.“",
+    "„Macht dich auch nicht zum Helden.“",
   ],
   flyer: [
     "Mira lächelt. Zum ersten Mal richtig.",
-    "„Sie haben es behalten. Gut.“",
+    "„Du hast es behalten. Gut.“",
   ],
+  vierkantschluessel: [
+    "Mira sieht den Schlüssel an, dann Layard.",
+    "„Bodos Vierkant. Den hat seit sechs Jahren keiner gesehen. Was willst du im Keller?“",
+  ],
+  miraDoorNote: ["„Den kannst du wegwerfen“, sagt Mira. „Die Tür kennst du ja jetzt.“ Er steckt ihn wieder ein."],
 };
 
 const MIKAEL_REACTIONS: ItemReactionMap = {

@@ -855,7 +855,10 @@ export function Terminal() {
         } else {
           newLines.push({ text: `── ${node.name} ───────────────────────`, kind: "system" });
           newLines.push(
-            ...node.content.map(
+            ...(node.intro
+              ? [node.content[0], "", ...node.intro(hasFlag), ...node.content.slice(1)]
+              : node.content
+            ).map(
               (t) => ({ text: applyOsVersion(t, isUpdated), kind: "out" } as Line),
             ),
           );

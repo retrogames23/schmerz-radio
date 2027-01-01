@@ -40,6 +40,14 @@ function tryPhoneRefusal(
   return true;
 }
 
+/** Miras Zettel vom Abend, nachdem ihre Eingabe raus war. Nur am Freitag. */
+const miraNoteWaiting = (api: GameApi): boolean =>
+  api.hasFlag("act2Started") &&
+  api.hasFlag("miraEndFriendly") &&
+  !api.hasFlag("miraEndLate") &&
+  !api.hasFlag("readMiraNote") &&
+  !isSaturday(api);
+
 export const apartmentAct1Scenes: Record<string, Scene> = {
   apartment: {
     id: "apartment",
@@ -62,9 +70,11 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         const friendly = api.hasFlag("miraEndFriendly");
         const skeptical = api.hasFlag("miraEndSkeptical");
         const mira = friendly
-          ? "Auf dem Boden vor seiner Tür: ein zusammengefalteter Zettel von Mira — er hat ihn gestern Abend nicht aufgehoben."
+          ? miraNoteWaiting(api)
+            ? "Auf dem Boden vor der Tür: ein zusammengefalteter Zettel von Mira — er hat ihn gestern Abend nicht aufgehoben."
+            : ""
           : skeptical
-            ? "Von gegenüber: das Geräusch eines Riegels, der vorgeschoben wird. Miras Tür bleibt zu."
+            ? "Vorhin im Treppenhaus: ein Werkzeuggürtel, der bei jedem Schritt klappert. Als Layard die Tür aufmachte, ist er umgekehrt."
             : "Im Korridor draußen: Schritte, die nicht stehen bleiben.";
         if (!api.hasFlag("act2LetterPickedUp")) {
           return [
@@ -74,7 +84,9 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             "Im Dienstpostfach: Rechercheauftrag 28/1194. Erhebung vor Ort, Gebäude E71.",
             "Das Legitimationsschreiben liegt in der Kantinenverwaltung, Zimmer 3603, zur Abholung bereit.",
             mira,
-          ].join(" ");
+          ]
+            .filter(Boolean)
+            .join(" ");
         }
         if (warnbriefWaiting(api)) {
           return "Layards Wohnung. Auf dem Boden liegt ein Umschlag, unter der Tür durchgeschoben. Vorhin ist er noch nicht da gewesen.";
@@ -83,13 +95,27 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           "Layards Wohnung. Auf dem Tisch das offizielle Schreiben, daneben ein leerer Becher.",
           "Erhebungsort E71. Befragung zulässig.",
           mira,
-        ].join(" ");
+        ]
+          .filter(Boolean)
+          .join(" ");
       }
       return "Layard. Ein-Zimmer-Wohnung, Gebäude E67. Auf dem Tisch:  das Schmerz-Radio. Heute hat er Urlaub. Heute will er weiter — tiefer. Stell die Frequenz auf 104,6 und dreh die Lautstärke voll auf.";
     },
     // Umschlag auf dem Boden (ungelesen) bzw. auf dem Tisch (gelesen).
     // Die beiden ersten Einträge entsprechen `warnbriefWaiting`.
     decals: [
+      {
+        // Entspricht `miraNoteWaiting`.
+        id: "miraNote",
+        kind: "letter",
+        x: 57,
+        y: 93,
+        w: 3.4,
+        h: 3.2,
+        skewY: 9,
+        requires: ["act2Started", "miraEndFriendly"],
+        hiddenWhen: ["readMiraNote", "miraEndLate", "act3Started"],
+      },
       {
         id: "letterFloor",
         kind: "letter",
@@ -383,6 +409,24 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             // Sonst einfach in den Korridor.
             api.goTo("hallway");
           }
+        },
+      },
+      {
+        id: "miraNoteFloor",
+        x: 55.6,
+        y: 90,
+        w: 6.4,
+        h: 8,
+        label: "Zettel von Mira",
+        kind: "look",
+        visible: miraNoteWaiting,
+        onUse: (api) => {
+          api.setFlag("readMiraNote");
+          api.showText([
+            "Karierter Schnipsel, eckige Schrift, zweimal gefaltet.",
+            "»die eingabe ist raus. ich habe dem rohr nachgehört, bis nichts mehr kam. drei fundstellen, alle drei von dir. danke. — m.«",
+            "»ps: wenn sie meine akte erwähnen, erwähne ich deine nicht.«",
+          ]);
         },
       },
       {

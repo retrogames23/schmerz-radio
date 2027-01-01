@@ -13,6 +13,8 @@ import {
   type FsNode,
 } from "./filesystemBodo";
 
+import { miraMood, type MiraMood } from "./miraState";
+
 export type { FsNode, FsDir };
 
 export const HOME_PATH_MIRA: string[] = ["home", "mira"];
@@ -51,6 +53,34 @@ export const Z_K_S_MANIFEST: string[] = [
   "                              — m. (16, E67/4601)",
   "                                und zwei andere.",
 ];
+
+const LAYARD_NOTE: Record<MiraMood, string[]> = {
+  neutral: [
+    "layard (2611):  neugierig oder kaputt. vielleicht",
+    "                beides. liest. das ist selten.",
+    "                kann ich vertrauen? prüfen.",
+  ],
+  vertraut: [
+    "layard (2611):  geprüft. hat gelesen, hat hingesehen.",
+    "                weiß, wo die tür ist. weiß nicht, wie",
+    "                müde er aussieht.",
+  ],
+  geholfen: [
+    "layard (2611):  hat drei aushänge für mich gelesen und",
+    "                nicht gefragt, was er davon hat.",
+    "                nicht mehr prüfen.",
+  ],
+  gestanden: [
+    "layard (2611):  war an dieser maschine. hat es zugegeben.",
+    "                das macht hier sonst keiner.",
+    "                trotzdem: tür abschließen.",
+  ],
+  belogen: [
+    "layard (2611):  »das war ich nicht.«",
+    "                gut. dann steht hier eben:",
+    "                niemand (2611).",
+  ],
+};
 
 const HOME_MIRA: FsDir = {
   type: "dir",
@@ -122,12 +152,10 @@ const HOME_MIRA: FsDir = {
       kind: "text",
       size: 820,
       date: "—",
+      // Der Eintrag über Layard geht mit dem, was er ihr getan hat.
+      intro: (has) => LAYARD_NOTE[miraMood(has)],
       content: [
         "── leute.txt — meine notizen, NICHT teilen ────",
-        "",
-        "layard (2611):  neugierig oder kaputt. vielleicht",
-        "                beides. liest. das ist selten.",
-        "                kann ich vertrauen? prüfen.",
         "",
         "philippe (2613): schreibt mit. ALLES. wem?",
         "                ich erzähle ihm nichts. nichts.",

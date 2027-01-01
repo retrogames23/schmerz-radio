@@ -1,4 +1,5 @@
-import { miraIsHome } from "../miraState";
+import { miraIsHome, miraLiedTo } from "../miraState";
+import { strang46Hot } from "../dialogs/stille";
 import { clickCanteenTube } from "../dialogs/raetselAkt2";
 import commonRoomBg from "@/assets/scene-common-room.jpg";
 import commonRoomNoPosterBg from "@/assets/scene-common-room-noposter.jpg";
@@ -313,8 +314,15 @@ export const communalE67Scenes: Record<string, Scene> = {
     id: "aptMira4601",
     background: aptMira4601Bg,
     title: "Wohnung 4601 — Mira",
-    intro:
-      "Eng. Ein Bett, ein Schreibtisch, an der Wand mehr Plakate als Tapete. Auf dem Tisch summt ein offenes Terminal in blutrotem Phosphorglühen. Ein Kabel verschwindet hinter der Wand Richtung Etagendrucker.",
+    intro: (api) =>
+      strang46Hot(api)
+        ? [
+            "Die Hitze steht im Zimmer. An der Wand lösen sich die ersten Plakate und rollen sich ein. Das Terminal summt lauter als sonst, blutrot, mitten auf dem Schreibtisch.",
+            miraIsHome(api.hasFlag)
+              ? "Mira hat die Ärmel hochgekrempelt und sagt nichts dazu."
+              : "Mira steht draußen im Korridor und wartet, dass es kühler wird.",
+          ].join(" ")
+        : "Eng. Ein Bett, ein Schreibtisch, an der Wand mehr Plakate als Tapete. Auf dem Tisch summt ein offenes Terminal in blutrotem Phosphorglühen. Ein Kabel verschwindet hinter der Wand Richtung Etagendrucker.",
     hotspots: [
       {
         id: "miraInRoom",
@@ -346,11 +354,18 @@ export const communalE67Scenes: Record<string, Scene> = {
             if (miraIsHome(api.hasFlag)) {
               // Sie weiß Bescheid (Aussprache in Akt I) oder sitzt selbst davor.
               if (!api.hasFlag("miraConfrontedTrespass")) {
-                api.startDialog("miraDoorBlock");
+                // Am nächsten Tag steht die Aussprache noch aus.
+                startMiraEncounter(api, { atHome: true });
                 return;
               }
-              api.showText(["„Mach“, sagt Mira. „Du weißt ja, wie er angeht.“"], () =>
-                api.openTerminal({ mira: true }),
+              api.showText(
+                miraLiedTo(api.hasFlag)
+                  ? [
+                      "Mira dreht sich zur Wand und liest weiter.",
+                      "„Bitte. Da sitzt ja niemand.“",
+                    ]
+                  : ["„Mach“, sagt Mira. „Du weißt ja, wie er angeht.“ Sie bleibt daneben sitzen."],
+                () => api.openTerminal({ mira: true }),
               );
               return;
             }

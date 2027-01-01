@@ -32,8 +32,25 @@ export function miraIsHome(has: (f: StoryFlag) => boolean): boolean {
  */
 export type MiraEndState = "friendly" | "neutral" | "skeptical";
 
-/** Berechnet (ohne zu speichern) den Mira-State aus den aktuellen Akt-I-Flags. */
+/** Layard war an ihrem Rechner und hat es ihr ins Gesicht abgestritten. */
+export const miraLiedTo = (has: (f: StoryFlag) => boolean): boolean =>
+  has("miraConfrontedTrespass") && !has("miraTrespassAdmitted");
+
+export type MiraMood = "belogen" | "geholfen" | "gestanden" | "vertraut" | "neutral";
+
+/** Woran Mira zuerst denkt, wenn sie Layard sieht. */
+export function miraMood(has: (f: StoryFlag) => boolean): MiraMood {
+  if (miraLiedTo(has)) return "belogen";
+  if (has("miraEvidenceDelivered")) return "geholfen";
+  if (has("miraTrespassAdmitted")) return "gestanden";
+  if (has("miraTrustEarned")) return "vertraut";
+  return "neutral";
+}
+
+/** Berechnet (ohne zu speichern) den Mira-State aus den aktuellen Flags. */
 export function computeMiraEndState(api: GameApi): MiraEndState {
+  // Hilfe und Lüge heben sich auf, bis er es zugibt.
+  if (miraLiedTo(api.hasFlag) && api.hasFlag("miraEvidenceDelivered")) return "neutral";
   if (api.hasFlag("miraEvidenceDelivered")) return "friendly";
   if (api.hasFlag("miraSystemic") || api.hasFlag("miraTrustWithheld")) {
     return "skeptical";
@@ -53,13 +70,7 @@ export function getMiraEndState(api: GameApi): MiraEndState {
   return "neutral";
 }
 
-/**
- * Persistiert den Mira-State als Flag. Setzt nur das passende Flag und
- * räumt die anderen beiden nicht aktiv ab — die Flags werden so gesetzt,
- * dass nur eines davon je gilt. Falls später ein Wechsel nötig ist
- * (skeptical → neutral durch späten Mira-Kontakt), bitte explizit das
- * alte Flag-Feld leeren — derzeit gibt es nur das Setzen.
- */
+/** Hält den Mira-State fest. Beim Übergang in Akt II einmal aufgerufen. */
 export function persistMiraEndState(api: GameApi, state: MiraEndState): void {
   if (state === "friendly" && !api.hasFlag("miraEndFriendly")) {
     api.setFlag("miraEndFriendly");
@@ -68,4 +79,20 @@ export function persistMiraEndState(api: GameApi, state: MiraEndState): void {
   } else if (state === "skeptical" && !api.hasFlag("miraEndSkeptical")) {
     api.setFlag("miraEndSkeptical");
   }
+}
+
+const RANK: MiraEndState[] = ["skeptical", "neutral", "friendly"];
+
+/**
+ * Hilfe oder ein Geständnis nach Akt I: Miras Haltung bessert sich auch dann
+ * noch. Schlechter wird sie hier nie.
+ */
+export function improveMiraEndState(api: GameApi): void {
+  if (!api.hasFlag("act2Started")) return;
+  const next = computeMiraEndState(api);
+  if (RANK.indexOf(next) <= RANK.indexOf(getMiraEndState(api))) return;
+  api.clearFlag("miraEndSkeptical");
+  api.clearFlag("miraEndNeutral");
+  persistMiraEndState(api, next);
+  api.setFlag("miraEndLate");
 }

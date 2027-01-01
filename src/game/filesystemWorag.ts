@@ -9,6 +9,8 @@
 
 import { MANUSKRIPTE_DIR } from "./waragManuskripte";
 
+import type { StoryFlag } from "./types";
+
 export interface FsFile {
   type: "file";
   name: string;
@@ -17,6 +19,8 @@ export interface FsFile {
   date?: string;
   /** Optional StoryFlag required to reveal this file. */
   requires?: string;
+  /** Steht nach der Kopfzeile und hängt vom Spielstand ab. */
+  intro?: (has: (f: StoryFlag) => boolean) => string[];
   content: string[];
 }
 

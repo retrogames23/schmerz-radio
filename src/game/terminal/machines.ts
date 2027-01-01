@@ -223,7 +223,7 @@ const MIRA: Machine = {
   title: () => "FuckTheSystemOS 0.2 — root@miranet",
   banner: () => [
     sys(">> FuckTheSystemOS 0.2 — root tunnel via 5601"),
-    sys(">> Benutzer: root  (kein Login. kein Logfile.)"),
+    sys(">> Benutzer: root  (kein Login. das Logfile lese nur ich.)"),
     sys(">> Letzter Boot: gestern 23:11. Uptime: zu lang."),
     out(""),
     out("  »wenn du das hier liest, bist du in meinem zimmer."),
