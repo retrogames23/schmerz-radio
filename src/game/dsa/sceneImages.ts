@@ -308,6 +308,22 @@ const DSA_SCENE_LABELS: Record<string, string> = {
   infirmary: "Heilerstube",
 };
 
+/**
+ * Das Spiel zeigt die Bilder als flachen Querstreifen. Hier steht, welche Höhe
+ * davon zu sehen ist (object-position in Prozent, 0 = oberer Rand). Ohne
+ * Eintrag gilt die Mitte. Nötig vor allem bei Porträts, sonst fehlt der Kopf.
+ */
+const DSA_SCENE_FOCUS: Record<string, number> = {
+  npc_noble: 14, npc_merchant: 25, npc_mage: 26, npc_priest: 20, npc_warrior: 14,
+  combat_intro: 24, tavern_brawl: 30, infirmary: 36, council_chamber: 41,
+  market_stall: 37, burning_building: 74,
+};
+
+/** Sichtbare Höhe im Querstreifen, in Prozent. */
+export function sceneFocus(tag: string | null | undefined): number {
+  return (tag ? DSA_SCENE_FOCUS[tag] : undefined) ?? 50;
+}
+
 /** Untertitel „Kulisse: …“ für einen Tag, oder null. */
 export function sceneCaption(tag: string | null | undefined): string | null {
   if (!tag) return null;
