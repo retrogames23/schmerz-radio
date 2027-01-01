@@ -3,6 +3,7 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/auth/AuthContext";
+import { MailLinkDialog } from "@/auth/MailLinkDialog";
 
 function NotFoundComponent() {
   return (
@@ -122,6 +123,7 @@ function RootComponent() {
   return (
     <AuthProvider>
       <Outlet />
+      <MailLinkDialog />
     </AuthProvider>
   );
 }

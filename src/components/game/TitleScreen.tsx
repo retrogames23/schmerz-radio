@@ -2,7 +2,9 @@ import { Link } from "@tanstack/react-router";
 import ambientWalkSource from "@/game/ambientWalk.ts?raw";
 import rainPolicySource from "@/game/rainPolicy.ts?raw";
 import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { LogIn, LogOut, Volume2, VolumeX } from "lucide-react";
+import { AuthDialog } from "@/auth/AuthDialog";
+import { registeredUser, useAuth } from "@/auth/AuthContext";
 import titleTrackAsset from "@/assets/the-glass-hour.mp3.asset.json";
 import {
   formatSaveDate,
@@ -59,6 +61,9 @@ export function TitleScreen({ onStart }: Props) {
   const [warningOpen, setWarningOpen] = useState(false);
   const [donationOpen, setDonationOpen] = useState(false);
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const { user: authUser, loading: authLoading, signOut } = useAuth();
+  const user = registeredUser(authUser);
   const installApp = useInstallApp();
   // Auf dem Handy stehen die übrigen Links erst hinter „Mehr“.
   const [moreOpen, setMoreOpen] = useState(false);
@@ -194,6 +199,24 @@ export function TitleScreen({ onStart }: Props) {
         {musicOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
         <span className="phone:hidden">{musicOn ? "Musik AN" : "Musik AUS"}</span>
       </button>
+
+      {!authLoading && (
+        <div className="absolute left-4 top-4 z-30 flex items-center gap-3 font-mono-crt text-xs text-amber-glow phone:left-[max(0.75rem,var(--safe-left))] phone:top-3">
+          <button
+            type="button"
+            onClick={() => (user ? void signOut() : setAuthOpen(true))}
+            className="tap flex items-center gap-2 rounded-sm border border-amber-glow/50 bg-background/70 px-3 py-2 uppercase tracking-widest transition hover:bg-amber-glow/15"
+          >
+            {user ? <LogOut className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
+            {user ? "Abmelden" : "Anmelden"}
+          </button>
+          {user?.email && (
+            <span className="max-w-[14rem] truncate text-foreground/80 text-shadow-hard phone:hidden">
+              {user.email}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Title + tagline pinned in the upper third (where the artwork has sky). */}
       <div className="relative z-20 mt-[8vh] w-full phone:landscape:mt-[4vh]">
@@ -355,6 +378,7 @@ export function TitleScreen({ onStart }: Props) {
       <ImpressumOverlay open={impressumOpen} onClose={() => setImpressumOpen(false)} />
       <OpenSourceOverlay open={ossOpen} onClose={() => setOssOpen(false)} />
       <CreditsOverlay open={creditsOpen} onClose={() => setCreditsOpen(false)} />
+      <AuthDialog open={authOpen && !user} onClose={() => setAuthOpen(false)} />
       <DonationModal
         open={donationOpen}
         onClose={() => setDonationOpen(false)}
