@@ -422,10 +422,10 @@ export const sectorAct1Scenes: Record<string, Scene> = {
         // Schmale Tür halbrechts (zwischen sealedDoor1531 und door1534).
         // Liegt visuell zwischen den beiden — Klickfeld bewusst klein, damit
         // sich nichts mit dem Quarantäne-Türfeld überschneidet.
-        x: 62.8,
-        y: 28,
-        w: 5.2,
-        h: 50,
+        x: 63.6,
+        y: 32.5,
+        w: 4.4,
+        h: 39.5,
         label: "Tür 1530 — Gemeinschaftsraum",
         kind: "exit",
         onUse: (api) => {
@@ -438,10 +438,10 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       {
         id: "sealedDoor1531",
         // Versiegelte Tür rechts vorne, mit gelbem Quarantäne-Band.
-        x: 73.9,
-        y: 16.8,
-        w: 13.5,
-        h: 75.2,
+        x: 75.2,
+        y: 9,
+        w: 13.8,
+        h: 91,
         label: "Tür 1531 (versiegelt)",
         kind: "look",
         onUse: (api) =>
@@ -460,10 +460,10 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       {
         id: "door1532",
         // Tür vorne links (Praxis Dr. Okwu).
-        x: 9.7,
-        y: 9.5,
-        w: 12,
-        h: 90,
+        x: 9.5,
+        y: 7.5,
+        w: 14.5,
+        h: 92,
         label: "Tür 1532 — Praxis Dr. Okwu",
         kind: "exit",
         onUse: (api) => api.goTo("room1532"),
@@ -631,10 +631,10 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       {
         id: "okwuTalk",
         // Dr. Okwu sitzt mittig hinter dem Schreibtisch.
-        x: 35,
-        y: 18,
-        w: 21,
-        h: 76,
+        x: 32.4,
+        y: 18.5,
+        w: 23,
+        h: 77,
         label: "Dr. Adaeze Okwu",
         kind: "talk",
         onUse: (api) => {
@@ -669,10 +669,10 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       {
         id: "okwuTerminal",
         // Bernsteinfarbenes CRT-Terminal links auf dem Schreibtisch.
-        x: 23,
-        y: 42,
-        w: 12,
-        h: 26,
+        x: 21.5,
+        y: 46,
+        w: 11,
+        h: 18,
         label: "Patient:innen-Terminal",
         kind: "look",
         onUse: (api) =>
@@ -685,10 +685,10 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       {
         id: "okwuShelves",
         // Aktenordner-Regal hinter Dr. Okwu, oben rechts.
-        x: 54.5,
-        y: 4,
-        w: 28.5,
-        h: 32,
+        x: 53.5,
+        y: 2,
+        w: 45,
+        h: 42,
         label: "Aktenordner",
         kind: "look",
         onUse: (api) =>
@@ -701,10 +701,10 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       {
         id: "okwuCouch",
         // Lederliege rechts.
-        x: 57.5,
-        y: 50,
-        w: 27,
-        h: 42,
+        x: 56,
+        y: 47,
+        w: 43,
+        h: 50,
         label: "Untersuchungsliege",
         kind: "look",
         onUse: (api) =>
@@ -716,10 +716,10 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       {
         id: "leaveRoom1532",
         // Türrahmen ganz links.
-        x: 12.5,
-        y: 4,
-        w: 10.5,
-        h: 94,
+        x: 11.3,
+        y: 5,
+        w: 10.2,
+        h: 76,
         label: "Zurück in den Korridor",
         kind: "exit",
         onUse: (api) => api.goTo("corridor15"),

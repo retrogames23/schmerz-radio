@@ -79,7 +79,7 @@ export const communalE67Scenes: Record<string, Scene> = {
       },
       {
         id: "tjarkSpot",
-        // Tjark (schwarze Haare, Brille) hinten Mitte-Rechts hinter dem GM-Schirm.
+        // Tjark (dunkle Locken) hinten Mitte-Rechts hinter dem GM-Schirm.
         x: 62.6,
         y: 4,
         w: 23.4,
@@ -151,16 +151,23 @@ export const communalE67Scenes: Record<string, Scene> = {
     background: (api) =>
       api.hasFlag("sentForgedQuittung") ? cafeteriaGreenBg : cafeteriaBg,
     title: "Kantine 3602 — Nährstoffausgabe E67",
-    intro: (api) => api.hasFlag("act2Started")
-      ? "Frühstücksausgabe. Hinter der Theke zwei Kittel, auf der Theke eine Reihe Breischüsseln. Im Rohr über dem Tresen blinkt noch immer das rote Licht."
-      : "Hinter der Theke zwei Kittel. Auf dem Boden ein Streifen, der einmal weiß war, jetzt eine Spur Anstellen markiert. Im Rohr über dem Tresen blinkt rot ein Licht, das niemand quittiert.",
+    intro: (api) => {
+      const licht = api.hasFlag("sentForgedQuittung")
+        ? "Die Lampe unter den Rohren leuchtet jetzt grün."
+        : api.hasFlag("act2Started")
+          ? "Unter den Rohren blinkt noch immer das rote Licht."
+          : "Unter den Rohren blinkt ein rotes Licht, das niemand quittiert.";
+      return api.hasFlag("act2Started")
+        ? `Frühstücksausgabe. Zwei Kittel, ein Regal voller Dosen, eine blank gewischte Theke. ${licht}`
+        : `Zwei Kittel, ein Regal voller Dosen. Ein Schild zeigt, wo man sich anstellt. ${licht}`;
+    },
     hotspots: [
       {
         id: "kowalkSpot",
-        x: 17.7,
-        y: 30.8,
-        w: 13.5,
-        h: 55,
+        x: 20.6,
+        y: 39,
+        w: 9.8,
+        h: 48,
         label: "Frau Kowalk",
         kind: "talk",
         onUse: (api) => {
@@ -172,9 +179,9 @@ export const communalE67Scenes: Record<string, Scene> = {
       },
       {
         id: "brustSpot",
-        x: 71.7,
-        y: 32.2,
-        w: 12,
+        x: 71.2,
+        y: 35,
+        w: 11,
         h: 29,
         label: "Herr Brust",
         kind: "talk",
@@ -187,10 +194,10 @@ export const communalE67Scenes: Record<string, Scene> = {
       },
       {
         id: "cafeteriaCounter",
-        x: 56.4,
-        y: 61.5,
-        w: 30.8,
-        h: 11,
+        x: 49.5,
+        y: 64,
+        w: 45,
+        h: 28,
         label: "Ausgabetheke",
         kind: "look",
         onUse: (api) =>
@@ -208,10 +215,10 @@ export const communalE67Scenes: Record<string, Scene> = {
       {
         id: "cafeteriaQuittungsblock",
         // Auf dem Tresen, rechts neben dem Schild.
-        x: 45,
-        y: 56.8,
-        w: 12,
-        h: 14,
+        x: 40.5,
+        y: 60,
+        w: 8.6,
+        h: 10,
         label: "Quittungsblock Schicht B",
         kind: "use",
         // Tillas Akte ODER Kowalks Fälschungs-Angebot schickt Layard hierher.
@@ -285,10 +292,10 @@ export const communalE67Scenes: Record<string, Scene> = {
       },
       {
         id: "cafeteriaPosters",
-        x: 57.5,
-        y: 28,
-        w: 13.5,
-        h: 24,
+        x: 58.3,
+        y: 31.5,
+        w: 11,
+        h: 25.5,
         label: "Hygiene-Aushänge",
         kind: "look",
         onUse: (api) =>
@@ -301,10 +308,10 @@ export const communalE67Scenes: Record<string, Scene> = {
       },
       {
         id: "back36FromCafeteria",
-        x: 31,
-        y: 75.6,
-        w: 59.8,
-        h: 24.4,
+        x: 5,
+        y: 88,
+        w: 39,
+        h: 12,
         label: "Zurück in den Korridor",
         kind: "exit",
         onUse: (api) => api.goTo("corridor36"),
