@@ -131,7 +131,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "Emailleschild: »VERSORGUNGSACHSE ← Aufgänge 1–5 · Aufgänge 7–10 →«.",
+            "Emailleschild: »VERSORGUNGSACHSE ← Aufgänge 1–5 · Aufgänge 7–9 und 0 →«.",
             "Auf dem Boden die Spuren der Speisewagen. Hier laufen die Leute aus dem ganzen Haus zur Kantine.",
           ]),
       },

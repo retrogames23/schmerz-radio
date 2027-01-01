@@ -161,7 +161,7 @@ const body: DialogLine[] = [
   say("w6", "SYSTEM", "Layard sagt nichts. Er kennt bei diesem Regler nur eine Stellung.", HUB),
 
   // Reichweite
-  say("v1", "ELSNER", "Ein paar hundert Meter, wenn das Haus mitspielt. Ein Treppenhaus, ein Hof. Weiter soll es nie reichen.", HUB),
+  say("v1", "ELSNER", "Ein paar hundert Meter, wenn das Haus mitspielt. Ein Treppenhaus, ein Hof. Weiter soll es nie reichen. Und hören kann es nur, wer eins von meinen hat. Ein Küchenradio bleibt da stumm.", HUB),
   say("v1Walter", "LAYARD", "Hier misst einer einen Träger auf 104,6. Verstärkt. Elf Tage lang derselbe Pegel.", "v2Walter"),
   say("v2Walter", "ELSNER", "Das kann keins von meinen. Die reichen ein paar hundert Meter und werden dabei warm. Da hängt eine Endstufe dran, und eine Antenne, die jemand ordentlich montiert hat.", "v3Walter"),
   say("v3Walter", "ELSNER", "Das ist kein Bastler am Küchentisch. Das ist einer vom Fach.", HUB),

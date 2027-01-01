@@ -478,7 +478,7 @@ export const gerichtDialogs: Record<string, DialogTree> = {
       l(
         "t11",
         "LAYARD",
-        "„Träger auf 104,6, Dauerbetrieb. Peilung Nordwest, dreihundert bis fünfhundert Meter.“",
+        "„Träger auf 104,6, Dauerbetrieb. Peilung Nordwest, bis zu fünfhundert Meter.“",
         "t12",
         { requires: ["sheetBearing"] },
       ),

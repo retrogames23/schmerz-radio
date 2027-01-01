@@ -151,7 +151,7 @@ export const zentralverwaltungScenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "Eine schwarze Tafel mit eingeschobenen Buchstabenleisten. Zimmer 1001 bis 1094: Zuteilung. 3000er: Bestand und Instandhaltung. 5000er: Eingaben, Hinweise, Vorsprache.",
+            "Eine schwarze Tafel mit eingeschobenen Buchstabenleisten. Zimmer 1001 bis 1094: Zuteilung. 3000er: Bestand und Instandhaltung. 5000er: Eingaben, Hinweise, Vorsprache. Die erste Ziffer ist hier die Abteilung, nicht das Stockwerk.",
             api.hasFlag("zvsSentTo5011")
               ? "Zimmer 5011 steht ganz unten in der Reihe. Daneben, in anderer Schrift: „Aufnahme“."
               : "Bei mehreren Zeilen fehlt die Leiste. Der Rest ist eingeschoben, aber verrutscht, sodass die Nummern nicht mehr zu den Bezeichnungen passen.",

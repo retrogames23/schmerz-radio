@@ -32,7 +32,7 @@ export const SHEETS: Sheet[] = [
     has: (a) => a.hasFlag("walterBearing"),
     label: "Die Peilung aus 1103",
     thought:
-      "Nordwest, dreihundert bis fünfhundert Meter. Darunter steht, wer gemessen hat und womit. Walter hat Kaffee gekocht und alles zweimal erklärt. Angemeldet ist davon kein einziges Gerät.",
+      "Nordwest, bis zu fünfhundert Meter. Darunter steht, wer gemessen hat und womit. Walter hat Kaffee gekocht und alles zweimal erklärt. Angemeldet ist davon kein einziges Gerät.",
     stamped:
       "Eine Richtung und eine Entfernung. Das hat hier noch niemand mitgebracht. — Das Gerät von Herrn Grewe wird gesondert geführt.",
   },

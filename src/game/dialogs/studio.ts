@@ -193,7 +193,7 @@ export const studioDialogs: Record<string, DialogTree> = {
       l(
         "a8",
         "TORBEN",
-        "Im Umlauf steht eine Nachmessung, Mitte Januar. Nordwest, dreihundert bis fünfhundert Meter. Das sind wir.",
+        "Im Umlauf steht eine Nachmessung, Mitte Januar. Nordwest, bis zu fünfhundert Meter. Das sind wir.",
         "a9",
         { requires: ["act3GroupMeasured"] },
       ),

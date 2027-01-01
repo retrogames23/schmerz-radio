@@ -84,7 +84,7 @@ export const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     question:
       "Sind Ihnen Messungen bekannt? Ich meine: Messungen, die nicht von uns stammen.",
     share:
-      "Ein Bewohner in E71 misst privat. Er hat einen verstärkten Träger angepeilt: Nordwest, drei- bis fünfhundert Meter. Das ist E67.",
+      "Ein Bewohner in E71 misst privat. Er hat einen verstärkten Träger angepeilt: Nordwest, bis zu fünfhundert Meter. Das ist E67.",
     withhold:
       "Messungen kenne ich nur aus dem Wetterbericht. Da wird ja auch Resonanz angesagt.",
     noted:

@@ -44,14 +44,13 @@ Konkrete Folgen:
 - Faschismus in Italien, Spanien und Deutschland entsteht trotzdem; die
   innenpolitischen Krisen sind nicht allein vom sowjetischen Schreckbild
   abhängig. Mussolini, Franco, der NS-Staat existieren.
-- Der NS-Staat ist im Osten weniger paranoid: das „bolschewistische
-  Untermenschen"-Narrativ greift in dieser Form nicht, weil das östliche
-  Schreckbild fehlt. Das macht den Krieg im Osten *anders*, nicht milder.
+- Der NS-Staat ist ideologisch derselbe wie historisch. Rassenlehre und
+  Eroberungspläne im Osten hingen nie an Stalin und fallen mit ihm nicht weg.
 
 ### 1939–1948 — Krieg und Bruch
 - Der Zweite Weltkrieg findet statt, im Wesentlichen mit den historischen
-  Akteuren. Der Krieg im Osten ist militärisch ausgeglichener, weil die UdSSR
-  schwächer ist und die Wehrmacht weniger ideologisch fixiert.
+  Akteuren. Der Krieg im Osten dauert länger und ist blutiger, weil die UdSSR
+  schwächer ist.
 - **Kein Holocaust in dokumentierter Form innerhalb dieses Lore-Dokuments.**
   Lore-intern: der NS-Staat hat schwere Verbrechen begangen und ist 1945/46
   untergegangen. Konkrete Massenverbrechen werden im Spiel **nicht**
@@ -65,13 +64,14 @@ Konkrete Folgen:
   Krieg erst 1948**, nicht durch eine Siegerkonferenz, sondern durch
   Verhandlungen und das Eingeständnis, dass niemand die Last weiter tragen
   kann. Seither gelten die Nationalstaaten als ungeeignet, Europa zu ordnen.
+  Kurz: 1946 enden die Kämpfe, 1948 folgt der Vertrag.
 - 1946 wird Mitteleuropa unter eine **gemeinsame vier-Mächte-Verwaltung**
   gestellt: USA, Vereinigtes Königreich, Frankreich, UdSSR. Anders als
   historisch entsteht **keine harte Ost-West-Teilung**, sondern ein
   **provisorisches Mandatsgebiet Mitteleuropa** — ausgedacht für wenige Jahre,
   doch schon im ersten Jahrzehnt zur Gewohnheit geworden.
-- Der **Mandatsfrieden** von 1946 bezeichnet den Verwaltungsakt und die
-  Verhandlungslösung, mit der der Krieg endet und das Provisorium beginnt.
+- Der **Mandatsfrieden** von 1946 bezeichnet den Verwaltungsakt, mit dem die
+  Kämpfe enden und das Provisorium beginnt. Der Friedensvertrag folgt 1948.
   Er wird später retrospektiv benannt, nicht proklamiert.
 
 ### 1948–1965 — Provisorium: Die lange Tauwetter-Periode
@@ -96,7 +96,7 @@ Konkrete Folgen:
   gemeinsame Normen für Statistik, Sozialversicherung, Stadtplanung,
   Industriestandards.
 - **1971 — Die Quadranten-Konvention.** Ein technokratisches Abkommen zwischen
-  rund 30 Staaten beidseits des alten Eisernen Vorhangs vereinheitlicht
+  rund 30 Staaten aus Ost- und Westeuropa vereinheitlicht
   Verwaltungsstrukturen. Adressen werden zu Koordinaten, Behörden zu
   nummerierten Sektoren. Das Modell wird im **Provisorium**, in Skandinavien,
   in der Tschechoslowakei und in Teilen der UdSSR umgesetzt.
@@ -132,7 +132,7 @@ Konkrete Folgen:
   ein souveräner Nationalstaat war: hier ist die Verwaltung nicht nur
   Verwaltung, sondern die einzige verbliebene gemeinsame Identität.
 - Die **Sektor-Reform 1996** ist die jüngste Straffung dieses Apparats:
-  Quadranten werden zu Sektoren zusammengefasst, die Notrufnummer 002 wird
+  der Zuschnitt der Sektoren wird neu geordnet, die Notrufnummer 002 wird
   abgeschafft, das *Bewohner-Kompendium* in seine 7. revidierte Fassung
   überführt.
 
@@ -173,8 +173,15 @@ gesehen hat. Das ist die Perspektive, aus der die Welt im Spiel sichtbar wird.
   Behörden-Klang.
 - Adressierung: **Sektor / Quadrant / Gebäude / Wohnung.** Die vierstellige
   Wohnungs-/Türnummer liest sich **Etage · Aufgang · Einheit**: *2611* =
-  Etage 2, Aufgang 6, Einheit 11 → kurz: **2611, E67**.
+  Etage 2, Aufgang 6, Einheit 11 → kurz: **2611, E67**. Das Erdgeschoss ist
+  Etage 1. Ein zehnter Aufgang bekommt die Ziffer 0.
+- **Ausnahmen:** In **E71** liegt unter Etage 1 noch das Empfangsgeschoss mit
+  den Korridoren 15 und 16. Amtlich ist es ein „Sockel“, sonst hätte das Haus
+  sechs Geschosse. Seine Türen zählen deshalb zu Etage 1 (1534 unten, 1101
+  darüber). In der **Zentralverwaltungsstelle** (drei Stockwerke) steht die
+  erste Ziffer für die Abteilung, nicht für die Etage (5011 = Eingaben).
 - Ein **Sektor** ist die große Verwaltungseinheit (Sektor 28 umfasst rund 700 Quadranten).
+  Die Karte im Spiel zeigt davon nur einen kleinen Ausschnitt.
 - Ein **Quadrant** ist eine Gebäudegruppe nach einheitlichem Raster (Quadrant 67 besteht aus den Blöcken A–D und dem Ergänzungsbau E67), zusammen etwa 5.000–8.000 Einwohner.
 - Ein **Gebäude** wie **E67** ist ein **fünfgeschossiger, mehrere hundert Meter
   langer Riegelbau** mit 6–10 Aufgängen (rund 300–500 Wohneinheiten, über
@@ -186,6 +193,8 @@ gesehen hat. Das ist die Perspektive, aus der die Welt im Spiel sichtbar wird.
   dessen Funktionsschwerpunkt Gesundheit ist: In Nachbarblöcken und
   Untergeschossen sitzen Ambulanzen, Labore und mehrere Ärztinnen und Ärzte
   (Dr. Okwu ist eine von ihnen). Darüber wohnen ganz normale Menschen.
+- E67 ist seit **1965** in Betrieb, E71 zwei Jahre jünger. Beide stehen direkt
+  nebeneinander, dazwischen liegt nur der Verbindungsgang.
 - **Bewegungsfreiheit:** Innerhalb des eigenen Gebäudes bewegen sich
   Bewohner frei (alle Etagen, Aufgänge, Kantine, Konbini). Erst der Übertritt
   in ein anderes Gebäude bzw. einen anderen Quadranten führt durch eine
@@ -251,7 +260,7 @@ S. R. Vossen, 1997)*
   Eingangsdaten vollständig vorliegen.
 - **Intels Matrix-1** (1970er): ein Gitter aus 64 asynchronen Kernen ohne
   globales Taktsignal; Strom fließt nur dort, wo Daten ankommen.
-- **1997:** Computer sind **Cellular Arrays** — Milliarden mikroskopischer
+- **1997:** Computer sind **Cellular Arrays** — Zehntausende kleiner
   Knoten. Laptop und Großrechner unterscheiden sich nur durch die Gittergröße.
 - Folgen für die Spielwelt: **eingeätzte Künstliche Intelligenz** (MARV-Klasse)
   ist seit den 80ern Alltagstechnik und nichts Aufregendes; Schadcode, der sich
@@ -392,8 +401,10 @@ zwangsläufig den Brandalarm im Technikraum aus.
 
 ### Schmerz-Radio
 - **Was es ist:** ein privates Funkgerät, das auf 104,6 MHz sendet und
-  empfängt. Reichweite wenige hundert Meter. Physikalisch überträgt es nur
-  Ton. Hörer erleben dabei affektive Zustände, überwiegend negative:
+  empfängt. Reichweite wenige hundert Meter. Es sendet in einer anderen
+  Betriebsart als der Rundfunk: Ein gewöhnliches UKW-Radio bleibt auf 104,6
+  stumm, hören kann die Sendung nur ein Schmerz-Radio. Physikalisch überträgt
+  es nur Ton. Hörer erleben dabei affektive Zustände, überwiegend negative:
   Schmerz, Trauer, Beklemmung. Sender und Empfänger müssen beide eingeschaltet
   sein.
 - **Erklärung in der Spielwelt (verbindlich):** *akustisch induzierte
@@ -514,7 +525,7 @@ stehen weiterhin in `src/game/npcPersonas.ts`.
   UND sozial). **Sein Befund (Kanon):** auf 104,6 MHz liegt ein verstärkter,
   quarzstabiler Träger im Dauerbetrieb; Kreuzpeilung über das Minimum der
   Acht-Charakteristik, Seitenauflösung per Hilfsantenne, zwei Standorte in
-  E71 → **Richtung Nordwest, 300–500 m Entfernung, also Gebäude E67**. Er
+  E71 → **Richtung Nordwest, bis zu 500 m Entfernung, also Gebäude E67**. Er
   nennt es Messung, nicht Beweis (Betonreflexionen, zwei Geisterminima).
 - **„Zero is Infinity"** — Künstler- und Aktivisten-Kollektiv. Sendet seit
   September 1997 auf 104,6 aus Wohnung **4603 in E67** (Korridor 46), getarnt
@@ -594,5 +605,8 @@ vorgetragene Härte, Verwaltung als Tragödie und Geborgenheit zugleich.
   Präzisiert: formelles Kriegsende 1948.
 - **2026-12-30** — Akt III, Etappe 2: Setsukos Zugehörigkeit, Sitz und
   Mitglieder von „Zero is Infinity", Hannes Geld und der Nachbar aus 2615.
+- **2027-01-01** — Widersprüche bereinigt: Ausnahmen im Nummernsystem,
+  Baujahr E67, Walters Peilung (bis zu 500 m), Betriebsart des Schmerz-Radios,
+  Kriegsende, Krieg im Osten, Sektor-Reform.
 - **2026-12-31** — Nachbarn auf Korridor 46 (4602, Roald, Uschi, Harald) und
   Koras vier Bänder mit ihrem Takt.
