@@ -42,7 +42,7 @@ export function AuthDialog({ open, onClose }: Props) {
     }
     if (mode === "signup") {
       setInfo(
-        "Account angelegt. Falls eine Bestätigungsmail nötig ist, prüfe dein Postfach.",
+        "Fast geschafft: Wir haben dir eine E-Mail geschickt. Klicke darin auf „E-Mail bestätigen“, dann kannst du dich anmelden. Nichts da? Sieh auch im Spam-Ordner nach.",
       );
     } else {
       onClose();
