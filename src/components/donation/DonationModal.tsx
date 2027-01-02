@@ -62,7 +62,7 @@ export function DonationModal({ open, onClose, variant, count, hardLimit = 50 }:
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ amountCents }),
+        body: JSON.stringify({ amountCents, lang: getLang() }),
       });
       if (!resp.ok) {
         const j = (await resp.json().catch(() => ({}))) as { error?: string };

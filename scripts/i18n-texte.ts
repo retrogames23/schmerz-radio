@@ -42,11 +42,11 @@ const area = (file: string) => {
 const TYPED = /adventureGame|adventureWorld|lottiProgram|terminal\/machines|NodeTerminal/;
 /** Hier wird später umgebaut (docs/I18N_PLAN.md): DSA, eigene Seiten, KI-Gespräche. */
 const LATER =
-  /heroPortrait|src\/routes\/(?!__root|dsa)|ImpressumOverlay|vertonung|email-templates/i;
+  /heroPortrait|src\/routes\/(?!__root|dsa)|vertonung|email-templates/i;
 /** Auf diesen Bildschirmen ist Englisch echt: Workbench 1.3, Lizenzen, Eigennamen. */
 const ENGLISH_SCREEN = /amiga|Amiga/;
 const NAMES =
-  /^(SCHMERZ·?|SCHMERZ·RADIO|RADIO|Schmerz-Radio|GitHub|BLOCKFALL|Tjark|PDF|Esc|Built with Lovable|☕ Buy me a coffee|@keyframes .*|FastWeb|PayPal|Stripe|E-?Mail|[\w.]+@[\w.]+|MHz|NODE-MAINT 5610|\w+>|.*&lt;.*|node-5610#|Kai Krösche \(|Creative Commons BY-SA 4\.0|LICENSE-ASSETS|ESC|L\. Worag|I\. Brendt|\/quit|#?[\w-]+(\.[\w-]+)+(\/\w*)?)$/;
+  /^(SCHMERZ·?|Stephan Dörner|Bornholmer Str\. 89|10439 Berlin|SCHMERZ·RADIO|RADIO|Schmerz-Radio|GitHub|BLOCKFALL|Tjark|PDF|Esc|Built with Lovable|☕ Buy me a coffee|@keyframes .*|FastWeb|PayPal|Stripe|E-?Mail|[\w.]+@[\w.]+|MHz|NODE-MAINT 5610|\w+>|.*&lt;.*|node-5610#|Kai Krösche \(|Creative Commons BY-SA 4\.0|LICENSE-ASSETS|ESC|L\. Worag|I\. Brendt|\/quit|#?[\w-]+(\.[\w-]+)+(\/\w*)?)$/;
 const TEXT_ATTRIBUTES = new Set(["aria-label", "title", "placeholder", "alt"]);
 
 /** `"a" + "b"` gilt als ein Satz. */

@@ -1,10 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PUBLISHED, startPath } from "@/i18n";
 
 const SITE = "https://schmerz-radio.com";
 const lastmod = new Date().toISOString().slice(0, 10);
 
 const urls = [
-  { loc: `${SITE}/`, changefreq: "monthly", priority: "1.0" },
+  ...PUBLISHED.map((lang) => ({
+    loc: SITE + startPath(lang),
+    changefreq: "monthly",
+    priority: "1.0",
+  })),
   { loc: `${SITE}/dsa`, changefreq: "weekly", priority: "0.9" },
 ];
 

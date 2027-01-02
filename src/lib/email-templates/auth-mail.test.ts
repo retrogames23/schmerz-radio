@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { AUTH_MAIL, type AuthMailKind } from "./auth-mail";
+import { AUTH_MAIL, AUTH_MAILS, mailLang, type AuthMailKind } from "./auth-mail";
 
 const KINDS = Object.keys(AUTH_MAIL) as AuthMailKind[];
 const LINK = "https://example.test/verify?token=abc&type=signup";
@@ -40,7 +40,7 @@ after(() => {
   }
 });
 
-async function post(kind: string, key = KEY): Promise<Response> {
+async function post(kind: string, key = KEY, url = LINK): Promise<Response> {
   const { Route } = await import("@/routes/lovable/email/auth/webhook");
   const handlers = Route.options.server?.handlers as unknown as {
     POST: (ctx: { request: Request }) => Promise<Response>;
@@ -51,7 +51,7 @@ async function post(kind: string, key = KEY): Promise<Response> {
     run_id: "r1",
     data: {
       action_type: kind,
-      url: LINK,
+      url,
       email: "user@example.test",
       new_email: kind === "email_change" ? "neu@example.test" : null,
       token: "123456",
@@ -85,6 +85,20 @@ test("jede Konto-Mail geht auf Deutsch und mit Spielnamen hinaus", async () => {
     }
     if (kind === "email_change") assert.ok(mail.html.includes("neu@example.test"));
   }
+});
+
+test("Wer auf Englisch spielt, bekommt die Mail auf Englisch", async () => {
+  const back = encodeURIComponent("https://schmerz-radio.com/?lang=en");
+  const link = `https://example.test/verify?token=abc&redirect_to=${back}`;
+  for (const kind of KINDS) {
+    sent.length = 0;
+    assert.equal((await post(kind, KEY, link)).status, 200);
+    assert.equal(sent[0].subject, AUTH_MAILS.en[kind].subject);
+    assert.ok(sent[0].html.includes('lang="en"'));
+    assert.ok(!/[äöüß]|\b(und|dein|auf)\b/.test(sent[0].text), sent[0].text);
+  }
+  assert.equal(mailLang(encodeURIComponent(link)), "en");
+  assert.equal(mailLang(undefined, null, LINK, "https://x.test/?slang=en", "https://x.test/?lang=de"), "de");
 });
 
 test("fremde Anfragen verschicken nichts", async () => {

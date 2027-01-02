@@ -80,7 +80,8 @@ export const Route = createFileRoute("/api/public/donation-checkout")({
         } catch {
           return json(400, { error: "Invalid JSON" });
         }
-        const b = body as { amountCents?: unknown };
+        const b = body as { amountCents?: unknown; lang?: unknown };
+        const english = b.lang === "en";
         const amount =
           typeof b.amountCents === "number" && Number.isFinite(b.amountCents)
             ? Math.floor(b.amountCents)
@@ -123,6 +124,8 @@ export const Route = createFileRoute("/api/public/donation-checkout")({
             metadata: {
               user_id: user.id,
               email: user.email ?? "",
+              // Sprache der Dankesmail (stripe-webhook.ts).
+              lang: english ? "en" : "de",
             },
             line_items: [
               {
@@ -131,9 +134,10 @@ export const Route = createFileRoute("/api/public/donation-checkout")({
                   currency: "eur",
                   unit_amount: amount,
                   product_data: {
-                    name: "Schmerz-Radio Unterstützung",
-                    description:
-                      "Freiwilliger Beitrag zur Unterstützung von Schmerz-Radio. Schaltet unbegrenzten Cloud-KI-Chat frei.",
+                    name: english ? "Support for Schmerz-Radio" : "Schmerz-Radio Unterstützung",
+                    description: english
+                      ? "Voluntary contribution towards Schmerz-Radio. Unlocks unlimited cloud AI chat."
+                      : "Freiwilliger Beitrag zur Unterstützung von Schmerz-Radio. Schaltet unbegrenzten Cloud-KI-Chat frei.",
                   },
                 },
               },

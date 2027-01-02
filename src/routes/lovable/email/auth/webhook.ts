@@ -1,7 +1,12 @@
 import * as React from "react";
 import { createAuthEmailHandler } from "@lovable.dev/email-js";
 import { createFileRoute } from "@tanstack/react-router";
-import { AUTH_MAIL, AuthMail, type AuthMailKind } from "@/lib/email-templates/auth-mail";
+import {
+  AUTH_MAILS,
+  AuthMail,
+  mailLang,
+  type AuthMailKind,
+} from "@/lib/email-templates/auth-mail";
 
 const SITE_NAME = "Schmerz-Radio";
 const SENDER_DOMAIN = "notify.schmerz-radio.com";
@@ -12,22 +17,26 @@ interface AuthMailData {
   email: string;
   new_email: string | null;
   token: string | null;
+  callback_url?: string;
 }
 
-const mail = (kind: AuthMailKind) => ({
-  subject: AUTH_MAIL[kind].subject,
-  render: (data: AuthMailData) =>
-    React.createElement(
+const mail = (kind: AuthMailKind) => (data: AuthMailData) => {
+  const lang = mailLang(data.url, data.callback_url);
+  return {
+    subject: AUTH_MAILS[lang][kind].subject,
+    element: React.createElement(
       AuthMail,
       kind === "reauthentication"
-        ? { kind, code: data.token ?? "" }
+        ? { kind, lang, code: data.token ?? "" }
         : {
             kind,
+            lang,
             url: data.url,
             email: (kind === "email_change" && data.new_email) || data.email,
           },
     ),
-});
+  };
+};
 
 // Lovable ruft diese Adresse für jede Konto-Mail auf. Prüfung der Anfrage,
 // Versand und Wiederholung übernimmt das Paket, hier stehen nur die Mails.

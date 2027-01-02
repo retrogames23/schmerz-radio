@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
+import { LOCALES } from "@/i18n";
 import { sendTemplateEmail } from "@/lib/email-templates/send-email";
 
 /**
@@ -111,7 +112,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         // sonst würde Stripe den Webhook erneut zustellen und doppelt freischalten).
         if (email) {
           try {
-            const amountFormatted = new Intl.NumberFormat("de-DE", {
+            const lang = session.metadata?.lang === "en" ? "en" : "de";
+            const amountFormatted = new Intl.NumberFormat(LOCALES[lang], {
               style: "currency",
               currency: currency.toUpperCase(),
             }).format((amount ?? 0) / 100);
@@ -122,7 +124,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
                 email,
                 {
                   idempotencyKey: `donation-confirm-${session.id}`,
-                  templateData: { amountFormatted },
+                  templateData: { amountFormatted, lang },
                 },
               );
               const { error: logErr } = await admin.from("email_send_log").insert({

@@ -17,6 +17,7 @@ import { useRainEnabled } from "./useRainEnabled";
 import { isDevMode } from "@/dev/devMode";
 import { useInstallApp } from "@/hooks/useInstallApp";
 import { InstallAppHelp } from "./InstallAppHelp";
+import { LangSwitch } from "@/components/LangSwitch";
 import { useT } from "@/i18n";
 
 const titleTrack = titleTrackAsset.url;
@@ -206,6 +207,8 @@ export function TitleScreen({ onStart }: Props) {
         {musicOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
         <span className="phone:hidden">{musicOn ? t("Musik AN") : t("Musik AUS")}</span>
       </button>
+
+      <LangSwitch className="absolute right-4 top-16 z-30 phone:right-[calc(max(0.75rem,var(--safe-right))+3.25rem)] phone:top-3" />
 
       {!authLoading && (
         <div className="absolute left-4 top-4 z-30 flex items-center gap-3 font-mono-crt text-xs text-amber-glow phone:left-[max(0.75rem,var(--safe-left))] phone:top-3">

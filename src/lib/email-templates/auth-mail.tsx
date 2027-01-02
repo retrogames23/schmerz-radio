@@ -72,8 +72,70 @@ export const AUTH_MAIL: Record<AuthMailKind, AuthMailText> = {
   },
 };
 
+const AUTH_MAIL_EN: Record<AuthMailKind, AuthMailText> = {
+  signup: {
+    subject: "Schmerz-Radio: confirm your email address",
+    title: "Welcome to Schmerz-Radio",
+    body: "Good to have you with us! Just confirm your email address. Then your account is ready, and your saved games are safe in the cloud.",
+    button: "Confirm email",
+    ignore: "You did not create an account with Schmerz-Radio? Then you can ignore this email.",
+  },
+  invite: {
+    subject: "An invitation to Schmerz-Radio",
+    title: "You are invited to Schmerz-Radio",
+    body: "You have been invited to play Schmerz-Radio. Accept the invitation and create your account.",
+    button: "Accept invitation",
+    ignore: "You were not expecting this invitation? Then you can ignore this email.",
+  },
+  magiclink: {
+    subject: "Schmerz-Radio: your sign-in link",
+    title: "Sign in to Schmerz-Radio",
+    body: "This link signs you in to Schmerz-Radio. It only works for a short time.",
+    button: "Sign in",
+    ignore: "You did not ask for this link? Then you can ignore this email.",
+  },
+  recovery: {
+    subject: "Schmerz-Radio: reset your password",
+    title: "New password for Schmerz-Radio",
+    body: "You asked to reset your password for Schmerz-Radio. Use the button to choose a new one.",
+    button: "Choose a new password",
+    ignore:
+      "You did not ask for this? Then you can ignore this email. Your password stays the same.",
+  },
+  email_change: {
+    subject: "Schmerz-Radio: confirm your new email address",
+    title: "New email address for Schmerz-Radio",
+    body: "You asked to change the email address of your Schmerz-Radio account. Please confirm the change.",
+    button: "Confirm change",
+    ignore: "You did not ask for this? Then please do not click the button.",
+  },
+  reauthentication: {
+    subject: "Schmerz-Radio: your confirmation code",
+    title: "Your confirmation code",
+    body: "Enter this code in Schmerz-Radio. It only works for a short time.",
+    ignore: "You did not ask for a code? Then you can ignore this email.",
+  },
+};
+
+export type MailLang = "de" | "en";
+export const AUTH_MAILS: Record<MailLang, Record<AuthMailKind, AuthMailText>> = {
+  de: AUTH_MAIL,
+  en: AUTH_MAIL_EN,
+};
+const FRAME: Record<MailLang, { tagline: string; about: string }> = {
+  de: { tagline: "auf 104,6", about: "Ein klassisches Point-and-Click-Adventure" },
+  en: { tagline: "on 104.6", about: "A classic point-and-click adventure" },
+};
+
+/** Sprache aus dem Rücksprung im Link, siehe mailReturn in AuthContext. Sonst Deutsch. */
+export const mailLang = (...links: (string | null | undefined)[]): MailLang =>
+  links.some((l) => l && /(?:[?&]|%3F|%26)lang(?:=|%3D|%253D)en\b/i.test(l.replace(/%25/g, "%")))
+    ? "en"
+    : "de";
+
 export interface AuthMailProps {
   kind: AuthMailKind;
+  lang?: MailLang;
   /** Ziel des Knopfs. */
   url?: string;
   /** Adresse, um die es geht. */
@@ -84,10 +146,11 @@ export interface AuthMailProps {
 
 const SITE_URL = "https://schmerz-radio.com";
 
-export const AuthMail = ({ kind, url, email, code }: AuthMailProps) => {
-  const mail = AUTH_MAIL[kind];
+export const AuthMail = ({ kind, lang = "de", url, email, code }: AuthMailProps) => {
+  const mail = AUTH_MAILS[lang][kind];
+  const frame = FRAME[lang];
   return (
-    <Html lang="de" dir="ltr">
+    <Html lang={lang} dir="ltr">
       <Head />
       <Preview>{mail.body}</Preview>
       <Body style={main}>
@@ -101,7 +164,7 @@ export const AuthMail = ({ kind, url, email, code }: AuthMailProps) => {
               style={icon}
             />
             <Text style={brand}>SCHMERZ·RADIO</Text>
-            <Text style={tagline}>auf 104,6</Text>
+            <Text style={tagline}>{frame.tagline}</Text>
             <Heading style={h1}>{mail.title}</Heading>
             <Text style={text}>{mail.body}</Text>
             {email && <Text style={address}>{email}</Text>}
@@ -119,7 +182,7 @@ export const AuthMail = ({ kind, url, email, code }: AuthMailProps) => {
             <Link href={SITE_URL} style={link}>
               schmerz-radio.com
             </Link>{" "}
-            · Ein klassisches Point-and-Click-Adventure
+            · {frame.about}
           </Text>
         </Container>
       </Body>

@@ -8,6 +8,7 @@ import {
   adventureStart,
   newAdventureState,
 } from "../game/adventureGame";
+import { startHead } from "@/lib/startseite";
 import { dialogs } from "../game/dialogs";
 import { lottiCommand, lottiStart, newLottiState } from "../game/lottiProgram";
 import { helpLines, MACHINES } from "../game/terminal/machines";
@@ -15,6 +16,7 @@ import {
   completeInput,
   getLang,
   mergeCatalogs,
+  firstLang,
   setLang,
   toGermanInput,
   translate,
@@ -139,6 +141,36 @@ test("Auf dem Server lässt sich keine Sprache einstellen", async () => {
   assert.equal(typeof window, "undefined");
   await setLang("en");
   assert.equal(getLang(), "de");
+});
+
+describe("Sprache beim Öffnen", () => {
+  const at = (o: Partial<Parameters<typeof firstLang>[0]>, published?: ("de" | "en")[]) =>
+    firstLang({ search: "", path: "/", stored: null, browser: [], ...o }, published);
+
+  test("Solange Englisch nicht fertig ist, bleibt ein englischer Browser deutsch", () => {
+    assert.equal(at({ browser: ["en-US"] }, ["de"]), "de");
+    assert.equal(at({ browser: ["fr", "en-US", "de"] }, ["de", "en"]), "en");
+    assert.equal(at({ browser: ["de-AT", "en"] }, ["de", "en"]), "de");
+  });
+
+  test("Adresse vor Wahl vor Browser", () => {
+    assert.equal(at({ stored: "de", browser: ["en"] }, ["de", "en"]), "de");
+    assert.equal(at({ path: "/en", stored: "de" }), "en");
+    assert.equal(at({ path: "/en", search: "?lang=de" }), "de");
+    assert.equal(at({ search: "?lang=quatsch", stored: "en" }), "en");
+  });
+});
+
+test("Die Startseiten verweisen erst aufeinander, wenn beide fertig sind", () => {
+  const rel = (head: ReturnType<typeof startHead>) =>
+    head.links.filter((l) => l.rel === "alternate").length;
+  const hidden = (head: ReturnType<typeof startHead>) =>
+    head.meta.some((m) => "name" in m && m.name === "robots");
+  assert.deepEqual([rel(startHead("de", ["de"])), hidden(startHead("de", ["de"]))], [0, false]);
+  assert.deepEqual([rel(startHead("en", ["de"])), hidden(startHead("en", ["de"]))], [0, true]);
+  const both = startHead("en", ["de", "en"]);
+  assert.deepEqual([rel(both), hidden(both)], [3, false]);
+  assert.ok(both.links[0].href.endsWith("/en"));
 });
 
 test("Kapitel ohne Bildzeile bekommen keine", () => {
