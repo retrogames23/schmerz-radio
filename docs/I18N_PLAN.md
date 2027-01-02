@@ -1,15 +1,17 @@
 # Mehrsprachigkeit: Bauplan
 
 Stand: 2.1.2027. Nur geplant, noch nichts gebaut. Die Entscheidungen in
-Abschnitt 10 sind offen.
+Abschnitt 10 sind getroffen. Ton und Vorgehen der Übersetzung stehen in
+`docs/UEBERSETZUNG.md`.
 
 ## 1. Ziel
 
 Das Spiel soll weitere Sprachen zeigen können, zuerst Englisch. Deutsch bleibt das
 Original. Wer auf Deutsch spielt, merkt von dem Umbau nichts.
 
-Das Rollenspiel an Tjarks Tisch wird nicht übersetzt. International bekommt es
-eigene, selbst geschriebene Regel- und Welttexte (Abschnitt 6).
+Das Rollenspiel an Tjarks Tisch bleibt auch international DSA. Es nutzt dort aber
+nicht das deutsche Regelwerk, sondern eigene, selbst geschriebene Regel- und
+Welttexte (Abschnitt 6).
 
 ## 2. Ausgangslage
 
@@ -86,7 +88,7 @@ eingesetzten Werten.
   Browser übersetzt ihn.
 - **Befehle im Terminal:** Die deutschen gelten in jeder Sprache weiter. Für `vorgang`,
   `drucken`, `loeschlauf` und `zurück` kommen übersetzte dazu.
-- **Passwörter:** Miras drei Wörter bekommen eine übersetzte Fassung. Beide gelten.
+- **Passwörter:** Miras drei Wörter bleiben deutsch. Sie nennt ihre Bedeutung dazu.
 - **Datum als Code:** 06111997 bleibt in jeder Sprache. Der Brief dazu muss die
   Reihenfolge Tag, Monat, Jahr nennen.
 - **Gemalte Schrift:** Die Bilder müssen einmal durchgesehen werden. Schilder dürfen
@@ -132,7 +134,7 @@ dass es eigens beschlossen ist.
 | Datei | Inhalt | Umfang |
 | --- | --- | --- |
 | `regeln.md` | Proben, Kampf, Wunden, Zauber, wie das Spiel sie rechnet | etwa 800 Wörter |
-| `welt.md` | ein Landstrich, drei Orte, Machthaber, Glaube, Alltag | etwa 1.200 Wörter |
+| `welt.md` | Aventurien in Kürze: ein Landstrich, drei Orte, Machthaber, Götter, Alltag | etwa 1.200 Wörter |
 | `wesen.md` | die Gegner, die das Spiel schon kennt | etwa 500 Wörter |
 | `helden.md` | Berufe, Brem und Yelva, Schwächen | etwa 600 Wörter |
 | `namen.json` | Talente, Waffen, Zauber, Münzen mit ihren Kennungen | Liste |
@@ -152,15 +154,14 @@ Das muss für jede Variante sein und nützt auch der deutschen Fassung:
   Was er stattdessen in Worten schreibt, wird über `namen.json` zugeordnet.
 - Kampftexte kommen je Sprache aus einem eigenen Baustein mit eigener Grammatik.
 - Ein Abenteuer merkt sich Sprache und Weltpaket vom Start. Ein Wechsel mitten im
-  Abenteuer gilt erst für das nächste, sonst mischen sich zwei Welten.
+  Abenteuer gilt erst für das nächste, sonst mischen sich zwei Textgrundlagen.
 - Eine Gruppenrunde hat eine Sprache, die beim Öffnen feststeht.
 
 ### Im Hauptspiel
 
 Tjark nennt in der Kantine „Das Schwarze Auge“ und Aventurien beim Namen, und auch
-Figuren im Haus reden darüber. In der internationalen Ausgabe stehen dort die Namen
-aus dem eigenen Weltpaket. Das ist eine Sache der Übersetzung, kein Umbau. Der
-Rechtehinweis im Abspann richtet sich nach dem, was die Ausgabe wirklich enthält.
+Figuren im Haus reden darüber. Das bleibt, auf Englisch als *The Dark Eye* und
+*Aventuria*. Der Rechtehinweis im Abspann wird mit übersetzt.
 
 ## 7. Seiten, E-Mails, Sprachwahl
 
@@ -205,23 +206,13 @@ Für die Übersetzung braucht es vorher eine Wortliste aus `LORE.md`: Leitstelle
 Resonanz-Überlastung, Quadrantenschleuse, Vorgang, Konbini und so weiter. Namen von
 Personen, Hausnummern und Musiktitel bleiben.
 
-## 10. Zu entscheiden
+## 10. Entschieden
 
-1. **Welt des Rollenspiels international**
-   a) eigener Name und eigene Welt, selbst geschrieben
-   b) weiter DSA und Aventurien, nur mit eigenen kurzen Texten statt des Regelwerks
-   Empfehlung: a. Die Genehmigung von Ulisses ist für dieses Fan-Projekt erteilt. Ob
-   sie eine englische Ausgabe umfasst, geht aus dem Hinweis im Code nicht hervor. Bei
-   b müsste man dort vorher nachfragen.
-2. **Deutsche Fassung des Rollenspiels**
-   a) bleibt DSA mit Regelwerk
-   b) wechselt später auch auf das eigene Weltpaket
-   Empfehlung: a.
-3. **Schauplatz in der Übersetzung**
-   a) bleibt Deutschland 1997, Schilder und Namen bleiben deutsch
-   b) wird in das jeweilige Land verlegt
-   Empfehlung: a. Die Bürokratie ist der Witz.
-4. **Beiträge anderer Spielender** (Kneipenchat, Toilettenwand)
-   a) gemeinsam, jeder in seiner Sprache
-   b) getrennt nach Sprache
-   Empfehlung: a, solange wenige mitspielen.
+1. **Rollenspiel international:** bleibt DSA und Aventurien, mit eigenen kurzen Texten
+   statt des Regelwerks.
+   **Vor der Veröffentlichung zu klären:** Ob die Genehmigung von Ulisses eine
+   englische Ausgabe umfasst, geht aus dem Hinweis in `src/lib/dsaAttribution.tsx`
+   nicht hervor. Dort nachfragen, bevor Etappe 7 öffentlich wird.
+2. **Deutsche Fassung des Rollenspiels:** bleibt DSA mit Regelwerk.
+3. **Schauplatz:** bleibt das fiktive Deutschland, Schilder und Namen bleiben deutsch.
+4. **Kneipenchat und Toilettenwand:** gemeinsam für alle Sprachen.
