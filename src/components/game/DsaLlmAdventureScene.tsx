@@ -1493,7 +1493,8 @@ function EndBanner({
   const [downloading, setDownloading] = useState<"docx" | "pdf" | null>(null);
   const exportPayload = () => ({
     character,
-    settingTitle: (settingId && getSetting(settingId)?.title) || "Tafelrunde",
+    settingTitle: t((settingId && getSetting(settingId)?.title) || "Tafelrunde"),
+    t,
     endingLabel: label,
     turns: turns.map((t): ExportTurn =>
       t.kind === "master"

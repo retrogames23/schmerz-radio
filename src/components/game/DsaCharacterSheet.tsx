@@ -94,7 +94,7 @@ export function DsaCharacterSheet() {
   function onPortraitFile(file: File) {
     if (!updateHero) return;
     if (!file.type.startsWith("image/")) return;
-    const heroName = dsaCharacter?.name ?? "Der Held";
+    const heroName = dsaCharacter?.name ?? t("Der Held");
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
@@ -112,7 +112,7 @@ export function DsaCharacterSheet() {
         const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
         updateHero({ ...hero, portraitDataUrl: dataUrl });
         (notifyMaster ?? queueMasterNote)(
-          `${heroName} hat ein neues Porträt am Heldenbrief befestigt.`,
+          t("{held} hat ein neues Porträt am Heldenbrief befestigt.", { vars: { held: heroName } }),
         );
       };
       img.src = String(reader.result);
@@ -363,7 +363,7 @@ export function DsaCharacterSheet() {
                             ? () =>
                                 applyGear(
                                   unequipWeapon(g),
-                                  `${dsaCharacter.name} legt ${weapon?.name ?? "die Waffe"} ab.`,
+                                  t("{held} legt {ding} ab.", { vars: { held: dsaCharacter.name, ding: t(weapon?.name ?? "die Waffe") } }),
                                 )
                             : undefined
                         }
@@ -376,7 +376,7 @@ export function DsaCharacterSheet() {
                             ? () =>
                                 applyGear(
                                   unequipArmor(g),
-                                  `${dsaCharacter.name} legt ${armor?.name ?? "die Rüstung"} ab.`,
+                                  t("{held} legt {ding} ab.", { vars: { held: dsaCharacter.name, ding: t(armor?.name ?? "die Rüstung") } }),
                                 )
                             : undefined
                         }
@@ -389,7 +389,7 @@ export function DsaCharacterSheet() {
                             ? () =>
                                 applyGear(
                                   unequipShield(g),
-                                  `${dsaCharacter.name} hängt ${shield?.name ?? "den Schild"} an den Gürtel.`,
+                                  t("{held} hängt {ding} an den Gürtel.", { vars: { held: dsaCharacter.name, ding: t(shield?.name ?? "den Schild") } }),
                                 )
                             : undefined
                         }
@@ -429,7 +429,7 @@ export function DsaCharacterSheet() {
                                     onClick={() =>
                                       applyGear(
                                         equipWeapon(g, it.id),
-                                        `${dsaCharacter.name} rüstet ${it.name} als Waffe aus.`,
+                                        t("{held} rüstet {ding} als Waffe aus.", { vars: { held: dsaCharacter.name, ding: t(it.name) } }),
                                       )
                                     }
                                   >
@@ -445,7 +445,7 @@ export function DsaCharacterSheet() {
                                     onClick={() =>
                                       applyGear(
                                         equipArmor(g, it.id),
-                                        `${dsaCharacter.name} zieht ${it.name} an.`,
+                                        t("{held} zieht {ding} an.", { vars: { held: dsaCharacter.name, ding: t(it.name) } }),
                                       )
                                     }
                                   >
@@ -461,7 +461,7 @@ export function DsaCharacterSheet() {
                                     onClick={() =>
                                       applyGear(
                                         equipShield(g, it.id),
-                                        `${dsaCharacter.name} nimmt ${it.name} in die Hand.`,
+                                        t("{held} nimmt {ding} in die Hand.", { vars: { held: dsaCharacter.name, ding: t(it.name) } }),
                                       )
                                     }
                                   >
@@ -476,7 +476,7 @@ export function DsaCharacterSheet() {
                                     if (!window.confirm(t("„{name}“ wirklich wegwerfen?", { vars: { name: t(it.name) } }))) return;
                                     applyGear(
                                       discardItemById(g, it.id),
-                                      `${dsaCharacter.name} wirft ${it.name} weg.`,
+                                      t("{held} wirft {ding} weg.", { vars: { held: dsaCharacter.name, ding: t(it.name) } }),
                                     );
                                   }}
                                 >

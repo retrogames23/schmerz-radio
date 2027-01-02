@@ -18,6 +18,8 @@ import {
   type HeroGear,
 } from "./gear";
 import { buildBfTimeAnchorPrompt } from "./time";
+import type { DsaLang } from "./names";
+import { dynamicMasterEn, staticMasterEn } from "./world/en/master";
 import { knownPlaces, openThreads, type HeroMemory } from "./heroMemory";
 
 export interface BuildArgs {
@@ -115,7 +117,7 @@ function localizeForMode(text: string, mode: DsaRuntimeMode): string {
 export function buildMasterSystemPrompt(args: BuildArgs): string {
   const mode: DsaRuntimeMode = args.mode ?? "e67";
   return [
-    buildStaticMasterLore(args.setting, mode),
+    buildStaticMasterLore(args.setting, mode, args.character.lang),
     buildDynamicMasterState(args),
   ].join("\n\n");
 }
@@ -182,7 +184,9 @@ AVENTURISCHE GEOGRAPHIE — VERBINDLICH (gegen Ortswechsel-Fehler):
 export function buildStaticMasterLore(
   setting: DsaSettingId,
   mode: DsaRuntimeMode = "e67",
+  lang: DsaLang = "de",
 ): string {
+  if (lang === "en") return staticMasterEn(setting, mode);
   const s = getSetting(setting);
   const isSandbox = setting === "sandbox";
   const isWish = setting === "wish";
@@ -494,7 +498,11 @@ Beginne erst zu sprechen, wenn der Spieler etwas geschrieben hat oder du das Abe
  * gelernte Zauber/Talente, Heldengedächtnis, Zusammenfassung, Wunsch,
  * Offtopic-Streak, aktuelle Meisterwenden, Cooldown-Phase.
  */
-export function buildDynamicMasterState({
+export function buildDynamicMasterState(args: BuildArgs): string {
+  return args.character.lang === "en" ? dynamicMasterEn(args) : dynamicMasterDe(args);
+}
+
+function dynamicMasterDe({
   setting,
   character,
   summary,

@@ -1,4 +1,4 @@
-import { useT } from "@/i18n";
+import { getLang, useT } from "@/i18n";
 import { Satz } from "@/i18n/Satz";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dices } from "lucide-react";
@@ -117,7 +117,7 @@ export function DsaCharacterCreator() {
     if (phase !== "review") return;
     if (nameTouched) return;
     const cid = chosenClass?.id ?? "krieger";
-    setChosenName(pickRandomName(cid, chosenGender));
+    setChosenName(pickRandomName(cid, chosenGender, getLang()));
   }, [phase, chosenClass, chosenGender, nameTouched]);
 
   const ae = useMemo(() => {
@@ -225,7 +225,7 @@ export function DsaCharacterCreator() {
     setRollCount(1);
     setPhase("review");
     // Namensvorschlag passend zur Klasse + aktuellem Geschlecht.
-    setChosenName(pickRandomName(cid, chosenGender));
+    setChosenName(pickRandomName(cid, chosenGender, getLang()));
     setNameTouched(false);
   }
 
@@ -350,7 +350,7 @@ export function DsaCharacterCreator() {
                     type="button"
                     onClick={() => {
                       const cid = chosenClass?.id ?? "krieger";
-                      setChosenName(pickRandomName(cid, chosenGender));
+                      setChosenName(pickRandomName(cid, chosenGender, getLang()));
                       setNameTouched(true);
                     }}
                     title={t("Zufallsname")}

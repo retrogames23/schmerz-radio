@@ -406,6 +406,20 @@
     "1 pro TP": "variable",
     "1 pro SP": "variable",
     "1 pro LP, mind. 7": "7 or more",
-    "RS×RS, mind. 4": "4 or more"
+    "RS×RS, mind. 4": "4 or more",
+    "{held} legt {ding} ab.": "{held} puts away the {ding}.",
+    "{held} hängt {ding} an den Gürtel.": "{held} straps the {ding} to the belt.",
+    "{held} rüstet {ding} als Waffe aus.": "{held} arms themselves with the {ding}.",
+    "{held} zieht {ding} an.": "{held} puts on the {ding}.",
+    "{held} nimmt {ding} in die Hand.": "{held} takes up the {ding}.",
+    "{held} wirft {ding} weg.": "{held} throws away the {ding}.",
+    "{held} hat ein neues Porträt am Heldenbrief befestigt.": "{held} has pinned a new portrait to the character sheet.",
+    "die Waffe": "weapon",
+    "die Rüstung": "armour",
+    "den Schild": "shield",
+    "Der Held": "The hero",
+    "Tafelrunde": "Round of The Dark Eye",
+    "Tafelrunde: {name}": "The Dark Eye: {name}",
+    "Szene: {bild}": "Scene: {bild}"
   }
 }
