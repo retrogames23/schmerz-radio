@@ -63,15 +63,22 @@ const add = (sev, cat, msg) => {
 // ══════════════════════════════════════════════════════════════════
 function checkPathConsistency() {
   const produced = new Set(startItems);
-  for (const ext of externalSteps) {
-    for (const f of ext.gibt.flags ?? []) produced.add(f);
-    for (const i of ext.gibt.items ?? []) produced.add(i);
-  }
+  const needs = (s) => [...(s.braucht.flags ?? []), ...(s.braucht.items ?? [])];
+  const gives = (s) => [...(s.gibt.flags ?? []), ...(s.gibt.items ?? [])];
+  // Externe Schritte zählen erst, wenn ihre eigenen Voraussetzungen da sind.
+  // Ein Schritt kann den nächsten freigeben, deshalb bis nichts mehr dazukommt.
+  const applyReadyExternals = () => {
+    let size;
+    do {
+      size = produced.size;
+      for (const ext of externalSteps) {
+        if (needs(ext).every((n) => produced.has(n))) gives(ext).forEach((g) => produced.add(g));
+      }
+    } while (produced.size > size);
+  };
   for (const step of criticalPath) {
-    for (const need of [
-      ...(step.braucht.flags ?? []),
-      ...(step.braucht.items ?? []),
-    ]) {
+    applyReadyExternals();
+    for (const need of needs(step)) {
       if (!produced.has(need)) {
         add(
           "HARD",
@@ -80,10 +87,9 @@ function checkPathConsistency() {
         );
       }
     }
-    for (const g of [...(step.gibt.flags ?? []), ...(step.gibt.items ?? [])]) {
-      produced.add(g);
-    }
+    gives(step).forEach((g) => produced.add(g));
   }
+  applyReadyExternals();
   if (!produced.has(GOAL_FLAG)) {
     add("HARD", "Kette unschlüssig", `Zielzustand "${GOAL_FLAG}" wird vom kritischen Pfad nie erreicht.`);
   }

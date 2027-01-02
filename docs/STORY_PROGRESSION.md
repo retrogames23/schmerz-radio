@@ -97,7 +97,7 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
   - **Vera Kesten** (~26), Manifest- und Textschreiberin der Gruppe (kein Bezug zu Miras Z.K.S.). Kompromisslos: „Ihr nennt es Anfall — wir nennen es Leben."
 - **[UMGESETZT]** Bekehrbare (wenden sich nach den Beweisen gegen den harten Kern):
   - **Setsuko Arai**, Künstlerin, Hannes Kontakt zur Gruppe; bricht an ihrem eigenen Grundsatz.
-  - **Kora Lindt** (~34), ehemalige Schulfunk-Mitarbeiterin; stellt die Tonfolgen für 104,6 zusammen (Pulse, Pausen, Atemtakt). Auf Sendung ist nie ein Wort zu hören: 104,6 überträgt keine Sprache. Sie wollte Einsamen Gesellschaft leisten.
+  - **Kora Lindt** (~34), ehemalige Schulfunk-Mitarbeiterin; stellt die Tonfolgen für 104,6 zusammen (Pulse, Pausen, Atemtakt). Auf ihren Bändern ist nur Atem, nie ein Wort. Das Gerät überträgt Ton, also auch Sprache; gesprochen hat auf 104,6 aber nie jemand, bis Layard es in Ende 5 tut. Sie wollte Einsamen Gesellschaft leisten.
   - **Torben Heise** (~42), Sachbearbeiter Liegenschaften; hat 4603 (E67) amtlich versiegelt („Hausschwammverdacht") und versorgt den Strom. Kippt, weil sein eigenes Siegel in keinem Bestand steht und er es ordentlich aufheben kann.
 - Abgrenzung: Z.K.S. bleibt ausschließlich Miras Kürzel (Flugblatt, Graffiti, Terminal) und hat mit Zero is Infinity nichts zu tun.
 
@@ -116,7 +116,10 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
   - „Das geht zu weit. Ich bin Rechercheur, kein Ermittler."
   Wählt er Letzteres, wird die Spur auf dem Umschlag als „nicht weiterverfolgt" vermerkt. Kein Zeitdruck.
 
-## Die vier Enden
+## Die fünf Enden
+
+Ende 1 bis 4 folgen aus den beiden Entscheidungen. Ende 5 ist ein freiwilliger fünfter Weg für alle, die die Gruppe suchen und vorher Ennis' Vater gefunden haben.
+
 | | Gruppe suchen & finden | Gruppe nicht suchen |
 |---|---|---|
 | **Beweise abgeben** | Ende 3 | Ende 1 |
@@ -126,6 +129,7 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 - **[UMGESETZT] Ende 2 – Die stille Einigung:** Layard überzeugt die Mehrheit der Gruppe in 4603; diese wendet sich gegen den harten Kern, der Sender wird freiwillig abgeschaltet, die Gruppe löst sich auf. Kein Prozess; Layard trägt das Geheimnis allein.
 - **[UMGESETZT] Ende 3 – Die nüchterne Verhaftung:** Während Layard verhandelt, klopfen zwei Beamte des Ordnungsdienstes in grauen Dienstmänteln (ausgelöst durch seine Protokolle). Kein Sturm, keine Waffen: Kennkarten vorzeigen, Hände auf den Tisch, Bänder in Kartons mit Trockensiegel, ein Elektriker klemmt die Antenne ab. Torben geht still mit, Gero verweigert das Protokoll und wird förmlich hinausgeleitet. Layard erhält nur einen Durchschlag des Sicherstellungsprotokolls. Danach Prozess; Layard steht zwischen allen Stühlen.
 - **[UMGESETZT] Ende 4 – Innere Emigration:** Weder Abgabe noch Suche. Layard schließt die Wohnungstür; 104,6 sendet weiter, die Zusammenbrüche häufen sich.
+- **[UMGESETZT] Ende 5 – Besuch** (`src/game/dialogs/garten.ts`, `sonntag.ts`, Bauplan: `docs/GARTEN_PLAN.md`)**:** Layard findet über Ennis und die Kleingärten dessen Vater Korr in Parzelle 24. Am Samstag liest er in 4603 drei Sätze auf 104,6 vor und lädt für Sonntag um vier in die Laube ein. Danach zieht Kora den Stecker. Der Nachbar aus 2615 kommt und sagt: „Mir ist kalt." Kein Prozess.
 
 ### Der Prozess (Ende 1 und 3)
 - **[UMGESETZT]** Undramatisch: holzgetäfelter Saal des Mandatsgerichts Sektor 28, drei ältere Beisitzer, ratternde Schreibmaschine, keine Geschworenen, keine Plädoyers.
@@ -170,4 +174,4 @@ Bauplan, Lücken und offene Entscheidungen: `docs/AKT_III_PLAN.md`.
 
 ## Abspann
 
-- **[UMGESETZT]** Nach allen vier Enden, vor der Endtafel: ein Abend, Dienstag, 17. März 1998 (`src/game/abspann.ts`). Zu jeder Figur, der Layard begegnet ist, ein Foto mit Datumsstempel und zwei Sätze, dazu das Lied „Almost Freedom". Je nach Ende ist es ein anderer Abend.
+- **[UMGESETZT]** Nach allen fünf Enden, vor der Endtafel: ein Abend, Dienstag, 17. März 1998 (`src/game/abspann.ts`). Zu jeder Figur, der Layard begegnet ist, ein Foto mit Datumsstempel und zwei Sätze, dazu das Lied „Almost Freedom". Je nach Ende ist es ein anderer Abend.
