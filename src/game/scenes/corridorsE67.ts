@@ -137,6 +137,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       },
       {
         id: "back36",
+        wayOut: true,
         // Aufzug rechts außen.
         x: 81.3,
         y: 26,
@@ -335,6 +336,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       },
       {
         id: "back46",
+        wayOut: true,
         // Aufzug am Ende des Korridors (verlaufende Flucht).
         x: 31,
         y: 75.1,
@@ -542,6 +544,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
       },
       {
         id: "back56",
+        wayOut: true,
         x: 71.1,
         y: 21.1,
         w: 12.3,

@@ -166,10 +166,17 @@ export const HELP_SECTIONS: HelpSection[] = [
       "Auf Touch-Geräten ist die Bedienung leicht abgewandelt — alles bleibt mit einem Finger machbar.",
     entries: [
       {
-        label: "Querformat empfohlen",
-        keys: ["Gerät drehen"],
+        label: "Einen Raum verlassen",
+        keys: ["Knopf unten links"],
         description:
-          "Das Spiel skaliert auch im Hochformat, ist im Querformat aber komfortabler. Bei textlastigen Fenstern (Terminal, DSA-Abenteuer) bleibt die Ausrichtung aufrecht.",
+          "Neben dem Auge steht immer der Weg hinaus, zum Beispiel „Zurück in den Korridor“. Die anderen Türen und Ausgänge zeigt das Auge im Bild.",
+        tags: ["mobile", "ausgang", "zurück", "verlassen", "tür", "raum"],
+      },
+      {
+        label: "Immer im Querformat",
+        keys: ["Handy drehen"],
+        description:
+          "Das Spiel liegt immer quer, auch wenn die Ausrichtung am Handy gesperrt ist. Nur textlastige Fenster (Terminal, DSA-Abenteuer) bleiben aufrecht.",
         tags: ["mobile", "rotation", "landscape", "portrait", "querformat"],
       },
       {

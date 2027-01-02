@@ -900,6 +900,12 @@ export interface Hotspot {
    * abgeleitet (Rand, der am nächsten ist).
    */
   exitDir?: "left" | "right" | "up" | "down";
+  /**
+   * Der Weg hinaus, wenn ein Raum mehrere Ausgänge hat. Auf dem Handy steht er
+   * als fester Knopf unten links (`game/wayOut.ts`). Bei nur einem Ausgang
+   * ist er es von selbst.
+   */
+  wayOut?: true;
   /** required flags before this hotspot is active */
   requires?: StoryFlag[];
   /** hide once these flags are present */

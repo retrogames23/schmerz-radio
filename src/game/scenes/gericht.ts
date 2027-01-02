@@ -103,7 +103,7 @@ function sideRoom(id: SceneId, h: Hearing, busy: string, empty: string, l: Looks
       look(`${id}Bench`, "Richtertisch", l.bench, text(l.benchText)),
       look(`${id}Left`, l.names[0], l.left, text(l.leftText)),
       look(`${id}Right`, l.names[1], l.right, text(l.rightText)),
-      spot(`${id}Out`, "Tür", "exit", l.door, (api) => api.goTo("courtCorridor"), {
+      spot(`${id}Out`, "Zurück auf den Flur", "exit", l.door, (api) => api.goTo("courtCorridor"), {
         exitDir: "right",
       }),
     ],
@@ -149,6 +149,7 @@ export const gerichtScenes: Record<string, Scene> = {
         "Ein Fahrrad im Ständer, zweimal angeschlossen. Vor einem Gericht.",
       ]),
       spot("courtBus", "Zur Haltestelle", "exit", [0, 90, 100, 10], leaveCourt, {
+        wayOut: true,
         exitDir: "down",
       }),
     ],
@@ -183,7 +184,7 @@ export const gerichtScenes: Record<string, Scene> = {
         "Eine runde Uhr ohne Ziffern. Sie ist auf zehn vor zwei stehen geblieben.",
         `Die Pförtnerin hat eine eigene am Handgelenk. ${wallClock(courtTime())}.`,
       ]),
-      spot("courtExit", "Ausgang", "exit", [0, 15, 6.2, 78], leaveCourt, { exitDir: "left" }),
+      spot("courtExit", "Ausgang", "exit", [0, 15, 6.2, 78], leaveCourt, { exitDir: "left", wayOut: true }),
     ],
   },
 
@@ -253,7 +254,7 @@ export const gerichtScenes: Record<string, Scene> = {
       look("courtTypewriter", "Schreibmaschine", [66, 41, 15, 33], () => [
         "Eine elektrische Maschine. Sie schreibt auf, was gesagt wird, und sonst nichts.",
       ]),
-      spot("courtMainOut", "Tür", "exit", [93.5, 20, 6.5, 66], (api) => api.goTo("courtCorridor"), {
+      spot("courtMainOut", "Zurück auf den Flur", "exit", [93.5, 20, 6.5, 66], (api) => api.goTo("courtCorridor"), {
         exitDir: "right",
       }),
     ],
@@ -280,7 +281,7 @@ export const gerichtScenes: Record<string, Scene> = {
       ]),
       spot(
         "courtSmallOut",
-        "Tür",
+        "Zurück auf den Flur",
         "exit",
         [81.3, 20, 8.2, 40.5],
         (api) => api.goTo("courtCorridor"),

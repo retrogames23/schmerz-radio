@@ -647,3 +647,7 @@ vorgetragene Härte, Verwaltung als Tragödie und Geborgenheit zugleich.
   was er gesehen hat, klopft Bodo ab Freitag auf jedem Kontrollgang an alle Türen in
   Korridor 26. Torben Heise kommt vorbei, um zu fragen; ans Telefon geht Bodo seit
   zwölf Jahren nicht.
+- **2027-01-02** — Konbini nach der Uhr (§5.2 Handbuch: täglich 6 bis 19 Uhr):
+  Mit dem abgegebenen Bericht ist es Freitagabend, mit dem Besuch in 4603
+  Samstagabend. Dann gilt in E67 und E71 wieder die Nachtsperre. Krolls Ablösung
+  hat sich am Freitag krankgemeldet, Ersatz kommt am Montag.

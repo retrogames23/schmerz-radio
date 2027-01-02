@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { RotateHint } from "./mobile/RotateHint";
 
 /**
  * Mobile-Stage: skaliert die Desktop-App (virtuelle 1280×720-Bühne) so,
@@ -182,18 +181,6 @@ export function MobileStage({
       >
         {overlay}
       </div>
-      <HintOnce show={rotate} />
     </div>
   );
-}
-
-/** Zeigt den Dreh-Hinweis nur beim ersten Mal, nicht nach jedem Fenster. */
-function HintOnce({ show }: { show: boolean }) {
-  const [seen, setSeen] = useState(false);
-  const wasShown = useRef(false);
-  useEffect(() => {
-    if (show) wasShown.current = true;
-    else if (wasShown.current) setSeen(true);
-  }, [show]);
-  return show && !seen ? <RotateHint /> : null;
 }

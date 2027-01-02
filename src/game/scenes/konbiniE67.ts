@@ -1,6 +1,7 @@
 import { clickRegister } from "../dialogs/raetselAkt2";
 import konbiniBg from "@/assets/scene-konbini-e67.jpg";
 import { isSaturday } from "../dialogs/samstag";
+import { konbiniNight } from "../konbiniHours";
 import type { Scene } from "../types";
 
 /**
@@ -40,7 +41,11 @@ export const konbiniE67Scenes: Record<string, Scene> = {
         kind: "talk",
         onUse: (api) =>
           api.startDialog(
-            isSaturday(api) && !api.hasFlag("act3Shopped") ? "krollSamstag" : "krollKonbini",
+            !api.hasFlag("act2Started") || !konbiniNight(api.hasFlag)
+              ? isSaturday(api) && !api.hasFlag("act3Shopped")
+                ? "krollSamstag"
+                : "krollKonbini"
+              : "krollAbend",
           ),
       },
       {
@@ -78,9 +83,9 @@ export const konbiniE67Scenes: Record<string, Scene> = {
           api.showText([
             "Glastüren, innen beschlagen. Haltbarmilch im Tetraeder, Molke, Quark in Wachspapier. Alles aus Sektor 31.",
             "Auf den Türen japanische Warnaufkleber, halb mit Tesafilm überklebt. Darunter, mit Kugelschreiber: „Tür zu! — Kroll“.",
-            api.hasFlag("act2Started")
-              ? "Das rote Lämpchen ist aus. Regelverkauf. Layard braucht nichts davon."
-              : "Das Fach ist verriegelt. Ein kleines rotes Lämpchen meldet: Nachtsperre.",
+            konbiniNight(api.hasFlag)
+              ? "Das Fach ist verriegelt. Ein kleines rotes Lämpchen meldet: Nachtsperre."
+              : "Das rote Lämpchen ist aus. Regelverkauf. Layard braucht nichts davon.",
           ]),
       },
       {
@@ -93,11 +98,11 @@ export const konbiniE67Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            api.hasFlag("act3Shopped")
+            konbiniNight(api.hasFlag)
+              ? "Graubrot in Tüten, Dosen mit blauem Stempel, Haltbarmilch. An jedem Regal ein kleines rotes Nachtsperre-Schild. Man darf sich die Waren nachts ansehen. Nur nicht nehmen."
+              : api.hasFlag("act3Shopped")
               ? "Wo das Graubrot lag, ist das Regal leer. Daneben Dosen mit blauem Stempel und Haltbarmilch."
-              : api.hasFlag("act2Started")
-              ? "Graubrot in Tüten, Dosen mit blauem Stempel, Haltbarmilch. Die Nachtsperre-Schilder sind umgedreht. Auf dem Tresen liegt noch der Bon von jemandem, der eben eingekauft hat."
-              : "Graubrot in Tüten, Dosen mit blauem Stempel, Haltbarmilch. An jedem Regal ein kleines rotes Nachtsperre-Schild. Man darf sich die Waren nachts ansehen. Nur nicht nehmen.",
+              : "Graubrot in Tüten, Dosen mit blauem Stempel, Haltbarmilch. Die Nachtsperre-Schilder sind umgedreht. Auf dem Tresen liegt noch der Bon von jemandem, der eben eingekauft hat.",
           ]),
       },
       {
@@ -114,7 +119,7 @@ export const konbiniE67Scenes: Record<string, Scene> = {
             "Ein bulliges Gerät aus beigem und braunem Hartplastik, verchromte Tasten. Das Typenschild ist japanisch. Darüber Dymo-Streifen: SUMME, STORNO, FACH 4.",
             "Daneben der Münzzähler: Schächte für jede Münzgröße, ein kleines grünes Zählfenster. Er zeigt 0000. Nachts wird nicht gezählt.",
           ].map((t, i) =>
-            i === 1 && api.hasFlag("act2Started")
+            i === 1 && !konbiniNight(api.hasFlag)
               ? "Daneben der Münzzähler: Schächte für jede Münzgröße, ein kleines grünes Zählfenster. Es rattert. Der Regelverkauf läuft seit sechs."
               : t,
           ),

@@ -150,7 +150,9 @@ export const elevatorE67Scenes: Record<string, Scene> = {
     title: "Lobby — Etage 1, E67",
     intro: (api) =>
       api.hasFlag("act3Started")
-        ? "Samstag in der Lobby. Der Tresen ist leer wie immer, aber im Konbini stehen mehr Leute als sonst. Hinten: die Quadrantenschleuse."
+        ? "Samstag in der Lobby. Der Tresen ist leer wie immer, aber im Konbini war heute schon viel los. Hinten: die Quadrantenschleuse."
+        : api.hasFlag("reportFiled")
+          ? "Abend in der Lobby. Der Tresen ist leer wie immer. Im Konbini brennt Licht, aber der Regelverkauf ist vorbei. Hinten: die Quadrantenschleuse."
         : api.hasFlag("act2Started")
           ? "Vormittag in der Lobby. Der Tresen ist leer wie immer. Im Konbini zählt das Münzwerk wieder. Hinten: die Quadrantenschleuse."
           : "Ein leerer Empfangstresen. Eine Anzeigetafel. Rechts der Aufzug, daneben hell erleuchtet die Glastür des Konbini. Hinten: die schwere Quadrantenschleuse.",
@@ -238,6 +240,7 @@ export const elevatorE67Scenes: Record<string, Scene> = {
       },
       {
         id: "lobbyElevator",
+        wayOut: true,
         x: 67.2,
         y: 27.9,
         w: 12.2,
@@ -318,11 +321,12 @@ export const elevatorE67Scenes: Record<string, Scene> = {
     hotspots: [
       {
         id: "lookE67",
+        wayOut: true,
         x: 12,
         y: 42.3,
         w: 8.4,
         h: 50,
-        label: "Wand E67 (zurück)",
+        label: "Zurück ins Gebäude E67",
         kind: "exit",
         onUse: (api) => api.goTo("sectorDoor"),
       },

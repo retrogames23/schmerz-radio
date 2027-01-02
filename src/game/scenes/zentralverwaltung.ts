@@ -211,6 +211,7 @@ export const zentralverwaltungScenes: Record<string, Scene> = {
       },
       {
         id: "zvsExitDoor",
+        wayOut: true,
         x: 60,
         y: 78,
         w: 40,

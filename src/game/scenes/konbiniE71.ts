@@ -1,4 +1,5 @@
 import konbiniE71Bg from "@/assets/scene-konbini-e71.jpg";
+import { konbiniNight } from "../konbiniHours";
 import type { Scene } from "../types";
 
 /**
@@ -45,7 +46,9 @@ export const konbiniE71Scenes: Record<string, Scene> = {
         h: 32,
         label: "Rosa Minden (Versorgungswartin)",
         kind: "talk",
-        onUse: (api) => api.startDialog("mindenKonbini"),
+        onUse: (api) => api.startDialog(
+            api.hasFlag("act2Started") && konbiniNight(api.hasFlag) ? "mindenAbend" : "mindenKonbini",
+          ),
       },
       {
         id: "konbiniTickerSpotE71",
@@ -72,7 +75,7 @@ export const konbiniE71Scenes: Record<string, Scene> = {
         onUse: (api) =>
           api.showText([
             "Glastüren, penibel gefegt. Haltbarmilch, Molke, Infusionslösungen für den Hausgebrauch — alles mit dem blauen Behördenstempel.",
-            api.hasFlag("act2Started") ? "Ein Schild in zwei Sprachen: „Nachtsperre ab 19 Uhr“. Jetzt ist es umgedreht: „Regelverkauf“. Auf dem Tresen liegt ein abgezeichneter Rezeptzettel." : "Ein Schild in zwei Sprachen: „Nachtsperre ab 19 Uhr“. Darunter, handschriftlich: „Auch für Kollegen. — R. Minden“.",
+            !konbiniNight(api.hasFlag) ? "Ein Schild in zwei Sprachen: „Nachtsperre ab 19 Uhr“. Jetzt ist es umgedreht: „Regelverkauf“. Auf dem Tresen liegt ein abgezeichneter Rezeptzettel." : "Ein Schild in zwei Sprachen: „Nachtsperre ab 19 Uhr“. Darunter, handschriftlich: „Auch für Kollegen. — R. Minden“.",
           ]),
       },
       {
@@ -100,7 +103,9 @@ export const konbiniE71Scenes: Record<string, Scene> = {
         onUse: (api) =>
           api.showText([
             "Dasselbe japanische Modell wie in E67: beiges Hartplastik, verchromte Tasten, Dymo-Streifen. Nur dass hier alles aussieht, als würde es täglich desinfiziert.",
-            "Der Münzzähler zeigt 0000. Ein Zettel am Gehäuse: „Zählwerk empfindlich. Bitte nicht anlehnen.“",
+            konbiniNight(api.hasFlag)
+              ? "Der Münzzähler zeigt 0000. Ein Zettel am Gehäuse: „Zählwerk empfindlich. Bitte nicht anlehnen.“"
+              : "Im Zählfenster steht eine kleine Zahl. Viel ist heute noch nicht durchgelaufen. Ein Zettel am Gehäuse: „Zählwerk empfindlich. Bitte nicht anlehnen.“",
           ]),
       },
     ],

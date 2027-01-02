@@ -152,6 +152,7 @@ export const corridor11Scenes: Record<string, Scene> = {
       },
       {
         id: "backElevator11",
+        wayOut: true,
         x: 24,
         y: 80,
         w: 52,

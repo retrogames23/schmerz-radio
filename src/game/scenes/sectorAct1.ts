@@ -159,6 +159,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       },
       {
         id: "backHallwayS",
+        wayOut: true,
         x: 0,
         y: 30,
         w: 20,
@@ -226,6 +227,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       },
       {
         id: "elevatorBack",
+        wayOut: true,
         x: 5,
         y: 82,
         w: 55,
@@ -390,6 +392,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       },
       {
         id: "e71ElevatorOut",
+        wayOut: true,
         x: 30,
         y: 15,
         w: 40,
@@ -494,6 +497,7 @@ export const sectorAct1Scenes: Record<string, Scene> = {
       },
       {
         id: "backLobby",
+        wayOut: true,
         x: 22,
         y: 79.5,
         w: 53.1,

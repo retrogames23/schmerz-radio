@@ -1276,6 +1276,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
       },
       {
         id: "toSector",
+        wayOut: true,
         x: 44.05,
         y: 34.7,
         w: 13.9,
