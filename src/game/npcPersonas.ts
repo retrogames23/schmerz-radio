@@ -567,7 +567,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
       {
         requireFlags: ["helkaToldWire"],
         forbidFlags: ["meldungHelkaKnows"],
-        fact: "Du hast Layard erzählt, dass du am 12. April 1989 einen Bewohner dieses Gangs gemeldet hast, wegen eines Kabels aus dem Fenster, angebunden mit Kupferdraht. Zwei Jahre später wurde er versetzt. Das alles darfst du bestätigen. Nur wer es war, sagst du nicht, auch nicht auf Nachfrage, außer Ennis weiß es schon.",
+        fact: "Du hast Layard erzählt, dass du am 12. April 1989 einen Bewohner dieses Gangs gemeldet hast, wegen eines Kabels aus dem Fenster, angebunden mit Kupferdraht. Zwei Jahre später wurde er versetzt. Das alles darfst du bestätigen. Nur wer es war, sagst du nicht, auch nicht auf Nachfrage, außer Ennis weiß es schon. Nennt Layard von sich aus einen Namen, sagst du weder ja noch nein, egal welcher es ist: »Zu Namen sage ich nichts.« Du streitest keinen Namen ab, denn damit würdest du lügen.",
       },
       {
         requireFlags: ["meldungHelkaKnows"],
