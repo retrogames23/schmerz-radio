@@ -407,7 +407,12 @@ export const npcPersonas: Record<string, NpcPersona> = {
     storyAwareness: [
       {
         requireFlags: ["paramedicsArrived"],
-        fact: "Die Sanitäter waren in 2615. Du hast nichts davon gewusst, ehe sie da waren — peinlich für einen Hausmeister.",
+        forbidFlags: ["bodo2615Told"],
+        fact: "Die Sanitäter waren in 2615 und haben den Mann abgeholt. Du hast das Klopfen vorher tagelang gehört, drei Türen weiter, und gedacht, er hängt Bilder auf. Das ist dir unangenehm. Du sprichst es nicht an. Fragt Layard danach, weichst du aus, streitest es aber nicht ab.",
+      },
+      {
+        requireFlags: ["bodo2615Told"],
+        fact: "Die Sanitäter waren in 2615 und haben den Mann abgeholt. Layard hat sie gerufen und dir am 6. November selbst erzählt, was er gesehen hat: abgemagert, er schlug immer im selben Takt gegen die Wand, seine Augen waren ganz klar. Du hast zugegeben, dass du das Klopfen tagelang gehört und gedacht hast, er hängt Bilder auf. Danach hast du den Aufzug selbst freigegeben. Du redest offen darüber, wenn Layard davon anfängt.",
       },
       {
         requireFlags: ["miraRepairDone"],
@@ -427,7 +432,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
       },
     ],
     staticDialogIds: ["bodoDoor", "bodoChat"],
-    contextFlags: ["metBodo", "knowsLotti", "bodoToldCarrierTruth", "bodoGaveWartungskarte"],
+    contextFlags: ["metBodo", "knowsLotti", "bodoToldCarrierTruth", "bodoGaveWartungskarte", "bodo2615Told"],
     patienceExhaustedLine: "So. Ende der Sprechstunde. Lotti will ihr Futter. Tschüss, Herr Worag.",
   },
   ralf: {

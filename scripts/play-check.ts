@@ -123,6 +123,8 @@ class Game {
 
   steps = 0;
   reached = new Map<Ending, number>();
+  /** Wie der Aufzug frei wurde: im Gespräch über 2615 oder an Bodos Terminal. */
+  lift: "ehrlich" | "heimlich" | null = null;
   errors = new Set<string>();
   log: string[] = [];
 
@@ -320,6 +322,8 @@ class Game {
       this.flags.has("gaveB3ToPhilippe")
     )
       this.api.setFlag("noticedTransferCode");
+    if (!this.lift && this.flags.has("elevatorMaintCleared"))
+      this.lift = this.flags.has("bodo2615Told") ? "ehrlich" : "heimlich";
   }
 
   private act() {
@@ -683,7 +687,9 @@ for (let seed = firstSeed; seed < firstSeed + games; seed++) {
   while (!game.done && game.steps < MAX_STEPS) game.step();
   const ok = game.done && !game.errors.size;
   const ends = [...game.reached].map(([e, s]) => `Ende ${e} (${s})`).join(", ");
-  console.log(`${ok ? "OK  " : "FEHL"} Partie ${seed}: ${ends || "kein Ende erreicht"}`);
+  console.log(
+    `${ok ? "OK  " : "FEHL"} Partie ${seed}, Aufzug ${game.lift ?? "gesperrt"}: ${ends || "kein Ende erreicht"}`,
+  );
   if (ok) continue;
   failed++;
   for (const e of game.errors) console.log(`     ${e}`);

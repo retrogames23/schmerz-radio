@@ -1,6 +1,7 @@
 # 2615: Bauplan für den ehrlichen Weg bei Bodo
 
-Stand: 2.1.2027. Entwurf, noch nichts gebaut. Offene Entscheidungen in Abschnitt 8.
+Stand: 2.1.2027. Etappe 1 ist gebaut (`src/game/dialogs/bodo2615.ts`), Etappe 2 ist offen.
+Alle vier Entscheidungen aus Abschnitt 8 sind wie empfohlen getroffen.
 
 ## 1. Worum es geht
 
@@ -44,7 +45,7 @@ gesehen hat.
 
 - **„Ich habe nur das Siegel gesehen.“** Bodo nickt und liest weiter. Der Aufzug
   bleibt gesperrt. Beim nächsten Besuch gibt es: „Ich war doch dabei.“ Bodo: „Ich
-  weiß. Philippe hat eine laute Stimme, wenn er Angst hat.“
+  weiß. Von meiner Tür aus sieht man die 2615.“
 - **„Ich habe die Sanitäter gerufen.“** Das Gespräch geht weiter.
 
 **Was Layard erzählt.** Ein Mann um die vierzig, abgemagert. Er hat gegen die Wand
@@ -87,8 +88,8 @@ und damit der Kellerschlüssel.
 | Folgen | wie heute | siehe Abschnitt 6 |
 
 Wer Bodo einmal weggeschickt hat und die Sperre stehen ließ, kann danach noch
-ehrlich sein. Wer den Aufzug heimlich freigegeben hat, kann später trotzdem über
-2615 reden. Dann fehlt im Gespräch nur der Teil mit dem Aufzug.
+ehrlich sein. Wer den Aufzug heimlich freigegeben hat, kann am selben Tag trotzdem
+noch über 2615 reden. Dann fehlt im Gespräch nur der Teil mit dem Aufzug.
 
 Nach dem ehrlichen Gespräch lässt sich Bodo nicht mehr wegschicken.
 
