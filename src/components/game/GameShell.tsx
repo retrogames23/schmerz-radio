@@ -1,6 +1,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { lazyWithRetry } from "@/lib/lazyWithRetry";
 import { GameProvider } from "@/game/GameContext";
+import { clearHintState } from "@/game/hints";
 import { getBook } from "@/game/books";
 import { getLibraryReadableBook } from "@/game/books/libraryBooks";
 import { InventoryDragProvider } from "@/game/InventoryDragContext";
@@ -148,6 +149,11 @@ function DsaMusicBridge() {
 export default function GameShell({ resume = false }: { resume?: boolean }) {
   const [pauseOpen, setPauseOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState<false | HelpTab>(false);
+
+  // Ein neues Spiel beginnt ohne die Tipps, die im letzten aufgedeckt wurden.
+  useEffect(() => {
+    if (!resume) clearHintState();
+  }, [resume]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -171,6 +171,16 @@ describe("Akt III: die Suche", () => {
     assert.ok(!SEARCH_FLAGS.some((f) => g.api.hasFlag(f)) && !g.items.has("okwuListe"));
   });
 
+  it("nennt den nächsten Schritt, auch wenn noch niemand verdächtig ist", () => {
+    const at = (...more: StoryFlag[]) =>
+      getActiveHints(game([...base, "act3ClueSeal", "act3ClueHeise", ...more]).api).map((q) => q.id);
+    assert.ok(at().includes("act3.whoOpens"));
+    assert.ok(at("elsnerOrderTold").includes("act3.money"));
+    assert.ok(!at("elsnerOrderTold").includes("act3.whoOpens"));
+    assert.ok(at("heardZeroIsInfinity").includes("act3.setsuko"));
+    assert.ok(!at("heardZeroIsInfinity").includes("act3.whoOpens"));
+  });
+
   it("verweist nur auf vorhandene Zeilen", () => {
     for (const t of Object.values(sucheDialogs))
       for (const line of Object.values(t.lines))
