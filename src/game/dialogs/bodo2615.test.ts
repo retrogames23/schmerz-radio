@@ -134,6 +134,12 @@ describe("Bodo und die 2615", () => {
     const after = prompt("metBodo", "paramedicsArrived", "bodo2615Told");
     assert.match(after, /redest offen darüber/);
     assert.doesNotMatch(after, /weichst du aus/);
+    // Die Sperre kennt er, solange sie gilt.
+    assert.match(prompt("metBodo", "elevatorMaintBlocked"), /auf der Anzeige stehst du/);
+    assert.doesNotMatch(
+      prompt("metBodo", "elevatorMaintBlocked", "elevatorMaintCleared"),
+      /auf der Anzeige stehst du/,
+    );
   });
 
   /** Alle Texte eines Gesprächs, die bei diesen Merkern zu sehen sind. */

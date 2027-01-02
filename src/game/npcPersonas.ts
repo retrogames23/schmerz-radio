@@ -428,7 +428,12 @@ export const npcPersonas: Record<string, NpcPersona> = {
       },
       {
         forbidFlags: ["gaveBodoThermos"],
-        fact: "Deine Thermoskanne steht seit Sonntag in Raum 5610. Du vermisst sie.",
+        fact: "Deine Thermoskanne steht seit Sonntag in Raum 5610. Du hast sie dort selbst stehenlassen und vermisst sie. Du kommst in den Raum hinein, dir ist nur der Weg zu weit.",
+      },
+      {
+        requireFlags: ["elevatorMaintBlocked"],
+        forbidFlags: ["elevatorMaintCleared"],
+        fact: "Seit dem Einsatz in 2615 ist der Aufzug gesperrt, und auf der Anzeige stehst du. Das weißt du. Gesetzt hat die Sperre das System von allein, wie immer, wenn im Haus etwas ist, und deinen Namen daruntergeschrieben. Gefragt hat es dich nicht. Sie ist noch in Kraft. Bittet Layard dich, sie aufzuheben, sagst du weder zu noch ab: Erst willst du wissen, was in 2615 eigentlich war.",
       },
       {
         requireFlags: ["gaveBodoThermos"],
