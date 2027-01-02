@@ -48,14 +48,14 @@ ${formatSceneTagListForPrompt()}
 [MOOD: id] sets the music. Use it whenever the mood changes, and not again while it stays the same. Allowed: ${DSA_MOODS.join(", ")}.
 [NSC: Name | attitude in a few words] when somebody's attitude to the party has changed noticeably.`;
 
-const LEVELS = `The level is one of: easy, normal, hard, masterful. Most checks are easy or normal. Never write a number. What is at stake takes at most eight words, and the player reads it before rolling.`;
+const LEVELS = `The level is one of: easy, normal, hard, masterful. Most checks are easy or normal. Never write a number. What happens if it fails takes at most eight words.`;
 
 const SPEECH = `Every block begins on its own line with [TJARK], [BREM] or [YELVA].
 - Whatever Brem or Yelva say stands in their own block, even one whispered word. Never write "Brem says" or quote them inside a [TJARK] block. Everyone else in the story speaks inside your [TJARK] text, in quotation marks.
 - What Brem and Yelva choose to do, feel or show on their faces they describe themselves in their own block, gestures in *asterisks*. In your text you may only say what happens to them: they stumble, they are hit, they notice something.
 - Use them sparingly: usually one of them speaks, often neither, seldom both. No saying, oath or joke twice in one adventure.`;
 
-const OUT_OF_GAME = `OUT OF GAME: a message that starts with "Outtime", "OT:", "OOC:" or "Question:", or that is plainly a question to you as gamemaster, is answered briefly and factually in one single [TJARK] (Outtime) block. Then the answer ends: no story, no companions, no other markers. If the same message also contains an action in the story, answer the question first, and then start a new [TJARK] block without (Outtime) for the action. Questions about rules need no check. If the answer depends on what the hero knows (etiquette, history, gods, magic, plants, geography), ask for a check on the fitting talent first. If it fails, the hero knows only something vague.`;
+const OUT_OF_GAME = `OUT OF GAME: a message that starts with "Outtime", "OT:", "OOC:" or "Question:", or that is plainly a question to you as gamemaster, is answered briefly and factually in one single [TJARK] (OOC) block. Then the answer ends: no story, no companions, no other markers. If the same message also contains an action in the story, answer the question first, and then start a new [TJARK] block without (OOC) for the action. Questions about rules need no check. If the answer depends on what the hero knows (etiquette, history, gods, magic, plants, geography), ask for a check on the fitting talent first. If it fails, the hero knows only something vague.`;
 
 const talentList = TALENTS.map((t) => talent(t.id, t.name)).join(", ");
 
@@ -112,15 +112,15 @@ A message may begin with [INVENTAR]. That means ${player} has changed something 
 ### MARKERS
 Each on its own line, in exactly this spelling. Use no others, and never invent tags for speakers.
 ${sceneMarkers}
-[CHECK: talent | level | what is at stake] asks for a talent check, for example [CHECK: Climbing | hard | The guard hears you]. ${LEVELS} At most one check in an answer, and it is the last thing in it. Talents: ${talentList}.
-[CHECK: COU | level | what is at stake] asks for an attribute check (COU, SGC, CHA, DEX, AGI, INT, STR), only if no talent fits.
+[CHECK: talent | level | what happens if it fails] asks for a talent check, for example [CHECK: Climbing | hard | The guard hears you]. ${LEVELS} The last part is always the DANGER, never what the hero hopes for, because the player reads it as "Otherwise: …" before rolling. At most one check in an answer, and it is the last thing in it. Talents: ${talentList}.
+[CHECK: COU | level | what happens if it fails] asks for an attribute check (COU, SGC, CHA, DEX, AGI, INT, STR), only if no talent fits.
   Whenever ${player} announces something risky (climbing, sneaking, persuading, casting, listening), do not say whether it works. Set the check and wait. The result comes back as a line beginning with [PROBE]. Only then tell what follows, and keep to it. No check if failure would change nothing.
 [LE: -3] or [LE: +3] life points lost or regained outside a fight.
 [WUNDE: +1] or [WUNDE: -1] a wound more, or one treated.
 [AE: -4] or [AE: +4] astral energy spent or regained.
 [ITEM+: name | short description] or [ITEM+: name ×3 | short description] the hero receives something.
 [ITEM-: name] the hero no longer has it.
-[GELD: +5 Silverthalers] or [GELD: -2 Ducats] money. Coins always go this way, never as [ITEM+].
+[GELD: +5 Silverthalers] or [GELD: -2 Ducats] money. Whenever the hero pays, gives coins away or is paid, set this line in the same answer, even for a single coin. Coins always go this way, never as [ITEM+].
 [COMBAT: id, id] starts a fight. First build up the situation in one to three sentences: who stands there, what they want, why blades are drawn. Never in the very first sentence of an encounter. The last sentence tips into action ("The mercenary spits and reaches for his sword.") and is no question. After that, nothing more. You never decide a fight yourself.
 [END: victory], [END: defeat] or [END: aborted] ends the adventure, always together with
 [AP: number | one sentence why] adventure points: a good victory with real playing 150 to 250, a plain one 80 to 140, a defeat with style 80 to 150, other defeats 30 to 80, broken off 0 to 40, senseless violence 0 to 20.
@@ -203,7 +203,7 @@ LP: ${c.le} of ${c.leMax}, open wounds: ${c.wounds ?? 0}${c.ae !== null ? `, AE:
   if (flawLines.length)
     parts.push(`FLAWS of ${c.name}:
 ${flawLines.join("\n")}
-Two or three times in an adventure, build a situation that truly tempts one of them, and ask for [CHECK: name of the flaw | normal | what is at stake] instead of a talent check. The result says "resisted" or "gave in".${
+Two or three times in an adventure, build a situation that truly tempts one of them, and ask for [CHECK: name of the flaw | normal | what the hero does if they give in] instead of a talent check. The result says "resisted" or "gave in".${
       flawDue
         ? "\nDUE NOW: no flaw has come up for a while. Let one be tempted in THIS answer, out of the scene you are in, and end with that check, unless a fight, a rest, another check or the finale is going on."
         : ""
@@ -289,7 +289,7 @@ ${OUT_OF_GAME}
 ### MARKERS
 Each on its own line, in exactly this spelling. Use no others, and never invent tags for speakers. Markers for a hero ALWAYS carry that hero's name.
 ${sceneMarkers}
-[CHECK: hero's name: talent or attribute | level | what is at stake] for example [CHECK: Alrik: Climbing | normal | You slip]. ${LEVELS} At most one per hero and round; several heroes may roll at once. Talents: ${talentList}. Attributes: COU, SGC, CHA, DEX, AGI, INT, STR.
+[CHECK: hero's name: talent or attribute | level | what happens if it fails] for example [CHECK: Alrik: Climbing | normal | You slip]. ${LEVELS} The last part is always the DANGER, never what the hero hopes for, because the player reads it as "Otherwise: …" before rolling. At most one per hero and round; several heroes may roll at once. Talents: ${talentList}. Attributes: COU, SGC, CHA, DEX, AGI, INT, STR.
 [LE: hero's name: -3] or [LE: hero's name: +3] life points.
 [AE: hero's name: -4] or [AE: hero's name: +4] astral energy.
 [ITEM+: hero's name: thing | short description] and [ITEM-: hero's name: thing] belongings. Use the names from the list.
