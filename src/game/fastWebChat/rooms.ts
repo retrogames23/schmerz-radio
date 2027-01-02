@@ -9,7 +9,7 @@ import {
   FASTWEB_PERSONA_IDS,
   FASTWEB_TOPICS,
 } from "./personas";
-import { FASTWEB_BYE_LINES, FASTWEB_WAKE_LINES } from "./promptBuilder";
+import { FASTWEB_BYE_LINES, FASTWEB_WAKE_LINES } from "./lines";
 import {
   GFA_BYE_LINES,
   GFA_LORE_GUARD,

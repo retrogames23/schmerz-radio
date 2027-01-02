@@ -21,7 +21,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { openThreads } from "@/game/dsa/heroMemory";
 import { getSetting } from "@/game/dsa/llmAdventure";
 import { upgradeToHero } from "@/game/dsa/advancement";
-import { useT } from "@/i18n";
+import { getLang, useT } from "@/i18n";
+import { PATIENCE_LINES } from "@/game/patienceLines";
+import { replyLang, replyStyle } from "@/game/replyLanguage";
 
 interface UiMsg {
   role: "user" | "assistant";
@@ -152,6 +154,7 @@ function FreeChatInner({
   const persistedRef = useRef(false);
 
   const isMarv = npcId === "marv9";
+  const lang = replyLang(getLang());
   const { sfxVolume } = useSettings();
   const sfxVolumeRef = useRef(sfxVolume);
   sfxVolumeRef.current = sfxVolume;
@@ -273,12 +276,13 @@ function FreeChatInner({
       resonance: game.resonance,
       activeFlags,
       playedDialogIds: playedDialogIds(persona, (f) => game.flags.has(f)),
-    });
-    if (!isTjark) return base;
+    }, lang);
+    const style = replyStyle(lang) && `\n\n${replyStyle(lang)}`;
+    if (!isTjark) return base + style;
     // Tjark-Zusatzblock: Heldenakte aus den DSA-Abenteuern.
     const chron = (heroMemory?.chronicle ?? []).slice(-6);
     const npcs = (heroMemory?.npcs ?? []).slice(-12);
-    if (chron.length === 0 && npcs.length === 0 && !heroName) return base;
+    if (chron.length === 0 && npcs.length === 0 && !heroName) return base + style;
     const chronLines = chron
       .map(
         (c, i) =>
@@ -305,8 +309,8 @@ ${
 }
 
 Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Meister-Rollenspiel ("Du betrittst …"), sondern erzähl wie ein Mitspieler/Freund ("Weißt du noch, wie …"). Wenn Layard nichts dazu fragt, brauchst du es auch nicht von dir aus zu erwähnen — außer in der ersten Begrüßung passt es.`;
-    return base + block;
-  }, [persona, game.scene, game.resonance, game.flags, isTjark, heroMemory, heroName, heroClass]);
+    return base + block + style;
+  }, [lang, persona, game.scene, game.resonance, game.flags, isTjark, heroMemory, heroName, heroClass]);
 
   // === Stufe 3: Auto-Opener, sobald Tjark-Memory geladen ist ===
   // Wenn der Free-Chat leer startet und es mindestens einen Chronik-Eintrag
@@ -321,17 +325,26 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
     const last = chron[chron.length - 1];
     const statusTail =
       last.status === "victory"
-        ? "— war eine gute Runde."
+        ? t("— war eine gute Runde.")
         : last.status === "defeat"
-          ? "— bitterer Ausgang."
-          : "— wir hatten ja abgebrochen.";
-    const hero = heroName ?? "dein Held";
-    const opener = `Hey Layard! Schön dass du wieder vorbeischaust. Ich denke noch an unsere letzte Runde${last.title ? ` »${last.title}«` : ""}: ${last.summary} ${statusTail} Hat ${hero} sich erholt — magst du nochmal ran?`;
+          ? t("— bitterer Ausgang.")
+          : t("— wir hatten ja abgebrochen.");
+    const opener = t(
+      "Hey Layard! Schön dass du wieder vorbeischaust. Ich denke noch an unsere letzte Runde{titel}: {inhalt} {ausgang} Hat {held} sich erholt — magst du nochmal ran?",
+      {
+        vars: {
+          titel: last.title ? ` »${last.title}«` : "",
+          inhalt: last.summary,
+          ausgang: statusTail,
+          held: heroName ?? t("dein Held"),
+        },
+      },
+    );
     openerInsertedRef.current = true;
     setMessages([{ role: "assistant", content: opener }]);
-  }, [isTjark, heroMemory, heroName, messages.length, sending]);
+  }, [isTjark, heroMemory, heroName, messages.length, sending, t]);
 
-  const fewshotPreview = useMemo(() => getFewshotMetaDeflection(persona), [persona]);
+  const fewshotPreview = useMemo(() => getFewshotMetaDeflection(persona, lang), [persona, lang]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -358,7 +371,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
     setMessages(next);
     setSending(true);
     try {
-      const fewshot: ChatMsg[] = getFewshotMetaDeflection(persona).flatMap((ex) => [
+      const fewshot: ChatMsg[] = getFewshotMetaDeflection(persona, lang).flatMap((ex) => [
         { role: "user", content: ex.user } as ChatMsg,
         { role: "assistant", content: ex.assistant } as ChatMsg,
       ]);
@@ -420,7 +433,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
         if (after.remaining === 0) {
           setMessages((prev) => [
             ...prev,
-            { role: "assistant", content: persona.patienceExhaustedLine },
+            { role: "assistant", content: t(PATIENCE_LINES[npcId]) },
           ]);
         }
       }

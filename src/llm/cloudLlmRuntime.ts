@@ -1,6 +1,7 @@
 import type { ChatMsg, LlmContext, LlmRuntime } from "./runtime";
 import { supabase } from "@/integrations/supabase/client";
 import { chatLiveTrack } from "@/dev/chatLive";
+import { getLang } from "@/i18n";
 import { getPersona } from "@/game/npcPersonas";
 
 // Globaler Hook für UI-Side-Effects (Spenden-Modal triggern, Counter aktualisieren).
@@ -147,6 +148,7 @@ export function createCloudRuntime(npcId: string): LlmRuntime {
           history: priorHistory,
           userMessage: last.content,
           anonId: token ? undefined : anonId,
+          lang: getLang(),
         }),
       });
 

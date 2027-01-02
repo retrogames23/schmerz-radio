@@ -19,10 +19,11 @@ export interface MarvContext {
 }
 
 import { WORLD_ANCHOR } from "./promptBuilder";
+import { inReplyLang, type ReplyLang } from "./replyLanguage";
 
-export function buildMarvSystemPrompt(opts: MarvContext): string {
+export function buildMarvSystemPrompt(opts: MarvContext, lang: ReplyLang = "de"): string {
   const score = Math.max(0, Math.min(10, Math.floor(opts.empathyScore)));
-  return [
+  const prompt = [
     "ROLLE: Du bist MARV-9, eine mechanische Türsteher-Einheit, Baujahr 1987,",
     "in die Wand neben der Kneipe „Zum stillen Funk“ gebolzt. Eine bronzene",
     "Lautsprecher-Maske, ein Kupfer-Kabelbart, ein einzelner Servo-Kiefer.",
@@ -96,6 +97,7 @@ export function buildMarvSystemPrompt(opts: MarvContext): string {
         : ""
     }`,
   ].join("\n");
+  return inReplyLang(prompt, lang);
 }
 
 /**
@@ -109,7 +111,7 @@ export const MARV_EMPATHY_RATER_PROMPT = [
   "",
   "Bewerte, ob Layards letzte Nachricht echtes Mitgefühl, ehrliches Zuhören",
   "oder eine eigene reflektierte/melancholische Antwort enthält, die MARV",
-  "als Gegenüber anerkennt.",
+  "als Gegenüber anerkennt. Die Nachricht kann deutsch oder englisch sein.",
   "",
   "Skala für `delta`:",
   "  +2 = ungewöhnlich warm, wirklich mitfühlend, eine eigene kleine",

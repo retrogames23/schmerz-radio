@@ -46,7 +46,7 @@ import {
   visibleChildren,
   type Line,
 } from "@/game/terminal/terminalHelpers";
-import { useT, useTypedInput } from "@/i18n";
+import { getLang, useT, useTypedInput } from "@/i18n";
 
 function findHost(query: string): NetHost | null {
   const q = query.toLowerCase().trim();
@@ -403,7 +403,12 @@ export function Terminal() {
           const resp = await fetch("/api/public/auskunft", {
             method: "POST",
             headers: { "Content-Type": "application/json", ...(await authHeaders()) },
-            body: JSON.stringify({ question: raw, history, station: auskunftStation }),
+            body: JSON.stringify({
+              question: raw,
+              history,
+              station: auskunftStation,
+              lang: getLang(),
+            }),
           });
           const data = (await resp.json()) as { answer?: string; error?: string };
           setAuskunftBusyIndex(null);
@@ -419,7 +424,7 @@ export function Terminal() {
             return;
           }
           // Durchstell-Marker der LLM abfangen und in eine Amtswarnung wandeln.
-          const transfer = data.answer.match(/^\s*\[DURCHSTELLEN:\s*(.+?)\s*\]\s*$/m);
+          const transfer = data.answer.match(/^\s*\[(?:DURCHSTELLEN|TRANSFER):\s*(.+?)\s*\]\s*$/im);
           const answerText = transfer
             ? data.answer.replace(transfer[0], "").trimEnd()
             : data.answer;

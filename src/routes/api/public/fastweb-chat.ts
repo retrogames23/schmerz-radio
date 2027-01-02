@@ -2,6 +2,7 @@ import { getRequestUserId, authRequiredResponse } from "@/lib/requestUser.server
 import { askCharacter } from "@/lib/characterChat";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
+import { chatRoomStyle, inReplyLang, replyLang } from "@/game/replyLanguage";
 import { buildRoomSystemPrompt } from "@/game/fastWebChat/promptBuilder";
 import { getChatRoom } from "@/game/fastWebChat/rooms";
 
@@ -126,7 +127,9 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
           trigger?: unknown;
           playerName?: unknown;
           room?: unknown;
+          lang?: unknown;
         };
+        const lang = replyLang(b.lang);
 
         const room = getChatRoom(typeof b.room === "string" ? b.room : null);
         const PERSONA_SET = new Set<string>(room.personaIds);
@@ -205,9 +208,10 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
         const playerName = playerNameClean.length > 0 ? playerNameClean : room.defaultPlayerName;
 
         // Server-Guard: nicht überschreibbar
-        const guard = room.serverGuard;
+        const guard = inReplyLang(room.serverGuard, lang);
 
-        const systemPrompt = buildRoomSystemPrompt(room, allowedPersonas);
+        const systemPrompt = buildRoomSystemPrompt(room, allowedPersonas, lang);
+        const style = chatRoomStyle(lang);
 
         const historyBlock =
           history.length === 0
@@ -236,6 +240,7 @@ export const Route = createFileRoute("/api/public/fastweb-chat")({
           messages: [
             { role: "system", content: guard },
             { role: "system", content: systemPrompt },
+            ...(style ? [{ role: "system", content: style }] : []),
             { role: "user", content: userPrompt },
           ],
           temperature: 0.85,

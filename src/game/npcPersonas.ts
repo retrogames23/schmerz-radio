@@ -67,8 +67,6 @@ export interface NpcPersona {
   kennt1046?: true | StoryFlag;
   /** Story-Flags, die als »was Layard schon weiß/getan hat« gerendert werden. */
   contextFlags?: StoryFlag[];
-  /** Satz, den der NPC sagt, wenn die Geduld auf 0 fällt. */
-  patienceExhaustedLine: string;
 }
 
 export interface ConditionalFact {
@@ -161,8 +159,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
     ],
     staticDialogIds: ["setsukoIntro", "setsukoHub", "setsukoSamstag", "setsukoSamstagHub"],
     contextFlags: ["metSetsuko", "heardZeroIsInfinity", "setsukoOshoDone", "act3SetsukoAdmitted"],
-    patienceExhaustedLine:
-      "Ich muss weitermalen, sonst trocknet die Kante. Kommen Sie wieder, aber klopfen Sie lauter!",
   },
   walter: {
     id: "walter",
@@ -219,8 +215,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
     ],
     staticDialogIds: ["walterIntro", "walterHub"],
     contextFlags: ["metWalter", "walterTech", "walterResonanz", "walterBearing"],
-    patienceExhaustedLine:
-      "Ich muss den Schreiber nachfüllen, sonst fehlt mir eine Nacht in der Kurve. Kommen Sie wieder, aber klopfen Sie fest, ich höre Kopfhörer.",
   },
   herbert: {
     id: "herbert",
@@ -272,8 +266,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
     ],
     staticDialogIds: ["herbertTalk"],
     contextFlags: ["metHerbert"],
-    patienceExhaustedLine:
-      "Ich muss noch die Karten sortieren, Herr Worag. Kommen Sie gern wieder — dienstags, donnerstags, sonntags.",
   },
   philippe: {
     id: "philippe",
@@ -345,7 +337,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
     ],
     staticDialogIds: ["philippeAtDoor"],
     contextFlags: ["metPhilippe", "talkedPhilippe2613", "paramedicsArrived", "gaveB3ToPhilippe"],
-    patienceExhaustedLine: "Tut mir leid. Ich … kann gerade nicht mehr. Ein andermal vielleicht.",
   },
   bodo: {
     id: "bodo",
@@ -442,7 +433,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
     ],
     staticDialogIds: ["bodoDoor", "bodoChat"],
     contextFlags: ["metBodo", "knowsLotti", "bodoToldCarrierTruth", "bodoGaveWartungskarte", "bodo2615Told"],
-    patienceExhaustedLine: "So. Ende der Sprechstunde. Lotti will ihr Futter. Tschüss, Herr Worag.",
   },
   ralf: {
     id: "ralf",
@@ -512,7 +502,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
       "ralfToldSelbst",
       "ralfToldBoxbude",
     ],
-    patienceExhaustedLine: "Die Schachtel ist leer, und ich bin es auch. Gehen Sie ruhig weiter.",
   },
   helka: {
     id: "helka",
@@ -634,7 +623,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
       "meldungHelkaWent",
       "meldungEnnisTold",
     ],
-    patienceExhaustedLine: "Bitte entschuldigen Sie. Ich muss jetzt die Tür schließen.",
   },
   mira: {
     id: "mira",
@@ -803,7 +791,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
       "miraConfrontedTrespass",
       "miraTrespassAdmitted",
     ],
-    patienceExhaustedLine: "Schon gut. Du weißt, wo du mich findest. Pass auf dich auf.",
   },
   okwu: {
     id: "okwu",
@@ -879,8 +866,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
     ],
     staticDialogIds: ["okwu1", "okwu2", "okwu3", "okwu4"],
     contextFlags: ["metOkwu", "okwuLayer2", "okwuLayer3", "okwuLayer4"],
-    patienceExhaustedLine:
-      "So, Herr Worag. Da draußen warten noch Leute, die kürzer reden. Kommen Sie ein andermal wieder.",
   },
   tjark: {
     id: "tjark",
@@ -945,7 +930,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
       "askedTjarkAboutDsa",
       "askedTjarkAboutGroup",
     ],
-    patienceExhaustedLine: "Du, ich muss mich um die Runde kümmern. Komm später noch mal vorbei.",
   },
   bram: {
     id: "bram",
@@ -995,7 +979,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
     ],
     staticDialogIds: [],
     contextFlags: [],
-    patienceExhaustedLine: "Layard. Setz dich kurz, trink was. Frag mich später noch mal.",
   },
   marv9: {
     id: "marv9",
@@ -1041,8 +1024,6 @@ export const npcPersonas: Record<string, NpcPersona> = {
     storyAwareness: [],
     staticDialogIds: [],
     contextFlags: ["marvOiled", "marvUnlocked", "metMarv"],
-    patienceExhaustedLine:
-      "Geh rein oder geh weg, Layard. Mein Servo-Kiefer braucht eine Pause … die er nicht bekommt.",
   },
 };
 
