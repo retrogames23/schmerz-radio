@@ -23,7 +23,9 @@ export const cinemaE71Scenes: Record<string, Scene> = {
     intro: (api) =>
       api.hasFlag("act3Started")
         ? "Reihen roter Klappsitze, alle leer. Auch samstags läuft hier nichts, nur die Notbeleuchtung brennt. Hinten surrt der Projektor im Leerlauf."
-        : api.hasFlag("act2Started")
+        : api.hasFlag("reportFiled")
+          ? "Reihen roter Klappsitze, alle leer. Auch am Freitagabend gibt es keine Vorstellung, nur die Notbeleuchtung brennt. Hinten surrt der Projektor im Leerlauf."
+          : api.hasFlag("act2Started")
           ? "Reihen roter Klappsitze, alle leer. Am Vormittag gibt es keine Vorstellung, nur die Notbeleuchtung brennt. Hinten surrt der Projektor im Leerlauf."
           : "Reihen roter Klappsitze, alle leer. Vorn eine große, gealterte Leinwand. Hinten surrt ein Projektor, ohne etwas zu zeigen. Die Luft riecht nach warmem Staub und altem Zelluloid.",
     hotspots: [

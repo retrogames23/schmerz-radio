@@ -17,7 +17,9 @@ export const commonRoomE71Scenes: Record<string, Scene> = {
     intro: (api) =>
       api.hasFlag("act3Started")
         ? "Echtes Sofa, eine Pflanze, Disketten in beschrifteten Ordnern. Auf dem Tisch der beigefarbene Computer, daneben eine aufgerissene Tüte Salzstangen. Samstags hat hier niemand etwas anderes vor."
-        : api.hasFlag("act2Started")
+        : api.hasFlag("reportFiled")
+          ? "Echtes Sofa, eine Pflanze, Disketten in beschrifteten Ordnern. Auf dem Tisch derselbe beigefarbene Computer, daneben inzwischen fünf Becher. Es riecht nach kaltem Tee."
+          : api.hasFlag("act2Started")
           ? "Echtes Sofa, eine Pflanze, Disketten in beschrifteten Ordnern. Auf dem Tisch derselbe beigefarbene Computer, daneben drei Becher von gestern Abend. Es riecht nach kaltem Tee."
           : "Anders als drüben in E67. Echtes Sofa, eine Pflanze, im Regal Disketten in beschrifteten Ordnern. Auf einem Tisch in der Mitte: ein beigefarbener Computer mit dickem CRT — der Bildschirm leuchtet workbench-blau. Drei Jugendliche zwischen 16 und 22 sitzen drumherum, reden quer durcheinander.",
     hotspots: [

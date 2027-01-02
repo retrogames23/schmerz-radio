@@ -485,7 +485,9 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
     intro: (api) =>
       api.hasFlag("act3Started")
         ? "Philippes Wohnung am Samstag. Es riecht nach Kaffee, der schon länger steht. Die Wand zur 2615 bleibt still."
-        : api.hasFlag("act2Started")
+        : api.hasFlag("reportFiled")
+          ? "Philippes Wohnung am Abend. Es riecht nach Kaffee, auch um diese Zeit. Die Wand zur 2615 bleibt still."
+          : api.hasFlag("act2Started")
           ? "Philippes Wohnung am Morgen. Es riecht nach frischem Kaffee. Die Wand zur 2615 bleibt still."
           : api.hasFlag("doorBrokenOpen")
             ? "Philippes Wohnung. Derselbe Grundriss wie bei Layard, etwas wärmer. Es riecht nach echtem Kaffee. Die Wand zur Nachbarwohnung 2615 ist still."
@@ -1107,7 +1109,9 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
     intro: (api) =>
       api.hasFlag("act3Started")
         ? "Der Korridor am Samstag. Hinter einer Tür läuft ein Teleempfänger, hinter einer anderen wird gesaugt. Das Siegel an 2615 hängt noch."
-        : api.hasFlag("act2Started")
+        : api.hasFlag("reportFiled")
+          ? "Der Korridor am Abend. Hinter einer Tür läuft ein Teleempfänger, unter den anderen ist Licht. Das Siegel an 2615 hängt noch."
+          : api.hasFlag("act2Started")
           ? "Der Korridor am Vormittag. Hinter einer Tür läuft ein Wasserhahn, irgendwo klappert Geschirr. Das Siegel an 2615 hängt noch."
           : "Der Korridor. Wie jeden Morgen. Nur dass Layard ihn jeden Morgen nicht betritt.",
     hotspots: [

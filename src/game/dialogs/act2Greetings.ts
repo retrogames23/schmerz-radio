@@ -21,6 +21,11 @@ interface Greeting {
   hiddenWhen?: StoryFlag[];
   /** Zeile für den Samstag (Akt III) statt für den Freitag. */
   saturday?: true;
+  /**
+   * Zeile für den Freitagabend, nach dem abgegebenen Bericht. Teilt sich den
+   * Merker mit der Morgenzeile: Wer morgens gegrüßt hat, grüßt nicht noch einmal.
+   */
+  evening?: true;
 }
 
 const GREETINGS: Greeting[] = [
@@ -170,6 +175,123 @@ const GREETINGS: Greeting[] = [
     known: "mindenKnownAct1",
     trees: ["mindenKonbini"],
   },
+  // ── Freitagabend, nach dem Bericht ──
+  {
+    speaker: "PHILIPPE",
+    text: "Abend, Worag. — Lang geworden, was? Ich frag nicht. Ich hab nur die Tür gehört, heute früh.",
+    flag: "philippeAct2Greeted",
+    known: "philippeKnownAct1",
+    trees: [
+      "philippeSmalltalk",
+      "philippeNachher",
+      "philippeAfter",
+      "philippeAfterEarly",
+      "philippeAfterBeforeProtocol",
+      "philippeInLobby",
+      "philippeInCorridor36",
+      "philippeInCorridor46",
+      "philippeInCorridor56",
+    ],
+    evening: true,
+  },
+  {
+    speaker: "BODO",
+    text: "Abend. Der Kontrollgang ist durch. Alles zu, alles aus, was aus gehört. — Sie sehen aus, als hätten Sie Ihren Termin hinter sich.",
+    flag: "bodoAct2Greeted",
+    known: "bodoKnownAct1",
+    hiddenWhen: ["bodo2615Told"],
+    trees: ["bodoSmalltalk"],
+    evening: true,
+  },
+  {
+    speaker: "BODO",
+    text: "Abend. Ich habe heute an jede Tür geklopft, zweimal. Alle da, bis auf 2615. Frau Vint macht nicht auf, aber sie hat zurückgeklopft.",
+    flag: "bodoAct2Greeted",
+    known: "bodoKnownAct1",
+    requires: ["bodo2615Told"],
+    trees: ["bodoSmalltalk"],
+    evening: true,
+  },
+  {
+    speaker: "HELKA",
+    text: "Ach, Sie. Ihre Tür ist heute früh gegangen und erst jetzt wieder. Man hört so etwas, ob man will oder nicht.",
+    flag: "helkaAct2Greeted",
+    known: "helkaKnownAct1",
+    trees: ["helkaSmalltalk", "helkaSmalltalk2", "helkaHeidegger", "helkaHeideggerShort", "helkaNachtrag", "helkaDraht"],
+    evening: true,
+  },
+  {
+    speaker: "ENNIS",
+    text: "Abend, Herr Worag. Ich muss gleich zur Schicht. Aber einen Moment habe ich.",
+    flag: "ennisAct2Greeted",
+    known: "ennisKnownAct1",
+    trees: ["ennisSmalltalk", "ennisAfterFlyer", "ennisSchild"],
+    evening: true,
+  },
+  {
+    speaker: "KOWALK",
+    text: "Freitags ist ab Mittag zu, Worag. Ich räume nur noch auf. Mit Aktenmappe waren Sie auch schon frischer.",
+    flag: "kowalkAct2Greeted",
+    known: "kowalkKnownAct1",
+    trees: ["cafeteriaKowalk"],
+    evening: true,
+  },
+  {
+    speaker: "BRUST",
+    text: "Um diese Zeit kommt niemand mehr wegen eines Formulars. Ich bleibe trotzdem, bis der Stempel trocken ist.",
+    flag: "brustAct2Greeted",
+    known: "brustKnownAct1",
+    trees: ["cafeteriaBrust"],
+    evening: true,
+  },
+  {
+    speaker: "RECEPTION",
+    text: "Guten Abend. Sie waren gestern um diese Zeit schon hier, nicht wahr? Die Sprechzeit ist vorbei. Es ist ruhiger so.",
+    flag: "receptionAct2Greeted",
+    known: "receptionKnownAct1",
+    trees: ["reception", "receptionAkt2"],
+    evening: true,
+  },
+  {
+    speaker: "OKWU",
+    text: "Herr Worag. Der letzte Termin ist gerade gegangen. Setzen Sie sich, wenn Sie wollen.",
+    flag: "okwuAct2Greeted",
+    known: "okwuKnownAct1",
+    trees: ["okwuRecherche", "okwuWieder", "okwu2", "okwu3", "okwuSpaeter"],
+    evening: true,
+  },
+  {
+    speaker: "MIKAEL",
+    text: "Sie schon wieder. Ich bin seit zwei Stunden nicht mehr im Dienst. Das merkt hier nur niemand, ich auch nicht.",
+    flag: "mikaelAct2Greeted",
+    known: "mikaelKnownAct1",
+    trees: ["mikaelRecherche", "mikaelReject", "mikaelResonanzAkte"],
+    evening: true,
+  },
+  {
+    speaker: "DETLEF",
+    text: "Freitagabend, und du kommst ausgerechnet zu uns. Respekt.",
+    flag: "detlefAct2Greeted",
+    known: "detlefKnownAct1",
+    trees: ["e71NerdDetlef"],
+    evening: true,
+  },
+  {
+    speaker: "SIGI",
+    text: "Oh, der Besuch von gestern Abend. Kaffee? Nein, wir haben immer noch keinen.",
+    flag: "sigiAct2Greeted",
+    known: "sigiKnownAct1",
+    trees: ["e71NerdSigi"],
+    evening: true,
+  },
+  {
+    speaker: "RUVEN",
+    text: "Die Kiste rechnet seit gestern. Ergebnis bisher: nichts. Aber gründlich.",
+    flag: "ruvenAct2Greeted",
+    known: "ruvenKnownAct1",
+    trees: ["e71NerdRuven"],
+    evening: true,
+  },
   {
     speaker: "KOWALK",
     text: "Samstags ist zu, Worag. Ich zähle nur den Bestand. Reden können wir trotzdem.",
@@ -289,11 +411,12 @@ export function withAct2Greetings(dialogs: Record<string, DialogTree>): Record<s
             speaker: g.speaker,
             text: g.text,
             subtext: g.subtext,
-            requires: [g.saturday ? "act3Started" : "act2Started", g.known, ...(g.requires ?? [])],
-            // Die Morgenzeilen gehören zum Freitag.
+            requires: [g.saturday ? "act3Started" : "act2Started", g.known, ...(g.evening ? ["reportFiled" as const] : []), ...(g.requires ?? [])],
+            // Die Morgenzeilen gehören zum Freitag, und nur bis zum Abend.
             hiddenWhen: [
               g.flag,
               ...(g.saturday ? [] : ["act3Started" as const]),
+              ...(g.saturday || g.evening ? [] : ["reportFiled" as const]),
               ...(g.hiddenWhen ?? []),
             ],
             next: tree.start,

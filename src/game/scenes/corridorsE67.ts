@@ -37,7 +37,9 @@ export const corridorsE67Scenes: Record<string, Scene> = {
     intro: (api) =>
       api.hasFlag("act3Started")
         ? "Samstag auf der Versorgungsachse. Kein Wagen rollt, das Linoleum glänzt ohne Spuren. Aus 3602 riecht es nach Bohnerwachs und sonst nach nichts."
-        : api.hasFlag("act2Started")
+        : api.hasFlag("reportFiled")
+          ? "Abend auf der Versorgungsachse. Die Wagen stehen leer an der Wand, einer hinter dem anderen. Aus 3602 riecht es nach Bohnerwachs."
+          : api.hasFlag("act2Started")
           ? "Vormittag auf der Versorgungsachse. Frische Karrenspuren auf dem Linoleum, irgendwo rollt ein Wagen Richtung Aufzug. Aus 3602 riecht es nach Frühstücksbrei."
           : "Andere Beleuchtung als zuhause. Sterilere Türen. Vor einer davon — 3601 — ein handgeschriebenes Schild. Aus 3602 zieht warm und ranzig ein Geruch nach Mensa-Pampe und Bohnerwachs.",
     npcs: [],
@@ -185,7 +187,9 @@ export const corridorsE67Scenes: Record<string, Scene> = {
             ? "Wie zuhause, nur eine Etage höher. Ein Plakat „RESONANZ-HYGIENE“ blättert ab. — Layards Post liegt seit heute bei der Leitstelle, und dort kommt nur rein, wer im Wartungsnetz hängt. Hinter einer dieser Türen steht so ein Anschluss."
             : api.hasFlag("act3Started")
               ? "Wie zuhause, nur eine Etage höher. Graues Licht aus dem Treppenhaus. Ein Plakat „RESONANZ-HYGIENE“ blättert ab."
-              : api.hasFlag("act2Started")
+              : api.hasFlag("reportFiled")
+                ? "Wie zuhause, nur eine Etage höher. Im Treppenhaus brennt Licht. Ein Plakat „RESONANZ-HYGIENE“ blättert ab."
+                : api.hasFlag("act2Started")
                 ? "Wie zuhause, nur eine Etage höher. Morgenlicht aus dem Treppenhaus. Ein Plakat „RESONANZ-HYGIENE“ blättert ab."
                 : "Wie zuhause, nur eine Etage höher. Ein Plakat „RESONANZ-HYGIENE“ blättert ab.",
 
@@ -382,7 +386,9 @@ export const corridorsE67Scenes: Record<string, Scene> = {
     intro: (api) =>
       api.hasFlag("act3Started")
         ? "Oben. Am Ende des Korridors: ein vergittertes Fenster. Regen auf dem Glas, dahinter nichts als Grau."
-        : api.hasFlag("act2Started")
+        : api.hasFlag("reportFiled")
+          ? "Oben. Am Ende des Korridors: ein vergittertes Fenster. Draußen ist es dunkel, in der Scheibe steht nur der Korridor."
+          : api.hasFlag("act2Started")
           ? "Oben. Am Ende des Korridors: ein vergittertes Fenster. Der Himmel ist immer noch grau, aber heller als gestern Abend."
           : "Oben. Am Ende des Korridors: ein vergittertes Fenster auf einen grauen Himmel.",
     npcs: [

@@ -177,7 +177,9 @@ export const sectorAct1Scenes: Record<string, Scene> = {
     intro: (api) =>
       api.hasFlag("act3Started")
         ? "Andere Luft. Kühler. Sauberer. Heute klingelt kein Telefon. Zwei Besucher mit Blumen warten auf den Aufzug. Die Frau hinter dem Tresen sieht auf."
-        : api.hasFlag("act2Started")
+        : api.hasFlag("reportFiled")
+          ? "Andere Luft. Kühler. Sauberer. Abends ist nur noch der Tresen beleuchtet, im Seitengang brennt jede zweite Röhre. Die Frau hinter dem Tresen sieht auf."
+          : api.hasFlag("act2Started")
           ? "Andere Luft. Kühler. Sauberer. Vormittags klingelt irgendwo hinten ein Telefon, aus dem Seitengang kommen Schritte. Die Frau hinter dem Tresen sieht auf."
           : "Andere Luft. Kühler. Sauberer. Eine Frau hinter einem Tresen sieht auf.",
     hotspots: [
@@ -410,7 +412,9 @@ export const sectorAct1Scenes: Record<string, Scene> = {
     intro: (api) =>
       api.hasFlag("act3Started")
         ? "Spiegelblankes Linoleum, kein Mensch. Am Samstag hört man hier nur die Lüftung. Rechts die Tür mit dem gelben Siegelband, unverändert."
-        : api.hasFlag("act2Started")
+        : api.hasFlag("reportFiled")
+          ? "Spiegelblankes Linoleum, darauf die Fußspuren eines ganzen Tages. Die Sprechstunde ist vorbei, unter der Tür 1532 ist noch Licht. Rechts die Tür mit dem gelben Siegelband, unverändert."
+          : api.hasFlag("act2Started")
           ? "Spiegelblankes Linoleum, frisch gewischt, es riecht nach Seife. Hinter der Tür 1532 hört man gedämpft Stimmen, Sprechstunde. Rechts die Tür mit dem gelben Siegelband, unverändert."
           : "Spiegelblankes Linoleum. Eine Neonröhre flackert. Rechts an der Wand: eine Tür, schräg überklebt mit gelbem Siegelband. Am Ende des Korridors, in der Fluchtachse: eine Tür mit einem matten roten Status-Licht. Zimmer 1534. Halbrechts, schmal eingelassen: Tür 1530, einen Spalt offen — von drinnen Stimmen, jung, durcheinander.",
     hotspots: [
@@ -678,7 +682,9 @@ export const sectorAct1Scenes: Record<string, Scene> = {
             "Ein bernsteinfarbenes Terminal. Auf dem Schirm laufen ruhig Datenzeilen — " +
               (api.hasFlag("act3Started")
                 ? "Wartezimmer leer, heute keine Termine."
-                : api.hasFlag("act2Started")
+                : api.hasFlag("reportFiled")
+                  ? "Neun Termine, alle abgehakt. Das Wartezimmer ist leer."
+                  : api.hasFlag("act2Started")
                   ? "Vormittagssprechstunde, neun Termine, alle bestätigt."
                   : "Wartezimmer leer, drei Termine heute, alle bestätigt."),
             "Daneben, säuberlich ausgerichtet, ein Stapel Papierformulare. Beides nebeneinander, ohne Hierarchie.",

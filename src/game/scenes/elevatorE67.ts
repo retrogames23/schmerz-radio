@@ -315,7 +315,9 @@ export const elevatorE67Scenes: Record<string, Scene> = {
     intro: (api) =>
       api.hasFlag("act3Started")
         ? "Außenluft und Regen. Der Beton glänzt, von Schuhabdrücken keine Spur. Ein Geländer, irgendwo ein Lautsprecher, der nichts sagt."
-        : api.hasFlag("act2Started")
+        : api.hasFlag("reportFiled")
+          ? "Außenluft, und schon dunkel. Der Beton ist nass, auf dem Geländer stehen Tropfen. Irgendwo ein Lautsprecher, der nichts sagt."
+          : api.hasFlag("act2Started")
           ? "Außenluft, Vormittag. Auf dem nassen Beton frische Schuhabdrücke in beide Richtungen. Ein Geländer, kalter Beton, irgendwo ein Lautsprecher, der nichts sagt."
           : "Außenluft. Das erste Mal seit Jahren. Ein Geländer, kalter Beton, irgendwo ein Lautsprecher, der nichts sagt.",
     hotspots: [
