@@ -407,8 +407,11 @@ export function voiceSettings(p: VoiceProfile) {
   };
 }
 
-/** Der Text, wie er gesprochen wird. Leer, wenn es nichts zu sprechen gibt. */
-export function spokenText(text: string): string {
+/**
+ * Der Text, wie er gesprochen wird. Leer, wenn es nichts zu sprechen gibt.
+ * Zahlen werden nur auf Deutsch ausgeschrieben.
+ */
+export function spokenText(text: string, german = true): string {
   const cleaned = text
     .replace(/\[[^\]]*\]/g, "")
     .replace(/[„"”]/g, "")
@@ -416,7 +419,7 @@ export function spokenText(text: string): string {
     .replace(/…/g, "...")
     .trim();
   // Zeilen wie „…“ ergäben nur ein Klick- oder Atemgeräusch.
-  return /[A-Za-zÄÖÜäöüß0-9]/.test(cleaned) ? speakable(cleaned) : "";
+  return /[A-Za-zÄÖÜäöüß0-9]/.test(cleaned) ? (german ? speakable(cleaned) : cleaned) : "";
 }
 
 /** Kurzer, fester Schlüssel (FNV-1a, 32 Bit). `voiceLines.test.ts` prüft, dass sich keine zwei Zeilen treffen. */

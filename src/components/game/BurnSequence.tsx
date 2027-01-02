@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useSettings } from "@/audio/SettingsContext";
@@ -9,6 +10,7 @@ import { playBeep } from "@/audio/sfx";
  * Rotes Flackern, Alarm, harter Cut, dann Stille.
  */
 export function BurnSequence() {
+  const t = useT();
   const { burnSequence, endBurnSequence } = useGame();
   const { sfxVolume } = useSettings();
   const [step, setStep] = useState(0);
@@ -62,7 +64,7 @@ export function BurnSequence() {
       }, total + tail),
     );
     return () => {
-      for (const t of timers) clearTimeout(t);
+      for (const timer of timers) clearTimeout(timer);
     };
   }, [burnSequence, sfxVolume, endBurnSequence, steps]);
 
@@ -86,7 +88,7 @@ export function BurnSequence() {
                   : "text-amber-glow/40"
             }
           >
-            {s.text}
+            {t(s.text)}
           </div>
         ))}
       </div>

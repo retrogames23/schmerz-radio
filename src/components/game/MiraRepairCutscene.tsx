@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { translateBeats, useT } from "@/i18n";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useGame } from "@/game/GameContext";
 import { MIRA_REPAIR_BEATS } from "@/game/cutscenes";
@@ -42,7 +43,8 @@ export function MiraRepairCutscene() {
   const playbackPaused = usePaused();
   const paused = dev && playbackPaused;
 
-  const beats = MIRA_REPAIR_BEATS;
+  const t = useT();
+  const beats = useMemo(() => translateBeats(t, MIRA_REPAIR_BEATS), [t]);
   const { setOverride } = useMusic();
   const [beatIdx, setBeatIdx] = useState(0);
   const [lineIdx, setLineIdx] = useState(-1);
@@ -272,7 +274,7 @@ export function MiraRepairCutscene() {
           }}
           className="absolute right-4 top-4 rounded border border-amber-glow/40 bg-black/50 px-3 py-1.5 font-mono-crt text-xs text-amber-glow/80 transition-colors hover:bg-black/70 hover:text-amber-glow"
         >
-          Überspringen ⏵⏵
+          {t("Überspringen")} ⏵⏵
         </button>
       </div>
 

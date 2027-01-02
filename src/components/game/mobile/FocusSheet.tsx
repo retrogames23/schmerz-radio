@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect } from "react";
 import { useGame } from "@/game/GameContext";
 import { useInventoryDrag } from "@/game/InventoryDragContext";
@@ -23,8 +24,9 @@ import { ItemIcon } from "../ItemIcon";
  */
 export function FocusSheet() {
   const isCoarse = useCoarsePointer();
+  const t = useT();
   const drag = useInventoryDrag();
-  const { api, inventory, setCaption } = useGame();
+  const { api, inventory, setCaption, scene } = useGame();
   const hotspot = drag.focusHotspot;
 
   useBackToClose(drag.closeFocus, isCoarse && !!hotspot);
@@ -45,8 +47,8 @@ export function FocusSheet() {
 
   if (!isCoarse || !hotspot) return null;
 
-  const primaryLabel =
-    hotspot.kind === "talk" ? "Sprechen" : "Benutzen";
+  const primaryLabel = hotspot.kind === "talk" ? t("Sprechen") : t("Benutzen");
+  const label = t(hotspot.labelFn?.(api) ?? hotspot.label, { ctx: scene });
 
   const handlePrimary = () => {
     setCaption(null);
@@ -74,7 +76,7 @@ export function FocusSheet() {
       {/* Backdrop — dunkelt die Szene ab und schließt bei Tap. */}
       <button
         type="button"
-        aria-label="Schließen"
+        aria-label={t("Schließen")}
         onClick={() => drag.closeFocus()}
         className="pointer-events-auto fixed inset-0 z-[60] bg-black/55 backdrop-blur-[2px] animate-in fade-in duration-150"
       />
@@ -82,16 +84,16 @@ export function FocusSheet() {
       {/* Sheet — fixiert am unteren Rand, in der Daumen-Zone. */}
       <div
         role="dialog"
-        aria-label={`Fokus: ${hotspot.label}`}
+        aria-label={t("Fokus: {ziel}", { vars: { ziel: label } })}
         className="pointer-events-auto fixed inset-x-0 bottom-0 z-[61] max-h-full overflow-y-auto border-t-2 border-amber-glow/70 bg-background/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(0,0,0,0.7)] animate-in slide-in-from-bottom duration-200"
       >
         <div className="mb-2 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="font-mono-crt text-[10px] uppercase tracking-widest text-amber-glow/70">
-              Fokus
+              {t("Fokus")}
             </div>
             <div className="truncate font-display text-sm uppercase tracking-[0.2em] text-amber-glow">
-              {hotspot.label}
+              {label}
             </div>
           </div>
           <button
@@ -99,7 +101,7 @@ export function FocusSheet() {
             onClick={() => drag.closeFocus()}
             className="tap shrink-0 rounded-sm border border-border bg-secondary/40 px-3 py-1.5 font-mono-crt text-[11px] uppercase tracking-wider text-muted-foreground active:border-amber-glow/60 active:text-amber-glow"
           >
-            Abbrechen
+            {t("Abbrechen")}
           </button>
         </div>
 
@@ -114,7 +116,7 @@ export function FocusSheet() {
         {inventory.length > 0 && (
           <div className="border-t border-border/60 pt-2">
             <div className="mb-1.5 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground">
-              Gegenstand verwenden…
+              {t("Gegenstand verwenden…")}
             </div>
             <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {inventory.map((item) => (
@@ -124,9 +126,9 @@ export function FocusSheet() {
                   onClick={() => handleItem(item.id)}
                   className="flex h-24 w-24 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-sm border border-border bg-secondary/30 p-1 active:border-amber-glow active:bg-amber-glow/15"
                 >
-                  <ItemIcon id={item.id} size={28} title={item.name} count={item.count} />
+                  <ItemIcon id={item.id} size={28} title={t(item.name)} count={item.count} />
                   <span className="line-clamp-2 w-full hyphens-auto break-words text-center font-mono-crt text-[10px] leading-tight text-amber-glow/90">
-                    {item.name}
+                    {t(item.name)}
                   </span>
                 </button>
               ))}

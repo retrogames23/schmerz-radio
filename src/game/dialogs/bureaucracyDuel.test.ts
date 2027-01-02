@@ -1,7 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { bureaucracyDuelDialogs, pickTrainingFallId, standingDialogId } from "./bureaucracyDuel";
-import { STARTER_COUNTERS } from "../bureaucracyDuel";
+import {
+  COUNTERS,
+  LEARNED_ATTACKS,
+  OWN_ATTACKS,
+  PHRASES,
+  STARTER_COUNTERS,
+} from "../bureaucracyDuel";
 import type { DialogChoice, GameApi } from "../types";
 
 const api = { hasFlag: () => false } as unknown as GameApi;
@@ -24,6 +30,18 @@ describe("Bürokratie-Duell", () => {
       }
     }
     assert.ok(seen > 1);
+  });
+
+  it("hat zu jeder Phrase genau einen Konter und gegen jeden Gegner Treffer und Nieten", () => {
+    const beats = Object.values(COUNTERS).flatMap((c) => c.beats);
+    assert.deepEqual(beats.sort(), Object.keys(PHRASES).sort());
+    for (const opp of ["brust", "vossbeck"] as const) {
+      assert.ok(OWN_ATTACKS.some((a) => a[opp].hit));
+      assert.ok(OWN_ATTACKS.some((a) => !a[opp].hit));
+      assert.ok(LEARNED_ATTACKS.every((a) => a[opp].hit));
+      // Ein Aussetzer braucht seine eigene Regie, sonst wirkt er wie ein Konter.
+      for (const a of OWN_ATTACKS) assert.equal(!!a[opp].hit, !!a[opp].subtext, a.id);
+    }
   });
 
   /** Kleiner Spielstand mit Serie, Treffern und Merkern. */

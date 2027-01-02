@@ -1103,6 +1103,8 @@ export interface DialogTree {
    * Chat in diesem Dialog, auch wenn jemand mit Persona spricht.
    */
   npcId?: string | null;
+  /** Antworten sind keine Fragen: schon gewählte werden nicht abgeblendet (Duell). */
+  repeatable?: true;
 }
 
 export interface GameApi {

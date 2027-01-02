@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { useT } from "@/i18n";
 import { useGame } from "@/game/GameContext";
 import { useSettings } from "@/audio/SettingsContext";
 import { useFullscreen } from "@/hooks/useFullscreen";
@@ -14,6 +15,7 @@ interface Props {
 
 function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
   const game = useGame();
+  const t = useT();
   const { scene, radioActive, flags, ending, dsaCharacter, dsaSheetOpen, toggleDsaSheet, inventory, mapOpen, openMap, closeMap } = game;
   const ride = useBusRide();
   // Im Gericht liegt das Radio beim Wachtmeister.
@@ -29,7 +31,7 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
     <header className="shrink-0 border-b border-border bg-background/95 px-4 py-2 backdrop-blur phone:py-1">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 md:max-w-none phone:max-w-none">
         <div className="flex items-center gap-3 min-w-0 text-xs uppercase tracking-[0.25em] text-muted-foreground">
-          <span className="text-foreground/80 phone:truncate phone:tracking-[0.12em]">{scenes[scene]?.title ?? scene}</span>
+          <span className="text-foreground/80 phone:truncate phone:tracking-[0.12em]">{t(scenes[scene]?.title ?? scene, { ctx: scene })}</span>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">

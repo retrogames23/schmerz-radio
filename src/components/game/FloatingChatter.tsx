@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { CHATTER_TOPICS, type ChatterNpcId } from "@/game/dsa/chatter";
@@ -136,6 +137,7 @@ export function FloatingChatter({
   variant?: "dsa" | "cafeteria" | "e71Nerds" | "e71Reception";
 }) {
   const { dialogId, dsaCreatorOpen } = useGame();
+  const t = useT();
   const [bubble, setBubble] = useState<ActiveBubble | null>(null);
   const cancelRef = useRef(false);
   const seqRef = useRef(0);
@@ -255,10 +257,10 @@ export function FloatingChatter({
     >
       <div className="relative rounded-md border border-amber-glow/50 bg-background/95 px-3 py-2 shadow-lg">
         <div className="font-mono-crt text-[9px] uppercase tracking-[0.25em] text-amber-glow/80">
-          {label}
+          {t(label)}
         </div>
         <div className="mt-1 font-display text-[13px] leading-snug text-foreground">
-          {bubble.text}
+          {t(bubble.text)}
         </div>
         {/* Sprechblasen-Schwanz nach unten */}
         <div

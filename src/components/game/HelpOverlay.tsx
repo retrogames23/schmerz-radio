@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, HelpCircle, Lightbulb, RotateCcw } from "lucide-react";
 import { CloseButton } from "./CloseButton";
@@ -41,6 +42,22 @@ function clearRevealed(questId: string) {
  *  - "Tipps": gestaffelte Hinweise (vage → konkret → exakt) zu offenen Quests.
  */
 export function HelpOverlay({ open, onClose, initialTab = "cheatsheet" }: Props) {
+  const t = useT();
+  const help = useMemo(
+    () =>
+      HELP_SECTIONS.map((sec) => ({
+        ...sec,
+        title: t(sec.title),
+        ...(sec.intro ? { intro: t(sec.intro) } : {}),
+        entries: sec.entries.map((e) => ({
+          ...e,
+          label: t(e.label),
+          description: t(e.description),
+          keys: e.keys.map((k) => t(k)),
+        })),
+      })),
+    [t],
+  );
   const [tab, setTab] = useState<HelpTab>(initialTab);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -52,8 +69,8 @@ export function HelpOverlay({ open, onClose, initialTab = "cheatsheet" }: Props)
     setTab(initialTab);
     setQuery("");
     if (initialTab === "cheatsheet") {
-      const t = window.setTimeout(() => inputRef.current?.focus(), 50);
-      return () => window.clearTimeout(t);
+      const timer = window.setTimeout(() => inputRef.current?.focus(), 50);
+      return () => window.clearTimeout(timer);
     }
   }, [open, initialTab]);
 
@@ -79,7 +96,7 @@ export function HelpOverlay({ open, onClose, initialTab = "cheatsheet" }: Props)
     return () => window.removeEventListener("keydown", onKey, true);
   }, [open, onClose, tab]);
 
-  const sections = useMemo(() => filterHelp(query), [query]);
+  const sections = useMemo(() => filterHelp(query, help), [query, help]);
 
   if (!open) return null;
 
@@ -94,7 +111,7 @@ export function HelpOverlay({ open, onClose, initialTab = "cheatsheet" }: Props)
       className="absolute inset-0 z-[65] flex items-center justify-center bg-black/75 px-3 py-4 phone:p-0"
       onClick={onClose}
       role="dialog"
-      aria-label="Spielehilfe"
+      aria-label={t("Spielehilfe")}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -111,15 +128,15 @@ export function HelpOverlay({ open, onClose, initialTab = "cheatsheet" }: Props)
         <header className="border-b border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent px-5 py-3 pr-12 phone:py-1.5">
           <div className="flex items-center gap-2 font-mono-crt text-[10px] uppercase tracking-[0.3em] text-amber-glow/70 phone:hidden">
             <HelpCircle className="h-3.5 w-3.5" strokeWidth={2.25} />
-            Spielehilfe
+            {t("Spielehilfe")}
           </div>
           <div className="mt-0.5 font-display text-lg uppercase tracking-[0.2em] text-amber-glow amber-glow">
-            {tab === "cheatsheet" ? "Spickzettel" : "Tipps"}
+            {tab === "cheatsheet" ? t("Spickzettel") : t("Tipps")}
           </div>
           <div className="mt-1 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground phone:hidden">
             {tab === "cheatsheet"
-              ? "Tastatur, Maus & Touch — keine Spoiler"
-              : "Gestaffelte Hinweise zu deinen offenen Aufgaben"}
+              ? t("Tastatur, Maus & Touch — keine Spoiler")
+              : t("Gestaffelte Hinweise zu deinen offenen Aufgaben")}
           </div>
         </header>
 
@@ -129,13 +146,13 @@ export function HelpOverlay({ open, onClose, initialTab = "cheatsheet" }: Props)
             active={tab === "cheatsheet"}
             onClick={() => setTab("cheatsheet")}
             icon={<HelpCircle className="h-3.5 w-3.5" strokeWidth={2.25} />}
-            label={HINTS_UI_TEXT.tabCheatsheet}
+            label={t(HINTS_UI_TEXT.tabCheatsheet)}
           />
           <TabButton
             active={tab === "hints"}
             onClick={() => setTab("hints")}
             icon={<Lightbulb className="h-3.5 w-3.5" strokeWidth={2.25} />}
-            label={HINTS_UI_TEXT.tabHints}
+            label={t(HINTS_UI_TEXT.tabHints)}
           />
         </div>
 
@@ -203,6 +220,7 @@ function CheatsheetPane({
   shownEntries: number;
   inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
+  const t = useT();
   return (
     <>
       {/* Suchleiste */}
@@ -214,9 +232,9 @@ function CheatsheetPane({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             type="search"
-            placeholder="Suchen: z. B. Leertaste, Inventar, ESC, Mobile …"
+            placeholder={t("Suchen: z. B. Leertaste, Inventar, ESC, Mobile …")}
             className="w-full bg-transparent font-mono-crt text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none phone:h-[calc(34px*var(--tb))]"
-            aria-label="Hilfe durchsuchen"
+            aria-label={t("Hilfe durchsuchen")}
           />
           {query && (
             <button
@@ -227,17 +245,20 @@ function CheatsheetPane({
               }}
               className="tap-row rounded-sm border border-border px-1.5 py-0.5 font-mono-crt text-[10px] uppercase text-muted-foreground hover:border-amber-glow/60 hover:text-amber-glow"
             >
-              Leeren
+              {t("Leeren")}
             </button>
           )}
         </label>
         <div className="mt-1.5 flex items-center justify-between font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground">
           <span>
-            {query ? `${shownEntries} / ${totalEntries} Treffer` : `${totalEntries} Einträge`}
+            {query
+              ? t("{n} / {alle} Treffer", { vars: { n: shownEntries, alle: totalEntries } })
+              : t("{n} Einträge", { vars: { n: totalEntries } })}
           </span>
           <span className="hidden sm:inline phone:hidden">
-            Tipp: <kbd className="rounded border border-border px-1">/</kbd>{" "}
-            fokussiert die Suche, <kbd className="rounded border border-border px-1">ESC</kbd> schließt.
+            {t("Tipp:")} <kbd className="rounded border border-border px-1">/</kbd>{" "}
+            {t("fokussiert die Suche,")}{" "}
+            <kbd className="rounded border border-border px-1">ESC</kbd> {t("schließt.")}
           </span>
         </div>
       </div>
@@ -246,7 +267,7 @@ function CheatsheetPane({
       <div className="flex-1 overflow-y-auto px-5 py-4">
         {sections.length === 0 ? (
           <div className="rounded-sm border border-dashed border-border p-6 text-center font-mono-crt text-sm text-muted-foreground">
-            Keine Treffer für „{query}".
+            {t("Keine Treffer für „{suche}“.", { vars: { suche: query } })}
           </div>
         ) : (
           <div className="space-y-6">
@@ -319,6 +340,7 @@ function hl(text: string, query: string): React.ReactNode {
 /* ------------------------------------------------------------------ */
 
 function HintsPane() {
+  const t = useT();
   const game = useGame();
   // Quests aus dem aktuellen Spielzustand ableiten. Re-evaluieren bei jedem
   // Render reicht — das Overlay öffnet/schließt selten genug.
@@ -358,19 +380,19 @@ function HintsPane() {
     <div className="flex-1 overflow-y-auto px-5 py-4">
       {/* Spoiler-Warnung */}
       <div className="mb-4 rounded-sm border border-amber-glow/40 bg-amber-glow/5 px-3 py-2 font-mono-crt text-[11px] leading-relaxed text-amber-glow/90">
-        {HINTS_UI_TEXT.spoilerWarning}
+        {t(HINTS_UI_TEXT.spoilerWarning)}
       </div>
 
       {quests.length === 0 ? (
         <div className="rounded-sm border border-dashed border-border p-6 text-center font-mono-crt text-sm text-muted-foreground">
-          {HINTS_UI_TEXT.noOpenQuests}
+          {t(HINTS_UI_TEXT.noOpenQuests)}
         </div>
       ) : (
         <>
           {/* Quest-Auswahl */}
           <div className="mb-4">
             <div className="mb-1.5 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground">
-              {HINTS_UI_TEXT.questPickerLabel}
+              {t(HINTS_UI_TEXT.questPickerLabel)}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {quests.map((q) => (
@@ -385,12 +407,12 @@ function HintsPane() {
                       : "border-border bg-secondary/30 text-foreground/80 hover:border-amber-glow/50 hover:text-amber-glow"
                   }`}
                 >
-                  {q.title}
+                  {t(q.title)}
                 </button>
               ))}
             </div>
             <p className="mt-2 text-[11px] italic text-muted-foreground">
-              {HINTS_UI_TEXT.introHint}
+              {t(HINTS_UI_TEXT.introHint)}
             </p>
           </div>
 
@@ -420,6 +442,7 @@ function HintLevels({
   onReveal: (level: number) => void;
   onReset: () => void;
 }) {
+  const t = useT();
   return (
     <div className="space-y-2">
       {Array.from({ length: quest.hints.length }, (_, i) => i + 1).map((level) => {
@@ -439,11 +462,11 @@ function HintLevels({
             </div>
             {isOpen ? (
               <p className="mt-1.5 text-sm leading-relaxed text-foreground/90">
-                {text}
+                {t(text)}
               </p>
             ) : (
               <p className="mt-1.5 text-xs italic text-muted-foreground">
-                — verborgen —
+                — {t("verborgen")} —
               </p>
             )}
           </div>
@@ -458,11 +481,11 @@ function HintLevels({
             className="tap inline-flex items-center gap-2 rounded-sm border border-amber-glow/60 bg-amber-glow/10 px-3 py-1.5 font-display text-xs uppercase tracking-[0.2em] text-amber-glow transition-colors hover:bg-amber-glow/20"
           >
             <Lightbulb className="h-3.5 w-3.5" strokeWidth={2.25} />
-            {HINTS_UI_TEXT.revealNext}
+            {t(HINTS_UI_TEXT.revealNext)}
           </button>
         ) : (
           <span className="font-mono-crt text-[11px] italic text-muted-foreground">
-            {HINTS_UI_TEXT.allRevealed}
+            {t(HINTS_UI_TEXT.allRevealed)}
           </span>
         )}
         {revealed > 1 && (
@@ -472,7 +495,7 @@ function HintLevels({
             className="tap inline-flex items-center gap-1.5 rounded-sm border border-border px-2.5 py-1 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-amber-glow/50 hover:text-amber-glow"
           >
             <RotateCcw className="h-3 w-3" strokeWidth={2.25} />
-            {HINTS_UI_TEXT.reset}
+            {t(HINTS_UI_TEXT.reset)}
           </button>
         )}
       </div>

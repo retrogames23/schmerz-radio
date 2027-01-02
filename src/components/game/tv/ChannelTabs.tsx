@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { memo } from "react";
 import type { Channel } from "@/game/tv/channels";
 
@@ -8,6 +9,7 @@ interface Props {
 }
 
 function ChannelTabsImpl({ channels, channelIdx, onSelect }: Props) {
+  const t = useT();
   return (
     <div className="flex items-stretch gap-px bg-amber-glow/20 p-px">
       {channels.map((c, i) => (
@@ -23,7 +25,7 @@ function ChannelTabsImpl({ channels, channelIdx, onSelect }: Props) {
           aria-pressed={i === channelIdx}
         >
           <span className="mr-2 opacity-60">K{i + 1}</span>
-          {c.name}
+          {t(c.name)}
         </button>
       ))}
     </div>

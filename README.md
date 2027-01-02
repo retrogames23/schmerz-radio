@@ -77,6 +77,7 @@ Checks before a change is merged:
 | `bun run build` | Production build |
 | `bun run quest:solve` | Checks the puzzle chain up to the start of Act II and reports dead ends |
 | `bun run quest:play` | Plays the whole game with random clicks, through all five endings (`--games 20 --seed 100` for more) |
+| `bun run i18n:check` | Checks the translations against the German source texts (`--fehlend src/game/scenes` lists missing ones, `--offen` lists places that still need work) |
 | `bun run lore:check` | Texts against the rules in `LORE.md` |
 | `bun run quest:check` | Static search for unused or unreachable story flags. Reports known false alarms and therefore always exits with an error; compare the counts before and after a change |
 | `bun scripts/hints-check.mjs` | Hint system (one known false alarm, `act3.money`) |

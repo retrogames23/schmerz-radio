@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { X } from "lucide-react";
 import { useBackToClose } from "@/hooks/useBackButton";
 
@@ -23,6 +24,7 @@ export function CloseButton({
   className = "",
 }: Props) {
   useBackToClose(onClick);
+  const t = useT();
   const palette =
     tone === "phosphor"
       ? "border-phosphor/40 text-phosphor hover:border-phosphor hover:bg-phosphor/15 hover:text-phosphor"
@@ -31,8 +33,8 @@ export function CloseButton({
     <button
       type="button"
       onClick={onClick}
-      aria-label={label}
-      title={label}
+      aria-label={t(label)}
+      title={t(label)}
       className={`tap flex h-7 w-7 items-center justify-center rounded-sm border bg-background/70 transition ${palette} ${className}`}
     >
       <X className="h-4 w-4" strokeWidth={2.25} />

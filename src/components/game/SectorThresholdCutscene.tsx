@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { translateBeats, useT } from "@/i18n";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useGame } from "@/game/GameContext";
 import { SECTOR_THRESHOLD_BEATS } from "@/game/cutscenes";
@@ -46,7 +47,8 @@ export function SectorThresholdCutscene() {
   const paused = dev && playbackPaused;
   const { setOverride } = useMusic();
 
-  const beats = SECTOR_THRESHOLD_BEATS;
+  const t = useT();
+  const beats = useMemo(() => translateBeats(t, SECTOR_THRESHOLD_BEATS), [t]);
   const [beatIdx, setBeatIdx] = useState(0);
   const [lineIdx, setLineIdx] = useState(-1);
   const [visible, setVisible] = useState(true);
@@ -325,7 +327,7 @@ export function SectorThresholdCutscene() {
           }}
           className="absolute right-4 top-4 rounded border border-amber-glow/40 bg-black/50 px-3 py-1.5 font-mono-crt text-xs text-amber-glow/80 transition-colors hover:bg-black/70 hover:text-amber-glow"
         >
-          Überspringen ⏵⏵
+          {t("Überspringen")} ⏵⏵
         </button>
       </div>
 

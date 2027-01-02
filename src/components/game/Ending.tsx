@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useSettings } from "@/audio/SettingsContext";
@@ -31,6 +32,7 @@ const endingTrack = endingTrackAsset.url;
 export function Ending() {
   const { ending, api } = useGame();
   const { musicVolume } = useSettings();
+  const t = useT();
   const { pause: pauseMusic, resume: resumeMusic } = useMusic();
   const [idx, setIdx] = useState(0);
   const [donationOpen, setDonationOpen] = useState(false);
@@ -120,8 +122,8 @@ export function Ending() {
     // Längere Tafeln länger halten, damit der Leser nachkommt.
     const lines = frames[idx]?.length ?? 0;
     const hold = 3800 + lines * 1700;
-    const t = setTimeout(() => setIdx((i) => i + 1), hold);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setIdx((i) => i + 1), hold);
+    return () => clearTimeout(timer);
   }, [ending, frames, idx, editing, paused]);
 
   useDevStep((dir) => {
@@ -180,7 +182,7 @@ export function Ending() {
                 key={i}
                 className="font-display text-lg text-foreground sm:text-xl"
               >
-                {line}
+                {t(line)}
               </p>
             ))
           )}
@@ -192,10 +194,10 @@ export function Ending() {
           <ChatterAtmosphere burned={api.hasFlag("burnedNode5610")} />
           <div className="slow-fade-in relative z-10 mt-12 space-y-3 text-center">
             <div className="font-mono-crt text-sm uppercase tracking-[0.4em] text-amber-glow amber-glow">
-              {ENDING_UI_TEXT.actLabel}
+              {t(ENDING_UI_TEXT.actLabel)}
             </div>
             <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
-              {ENDING_UI_TEXT.subtitle}
+              {t(ENDING_UI_TEXT.subtitle)}
             </div>
             <div className="pt-2 font-mono-crt text-[11px] uppercase tracking-[0.3em] text-amber-glow/70">
               {HINTS_UI_TEXT.hintsUsedSummary(hintsUsed)}
@@ -217,7 +219,7 @@ export function Ending() {
                 }}
                 className="mt-6 rounded-sm border border-amber-glow px-5 py-2 text-xs uppercase tracking-widest text-amber-glow hover:bg-amber-glow/15 amber-glow"
               >
-                {ENDING_UI_TEXT.continueButton}
+                {t(ENDING_UI_TEXT.continueButton)}
               </button>
             </div>
             <div>
@@ -226,7 +228,7 @@ export function Ending() {
                 onClick={() => setDonationOpen(true)}
                 className="mt-4 inline-block font-mono-crt text-xs uppercase tracking-[0.3em] text-amber-glow/80 underline-offset-4 hover:underline amber-glow"
               >
-                {ENDING_UI_TEXT.coffee}
+                {t(ENDING_UI_TEXT.coffee)}
               </button>
             </div>
           </div>
@@ -267,6 +269,7 @@ const CHATTER_SLOTS = [
 const SHORT_CHATTER = SECTOR_CHATTER.filter((m) => m.text.length <= 160);
 
 function ChatterAtmosphere({ burned }: { burned: boolean }) {
+  const t = useT();
   const [msgs, setMsgs] = useState<FloatingMsg[]>([]);
   const nextId = useRef(1);
 
@@ -289,7 +292,7 @@ function ChatterAtmosphere({ burned }: { burned: boolean }) {
         id: nextId.current++,
         slot,
         header: `[${chatterTimestamp(21)}]  ${m.from}  →  ${m.to}`,
-        body: garbled ? ENDING_UI_TEXT.garbledChatter : `»${m.text}«`,
+        body: garbled ? ENDING_UI_TEXT.garbledChatter : `»${t(m.text)}«`,
       };
       setMsgs((prev) => [...prev.filter((x) => x.slot !== slot), msg]);
       timers.push(
@@ -299,13 +302,13 @@ function ChatterAtmosphere({ burned }: { burned: boolean }) {
 
     const timers: number[] = [];
     spawn();
-    const t = window.setInterval(spawn, SPAWN_EVERY);
+    const interval = window.setInterval(spawn, SPAWN_EVERY);
     return () => {
-      window.clearInterval(t);
+      window.clearInterval(interval);
       timers.forEach((x) => window.clearTimeout(x));
       setMsgs([]);
     };
-  }, [burned]);
+  }, [burned, t]);
 
   return (
     <div

@@ -1,3 +1,4 @@
+import { translateTexts, useT } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import emptyStudio from "@/assets/scene-studio-4603-leer.jpg";
@@ -64,6 +65,8 @@ export function Act3Cutscene() {
 
 function Panels({ id }: { id: keyof typeof FRAMES }) {
   const { api, endCutscene } = useGame();
+  const t = useT();
+  const ui = useMemo(() => translateTexts(t, ACT3_UI_TEXT), [t]);
   const frames = useMemo(
     () =>
       FRAMES[id]({
@@ -77,10 +80,10 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
         order: api.hasFlag("sheetOrder"),
         okwuList: api.hasFlag("act3OkwuList"),
         verdict: api.hasFlag("act3TrialOver"),
-      }),
+      }).map((lines) => lines.map((line) => t(line))),
     // Der Spielstand ändert sich während der Tafeln nicht.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [id],
+    [id, t],
   );
   const [idx, setIdx] = useState(0);
   const title = endingTitle(id, api.hasFlag("act3Arrested"));
@@ -139,12 +142,12 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
       {done ? (
         <div className="slow-fade-in max-w-xl space-y-4">
           <div className="font-mono-crt text-sm uppercase tracking-[0.4em] text-amber-glow amber-glow">
-            {title}
+            {title && t(title)}
           </div>
-          <p className="text-sm text-muted-foreground">{ACT3_UI_TEXT.ending4Note}</p>
+          <p className="text-sm text-muted-foreground">{ui.ending4Note}</p>
           {id === "act3Ending2" && (
             <p className="text-sm text-foreground/80">
-              {ACT3_UI_TEXT.ending2Hint(api.hasFlag("gardenInvited"))}
+              {ui.ending2Hint(api.hasFlag("gardenInvited"))}
             </p>
           )}
           <div className="pt-4">
@@ -156,18 +159,18 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
               }}
               className="rounded-sm border border-amber-glow px-5 py-2 text-xs uppercase tracking-widest text-amber-glow hover:bg-amber-glow/15"
             >
-              {ACT3_UI_TEXT.backToFriday}
+              {ui.backToFriday}
             </button>
           </div>
           <p className="text-xs text-muted-foreground">
-            {ACT3_UI_TEXT.backHint(evidenceGiven(api), api.hasFlag("gotWarnbrief"))}
+            {ui.backHint(evidenceGiven(api), api.hasFlag("gotWarnbrief"))}
           </p>
           <button
             type="button"
             onClick={endCutscene}
             className="px-3 py-2 text-xs uppercase tracking-widest text-amber-glow/70 hover:text-amber-glow"
           >
-            {id === "act3CourtEnd" ? ACT3_UI_TEXT.stayCourt : ACT3_UI_TEXT.stay}
+            {id === "act3CourtEnd" ? ui.stayCourt : ui.stay}
           </button>
         </div>
       ) : (
@@ -175,7 +178,7 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
           {id === "act3Ending2" && idx === 0 && (
             <img
               src={emptyStudio}
-              alt="Zimmer 4603, ausgeräumt und frisch gestrichen"
+              alt={t("Zimmer 4603, ausgeräumt und frisch gestrichen")}
               className="slow-fade-in mb-6 max-h-[55vh] phone:max-h-[calc(var(--stage-h)*0.55)] w-auto max-w-full"
             />
           )}
@@ -194,10 +197,10 @@ function Panels({ id }: { id: keyof typeof FRAMES }) {
             }}
             className="absolute right-4 top-4 rounded border border-amber-glow/40 bg-black/50 px-3 py-1.5 font-mono-crt text-xs text-amber-glow/80 hover:text-amber-glow"
           >
-            {ACT3_UI_TEXT.skip}
+            {ui.skip}
           </button>
           <div className="absolute bottom-3 font-mono-crt text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            {ACT3_UI_TEXT.skipHint}
+            {ui.skipHint}
           </div>
         </>
       )}

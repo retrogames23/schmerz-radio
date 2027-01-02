@@ -191,13 +191,13 @@ export const HELP_SECTIONS: HelpSection[] = [
 ];
 
 /** Hilfsfunktion: filtert Sektionen + Einträge nach Volltext-Query. */
-export function filterHelp(query: string): HelpSection[] {
+export function filterHelp(query: string, sections: HelpSection[] = HELP_SECTIONS): HelpSection[] {
   const q = query.trim().toLowerCase();
-  if (!q) return HELP_SECTIONS;
+  if (!q) return sections;
   const tokens = q.split(/\s+/).filter(Boolean);
   const matches = (text: string) =>
     tokens.every((tok) => text.toLowerCase().includes(tok));
-  return HELP_SECTIONS.map((sec) => {
+  return sections.map((sec) => {
     const sectionHay = `${sec.title} ${sec.intro ?? ""}`;
     const entries = sec.entries.filter((e) => {
       const hay = `${e.label} ${e.description} ${e.keys.join(" ")} ${(e.tags ?? []).join(" ")} ${sectionHay}`;

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { translateBeats, useT } from "@/i18n";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useGame } from "@/game/GameContext";
 import {
@@ -57,7 +58,8 @@ export function Act2AssignmentCutscene() {
     return () => setOverride(null);
   }, [active, setOverride]);
 
-  const beats = ACT2_ASSIGNMENT_BEATS;
+  const t = useT();
+  const beats = useMemo(() => translateBeats(t, ACT2_ASSIGNMENT_BEATS), [t]);
   const [beatIdx, setBeatIdx] = useState(0);
   const [lineIdx, setLineIdx] = useState(-1);
   const [visible, setVisible] = useState(true);
@@ -275,7 +277,7 @@ export function Act2AssignmentCutscene() {
           }}
           className="absolute right-4 top-4 rounded border border-amber-glow/40 bg-black/50 px-3 py-1.5 font-mono-crt text-xs text-amber-glow/80 transition-colors hover:bg-black/70 hover:text-amber-glow"
         >
-          Überspringen ⏵⏵
+          {t("Überspringen")} ⏵⏵
         </button>
       </div>
 
@@ -296,7 +298,7 @@ export function Act2AssignmentCutscene() {
           )}
         </AnimatePresence>
         <div className="absolute bottom-2 left-0 right-0 text-center font-mono-crt text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-          {ACT2_ASSIGNMENT_UI_TEXT.skipHint}
+          {t(ACT2_ASSIGNMENT_UI_TEXT.skipHint)}
         </div>
       </div>
     </div>
