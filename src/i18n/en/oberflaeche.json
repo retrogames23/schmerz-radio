@@ -1001,7 +1001,18 @@
     "DSA-Gruppenabenteuer – Räume und Lobby": "The Dark Eye group adventures – rooms and lobby",
     "Vorzimmer der Tafelrunde – SCHMERZ·RADIO DSA": "Before the game – SCHMERZ·RADIO The Dark Eye",
     "Gemeinsames Abenteuer – SCHMERZ·RADIO DSA": "Group adventure – SCHMERZ·RADIO The Dark Eye",
-    "Dein Soloabenteuer – SCHMERZ·RADIO DSA": "Your solo adventure – SCHMERZ·RADIO The Dark Eye"
+    "Dein Soloabenteuer – SCHMERZ·RADIO DSA": "Your solo adventure – SCHMERZ·RADIO The Dark Eye",
+    "null": "zero",
+    "einem": "one",
+    "zwei": "two",
+    "drei": "three",
+    "vier": "four",
+    "sechs": "six",
+    "sieben": "seven",
+    "acht": "eight",
+    "neun": "nine",
+    "zehn": "ten",
+    "  ZENTRAL.NETZ      [ {1} ]": "  ZENTRAL.NETZ      [ {1} ]"
   },
   "sprecher": {
     "ÄLTERER MANN": "OLDER MAN",
@@ -1094,5 +1105,9 @@
     "siegel": "seals | seal",
     "loeschlauf": "purge",
     "bestaetigen": "confirm"
+  },
+  "passwort": {
+    "bibliothek": "library",
+    "vater": "father"
   }
 }

@@ -25,11 +25,12 @@ const marker = (s: string) => /^(- |>|\|)/.exec(s)?.[0] ?? "";
 export function catalogErrors(catalog: Catalog, source: SourceTexts): string[] {
   const errors: string[] = [];
   for (const [ctx, entries] of Object.entries(catalog)) {
-    if (ctx === "eingabe" || ctx === "befehl") {
+    if (ctx === "eingabe" || ctx === "befehl" || ctx === "passwort") {
       // Deutsches Wort → "englisches Wort | anderes Wort". Jedes darf nur einmal vorkommen.
       const seen = new Map<string, string>();
       for (const [de, words] of Object.entries(entries)) {
-        if (!source.words.has(de)) errors.push(`kein Wort eines Programms · ${ctx}: ${de}`);
+        if (!(ctx === "passwort" ? source.all : source.words).has(de))
+          errors.push(`kein Wort eines Programms · ${ctx}: ${de}`);
         for (const w of words.split("|").map((x) => x.trim().toLowerCase())) {
           if (!/^[\p{L}\d][\p{L}\d ]*$/u.test(w)) errors.push(`kein Wort · ${ctx}: ${de} → ${w}`);
           if (seen.has(w)) errors.push(`doppelt · ${ctx}: ${w} (${seen.get(w)} und ${de})`);

@@ -526,12 +526,12 @@ export function Terminal() {
       const host = findHost(telnetAwaitPass);
       const echo: Line = { text: `Password: ${"*".repeat(input.length)}`, kind: "in" };
       const out: Line[] = [];
-      const passOk =
-        host && host.password
-          ? host.passwordCaseInsensitive
-            ? raw.toLowerCase() === host.password.toLowerCase()
-            : raw === host.password
-          : false;
+      const matches = (word: string) =>
+        host?.passwordCaseInsensitive
+          ? word.toLowerCase() === host.password?.toLowerCase()
+          : word === host?.password;
+      // Manche Passwörter verrät ein Gespräch. Dann gilt auch das übersetzte Wort.
+      const passOk = !!host?.password && (matches(raw) || matches(typed.toGerman("passwort", raw)));
       if (passOk && host) {
         playUnlock(0.5 * sfxVolume);
         out.push({ text: ">> Authentifizierung erfolgreich.", kind: "system" });

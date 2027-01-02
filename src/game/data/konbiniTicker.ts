@@ -163,8 +163,11 @@ export function getKonbiniTickerMessages(pool: KonbiniTickerPool): string[] {
 /** Lesegeschwindigkeit des Bandes in Zeichen pro Sekunde. */
 export const TICKER_CHARS_PER_SECOND = 3.5;
 
-export function getKonbiniTickerText(pool: KonbiniTickerPool): string {
-  return "+++ " + getKonbiniTickerMessages(pool).join(" +++ ") + " +++ ";
+export function getKonbiniTickerText(
+  pool: KonbiniTickerPool,
+  translate: (message: string) => string = (message) => message,
+): string {
+  return "+++ " + getKonbiniTickerMessages(pool).map(translate).join(" +++ ") + " +++ ";
 }
 
 /** Dauer eines vollständigen Durchlaufs (ohne Wiederholung) in Sekunden. */

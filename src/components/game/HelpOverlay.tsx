@@ -458,7 +458,7 @@ function HintLevels({
             }`}
           >
             <div className="font-mono-crt text-[10px] uppercase tracking-widest text-amber-glow/80">
-              {HINTS_UI_TEXT.hintLevelLabel(level, quest.hints.length)}
+              {t(HINTS_UI_TEXT.hintLevelLabel(level, quest.hints.length))}
             </div>
             {isOpen ? (
               <p className="mt-1.5 text-sm leading-relaxed text-foreground/90">

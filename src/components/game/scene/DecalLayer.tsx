@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { getKonbiniTickerText, getTickerDurationSeconds } from "@/game/data/konbiniTicker";
+import { useT } from "@/i18n";
 import type { SceneDecal, StoryFlag } from "@/game/types";
 
 interface Props {
@@ -22,6 +23,7 @@ export const DecalLayer = memo(function DecalLayer({
   flags,
   applyOverride,
 }: Props) {
+  const t = useT();
   if (!decals?.length) return null;
   return (
     <>
@@ -30,7 +32,7 @@ export const DecalLayer = memo(function DecalLayer({
         if (d.requires?.some((f) => !flags.has(f))) return null;
         if (d.hiddenWhen?.some((f) => flags.has(f))) return null;
         if (d.kind === "ledTicker") {
-          const tickerText = d.tickerText ?? getKonbiniTickerText(d.tickerPool ?? "e67");
+          const tickerText = d.tickerText ?? getKonbiniTickerText(d.tickerPool ?? "e67", (m) => t(m));
           const duration = getTickerDurationSeconds(tickerText);
           return (
             <div

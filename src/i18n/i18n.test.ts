@@ -126,6 +126,8 @@ describe("Eingaben", () => {
     assert.equal(typed("nimm mantel"), "nimm mantel");
     assert.equal(toGermanInput(en, "befehl", "feed beef"), "geben rind");
     assert.equal(toGermanInput({}, "befehl", "feed beef"), "feed beef");
+    assert.equal(toGermanInput(en, "passwort", "Father"), "vater");
+    assert.equal(toGermanInput(en, "passwort", "Lotti"), "Lotti");
   });
 
   test("Tab ergänzt in der Sprache des Spielers", () => {

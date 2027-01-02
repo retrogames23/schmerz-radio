@@ -1,6 +1,6 @@
 # Mehrsprachigkeit: Bauplan
 
-Stand: 2.1.2027. Etappe 1 bis 5 sind gebaut (Abschnitt 9). Die Entscheidungen in
+Stand: 2.1.2027. Etappe 1 bis 6 sind gebaut, von Etappe 7 steht Akt I (Abschnitt 9). Die Entscheidungen in
 Abschnitt 10 sind getroffen. Ton und Vorgehen der Übersetzung stehen in
 `docs/UEBERSETZUNG.md`.
 
@@ -201,8 +201,8 @@ Figuren im Haus reden darüber. Das bleibt, auf Englisch als *The Dark Eye* und
 | 6 | Sprachwahl, `/en`, Mails, Bilder durchsehen | bereit für eine zweite Sprache, noch verborgen |
 | 7 | Akt I auf Englisch als Probe, dann der Rest | Englische Ausgabe |
 
-**Stand:** Etappe 1 bis 6 sind gebaut. Die Sprachwahl bleibt bis zum Ende von Etappe 7
-verborgen.
+**Stand:** Etappe 1 bis 6 sind gebaut. Von Etappe 7 steht Akt I auf Englisch
+(`src/i18n/en/geschichte.json`). Die Sprachwahl bleibt bis zum Ende von Etappe 7 verborgen.
 
 - `?lang=en` zeigt die vorhandenen englischen Texte, `?lang=xx` die Testsprache,
   `?lang=de` stellt zurück. Der Browser merkt sich die Wahl.
@@ -222,8 +222,10 @@ verborgen.
   die deutsche.
 - Figuren, MARV-9, Bram, die Chaträume und `auskunft.bin` antworten auf Englisch, wenn
   Englisch gewählt ist. An echten Antworten geprüft.
-- Englisch gibt es die Bedienoberfläche, das Rollenspiel ohne Tjarks Erzählung und die Probe aus `PROBE_EN.md`. Geschichte
-  und Terminalausgaben bleiben bis Etappe 7 deutsch.
+- Englisch gibt es die Bedienoberfläche, das Rollenspiel, alle Gespräche und Räume von
+  Akt I, die Terminals, die Tipps und das Handbuch. Es fehlen noch: die Gespräche und Räume,
+  die erst in Akt II und III dazukommen, das Textadventure, Layards Manuskripte, der
+  Almanach und die übrigen Bücher, das Fernsehprogramm, die Busgespräche und der Abspann.
 - `bun run i18n:check` zählt je Bereich, was fehlt. Mit `--offen` nennt es fest
   verdrahtete Texte und Sätze mit eingesetzten Werten ohne Übersetzung, mit
   `--fehlend <bereich>` die einzelnen Sätze.
@@ -242,7 +244,8 @@ So funktioniert es:
 - **Getippte Befehle** stehen in den Zusammenhängen `eingabe` (Textadventure) und
   `befehl` (Lotti, Wartungsrechner): deutsches Wort → `"take | get"`, das erste ist das
   übliche. Die deutschen Worte gelten weiter. Die Gegenstände des Textadventures
-  kommen mit Etappe 7 dazu, ebenso seine Texte. Programm- und Dateinamen bleiben.
+  kommen mit dem Rest von Etappe 7 dazu, ebenso seine Texte. Im Zusammenhang `passwort`
+  stehen Passwörter, die ein Gespräch verrät: „vater“ gilt auf Englisch auch als „father“. Programm- und Dateinamen bleiben.
 - **KI-Gespräche:** Jede Anfrage nennt die Sprache (`lang`). `replyLanguage.ts` tauscht
   die Sprachregel und hängt Ton, Wortliste und Anrede an. Unbekannte Sprachen gelten
   als Deutsch. Die deutschen Anweisungen sind Zeichen für Zeichen gleich geblieben.

@@ -48,6 +48,7 @@ const CATALOGS: Partial<Record<Lang, () => Promise<Catalog[]>>> = {
       import("./en/oberflaeche.json").then((m): Catalog => m.default),
       import("./en/dialoge.json").then((m): Catalog => m.default),
       import("./en/rollenspiel.json").then((m): Catalog => m.default),
+      import("./en/geschichte.json").then((m): Catalog => m.default),
     ]),
 };
 
@@ -215,7 +216,7 @@ export function translate(
  * Die Programme verstehen nur Deutsch; davor wird übersetzt. Deutsche Worte
  * gelten in jeder Sprache weiter.
  */
-export type TypedContext = "eingabe" | "befehl";
+export type TypedContext = "eingabe" | "befehl" | "passwort";
 
 const typedWords = (catalog: Catalog, ctx: TypedContext): [string, string[]][] =>
   Object.entries(catalog[ctx] ?? {}).map(([de, words]) => [

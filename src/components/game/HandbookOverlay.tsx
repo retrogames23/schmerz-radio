@@ -98,7 +98,7 @@ export function HandbookOverlay({ open, onClose }: Props) {
                       : "border-transparent text-[#5a4015] hover:border-[#caa861] hover:bg-[#f0dfb0]"
                   }`}
                 >
-                  <span className="truncate">{c.shortTitle}</span>
+                  <span className="truncate">{t(c.shortTitle)}</span>
                   {active && <span aria-hidden>▸</span>}
                 </button>
               );
@@ -119,7 +119,7 @@ export function HandbookOverlay({ open, onClose }: Props) {
           >
             {chapters.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.shortTitle}
+                {t(c.shortTitle)}
               </option>
             ))}
           </select>
@@ -236,7 +236,7 @@ function ChapterPager({
             onClick={() => onPick(prev.id)}
             className="tap rounded-sm border border-[#caa861] bg-[#f0dfb0] px-2 py-1 hover:bg-[#e6d196]"
           >
-            ◂ {prev.shortTitle}
+            ◂ {t(prev.shortTitle)}
           </button>
         ) : (
           <span className="opacity-40">{t("— Anfang —")}</span>
@@ -252,7 +252,7 @@ function ChapterPager({
             onClick={() => onPick(next.id)}
             className="tap rounded-sm border border-[#caa861] bg-[#f0dfb0] px-2 py-1 hover:bg-[#e6d196]"
           >
-            {next.shortTitle} ▸
+            {t(next.shortTitle)} ▸
           </button>
         ) : (
           <span className="opacity-40">{t("— Ende —")}</span>
