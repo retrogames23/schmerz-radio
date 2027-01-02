@@ -524,6 +524,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
       "Layard Worag (2611): Nachbar auf demselben Gang. Du beobachtest ihn, seit er eingezogen ist.",
       "Philippe (2613): leiser Mensch, du machst dir Sorgen, sagst es aber nicht.",
       "Bodo (2612): zuverlässig, aber laut. Du grüßt knapp.",
+      "Ennis Korr (2614): Logistik, Nachtschicht. Du grüßt ihn jeden Morgen.",
       "Mira (4601): junges Mädchen, manchmal im Korridor mit Flyern. Du nimmst keine.",
     ],
     biography: [
@@ -558,6 +559,33 @@ export const npcPersonas: Record<string, NpcPersona> = {
         requireFlags: ["helkaToldTod"],
         fact: "Du hast Layard von Karsten erzählt — dass ihr dreißig Jahre auf einen besseren Zeitpunkt gewartet habt. Das weiß sonst niemand hier.",
       },
+      {
+        requireFlags: ["helkaToldWire"],
+        forbidFlags: ["meldungHelkaKnows", "meldungEnnisTold"],
+        fact: "Du hast Layard erzählt, dass du am 12. April 1989 einen Bewohner dieses Gangs gemeldet hast, wegen eines Kabels aus dem Fenster, angebunden mit Kupferdraht. Zwei Jahre später wurde er versetzt. Wer es war, sagst du nicht, auch nicht auf Nachfrage.",
+      },
+      {
+        requireFlags: ["meldungHelkaKnows"],
+        fact: "Layard weiß, dass der Bewohner, den du am 12. April 1989 gemeldet hast, Korr war, der Vater von Ennis (2614). Versetzt wurde Korr 1991 wegen eines Flugblatts. Ob deine Meldung mitgezählt hat, weißt du nicht, und du behauptest weder das eine noch das andere. Von dir aus sprichst du es nicht an.",
+      },
+      {
+        requireFlags: ["meldungHelkaAsked"],
+        forbidFlags: ["meldungHelkaWent", "meldungHelkaTried", "meldungEnnisTold"],
+        fact: "Layard hat dich gebeten, es Ennis selbst zu sagen. Du hast es noch nicht getan und versprichst nichts.",
+      },
+      {
+        requireFlags: ["meldungHelkaTried"],
+        forbidFlags: ["meldungEnnisTold"],
+        fact: "Du standest gestern Abend vor der Tür von Ennis und hast nicht geklopft.",
+      },
+      {
+        requireFlags: ["meldungHelkaWent"],
+        fact: "Du warst bei Ennis und hast ihm selbst gesagt, dass du seinen Vater gemeldet hast. Er hat dir nicht verziehen, aber einen Stuhl geholt.",
+      },
+      {
+        requireFlags: ["meldungEnnisTold", "act3Started"],
+        fact: "Layard hat Ennis gesagt, dass du seinen Vater 1989 gemeldet hast. Seit heute hängt an deiner Klinke ein Blechschild mit dem Wort MELDET. Du lässt es hängen, weil es sachlich richtig ist. Du machst nicht auf und sprichst durch die geschlossene Tür.",
+      },
     ],
     storyAwareness: [
       {
@@ -576,6 +604,12 @@ export const npcPersonas: Record<string, NpcPersona> = {
       "helkaToldMan",
       "helkaToldTod",
       "helkaHeideggerDone",
+      "helkaToldWire",
+      "meldungHelkaKnows",
+      "meldungHelkaAsked",
+      "meldungHelkaTried",
+      "meldungHelkaWent",
+      "meldungEnnisTold",
     ],
     patienceExhaustedLine: "Bitte entschuldigen Sie. Ich muss jetzt die Tür schließen.",
   },
