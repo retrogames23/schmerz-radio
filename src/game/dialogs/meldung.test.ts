@@ -308,6 +308,7 @@ describe("Helkas KI-Gespräch", () => {
     assert.doesNotMatch(fremd, /Kupferdraht/);
     const draht = prompt("metHelka", "helkaToldWire");
     assert.match(draht, /wer es war, sagst du nicht/);
+    assert.match(draht, /weder ja noch nein/);
     assert.doesNotMatch(draht, /streitest du es nicht ab|Vater von Ennis/);
     const weiss = prompt("metHelka", "helkaToldWire", "meldungHelkaKnows");
     assert.match(weiss, /Streite das nie ab/);
