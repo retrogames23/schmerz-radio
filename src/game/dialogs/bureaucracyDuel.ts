@@ -1,79 +1,82 @@
 /**
  * Bürokratie-Duell — komplett in Dialog-Bäumen.
  *
- * Vier Runden pro Fall, davon drei Konter-Runden:
+ * Vier Runden pro Fall:
  *
- *   Runde 1 — Brust greift an, Layard kontert.
- *   Runde 2 — Brust greift an, Layard kontert.
- *   Runde 3 — Layard greift an (Layards Eröffnung, Bodo/Helka-Specials).
- *   Runde 4 — Brust greift an, Layard kontert.
+ *   Runde 1, 2, 4 — Der Gegner sagt eine Phrase, Layard antwortet.
+ *   Runde 3       — Layard eröffnet.
  *
- * Konter-Optionen werden pro Runde dynamisch aus dem Phrasenbuch
- * (STARTER_COUNTERS ∪ gelernte Konter) gebaut — Monkey-Island-Prinzip:
- * kennt Layard den passenden Konter nicht, kann er ihn nicht wählen und
- * verliert die Runde zwangsläufig. Brust reicht ihm den korrekten Konter
- * anschließend zum Übernehmen ins Phrasenbuch nach.
+ * Die Antworten kommen aus dem Phrasenbuch: Kennt Layard die passende nicht,
+ * steht sie nicht zur Wahl. Brust sagt sie ihm danach vor.
  *
- * Auswertung pro Fall: ≥ 2 Treffer für Layard → gewonnen, Streak +1.
- * Sonst verloren, Streak zurück auf 0. Drei in Folge → `vossbeckSummoned`.
+ * Zwei Treffer gewinnen einen Fall. Es gibt drei feste Fälle. Ein verlorener
+ * wird wiederholt, bestandene bleiben bestanden. Danach gibt Brust das
+ * Formblatt 17/V heraus, und alles Weitere ist Übung.
  *
- * Endduell-Auswertung: ≥ 2 Treffer → `duelEndgameWon`. Sonst zählt der
- * `vossbeckAttempt1Lost` / `vossbeckAttempt2Lost`-Mechanismus weiter.
+ * Bei Vossbeck: zwei Treffer → `duelEndgameWon`. Sonst zählen
+ * `vossbeckAttempt1Lost` / `vossbeckAttempt2Lost` die Versuche.
  */
 
-import type { DialogChoice, DialogLine, DialogTree, GameApi } from "../types";
+import type { DialogChoice, DialogLine, DialogTree, GameApi, StoryFlag } from "../types";
 import {
   COUNTERS,
-  LEARNED_ATTACKS,
-  OWN_ATTACKS,
+  OPENINGS,
+  OPPONENT_NOTES,
   PHRASES,
   STARTER_COUNTERS,
-  type AttackPhrase,
+  WEAK_SPOT,
+  type Counter,
+  type Opening,
+  type Opponent,
 } from "../bureaucracyDuel";
-
 
 // ──────────────────────────────────────────────────────────────────
 // Hilfen
 // ──────────────────────────────────────────────────────────────────
 
+const CASE_FLAGS = [
+  "duelTrainingWon1",
+  "duelTrainingWon2",
+  "duelTrainingWon3",
+] as const satisfies readonly StoryFlag[];
+
+/** Wie viele der drei Fälle sind bestanden? */
+export const passedCases = (api: GameApi): number =>
+  CASE_FLAGS.filter((f) => api.hasFlag(f)).length;
+
 /**
  * Auswertung am Ende eines Trainingsfalls. Liefert den Dialog, in dem Brust
- * das Ergebnis in seinen Block einträgt.
- * `markWon` haben nur die drei festen Fälle (A, B, C): Das Flag merkt sich,
- * dass dieser Fall geschafft ist und der nächste an der Reihe ist.
- * Das Formblatt hängt allein an `brustWinStreak`.
+ * das Ergebnis in seinen Block einträgt. `flag` haben nur die drei festen Fälle.
  */
-function resolveTraining(api: GameApi, markWon?: (api: GameApi) => void): string {
+function resolveTraining(api: GameApi, flag?: StoryFlag): string {
   const hadForm = api.hasFlag("vossbeckSummoned");
   const hits = api.getDuelHits();
   api.resetDuelHits();
-  if (hits >= 2) {
-    api.setFlag("duelJustWon");
-    markWon?.(api);
-    const streak = api.bumpBrustWinStreak();
-    if (streak >= 3) {
-      api.setFlag("vossbeckSummoned");
-      // Brust händigt das Formblatt 17/V auf Vorsprache aus — der einzige
-      // legitime Zugang zu Vossbecks Audienzraum 3603.
-      if (!api.hasFlag("gotFormblatt17V")) {
-        api.setFlag("gotFormblatt17V");
-        if (!api.hasItem("formblatt17V") && !api.hasItem("formblatt17VForged")) {
-          api.addItem({
-            id: "formblatt17V",
-            name: "Formblatt 17/V auf Vorsprache",
-            description:
-              "Ein dünnes, beige-graues Behördenformular. Aufdruck: »FORMBLATT 17/V · ANTRAG AUF VORSPRACHE BEI OBERVERWALTER«. Unten rechts mit Tinte: »Brust, Schicht B«, sauber gegengezeichnet. Damit darf Layard Tür 3603 betreten und Vossbeck ansprechen.",
-          });
-        }
-      }
-    }
-    if (hadForm) return "duelTrainingWonExtra";
-    if (streak >= 3) return "duelTrainingWonThree";
-    return streak === 2 ? "duelTrainingWonTwo" : "duelTrainingWonOne";
+  if (hits < 2) {
+    api.clearFlag("duelJustWon");
+    return hadForm ? "duelTrainingLostExtra" : "duelTrainingLost";
   }
-  api.clearFlag("duelJustWon");
-  api.resetBrustWinStreak();
-  return hadForm ? "duelTrainingLostExtra" : "duelTrainingLost";
+  api.setFlag("duelJustWon");
+  if (flag) api.setFlag(flag);
+  if (hadForm) return "duelTrainingWonExtra";
+  const passed = passedCases(api);
+  if (passed < CASE_FLAGS.length) {
+    return passed === 2 ? "duelTrainingWonTwo" : "duelTrainingWonOne";
+  }
+  api.setFlag("vossbeckSummoned");
+  // Das Formblatt 17/V ist der einzige ehrliche Zugang zu Vossbeck in 3603.
+  if (!api.hasFlag("gotFormblatt17V")) {
+    api.setFlag("gotFormblatt17V");
+    if (!api.hasItem("formblatt17V") && !api.hasItem("formblatt17VForged")) {
+      api.addItem({
+        id: "formblatt17V",
+        name: "Formblatt 17/V auf Vorsprache",
+        description:
+          "Ein dünnes, beige-graues Behördenformular. Aufdruck: »FORMBLATT 17/V · ANTRAG AUF VORSPRACHE BEI OBERVERWALTER«. Unten rechts mit Tinte: »Brust, Schicht B«, sauber gegengezeichnet. Damit darf Layard Tür 3603 betreten und Vossbeck ansprechen.",
+      });
+    }
+  }
+  return "duelTrainingWonThree";
 }
 
 function resolveEndgame(api: GameApi): void {
@@ -125,16 +128,17 @@ function sample<T>(arr: readonly T[], n: number): T[] {
   return out;
 }
 
-/** Runde 3: Layard greift an. `opp` bestimmt, wie der Gegner antwortet. */
-function attackChoices(opp: "brust" | "vossbeck"): {
+/** Runde 3: Layard eröffnet. `opp` bestimmt, wie der Gegner antwortet. */
+function openingRound(opp: Opponent): {
   choicesFn: () => DialogChoice[];
   lines: Record<string, DialogLine>;
 } {
   const lines: Record<string, DialogLine> = {};
-  const choice = (atk: AttackPhrase): DialogChoice => {
-    const reply = atk[opp];
-    const id = `${opp}Resp_${atk.id}`;
-    const point = reply.hit ? "Worag" : opp === "brust" ? "Brust" : "Verwaltung";
+  const choice = (o: Opening): DialogChoice => {
+    const reply = o[opp];
+    const hit = o.kind === WEAK_SPOT[opp];
+    const id = `${opp}Resp_${o.id}`;
+    const point = hit ? "Worag" : opp === "brust" ? "Brust" : "Verwaltung";
     lines[id] = {
       id,
       speaker: opp === "brust" ? "BRUST" : "VOSSBECK",
@@ -144,38 +148,52 @@ function attackChoices(opp: "brust" | "vossbeck"): {
         (opp === "brust"
           ? "Er sagt es, ohne den Kopf zu heben."
           : "Der Bleistift bleibt senkrecht."),
+      // Runde 4 heißt in jedem Baum gleich.
       next: "r4Brust",
     };
     return {
-      text: atk.text,
-      action: reply.hit ? (a) => a.bumpDuelHit() : undefined,
+      text: o.text,
+      action: hit
+        ? (a) => {
+            a.bumpDuelHit();
+            a.learnParagraph(OPPONENT_NOTES[opp].id);
+          }
+        : undefined,
       next: id,
     };
   };
-  const hits = OWN_ATTACKS.filter((a) => a[opp].hit).map(choice);
-  const misses = OWN_ATTACKS.filter((a) => !a[opp].hit).map(choice);
-  const learned = LEARNED_ATTACKS.map((a) => ({ ...choice(a), requires: [a.flag] }));
-
+  const byKind = (["ort", "luecke", "regel"] as const).map((kind) =>
+    OPENINGS.filter((o) => o.kind === kind).map(choice),
+  );
   return {
-    // Je Duell neu gezogen: vier eigene Angriffe, mindestens einer davon trifft.
-    choicesFn: () => {
-      const hit = sample(hits, 1);
-      const rest = sample([...hits, ...misses].filter((c) => !hit.includes(c)), 3);
-      return [...sample([...hit, ...rest], 4), ...learned];
-    },
+    // Je Duell neu gezogen: eine Eröffnung von jeder Sorte, genau eine trifft.
+    choicesFn: () =>
+      sample(
+        byKind.flatMap((c) => sample(c, 1)),
+        3,
+      ),
     lines,
   };
 }
 
-// Hinweis: `next: "r4Brust"` verweist auf die vierte Runde des jeweiligen
-// Trees. Sowohl Trainings-Fälle als auch das Vossbeck-Endduell definieren
-// diese Line lokal.
+/** Brust hat die Antwort vorgesagt. Ins Phrasenbuch kommt sie immer. */
+const writeDown =
+  (c: Counter, go: Pick<DialogChoice, "next" | "nextDialog">) =>
+  (api: GameApi): DialogChoice[] => [
+    api.hasParagraph(c.id)
+      ? { text: "[ Weiter ]", ...go }
+      : {
+          text: `[ ${c.shortLabel} ins Phrasenbuch schreiben ]`,
+          action: (a) => a.learnParagraph(c.id),
+          ...go,
+        },
+  ];
 
 /**
- * Baut die vier Konter-Optionen einer Brust/Vossbeck-Runde dynamisch
+ * Baut die Antworten einer Brust/Vossbeck-Runde dynamisch
  * aus dem Phrasenbuch (Starter-Konter + gelernte). Kennt Layard den
  * korrekten Konter nicht, sind alle vier Auswahlen falsch — Runde
- * verloren, Konter wird auf der Miss-Line nachgereicht.
+ * verloren, und Brust sagt den Konter danach vor.
  */
 function makeCounterChoicesFn(
   correctId: string,
@@ -204,12 +222,6 @@ function makeCounterChoicesFn(
       if (!c) continue;
       choices.push({ text: c.text, next: missNext });
     }
-    while (choices.length < 3) {
-      choices.push({
-        text: "[ Layard stammelt eine leere Höflichkeit. ]",
-        next: missNext,
-      });
-    }
     return sample(choices, choices.length);
   };
 }
@@ -220,7 +232,7 @@ function makeCounterChoicesFn(
 
 function buildTrainingFall(
   treeId: string,
-  markWon: ((api: GameApi) => void) | undefined,
+  flag: StoryFlag | undefined,
   r1PhraseId: string,
   r1CorrectId: string,
   r2PhraseId: string,
@@ -235,7 +247,7 @@ function buildTrainingFall(
   const r2Correct = COUNTERS[r2CorrectId]!;
   const r4Phrase = PHRASES[r4PhraseId]!;
   const r4Correct = COUNTERS[r4CorrectId]!;
-  const atk = attackChoices("brust");
+  const atk = openingRound("brust");
 
   const lines: Record<string, DialogLine> = {
     intro: {
@@ -255,10 +267,9 @@ function buildTrainingFall(
     },
     r1Hit: {
       id: "r1Hit",
-      speaker: "KOWALK",
-      text: "Sitzt. — Punkt Worag.",
-      subtext:
-        "Kaum hörbar, von der Theke her. Brust kneift kurz die Augen zusammen, schweigt aber.",
+      speaker: "BRUST",
+      text: r1Correct.brust,
+      subtext: "Kowalk, kaum hörbar von der Theke her: „Sitzt.“",
       next: "r2Brust",
     },
     r1Miss: {
@@ -267,18 +278,7 @@ function buildTrainingFall(
       text: `Falsche Antwort, Bewohner Worag. Korrekt wäre gewesen: »${r1Correct.text}« — notieren Sie sich das. — Punkt Brust.`,
       subtext:
         "Er sagt den Satz gegen sich selbst, langsam, zum Mitschreiben.",
-      choices: [
-        {
-          text: `[ ${r1Correct.shortLabel} ins Phrasenbuch übernehmen ]`,
-          hiddenWhen: [],
-          action: (a) => a.learnParagraph(r1Correct.id),
-          next: "r2Brust",
-        },
-        {
-          text: "[ Übergehen ]",
-          next: "r2Brust",
-        },
-      ],
+      choicesFn: writeDown(r1Correct, { next: "r2Brust" }),
     },
     // ── Runde 2 — Brust greift an ────────────────────────────────
     r2Brust: {
@@ -289,8 +289,8 @@ function buildTrainingFall(
     },
     r2Hit: {
       id: "r2Hit",
-      speaker: "KOWALK",
-      text: "Sitzt. — Punkt Worag.",
+      speaker: "BRUST",
+      text: r2Correct.brust,
       subtext: "Kowalk faltet den Lappen. Sehr sorgfältig.",
       next: "r3Intro",
     },
@@ -299,17 +299,7 @@ function buildTrainingFall(
       speaker: "BRUST",
       text: `Falsche Antwort, Bewohner Worag. Korrekt wäre gewesen: »${r2Correct.text}« — Punkt Brust.`,
       subtext: "Brust legt den Bleistift kurz quer. Kowalk hebt den Blick.",
-      choices: [
-        {
-          text: `[ ${r2Correct.shortLabel} ins Phrasenbuch übernehmen ]`,
-          action: (a) => a.learnParagraph(r2Correct.id),
-          next: "r3Intro",
-        },
-        {
-          text: "[ Übergehen ]",
-          next: "r3Intro",
-        },
-      ],
+      choicesFn: writeDown(r2Correct, { next: "r3Intro" }),
     },
     // ── Runde 3 — Layard greift an ───────────────────────────────
     r3Intro: {
@@ -328,13 +318,13 @@ function buildTrainingFall(
     },
     r4HitResolve: {
       id: "r4HitResolve",
-      speaker: "KOWALK",
-      text: "Sitzt. — Punkt Worag.",
+      speaker: "BRUST",
+      text: r4Correct.brust,
       subtext: "Kowalk dreht den Lappen einmal um. Brust legt den Bleistift ab.",
       choices: [
         {
           text: "[ Trainingsfall abschließen ]",
-          nextDialog: (a) => resolveTraining(a, markWon),
+          nextDialog: (a) => resolveTraining(a, flag),
         },
       ],
     },
@@ -342,17 +332,7 @@ function buildTrainingFall(
       id: "r4MissResolve",
       speaker: "BRUST",
       text: `Falsche Antwort, Bewohner Worag. Korrekt wäre gewesen: »${r4Correct.text}« — Punkt Brust.`,
-      choices: [
-        {
-          text: `[ ${r4Correct.shortLabel} ins Phrasenbuch übernehmen und Fall abschließen ]`,
-          action: (a) => a.learnParagraph(r4Correct.id),
-          nextDialog: (a) => resolveTraining(a, markWon),
-        },
-        {
-          text: "[ Übergehen und Fall abschließen ]",
-          nextDialog: (a) => resolveTraining(a, markWon),
-        },
-      ],
+      choicesFn: writeDown(r4Correct, { nextDialog: (a) => resolveTraining(a, flag) }),
     },
   };
 
@@ -373,43 +353,44 @@ function buildTrainingFall(
 //
 // A: alle drei Konter stehen schon im Phrasenbuch.
 // B: einer fehlt (Stapel-Bluff).
-// C: zwei fehlen (Sprechzeit, Vorgesetzter) — beide verlangt auch Vossbeck.
+// C: zwei fehlen (Sprechzeit von Helka, Vorgesetzter von Bodo). Beide
+//    verlangt auch Vossbeck.
 // ──────────────────────────────────────────────────────────────────
 
 const cafeteriaTrainingA = buildTrainingFall(
   "cafeteriaTrainingA",
-  (api) => api.setFlag("duelTrainingWon1"),
+  "duelTrainingWon1",
   "p-immer-so",
   "c-immer-so",
   "p-termin",
   "c-termin",
   "p-nicht-zustaendig",
   "c-nicht-zustaendig",
-  "Trainingsfall. Konstellation: Bewohner verlangt eine B3 ohne Termin. Bewohner argumentiert mit Hausordnung. Ich eröffne — Sie kontern.",
+  "Ein Fall hat vier Runden, Bewohner Worag. Dreimal spreche ich, einmal Sie. Zwei Treffer genügen. — Konstellation: Bewohner verlangt eine B3 ohne Termin.",
 );
 
 const cafeteriaTrainingB = buildTrainingFall(
   "cafeteriaTrainingB",
-  (api) => api.setFlag("duelTrainingWon2"),
+  "duelTrainingWon2",
   "p-stapel",
   "c-stapel",
   "p-formsache",
   "c-formsache",
   "p-termin",
   "c-termin",
-  "Trainingsfall. Konstellation: Bewohner fordert Akteneinsicht. Beamter weicht aus. Ich eröffne.",
+  "Konstellation: Bewohner fordert Akteneinsicht. Beamter weicht aus. Ich eröffne.",
 );
 
 const cafeteriaTrainingC = buildTrainingFall(
   "cafeteriaTrainingC",
-  (api) => api.setFlag("duelTrainingWon3"),
+  "duelTrainingWon3",
   "p-formsache",
   "c-formsache",
   "p-sprechzeit",
   "c-sprechzeit",
   "p-vorgesetzte",
   "c-vorgesetzte",
-  "Trainingsfall. Konstellation: Bewohner verlangt einen Stempel, den die Schicht nicht hat. Ich eröffne.",
+  "Konstellation: Bewohner verlangt einen Stempel, den die Schicht nicht hat. Ich eröffne.",
 );
 
 // Weitere Varianten — werden von cafeteria.ts zufällig gezogen, sodass
@@ -478,39 +459,44 @@ const cafeteriaTrainingH = buildTrainingFall(
 // Ergebnis-Tree (Training)
 // ──────────────────────────────────────────────────────────────────
 
-/** Brusts Block, so gedreht, dass Layard mitlesen kann. */
-const BLOCK_LINES = [
-  "[ Brust dreht den Block so, dass Layard mitlesen kann: »Worag, L. — bestanden in Folge: keiner.« ]",
-  "[ Brust macht einen Strich in seinen Block und dreht ihn so, dass Layard mitlesen kann: »Worag, L. — bestanden in Folge: | « Zwei fehlen. ]",
-  "[ Brust macht einen zweiten Strich und dreht den Block so, dass Layard mitlesen kann: »Worag, L. — bestanden in Folge: || « Einer fehlt. ]",
-  "[ Brust macht den dritten Strich. »Worag, L. — bestanden in Folge: ||| « Er zieht eine Linie darunter, mit dem Lineal. ]",
-] as const;
-
-function resultTree(id: string, block: string | null, text: string, subtext?: string): DialogTree {
-  const lines: Record<string, DialogLine> = {
-    say: { id: "say", speaker: "BRUST", text, subtext, end: true },
-  };
+function resultTree(
+  id: string,
+  block: string | null,
+  text: string,
+  subtext?: string,
+  again?: string,
+): DialogTree {
+  const say: DialogLine = { id: "say", speaker: "BRUST", text, subtext };
+  if (again) {
+    say.choices = [
+      { text: again, nextDialog: (api) => pickTrainingFallId(api) },
+      { text: "[ Beenden ]", endsDialog: true },
+    ];
+  } else say.end = true;
+  const lines: Record<string, DialogLine> = { say };
   if (block) lines.block = { id: "block", speaker: "SYSTEM", text: block, next: "say" };
-  return { id, start: block ? "block" : "say", lines };
+  return { id, start: block ? "block" : "say", repeatable: true, lines };
 }
 
 const resultDialogs: Record<string, DialogTree> = {
   duelTrainingWonOne: resultTree(
     "duelTrainingWonOne",
-    BLOCK_LINES[1],
-    "Trainingsfall bestanden, Bewohner Worag. Für das Formblatt Siebzehn-V brauche ich drei bestandene Fälle in Folge. Dieser ist notiert. Kommen Sie wieder.",
-    "Brust legt den Stempel zurück in die Halterung. Kein Formblatt heute.",
+    "[ Brust macht einen Strich in seinen Block und dreht ihn so, dass Layard mitlesen kann: »Worag, L. — bestanden: | « Zwei fehlen. ]",
+    "Trainingsfall bestanden, Bewohner Worag. Für das Formblatt Siebzehn-V brauche ich drei. Dieser ist notiert.",
+    "Brust legt den Stempel zurück in die Halterung. Noch kein Formblatt.",
+    "Der nächste Fall, bitte.",
   ),
   duelTrainingWonTwo: resultTree(
     "duelTrainingWonTwo",
-    BLOCK_LINES[2],
-    "Zwei in Folge, Bewohner Worag. Der dritte Fall ist der, bei dem die meisten wieder von vorn anfangen.",
+    "[ Brust macht einen zweiten Strich und dreht den Block so, dass Layard mitlesen kann: »Worag, L. — bestanden: || « Einer fehlt. ]",
+    "Zwei, Bewohner Worag. Am dritten bleiben die meisten hängen. Dann kommen sie ein paar Tage wieder, und dann nicht mehr.",
     "Er sagt es ohne Schadenfreude. Es ist Statistik.",
+    "Der nächste Fall, bitte.",
   ),
   duelTrainingWonThree: resultTree(
     "duelTrainingWonThree",
-    BLOCK_LINES[3],
-    "Drei in Folge. Korrekt notiert. — Ich beurkunde das. Hier, Bewohner Worag: Formblatt Siebzehn-V auf Vorsprache, gegengezeichnet Brust. Damit dürfen Sie bei Oberverwalter Vossbeck vorsprechen, Tür 3603 nebenan. Ohne Formblatt lässt er Sie nicht einmal auf den Stuhl.",
+    "[ Brust macht den dritten Strich. »Worag, L. — bestanden: ||| « Er zieht eine Linie darunter, mit dem Lineal. ]",
+    "Drei. Korrekt notiert. — Ich beurkunde das. Hier, Bewohner Worag: Formblatt Siebzehn-V auf Vorsprache, gegengezeichnet Brust. Damit dürfen Sie bei Oberverwalter Vossbeck vorsprechen, Tür 3603 nebenan. Ohne Formblatt lässt er Sie nicht einmal auf den Stuhl.",
     "»Beurkunden« mit dem leisen Zittern eines Mannes, der das Wort lange im Spiegel geübt hat.",
   ),
   // Übung, nachdem das Formblatt schon ausgehändigt ist.
@@ -526,26 +512,31 @@ const resultDialogs: Record<string, DialogTree> = {
   ),
   duelTrainingLost: resultTree(
     "duelTrainingLost",
-    "[ Brust streicht die Zeile mit dem Lineal durch und beginnt darunter eine neue: »Worag, L. — bestanden in Folge: keiner.« ]",
-    "Trainingsfall verfehlt, Bewohner Worag. Zählung der bestandenen Fälle zurück auf null. Wenn Sie wollen, von vorn — beim nächsten Mal.",
+    null,
+    "Trainingsfall verfehlt, Bewohner Worag. Gestrichen wird bei mir nichts. Derselbe Fall, sooft Sie wollen. Ich bin jeden Tag hier.",
     "Kowalk legt den Lappen ab. Schaut Layard kurz an. Sagt nichts.",
+    "Noch einmal, bitte.",
   ),
 };
 
 /** Nachfrage am Tresen: »Wie viele Fälle habe ich bestanden?« */
-const STANDING_BLOCKS = [
-  BLOCK_LINES[0],
-  "[ Brust dreht den Block so, dass Layard mitlesen kann: »Worag, L. — bestanden in Folge: | « ]",
-  "[ Brust dreht den Block so, dass Layard mitlesen kann: »Worag, L. — bestanden in Folge: || « ]",
+const STANDING = [
+  [
+    "[ Brust dreht den Block so, dass Layard mitlesen kann: »Worag, L. — bestanden: keiner.« ]",
+    "Noch keiner, Bewohner Worag. Drei brauche ich.",
+  ],
+  [
+    "[ Brust dreht den Block so, dass Layard mitlesen kann: »Worag, L. — bestanden: | « ]",
+    "Einer, Bewohner Worag. Es fehlen zwei.",
+  ],
+  [
+    "[ Brust dreht den Block so, dass Layard mitlesen kann: »Worag, L. — bestanden: || « ]",
+    "Zwei, Bewohner Worag. Es fehlt einer.",
+  ],
 ] as const;
-const STANDING_TEXTS = [
-  "Keiner in Folge, Bewohner Worag. Drei brauche ich.",
-  "Einer in Folge, Bewohner Worag. Es fehlen zwei.",
-  "Zwei in Folge, Bewohner Worag. Es fehlt einer.",
-] as const;
-STANDING_BLOCKS.forEach((block, n) => {
+STANDING.forEach(([block, text], n) => {
   const id = `duelStanding${n}`;
-  const tree = resultTree(id, block, STANDING_TEXTS[n]!);
+  const tree = resultTree(id, block, text);
   tree.lines.say = {
     ...tree.lines.say!,
     end: undefined,
@@ -557,9 +548,8 @@ STANDING_BLOCKS.forEach((block, n) => {
   resultDialogs[id] = tree;
 });
 
-export function standingDialogId(api: GameApi): string {
-  return `duelStanding${Math.max(0, Math.min(2, api.getBrustWinStreak()))}`;
-}
+export const standingDialogId = (api: GameApi): string =>
+  `duelStanding${Math.min(2, passedCases(api))}`;
 
 // ──────────────────────────────────────────────────────────────────
 // Vossbeck-Endduell
@@ -569,7 +559,7 @@ const vossbeckDuel: DialogTree = (() => {
   const r1Phrase = PHRASES["pE-tradition"]!;
   const r2Phrase = PHRASES["pE-vorgesetzten-bluff"]!;
   const r4Phrase = PHRASES["pE-stapel-hoheit"]!;
-  const atk = attackChoices("vossbeck");
+  const atk = openingRound("vossbeck");
 
   return {
     id: "vossbeckDuel",
@@ -580,7 +570,7 @@ const vossbeckDuel: DialogTree = (() => {
       intro: {
         id: "intro",
         speaker: "VOSSBECK",
-        text: "Vier Runden, Bewohner Worag. Drei eröffne ich, eine eröffnen Sie. Beginn.",
+        text: "Drei Runden eröffne ich, Bewohner Worag, eine eröffnen Sie. Beginn.",
         subtext: "Vossbeck setzt den Bleistift senkrecht. Schaut zum ersten Mal nicht in die Akte.",
         next: "r1Brust",
       },
@@ -593,8 +583,8 @@ const vossbeckDuel: DialogTree = (() => {
       r1Hit: {
         id: "r1Hit",
         speaker: "VOSSBECK",
-        text: "Notiert. — Punkt Worag.",
-        subtext: "Sehr trocken. Aber er senkt den Bleistift einen Millimeter.",
+        text: COUNTERS["c-immer-so"]!.vossbeck!,
+        subtext: "Er sieht nicht zum Fenster. Den Bleistift senkt er einen Millimeter.",
         next: "r2Brust",
       },
       r1Miss: {
@@ -613,8 +603,8 @@ const vossbeckDuel: DialogTree = (() => {
       r2Hit: {
         id: "r2Hit",
         speaker: "VOSSBECK",
-        text: "Notiert. — Punkt Worag.",
-        subtext: "Der Bleistift bewegt sich zum zweiten Mal.",
+        text: COUNTERS["c-vorgesetzte"]!.vossbeck!,
+        subtext: "Der Bleistift bewegt sich zum zweiten Mal. Dann steht er wieder.",
         next: "r3Intro",
       },
       r2Miss: {
@@ -639,10 +629,11 @@ const vossbeckDuel: DialogTree = (() => {
       r4HitResolve: {
         id: "r4HitResolve",
         speaker: "VOSSBECK",
-        text: "Notiert. — Punkt Worag.",
+        text: COUNTERS["c-sprechzeit"]!.vossbeck!,
+        subtext: "Vossbeck sieht zur Tür. Er steht nicht auf. Man merkt, dass er es erwogen hat.",
         choices: [
           {
-            text: "[ Endduell abschließen ]",
+            text: "[ Vorsprache abschließen ]",
             action: (a) => resolveEndgame(a),
             nextDialog: "duelEndgameResult",
           },
@@ -654,7 +645,7 @@ const vossbeckDuel: DialogTree = (() => {
         text: "Schwach, Bewohner Worag. — Punkt Verwaltung.",
         choices: [
           {
-            text: "[ Endduell abschließen ]",
+            text: "[ Vorsprache abschließen ]",
             action: (a) => resolveEndgame(a),
             nextDialog: "duelEndgameResult",
           },
@@ -719,9 +710,9 @@ export const bureaucracyDuelDialogs: Record<string, DialogTree> = {
 };
 
 /**
- * Fall beim Klick auf »Beginnen«: erst A, B, C — jeder, bis er bestanden ist.
- * Danach wird gezogen, möglichst nicht zweimal hintereinander derselbe; die
- * letzte ID liegt in `sessionStorage`.
+ * Fall beim Klick auf »Trainingsfall«: erst A, B, C — jeder, bis er bestanden
+ * ist. Danach wird gezogen, möglichst nicht zweimal hintereinander derselbe;
+ * die letzte ID liegt in `sessionStorage`.
  */
 const TRAINING_IDS = [
   "cafeteriaTrainingA",
@@ -738,7 +729,8 @@ export function pickTrainingFallId(api: GameApi): string {
   if (!api.hasFlag("vossbeckSummoned")) {
     if (!api.hasFlag("duelTrainingWon1")) return "cafeteriaTrainingA";
     if (!api.hasFlag("duelTrainingWon2")) return "cafeteriaTrainingB";
-    if (!api.hasFlag("duelTrainingWon3")) return "cafeteriaTrainingC";
+    // Auch für ältere Spielstände, in denen drei Siege noch nicht reichten.
+    return "cafeteriaTrainingC";
   }
   const key = "e67.lastTrainingId";
   let last: string | null = null;

@@ -5,27 +5,26 @@ const phraseLines: Record<string, DialogLine> = {
   helkaTeachAttack1: {
     id: "helkaTeachAttack1",
     speaker: "HELKA",
-    text: "Brust. Vor einem halben Jahr. Er wollte mir eine Sortier-Schicht verweigern: »Dafür bin ich nicht zuständig.«",
+    text: "Brust. Vor einem halben Jahr. Ich kam von der Sortierung, zu spät, wie immer. »Die Sprechzeit ist vorbei.«",
     next: "helkaTeachAttack2",
   },
   helkaTeachAttack2: {
     id: "helkaTeachAttack2",
     speaker: "HELKA",
-    text: "Ich habe ihn nur angeschaut und gesagt: »Lesen Sie mir bitte einmal Ihr eigenes Schild vor. Laut.« — Er hat aufgehört zu atmen. Für eine Sekunde.",
+    text: "Ich habe ihn nur angeschaut und gesagt: »Lesen Sie mir bitte einmal die Zeiten auf Ihrem Schild vor. Laut.« — Er hat aufgehört zu atmen. Für eine Sekunde.",
     subtext: "Sie lächelt nicht. Aber etwas an ihrem Mund tut es für sie.",
     next: "helkaTeachAttack3",
   },
   helkaTeachAttack3: {
     id: "helkaTeachAttack3",
     speaker: "HELKA",
-    text: "Er hatte es nie gelesen. Die meisten kennen ihr eigenes Schild nicht, es hängt ja auf unserer Seite. — Schreiben Sie sich den Satz auf, Herr Worag. Er funktioniert auch bei Vossbeck.",
+    text: "Die meisten kennen ihr eigenes Schild nicht, es hängt ja auf unserer Seite. Er schon. Das war das Traurige. — Schreiben Sie sich den Satz auf, Herr Worag. Er funktioniert auch bei Vossbeck.",
     choices: [
       {
-        text: "[ „Lesen Sie Ihr Schild vor“ ins Phrasenbuch übernehmen ]",
+        text: "[ „Lesen Sie die Zeiten vor“ ins Phrasenbuch schreiben ]",
         action: (api) => {
           api.setFlag("learnedAttackTuerschild");
-          // Legt das Phrasenbuch in die Aktentasche, falls es noch fehlt.
-          api.learnParagraph("a-tuerschild-helka");
+          api.learnParagraph("c-sprechzeit");
         },
       },
     ],
@@ -199,7 +198,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
         text: "Er hat noch zwei Jahre hier gewohnt, auf diesem Gang. Dann wurde er versetzt. Das eine hat mit dem anderen nichts zu tun. So habe ich es mir abgelegt.",
         choices: [
           {
-            text: "Kowalk sagt, Sie haben Brust mal im Phrasen-Duell stehen lassen. Womit?",
+            text: "Kowalk sagt, Sie haben Brust mal mit einem Satz stehen lassen. Mit welchem?",
             requires: ["kowalkHintedBodoHelka"],
             hiddenWhen: ["learnedAttackTuerschild", "duelEndgameWon"],
             next: "helkaTeachAttack1",
@@ -218,7 +217,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
       hp1: {
         id: "hp1",
         speaker: "LAYARD",
-        text: "Kowalk sagt, Sie haben Brust mal im Phrasen-Duell stehen lassen. Womit?",
+        text: "Kowalk sagt, Sie haben Brust mal mit einem Satz stehen lassen. Mit welchem?",
         next: "helkaTeachAttack1",
       },
       ...phraseLines,

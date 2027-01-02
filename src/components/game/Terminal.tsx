@@ -298,7 +298,7 @@ export function Terminal() {
           ...prev,
           { text: `layard@centralos:~$ ${raw}`, kind: "in" },
           { text: ">> [DEBUG] Vorgangsstand wird geladen …", kind: "system" },
-          { text: ">> Endduell 17/V: gewonnen. Tagescode hinterlegt.", kind: "out" },
+          { text: ">> Vorsprache 17/V: bestanden. Tagescode hinterlegt.", kind: "out" },
           { text: "", kind: "out" },
         ]);
         setInput("");

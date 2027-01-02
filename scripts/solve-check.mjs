@@ -125,7 +125,6 @@ function makeSim({ variant, monotone, radioActive, rng, blockedFlags = [] }) {
   const visitedScenes = new Set();
   const errors = [];
   const transcript = [];
-  let brustStreak = variant === "win" ? 3 : 0;
   let duelHits = variant === "win" ? 2 : 0;
 
   const api = {
@@ -173,10 +172,8 @@ function makeSim({ variant, monotone, radioActive, rng, blockedFlags = [] }) {
     openKantinenverordnung: () => {},
     hasParagraph: (id) => paragraphs.has(id),
     learnParagraph: (id) => paragraphs.add(id),
-    getBrustWinStreak: () => brustStreak,
-    bumpBrustWinStreak: () => ++brustStreak,
-    resetBrustWinStreak: () => (brustStreak = 0),
-    bumpDuelHit: () => ++duelHits,
+    // Der Lauf nimmt jede Antwort einmal. „Verlieren“ heißt deshalb: kein Treffer zählt.
+    bumpDuelHit: () => (variant === "win" ? ++duelHits : 0),
     getDuelHits: () => duelHits,
     resetDuelHits: () => (duelHits = variant === "win" ? 2 : 0),
     markMarvOiled: () => {},

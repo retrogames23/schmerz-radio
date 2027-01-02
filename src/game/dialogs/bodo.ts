@@ -181,7 +181,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
             next: "bodoKorr1",
           },
           {
-            text: "Kowalk sagt, Sie haben Brust mal im Phrasen-Duell kleingekriegt. Wie?",
+            text: "Kowalk sagt, Sie haben Brust mal mit einem Satz stehen lassen. Mit welchem?",
             requires: ["kowalkHintedBodoHelka"],
             hiddenWhen: ["learnedAttackVorgesetzten", "duelEndgameWon"],
             next: "bodoTeachAttack1",
@@ -218,21 +218,20 @@ export const bodoDialogs: Record<string, DialogTree> = {
       bodoTeachAttack2: {
         id: "bodoTeachAttack2",
         speaker: "BODO",
-        text: "Der Trick, Worag: nicht zurückzucken. Sagen Sie: »Holen Sie doch bitte gleich Ihren Vorgesetzten. Ich warte hier — ich habe Zeit.« Punkt. Ohne Lächeln.",
+        text: "Der Trick, Worag: nicht zurückzucken. Sagen Sie: »Wunderbar. Holen Sie ihn. Ich warte.« Punkt. Ohne Lächeln.",
         subtext: "Er sagt es ganz nüchtern. Als hätte er den Satz seitdem hundertmal weitergegeben.",
         next: "bodoTeachAttack3",
       },
       bodoTeachAttack3: {
         id: "bodoTeachAttack3",
         speaker: "BODO",
-        text: "Niemand will den Vorgesetzten wirklich holen. Auch Brust nicht. Auch Vossbeck nicht. Schreiben Sie sich das ins Phrasenbuch.",
+        text: "Ich hab wirklich gewartet, eine Dreiviertelstunde. Gekommen ist keiner. Lotti hat ihre Marke. — Bei Vossbeck geht das auch. Der hat ja auch einen über sich.",
         choices: [
           {
-            text: "[ „Holen Sie Ihren Vorgesetzten“ ins Phrasenbuch übernehmen ]",
+            text: "[ „Holen Sie ihn. Ich warte“ ins Phrasenbuch schreiben ]",
             action: (api) => {
               api.setFlag("learnedAttackVorgesetzten");
-              // Legt das Phrasenbuch in die Aktentasche, falls es noch fehlt.
-              api.learnParagraph("a-vorgesetzten-bodo");
+              api.learnParagraph("c-vorgesetzte");
             },
           },
         ],

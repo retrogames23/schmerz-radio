@@ -52,7 +52,6 @@ export interface PersistedState {
   /** Gelernte Konter aus dem Paragraphen-Notizbuch. */
   learnedParagraphs?: string[];
   /** Laufende Siegesserie bei Brust; ältere Saves hatten dieses Feld nicht. */
-  brustWinStreak?: number;
   /** MARV-9 Empathie-Zustand — hängt am Save, nicht am Account. */
   marvState?: MarvSaveState;
   /** Uhr im Gerichtsgebäude in Millisekunden (Akt III). Fehlt sie, beginnt sie bei null. */
@@ -72,7 +71,6 @@ export interface RestoredState {
   resonance: number;
   ending: boolean;
   learnedParagraphs: Set<string>;
-  brustWinStreak: number;
   marvState: MarvSaveState;
   dsaCharacter: DsaCharacterSummary | null;
   dsaSessionId: string;
@@ -104,22 +102,10 @@ export function restorePersisted(
   const learnedParagraphs = new Set([
     ...(p.learnedParagraphs ?? []),
     ...STARTER_COUNTERS,
+    // Was Bodo und Helka erzählen, war früher keine Antwort im Phrasenbuch.
+    ...(p.flags.includes("learnedAttackVorgesetzten") ? ["c-vorgesetzte"] : []),
+    ...(p.flags.includes("learnedAttackTuerschild") ? ["c-sprechzeit"] : []),
   ]);
-
-  // Migration alter Spielstände: Vor der Persistenz des Zählers waren die
-  // gewonnenen Trainingsfälle nur als Flags vorhanden. Aus ihnen stellen wir
-  // die naheliegende laufende Serie wieder her, damit ein Load sie nicht auf 0
-  // zurücksetzt.
-  const brustWinStreak =
-    typeof p.brustWinStreak === "number"
-      ? Math.max(0, Math.min(3, p.brustWinStreak))
-      : p.flags.includes("vossbeckSummoned")
-        ? 3
-        : p.flags.includes("duelTrainingWon2")
-          ? 2
-          : p.flags.includes("duelTrainingWon1")
-            ? 1
-            : 0;
 
   // Ohne MARV-Zustand leer starten, damit alte Saves nicht mit Werten aus
   // einem anderen Durchgang beginnen.
@@ -144,7 +130,6 @@ export function restorePersisted(
     ending: Boolean(p.ending),
     learnedParagraphs,
     askedChoices: Array.isArray(p.askedChoices) ? p.askedChoices : [],
-    brustWinStreak,
     marvState,
     dsaCharacter: c
       ? { ...c, leMax: typeof c.leMax === "number" ? c.leMax : c.le }

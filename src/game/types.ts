@@ -501,9 +501,8 @@ export type StoryFlag =
   | "metVossbeck"
   | "duelEndgameWon"
   | "duelEndgameLost"
-  // Layards Angriffsphrasen (Phrasen, mit denen er selbst attackiert,
-  // statt nur zu kontern). Gelernt bei anderen Bewohnern, die Brust
-  // schon im Phrasen-Duell besiegt haben.
+  // Bodo und Helka haben Brust schon einmal mit einem Satz stehen lassen.
+  // Die Merker sagen, dass sie Layard davon erzählt haben.
   | "kowalkHintedBodoHelka"
   | "learnedAttackVorgesetzten"
   | "learnedAttackTuerschild"
@@ -1169,11 +1168,6 @@ export interface GameApi {
   hasParagraph: (id: string) => boolean;
   /** Paragraph ins Notizbuch eintragen (idempotent). */
   learnParagraph: (id: string) => void;
-  /** Aktueller Brust-Trainings-Streak (gewonnene in Folge). */
-  getBrustWinStreak: () => number;
-  /** Streak inkrementieren oder zurücksetzen. */
-  bumpBrustWinStreak: () => number;
-  resetBrustWinStreak: () => void;
   /**
    * Transiente Trefferzählung innerhalb eines einzelnen Trainings- oder
    * Endduell-Falls (4 Runden). `bumpDuelHit` zählt einen Treffer für
