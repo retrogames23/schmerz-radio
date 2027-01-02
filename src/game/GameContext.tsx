@@ -670,9 +670,9 @@ export function GameProvider({
                     ...inv,
                     {
                       id: "paragraphenNotizbuch",
-                      name: "Paragraphen-Notizbuch",
+                      name: "Phrasenbuch",
                       description:
-                        "Ein abgegriffenes Heft mit Karohaltung. Vorne Layards Initialen, innen wachsende Listen aus Aushängen, Schicht- und Vollmachtsklauseln. Wer Brust an seinem Tresen schlagen will, muss hier nachschlagen.",
+                        "Ein abgegriffenes Heft, kariert. Vorne Layards Initialen, innen Sätze, die an einem Tresen helfen. Die meisten sind ihm zu spät eingefallen.",
                     },
                   ],
             );

@@ -28,10 +28,8 @@ erzählen, das im Protokoll schlecht aussähe.
 
 ## Was beim Schreiben aufgefallen ist
 
-- **„Holen Sie ihn. Ich warte.“** muss auf zwei Angriffe passen: den Vorgesetzten und die
-  Aufsicht. Auf Englisch löst das “Fetch them”.
-- **„Dann füllen Sie sie doch eben aus.“** Eine *formality* kann man nicht ausfüllen.
-  Deshalb: “Then you can see to it right now.” Der Gedanke bleibt.
+- **„Holen Sie ihn. Ich warte.“** Der Vorgesetzte bleibt auf Englisch ohne Geschlecht:
+  “Fetch them.”
 - **Tresen und Schalter** heißen beide *counter*. Die Konter im Duell heißen darum
   *replies*, nie *counters*.
 - **Nachbarschaft:** Helka hält das Wort fest, das Layard gerade gesagt hat. Auf Englisch
@@ -141,21 +139,21 @@ Angriff und passende Erwiderung, alle dreizehn Paare. Die drei letzten Angriffe 
 | Angriff | Erwiderung | Attack | Reply |
 | --- | --- | --- | --- |
 | Das haben wir hier schon immer so gemacht. | Das sieht man dem Sektor auch an. | We have always done it this way here. | Yes. The sector looks it. |
-| Ihr Vorgang liegt ganz unten auf meinem Stapel. | Perfekt — dann trägt er wenigstens die Last des ganzen Hauses. | Your case is at the very bottom of my pile. | Perfect — then at least it is holding up the whole building. |
-| Dafür bin ich nicht zuständig. | Erstaunlich. Auf Ihrem Türschild steht das Gegenteil. | That does not fall to me. | Astonishing. The sign on your door says the opposite. |
-| Dafür bräuchten Sie einen Termin. | Den hätte ich gern — bei jemandem, der zuständig ist. | You would need an appointment for that. | I should like one — with someone it does fall to. |
-| Das ist eine reine Formsache. Es geht um den Vorgang als solchen. | Wunderbar. Dann füllen Sie sie doch eben aus. | That is a pure formality. It is a question of the case as such. | Wonderful. Then you can see to it right now. |
+| Ihr Vorgang liegt im Stapel ganz unten. | Dann drehen Sie den Stapel um. | Your case is at the very bottom of the pile. | Then turn the pile over. |
+| Dafür bin ich nicht zuständig. | Erstaunlich. Auf Ihrem Schild steht das Gegenteil. | That does not fall to me. | Astonishing. Your sign says the opposite. |
+| Dafür bräuchten Sie einen Termin. | Den haben wir doch gerade. | You would need an appointment for that. | We are having it now. |
+| Ihr Antrag ist abgelehnt. Eine reine Formsache. | Dann genehmigen Sie ihn. Rein der Form halber. | Your application is refused. A pure formality. | Then approve it. Purely for form's sake. |
 | Das müsste ich erst meinem Vorgesetzten vorlegen. | Wunderbar. Holen Sie ihn. Ich warte. | I would first have to put that to my superior. | Wonderful. Fetch them. I will wait. |
-| Ohne Aktenzeichen kann ich das gar nicht erst annehmen, Bewohner. | Vergeben Sie eins. Sie haben den Stempel dazu. | Without a case number I cannot even accept this, Resident. | Then assign one. You have the stamp for it. |
-| Der Dienstweg führt über Sektor Vier, nicht über meinen Tresen. | Ausgezeichnet. Dann leiten Sie es weiter — auf dem Dienstweg. | The official channel runs through Sector Four, not across my counter. | Excellent. Then pass it on — through the official channel. |
-| Sie verwenden den falschen Vordruck. So kann das nichts werden. | Aufschlussreich. Nennen Sie mir den richtigen — schriftlich. | You are using the wrong form. Nothing can come of it like this. | Illuminating. Name me the right one — in writing. |
-| Die Sprechzeit ist vorbei. Kommen Sie morgen. Vielleicht. | Dann eröffnen Sie sie doch. Sie sitzen ja bereits. | Consultation hours are over. Come tomorrow. Perhaps. | Then open them. You are already seated. |
-| Ohne Zweitunterschrift ist das ein loses Blatt Papier. | Wunderbar. Zeichnen Sie eben gegen — der Stift liegt vor Ihnen. | Without a second signature, that is a loose sheet of paper. | Wonderful. Then add yours — the pen is in front of you. |
-| Aus Datenschutzgründen darf ich Ihnen dazu nichts sagen. | Über mich selbst? Dann entbinde ich Sie hiermit ausdrücklich. | For reasons of data protection, I can tell you nothing about that. | About myself? Then I hereby expressly release you. |
-| Vor Quartalsende wird das ohnehin nichts, Bewohner. | Bestens. Dann datieren wir es aufs nächste Quartal — heute. | Nothing will come of it before the end of the quarter in any case, Resident. | Very good. Then we date it to next quarter — today. |
+| Ohne Aktenzeichen nehme ich das gar nicht erst an, Bewohner. | Dann vergeben Sie eins. Der Stempel liegt vor Ihnen. | Without a case number I do not even accept this, Resident. | Then assign one. The stamp is in front of you. |
+| Der Dienstweg führt über Sektor Vier, nicht über meinen Tresen. | Dann nehme ich die Abkürzung. Ich stehe gerade davor. | The official channel runs through Sector Four, not across my counter. | Then I will take the short cut. I am standing in front of it. |
+| Sie verwenden den falschen Vordruck. So kann das nichts werden. | So schnell erkannt? Dann liegt der richtige ja griffbereit. | You are using the wrong form. Nothing can come of it like this. | Spotted so quickly? Then the right one must be close at hand. |
+| Die Sprechzeit ist vorbei. Kommen Sie morgen. Vielleicht. | Dann machen Sie gerade Überstunden. Ich verrate nichts. | Consultation hours are over. Come tomorrow. Perhaps. | Then you are working overtime. I will not tell anyone. |
+| Ohne zweite Unterschrift ist das nur Papier. | Dann sind Sie der Zweite. Hier unten, bitte. | Without a second signature, that is only paper. | Then you are the second. Down here, please. |
+| Aus Datenschutzgründen darf ich Ihnen dazu nichts sagen. | Es geht um mich. Ich behalte es für mich. | For reasons of data protection, I can tell you nothing about that. | It is about me. I will keep it to myself. |
+| Vor Quartalsende wird das ohnehin nichts, Bewohner. | Quartalsende, gut. In welchem Jahr? | Nothing will come of it before the end of the quarter in any case, Resident. | End of the quarter, good. In which year? |
 | Bewohner Worag. Wir halten uns hier an Verfahren, die sich seit Jahrzehnten bewährt haben. | Das sieht man dem Sektor auch an. | Resident Worag. Here we keep to procedures that have proved themselves for decades. | Yes. The sector looks it. |
-| Meine Sprechzeit für Bewohnerangelegenheiten endet in vier Minuten, Bewohner. | Dann eröffnen Sie sie doch. Sie sitzen ja bereits. | My consultation hours for residents' matters end in four minutes, Resident. | Then open them. You are already seated. |
-| Einen Vorgang dieser Tragweite werde ich der Bewohnervertretungs-Aufsicht vorlegen müssen. | Wunderbar. Holen Sie ihn. Ich warte. | A case of this gravity I shall have to lay before the Residents' Council Oversight. | Wonderful. Fetch them. I will wait. |
+| Meine Sprechzeit ist seit vier Minuten beendet, Bewohner. | Dann machen Sie gerade Überstunden. Ich verrate nichts. | My consultation hours ended four minutes ago, Resident. | Then you are working overtime. I will not tell anyone. |
+| Einen Vorgang dieser Tragweite entscheidet allein mein Vorgesetzter. | Wunderbar. Holen Sie ihn. Ich warte. | A case of this gravity is for my superior alone to decide. | Wonderful. Fetch them. I will wait. |
 
 ## 5. Zimmer 5011: Frau Sasse
 

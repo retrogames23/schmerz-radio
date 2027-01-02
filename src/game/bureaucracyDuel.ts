@@ -13,11 +13,17 @@
  *    (EINZIGE Lernquelle im Duell — durch falsches Raten lernt Layard
  *    NICHTS).
  *  - In Layards Angriffsrunde wirft er selbst eine Phrase. Kennt der
- *    Gegner sie nicht → Gegner stottert sichtbar (Treffer). Sonst
+ *    Gegner sie nicht → er kommt ins Stocken (Treffer). Sonst
  *    kontert er souverän (Fehler).
+ *
+ * Jeder Konter muss grammatisch und logisch auf seine Phrase passen, auch auf
+ * die von Vossbeck. Angriffe müssen ohne Vorgeschichte funktionieren: Layard
+ * eröffnet damit, niemand hat vorher etwas behauptet.
  *
  * Alle Strings sind ganze Sätze, i18n-konform.
  */
+
+import type { StoryFlag } from "./types";
 
 /** Eine Behörden-Phrase, mit der ein Gegner angreift. */
 export interface Phrase {
@@ -51,7 +57,7 @@ export const PHRASES: Record<string, Phrase> = {
   "p-stapel": {
     id: "p-stapel",
     shortLabel: "Stapel-Bluff",
-    text: "Ihr Vorgang liegt ganz unten auf meinem Stapel.",
+    text: "Ihr Vorgang liegt im Stapel ganz unten.",
   },
   "p-nicht-zustaendig": {
     id: "p-nicht-zustaendig",
@@ -66,7 +72,7 @@ export const PHRASES: Record<string, Phrase> = {
   "p-formsache": {
     id: "p-formsache",
     shortLabel: "Reine Formsache",
-    text: "Das ist eine reine Formsache. Es geht um den Vorgang als solchen.",
+    text: "Ihr Antrag ist abgelehnt. Eine reine Formsache.",
   },
   "p-vorgesetzte": {
     id: "p-vorgesetzte",
@@ -76,7 +82,7 @@ export const PHRASES: Record<string, Phrase> = {
   "p-aktenzeichen": {
     id: "p-aktenzeichen",
     shortLabel: "Aktenzeichen fehlt",
-    text: "Ohne Aktenzeichen kann ich das gar nicht erst annehmen, Bewohner.",
+    text: "Ohne Aktenzeichen nehme ich das gar nicht erst an, Bewohner.",
   },
   "p-dienstweg": {
     id: "p-dienstweg",
@@ -96,7 +102,7 @@ export const PHRASES: Record<string, Phrase> = {
   "p-unterschrift": {
     id: "p-unterschrift",
     shortLabel: "Unterschrift fehlt",
-    text: "Ohne Zweitunterschrift ist das ein loses Blatt Papier.",
+    text: "Ohne zweite Unterschrift ist das nur Papier.",
   },
   "p-datenschutz": {
     id: "p-datenschutz",
@@ -118,12 +124,12 @@ export const PHRASES: Record<string, Phrase> = {
   "pE-stapel-hoheit": {
     id: "pE-stapel-hoheit",
     shortLabel: "Vossbeck: Sprechzeit",
-    text: "Meine Sprechzeit für Bewohnerangelegenheiten endet in vier Minuten, Bewohner.",
+    text: "Meine Sprechzeit ist seit vier Minuten beendet, Bewohner.",
   },
   "pE-vorgesetzten-bluff": {
     id: "pE-vorgesetzten-bluff",
     shortLabel: "Vossbeck: Vorgesetzter",
-    text: "Einen Vorgang dieser Tragweite werde ich der Bewohnervertretungs-Aufsicht vorlegen müssen.",
+    text: "Einen Vorgang dieser Tragweite entscheidet allein mein Vorgesetzter.",
   },
 };
 
@@ -138,119 +144,98 @@ export const COUNTERS: Record<string, Counter> = {
     text: "Das sieht man dem Sektor auch an.",
     beats: ["p-immer-so", "pE-tradition"],
     learnHint:
-      "Gegen jede Form von Tradition-als-Argument. Funktioniert, weil es niemand widerlegen kann.",
+      "Gegen alles, was „schon immer“ so war. Widerlegen kann es niemand. Man muss nur aus dem Fenster sehen.",
   },
   "c-stapel": {
     id: "c-stapel",
-    shortLabel: "„Last des ganzen Hauses“",
-    text: "Perfekt — dann trägt er wenigstens die Last des ganzen Hauses.",
+    shortLabel: "„Stapel umdrehen“",
+    text: "Dann drehen Sie den Stapel um.",
     beats: ["p-stapel"],
-    learnHint:
-      "Macht aus dem Stapel-Bluff einen Verdienst. Die Phrase wird zum Lob — der Gegner muss nicken.",
+    learnHint: "Ganz unten ist ganz oben, von der anderen Seite. Darauf kommt hier keiner.",
   },
   "c-nicht-zustaendig": {
     id: "c-nicht-zustaendig",
-    shortLabel: "„Türschild sagt anderes“",
-    text: "Erstaunlich. Auf Ihrem Türschild steht das Gegenteil.",
+    shortLabel: "„Auf dem Schild steht das Gegenteil“",
+    text: "Erstaunlich. Auf Ihrem Schild steht das Gegenteil.",
     beats: ["p-nicht-zustaendig"],
-    learnHint:
-      "Der Klassiker gegen Nicht-Zuständigkeit. Das Türschild gewinnt fast immer.",
+    learnHint: "Er müsste nachsehen, um zu widersprechen. Das Schild hängt auf meiner Seite.",
   },
   "c-termin": {
     id: "c-termin",
-    shortLabel: "„Den hätte ich gern“",
-    text: "Den hätte ich gern — bei jemandem, der zuständig ist.",
+    shortLabel: "„Haben wir gerade“",
+    text: "Den haben wir doch gerade.",
     beats: ["p-termin"],
-    learnHint:
-      "Verwandelt den Terminzwang in eine Bringschuld der Gegenseite.",
+    learnHint: "Ich bin da, er ist da, es ist eine Uhrzeit. Mehr ist ein Termin nicht.",
   },
   "c-formsache": {
     id: "c-formsache",
-    shortLabel: "„Dann füllen Sie sie aus“",
-    text: "Wunderbar. Dann füllen Sie sie doch eben aus.",
+    shortLabel: "„Der Form halber genehmigen“",
+    text: "Dann genehmigen Sie ihn. Rein der Form halber.",
     beats: ["p-formsache"],
-    learnHint:
-      "Wer „Formsache“ sagt, kann sie auch selbst erledigen. Punkt.",
+    learnHint: "Wenn die Ablehnung nur eine Formsache ist, ist die Genehmigung auch nur eine.",
   },
   "c-vorgesetzte": {
     id: "c-vorgesetzte",
     shortLabel: "„Holen Sie ihn. Ich warte“",
     text: "Wunderbar. Holen Sie ihn. Ich warte.",
     beats: ["p-vorgesetzte", "pE-vorgesetzten-bluff"],
-    learnHint:
-      "Gegen jeden Vorgesetzten-Bluff. Niemand will den Vorgesetzten wirklich holen.",
+    learnHint: "Niemand will den Vorgesetzten wirklich holen. Der Vorgesetzte will es auch nicht.",
   },
   "c-aktenzeichen": {
     id: "c-aktenzeichen",
     shortLabel: "„Vergeben Sie eins“",
-    text: "Vergeben Sie eins. Sie haben den Stempel dazu.",
+    text: "Dann vergeben Sie eins. Der Stempel liegt vor Ihnen.",
     beats: ["p-aktenzeichen"],
-    learnHint:
-      "Wer Aktenzeichen verlangt, kann selbst welche vergeben. Der Stempel liegt ja vor ihm.",
+    learnHint: "Irgendjemand vergibt die Nummern ja. Meistens der, der danach fragt.",
   },
   "c-dienstweg": {
     id: "c-dienstweg",
-    shortLabel: "„Dann leiten Sie weiter“",
-    text: "Ausgezeichnet. Dann leiten Sie es weiter — auf dem Dienstweg.",
+    shortLabel: "„Abkürzung“",
+    text: "Dann nehme ich die Abkürzung. Ich stehe gerade davor.",
     beats: ["p-dienstweg"],
-    learnHint:
-      "Wer auf den Dienstweg verweist, wird selbst zur ersten Station des Dienstwegs.",
+    learnHint: "Der Dienstweg ist lang. Der Tresen ist sechzig Zentimeter tief.",
   },
   "c-vordruck": {
     id: "c-vordruck",
-    shortLabel: "„Nennen Sie den richtigen“",
-    text: "Aufschlussreich. Nennen Sie mir den richtigen — schriftlich.",
+    shortLabel: "„Der richtige liegt griffbereit“",
+    text: "So schnell erkannt? Dann liegt der richtige ja griffbereit.",
     beats: ["p-vordruck"],
-    learnHint:
-      "Bringt die Beweislast zurück. Wer den falschen Vordruck erkennt, kennt auch den richtigen.",
+    learnHint: "Wer den falschen auf einen Blick erkennt, kennt auch den richtigen.",
   },
   "c-sprechzeit": {
     id: "c-sprechzeit",
-    shortLabel: "„Dann eröffnen Sie sie“",
-    text: "Dann eröffnen Sie sie doch. Sie sitzen ja bereits.",
+    shortLabel: "„Überstunden“",
+    text: "Dann machen Sie gerade Überstunden. Ich verrate nichts.",
     beats: ["p-sprechzeit", "pE-stapel-hoheit"],
-    learnHint:
-      "Sprechzeit ist eine Frage der Sitzposition, nicht der Uhrzeit. Er sitzt — also ist Sprechzeit.",
+    learnHint: "Solange er mir sagt, dass die Sprechzeit vorbei ist, spricht er.",
   },
   "c-unterschrift": {
     id: "c-unterschrift",
-    shortLabel: "„Zeichnen Sie gegen“",
-    text: "Wunderbar. Zeichnen Sie eben gegen — der Stift liegt vor Ihnen.",
+    shortLabel: "„Sie sind der Zweite“",
+    text: "Dann sind Sie der Zweite. Hier unten, bitte.",
     beats: ["p-unterschrift"],
-    learnHint:
-      "Der Beamte HAT einen Stift und HAT das Recht. Verlangt er eine Zweitunterschrift, kann er sie selbst leisten.",
+    learnHint: "Die erste ist von mir. Für die zweite kommt jeder infrage, der einen Stift hält.",
   },
   "c-datenschutz": {
     id: "c-datenschutz",
-    shortLabel: "„Über mich selbst?“",
-    text: "Über mich selbst? Dann entbinde ich Sie hiermit ausdrücklich.",
+    shortLabel: "„Ich behalte es für mich“",
+    text: "Es geht um mich. Ich behalte es für mich.",
     beats: ["p-datenschutz"],
-    learnHint:
-      "Datenschutz-Bluffs kollabieren bei formeller Entbindung. Man muss nur laut genug entbinden.",
+    learnHint: "Geschützt werde ich. Ich darf mir also alles sagen lassen.",
   },
   "c-quartalsende": {
     id: "c-quartalsende",
-    shortLabel: "„Nächstes Quartal“",
-    text: "Bestens. Dann datieren wir es aufs nächste Quartal — heute.",
+    shortLabel: "„In welchem Jahr?“",
+    text: "Quartalsende, gut. In welchem Jahr?",
     beats: ["p-quartalsende"],
-    learnHint:
-      "Ein Vorgang, der aufs nächste Quartal datiert wird, IST ein Vorgang des nächsten Quartals. Kein Widerspruch möglich.",
+    learnHint: "Ein Quartal endet viermal im Jahr. Hier fragt nur keiner nach.",
   },
 };
-
-/** Lookup für Konter. */
-export function getCounter(id: string): Counter | undefined {
-  return COUNTERS[id];
-}
 
 /**
  * Konter, die Layard von Anfang an im Phrasenbuch hat — sein Grundstock
  * aus zwei Jahrzehnten Aktenumlauf. Alle anderen Konter müssen im Spiel
- * verdient werden (durch Lernen bei Bodo/Helka/Kowalk/Mikael/Insa oder
- * indem Brust sie nach einem verlorenen Trainingsfall nachreicht).
- *
- * Bewusst KEIN Konter aus der Bodo/Helka-Familie („Vorgesetzten-Bluff",
- * „Türschild") — diese bleiben Belohnungen für Sozialarbeit.
+ * verdient werden: Brust reicht sie nach einer verlorenen Runde nach.
  */
 export const STARTER_COUNTERS: ReadonlySet<string> = new Set<string>([
   "c-immer-so",
@@ -259,242 +244,177 @@ export const STARTER_COUNTERS: ReadonlySet<string> = new Set<string>([
   "c-formsache",
 ]);
 
-/** Lookup für Phrasen. */
-export function getPhrase(id: string): Phrase | undefined {
-  return PHRASES[id];
-}
-
-// Legacy alias — alter Code/Notebook greift über diesen Namen zu.
-export const PARAGRAPHS = COUNTERS;
-export type Paragraph = Counter;
-export function getParagraph(id: string): Counter | undefined {
-  return getCounter(id);
-}
-
 // ──────────────────────────────────────────────────────────────────
-// ANGRIFFS-PHRASEN (Layard wirft sie — Runde-2-Auswahl)
+// ANGRIFFE (Layard eröffnet — Runde 3)
 // ──────────────────────────────────────────────────────────────────
 
-/**
- * Eine Bürokratie-Phrase, die LAYARD selbst gegen den Gegner einsetzt.
- * Lernt er von anderen Bewohnern (Bodo, Helka — die haben Brust selbst
- * schon im Phrasen-Duell besiegt). Eine „echte" Angriffsphrase trifft
- * dann, wenn der Gegner sie nicht zu kontern weiß.
- */
+/** Was der Gegner auf einen Angriff erwidert. */
+export interface AttackReply {
+  /** Der Gegner kennt den Satz nicht und kommt ins Stocken: Punkt für Layard. */
+  hit?: true;
+  text: string;
+  subtext?: string;
+}
+
 export interface AttackPhrase {
   id: string;
-  shortLabel: string;
   text: string;
-  source: "bodo" | "helka" | "layard";
-  learnHint?: string;
+  brust: AttackReply;
+  vossbeck: AttackReply;
 }
 
-/** Echte Angriffsphrasen — Bodo und Helkas Spezialitäten. */
-export const ATTACK_PHRASES: Record<string, AttackPhrase> = {
-  "a-vorgesetzten-bodo": {
+/** Sätze, mit denen Bodo und Helka selbst gegen Brust gewonnen haben. Sie treffen immer. */
+export interface LearnedAttack extends AttackPhrase {
+  shortLabel: string;
+  learnHint: string;
+  /** Gesetzt, sobald Layard den Satz übernommen hat. */
+  flag: StoryFlag;
+}
+
+export const LEARNED_ATTACKS: readonly LearnedAttack[] = [
+  {
     id: "a-vorgesetzten-bodo",
-    shortLabel: "„Holen Sie Ihren Vorgesetzten“",
     text: "Holen Sie doch bitte gleich Ihren Vorgesetzten. Ich warte hier — ich habe Zeit.",
-    source: "bodo",
-    learnHint:
-      "Bodo hat Brust damit zum Schwitzen gebracht. Niemand will seinen Vorgesetzten wirklich holen.",
+    shortLabel: "„Holen Sie Ihren Vorgesetzten“",
+    flag: "learnedAttackVorgesetzten",
+    learnHint: "Von Bodo. Ohne Lächeln sagen. Danach nichts mehr sagen.",
+    brust: {
+      hit: true,
+      text: "Den Vorgesetzten. Ja. Den könnte ich … Der ist sehr … Heute eher nicht.",
+      subtext: "Brust sieht zum Hochregal, als könnte der Vorgesetzte dahinterstehen.",
+    },
+    vossbeck: {
+      hit: true,
+      text: "Meinen Vorgesetzten. — Das wird nicht nötig sein.",
+      subtext: "Vossbeck setzt den Bleistift ab. Zum ersten Mal.",
+    },
   },
-  "a-tuerschild-helka": {
+  {
     id: "a-tuerschild-helka",
-    shortLabel: "„Ihr Türschild sagt anderes“",
-    text: "Erstaunlich. Ihr eigenes Türschild sagt das genaue Gegenteil von dem, was Sie gerade behaupten.",
-    source: "helka",
+    text: "Lesen Sie mir bitte einmal Ihr eigenes Schild vor. Laut.",
+    shortLabel: "„Lesen Sie Ihr Schild vor“",
+    flag: "learnedAttackTuerschild",
     learnHint:
-      "Helkas Klassiker. Schlägt jeden, der nie auf sein eigenes Türschild geguckt hat.",
+      "Von Helka. Die meisten haben ihr eigenes Schild nie gelesen. Es hängt ja auf unserer Seite.",
+    brust: {
+      hit: true,
+      text: "Mein Schild. Da steht … Da steht im Wesentlichen … Das ist eine andere Frage.",
+      subtext:
+        "Brust beugt sich über den Tresen. Das Schild hängt immer noch auf der anderen Seite.",
+    },
+    vossbeck: {
+      hit: true,
+      text: "Mein Schild hängt außen. — Es ist sicher richtig.",
+      subtext: "Vossbeck sieht zur Tür. Er steht nicht auf. Man merkt, dass er es erwogen hat.",
+    },
   },
-};
+];
 
 /**
- * Layards eigene linkische Angriffsversuche — bürokratisch im Ton, aber
- * ohne Substanz. Liegen ab Spielstart implizit im Pool und werden vom
- * Gegner IMMER souverän gekontert (kein Treffer).
- *
- * Alle Optionen bleiben innerhalb des Behörden-Registers — keine
- * Resonanz-Anspielungen, kein Wetter-Smalltalk. Der Spieler soll spüren,
- * dass er sich „bürokratisch durchboxen" will, aber zu schwach ansetzt.
+ * Layards eigene Versuche: Er dreht den Behörden-Ton um. Je nach Gegner
+ * treffen nur einige davon.
  */
-export const FICTIONAL_ATTACKS: Record<string, AttackPhrase> = {
-  "fa-bitte": {
-    id: "fa-bitte",
-    shortLabel: "Höflichkeit",
-    text: "Bitte. Es wäre wirklich wichtig für mich.",
-    source: "layard",
-  },
-  "fa-hausflur": {
+export const OWN_ATTACKS: readonly AttackPhrase[] = [
+  {
     id: "fa-hausflur",
-    shortLabel: "Hausflurreinigung",
     text: "Stehen Sie nicht eigentlich auf der Liste für die Hausflurreinigung?",
-    source: "layard",
+    brust: {
+      hit: true,
+      text: "Die Liste hängt … die hing letzte Woche noch … Welcher Tag ist heute?",
+      subtext: "Brust sieht auf seine Hände. Dann auf den Boden. Der Boden ist nicht sauber.",
+    },
+    vossbeck: {
+      text: "Ich stehe auf keiner Liste. Ich führe sie.",
+    },
   },
-  "fa-anlage3": {
+  {
     id: "fa-anlage3",
-    shortLabel: "Anlage 3",
-    text: "Das fällt unter Anlage 3 — bitte besorgen Sie den korrekten Stempel.",
-    source: "layard",
+    text: "Ihnen fehlt Anlage 3. Ohne die darf ich gar nicht mit Ihnen sprechen.",
+    brust: {
+      text: "Anlage 3 ist seit 94 außer Kraft, Bewohner Worag. Das hätten Sie nachschlagen können. In Anlage 3.",
+    },
+    vossbeck: {
+      text: "Anlage 3 habe ich abgeschafft. Es hat sich niemand beschwert. Dafür war Anlage 3 da.",
+    },
   },
-  "fa-sechs-wochen": {
+  {
     id: "fa-sechs-wochen",
-    shortLabel: "Sechs-Wochen-Frist",
-    text: "Diesen Antrag hätten Sie eigentlich vor sechs Wochen stellen müssen.",
-    source: "layard",
+    text: "Das hätten Sie mich vor sechs Wochen fragen müssen.",
+    brust: {
+      text: "Habe ich. Sie haben nicht geantwortet. Das gilt als Zustimmung.",
+    },
+    vossbeck: {
+      hit: true,
+      text: "Vor sechs Wochen. Da war ich … Das lässt sich nicht ausschließen.",
+      subtext: "Vossbeck blättert zurück. Sechs Wochen. Dann zur Sicherheit sieben.",
+    },
   },
-  "fa-protokoll": {
+  {
     id: "fa-protokoll",
-    shortLabel: "„Steht im Protokoll“",
-    text: "Das steht so im Sitzungsprotokoll vom letzten Quartal.",
-    source: "layard",
+    text: "Das haben Sie in der letzten Sitzung selbst zu Protokoll gegeben.",
+    brust: {
+      text: "Das Protokoll führe ich, Bewohner Worag. Ich komme nie darin vor.",
+    },
+    vossbeck: {
+      text: "Dann legen Sie es vor. — Eben.",
+    },
   },
-  "fa-vorlauf": {
+  {
     id: "fa-vorlauf",
-    shortLabel: "Vorlauf-Behauptung",
-    text: "Ich hatte das mit drei Wochen Vorlauf angekündigt, beim letzten Mal.",
-    source: "layard",
+    text: "Ich hatte mich angekündigt. Schriftlich, mit drei Wochen Vorlauf.",
+    brust: {
+      hit: true,
+      text: "Schriftlich. Drei Wochen. Dann müsste das ja hier … oder hier …",
+      subtext: "Brust hebt nacheinander drei Stapel an. Unter dem dritten liegt ein Löffel.",
+    },
+    vossbeck: {
+      text: "Das ist richtig. Ich habe es nicht gelesen.",
+    },
   },
-  "fa-akte": {
+  {
     id: "fa-akte",
-    shortLabel: "„Steht in der Akte“",
-    text: "Das steht so in meiner Akte, Rückseite, unten links.",
-    source: "layard",
+    text: "Sehen Sie in meine Akte. Rückseite, unten links.",
+    brust: {
+      text: "Unten links ist der Kaffeefleck, Bewohner Worag. Den kenne ich. Der ist von mir.",
+    },
+    vossbeck: {
+      hit: true,
+      text: "Da steht nichts. — Warum steht da nichts?",
+      subtext: "Vossbeck hat das Blatt umgedreht. Er hält es gegen das Licht.",
+    },
   },
-  "fa-rundschreiben": {
+  {
     id: "fa-rundschreiben",
-    shortLabel: "Rundschreiben",
-    text: "Laut Rundschreiben Nummer 12 vom Frühjahr fällt das in Ihre Zuständigkeit.",
-    source: "layard",
+    text: "Laut Rundschreiben zwölf sind Sie dafür zuständig.",
+    brust: {
+      hit: true,
+      text: "Zwölf? Ich habe elf. Und dreizehn. Dazwischen müsste doch …",
+      subtext: "Brust zählt die Mappe durch. Er zählt sie noch einmal durch, diesmal von hinten.",
+    },
+    vossbeck: {
+      text: "Rundschreiben zwölf ist nie erschienen. Ich habe es zurückgehalten.",
+    },
   },
-  "fa-tarif": {
+  {
     id: "fa-tarif",
-    shortLabel: "Tarifverweis",
-    text: "Nach Tarif 3a sind Sie da eigentlich in der Pflicht.",
-    source: "layard",
+    text: "Nach Tarif 3a sind Sie dazu verpflichtet.",
+    brust: {
+      text: "Tarif 3a ist das Graubrot, Bewohner Worag. Wie viele Scheiben?",
+    },
+    vossbeck: {
+      text: "Tarif 3a ist der Speiseplan. Ich stehe nicht darauf.",
+    },
   },
-  "fa-fussnote": {
+  {
     id: "fa-fussnote",
-    shortLabel: "Fußnote",
-    text: "Bitte beachten Sie die Fußnote — Seite acht, ganz unten.",
-    source: "layard",
+    text: "Haben Sie die Fußnote auf Seite acht gelesen?",
+    brust: {
+      hit: true,
+      text: "Die Fußnote. Selbstverständlich. Die auf Seite …",
+      subtext: "Brust blättert. Das Heft hat sieben Seiten.",
+    },
+    vossbeck: {
+      text: "Fußnoten sind in meiner Verordnung nicht vorgesehen. Sie lenken vom Text ab.",
+    },
   },
-};
-
-/**
- * Welche Angriffs-Phrasen der jeweilige Gegner sicher kontern kann.
- * Brust kontert alle linkischen Eigenversuche — aber NICHT die
- * Bodo/Helka-Spezialitäten (blinde Flecken). Vossbeck dito.
- */
-export const BRUST_KNOWS_ATTACKS: ReadonlySet<string> = new Set<string>([
-  "fa-bitte",
-  "fa-anlage3",
-  "fa-sechs-wochen",
-  "fa-protokoll",
-  "fa-akte",
-  "fa-tarif",
-]);
-export const VOSSBECK_KNOWS_ATTACKS: ReadonlySet<string> = new Set<string>([
-  "fa-bitte",
-  "fa-hausflur",
-  "fa-anlage3",
-  "fa-protokoll",
-  "fa-vorlauf",
-  "fa-rundschreiben",
-  "fa-tarif",
-  "fa-fussnote",
-]);
-
-/** Konter-Replik, die der Gegner sagt, wenn er Layards Angriff abwehrt. */
-export const ATTACK_COUNTER_LINES: Record<
-  string,
-  { brust: string; vossbeck: string }
-> = {
-  "fa-bitte": {
-    brust:
-      "„Bitte“ ist kein Vorgang, Bewohner Worag. Schwächer geht es nicht.",
-    vossbeck:
-      "„Bitte“ ist keine Erwiderung. Notiert als Versäumnis.",
-  },
-  "fa-hausflur": {
-    brust:
-      "Die Hausflurliste führe nicht ich, Worag. Versuchen Sie's bei Kowalk. Ein anderes Mal.",
-    vossbeck:
-      "Hausflurreinigung ist Sektor-Akte, nicht meine. Weiter.",
-  },
-  "fa-anlage3": {
-    brust:
-      "Anlage 3 ist seit 94 außer Kraft. Hätten Sie nachschlagen können.",
-    vossbeck:
-      "Anlage 3 ist überholt. Ich verwalte Anlage 5. Weiter.",
-  },
-  "fa-sechs-wochen": {
-    brust:
-      "Sechs Wochen sind eine bewohnerseitige Frist. Mich bindet das nicht.",
-    vossbeck:
-      "Fristen, die mich nicht binden, binden mich nicht. Weiter.",
-  },
-  "fa-protokoll": {
-    brust:
-      "Welches Protokoll? Datum? Aktenzeichen? Eben. So macht man das nicht.",
-    vossbeck:
-      "Behaupten Sie ein Protokoll, legen Sie es vor. Sonst: weiter.",
-  },
-  "fa-vorlauf": {
-    brust:
-      "Drei Wochen ohne Aushang sind null Wochen mit Aushang. Schwach.",
-    vossbeck:
-      "Vorlauf ohne Eintrag ist kein Vorlauf. Weiter.",
-  },
-  "fa-akte": {
-    brust:
-      "Rückseite unten links ist die Zone für Kaffeeflecken, Worag. Nicht für Vorgänge.",
-    vossbeck:
-      "Die Rückseite ist unbeschriftet vorgesehen. Sie behaupten eine Notiz. Weiter.",
-  },
-  "fa-rundschreiben": {
-    brust:
-      "Rundschreiben zwölf gab es nie. Elf, dreizehn — ja. Zwölf: nein.",
-    vossbeck:
-      "Nummer zwölf wurde übersprungen. Aus Aberglauben, wie ich annehme. Weiter.",
-  },
-  "fa-tarif": {
-    brust:
-      "Tarif 3a betrifft die Kantinenpreise. Nicht Sie, nicht mich, nicht heute.",
-    vossbeck:
-      "Tarif 3a ist Speiseplanmaterie. Sie sitzen im falschen Zimmer. Weiter.",
-  },
-  "fa-fussnote": {
-    brust:
-      "Auf Seite acht ist keine Fußnote, Worag. Nur Seitenzahl. Peinlich.",
-    vossbeck:
-      "Fußnoten sind in dieser Verordnung nicht vorgesehen. Weiter.",
-  },
-};
-
-/** Sichtbare Konter-Replik bauen. */
-export function buildOpponentCounterLine(
-  opponent: "brust" | "vossbeck",
-  attackId: string,
-): string {
-  const specific = ATTACK_COUNTER_LINES[attackId];
-  if (specific) return specific[opponent];
-  return opponent === "brust"
-    ? "Die kenne ich, Bewohner Worag. So frisst Sie der Herr Vossbeck zum Frühstück."
-    : "Bewohner Worag. Diese Phrase liegt in meinem Aktendeckel. Weiter.";
-}
-
-/** Lookup für Angriffsphrasen (echt ODER linkisch). */
-export function getAttack(id: string): AttackPhrase | undefined {
-  return ATTACK_PHRASES[id] ?? FICTIONAL_ATTACKS[id];
-}
-
-/** Weiß der Gegner, wie er diese Angriffsphrase kontert? */
-export function opponentCounters(
-  opponent: "brust" | "vossbeck",
-  attackId: string,
-): boolean {
-  const known =
-    opponent === "brust" ? BRUST_KNOWS_ATTACKS : VOSSBECK_KNOWS_ATTACKS;
-  return known.has(attackId);
-}
+];

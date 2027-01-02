@@ -552,7 +552,7 @@ export function DialogOverlay() {
                 type="button"
                 onClick={(event) => {
                   event.stopPropagation();
-                  if (!choice.endsDialog) markAsked(tree.id, choice.text);
+                  if (!choice.endsDialog && !tree.repeatable) markAsked(tree.id, choice.text);
                   choice.action?.(api);
                   if (choice.endsDialog) {
                     closeDialog();

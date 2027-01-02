@@ -11,18 +11,22 @@ const phraseLines: Record<string, DialogLine> = {
   helkaTeachAttack2: {
     id: "helkaTeachAttack2",
     speaker: "HELKA",
-    text: "Ich habe ihn nur angeschaut und gesagt: »Erstaunlich. Ihr eigenes Türschild sagt das genaue Gegenteil von dem, was Sie gerade behaupten.« — Er hat aufgehört zu atmen. Für eine Sekunde.",
+    text: "Ich habe ihn nur angeschaut und gesagt: »Lesen Sie mir bitte einmal Ihr eigenes Schild vor. Laut.« — Er hat aufgehört zu atmen. Für eine Sekunde.",
     subtext: "Sie lächelt nicht. Aber etwas an ihrem Mund tut es für sie.",
     next: "helkaTeachAttack3",
   },
   helkaTeachAttack3: {
     id: "helkaTeachAttack3",
     speaker: "HELKA",
-    text: "Sein Türschild liest er nie. Die meisten lesen ihr eigenes nicht. — Schreiben Sie sich den Satz auf, Herr Worag. Er funktioniert auch bei Vossbeck.",
+    text: "Er hatte es nie gelesen. Die meisten kennen ihr eigenes Schild nicht, es hängt ja auf unserer Seite. — Schreiben Sie sich den Satz auf, Herr Worag. Er funktioniert auch bei Vossbeck.",
     choices: [
       {
-        text: "[ »Ihr Türschild sagt anderes« ins Phrasenbuch übernehmen ]",
-        action: (api) => api.setFlag("learnedAttackTuerschild"),
+        text: "[ »Lesen Sie Ihr Schild vor« ins Phrasenbuch übernehmen ]",
+        action: (api) => {
+          api.setFlag("learnedAttackTuerschild");
+          // Legt das Phrasenbuch in die Aktentasche, falls es noch fehlt.
+          api.learnParagraph("a-tuerschild-helka");
+        },
       },
     ],
   },

@@ -78,7 +78,7 @@ describe("Nebenwege in Akt I", () => {
     const h = game(["metHelka", "talkedHelka2", "talkedHelka3", "kowalkHintedBodoHelka"]);
     h.click(apartmentAct1Scenes, "hallway", "door2610Helka");
     assert.equal(h.g.dialog, "helkaPhrase");
-    assert.match(h.said("helkaPhrase"), /Türschild/);
+    assert.match(h.said("helkaPhrase"), /Schild/);
 
     const p = game([
       "paramedicsArrived",

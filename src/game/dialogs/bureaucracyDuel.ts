@@ -23,13 +23,12 @@
 
 import type { DialogChoice, DialogLine, DialogTree, GameApi } from "../types";
 import {
-  ATTACK_COUNTER_LINES,
-  ATTACK_PHRASES,
   COUNTERS,
-  FICTIONAL_ATTACKS,
+  LEARNED_ATTACKS,
+  OWN_ATTACKS,
   PHRASES,
   STARTER_COUNTERS,
-  opponentCounters,
+  type AttackPhrase,
 } from "../bureaucracyDuel";
 
 /** Zitat mitten im Satz: ohne eigene Zeichen und ohne Schlusspunkt. */
@@ -116,11 +115,6 @@ function resolveEndgame(api: GameApi): void {
   }
 }
 
-/**
- * Baut die Angriffs-Optionen für Runde 2 (Layard greift an).
- * `opp` bestimmt, welche Konter-Texte der Gegner verwendet.
- * `stutterLineId` / `counterLineId` sind die Folge-Lines.
- */
 /** Ziehe `n` zufällige Elemente aus einem Array — nicht-mutierend. */
 function sample<T>(arr: readonly T[], n: number): T[] {
   const pool = [...arr];
@@ -133,126 +127,43 @@ function sample<T>(arr: readonly T[], n: number): T[] {
   return out;
 }
 
-const FICTIONAL_POOL = [
-  "fa-hausflur",
-  "fa-anlage3",
-  "fa-sechs-wochen",
-  "fa-protokoll",
-  "fa-vorlauf",
-  "fa-akte",
-  "fa-rundschreiben",
-  "fa-tarif",
-  "fa-fussnote",
-] as const;
-
+/** Runde 3: Layard greift an. `opp` bestimmt, wie der Gegner antwortet. */
 function attackChoices(opp: "brust" | "vossbeck"): {
   choicesFn: () => DialogChoice[];
   lines: Record<string, DialogLine>;
 } {
   const lines: Record<string, DialogLine> = {};
-  const choices: DialogChoice[] = [];
-  const own = new Map<string, DialogChoice>();
-
-  // Eigene Angriffe: einige kann der Gegner nicht kontern.
-  for (const id of FICTIONAL_POOL) {
-    const atk = FICTIONAL_ATTACKS[id];
-    if (!atk) continue;
-    const respId = `${opp}Resp_${id}`;
-    const knows = opponentCounters(opp, id);
-    own.set(id, {
-      text: atk.text,
-      action: knows ? undefined : (a) => a.bumpDuelHit(),
-      next: respId,
-    });
-    if (knows) {
-    lines[respId] = {
-      id: respId,
+  const choice = (atk: AttackPhrase): DialogChoice => {
+    const reply = atk[opp];
+    const id = `${opp}Resp_${atk.id}`;
+    const point = reply.hit ? "Worag" : opp === "brust" ? "Brust" : "Verwaltung";
+    lines[id] = {
+      id,
       speaker: opp === "brust" ? "BRUST" : "VOSSBECK",
-      text:
-        ATTACK_COUNTER_LINES[id]![opp] +
-        (opp === "brust" ? " — Punkt Brust." : " — Punkt Verwaltung."),
+      text: `${reply.text} — Punkt ${point}.`,
       subtext:
-        opp === "brust"
-          ? "Brust kontert, ohne den Kopf zu heben. Punkt für ihn."
-          : "Vossbecks Bleistift bleibt senkrecht. Punkt für ihn.",
+        reply.subtext ??
+        (opp === "brust"
+          ? "Er sagt es, ohne den Kopf zu heben."
+          : "Der Bleistift bleibt senkrecht."),
       next: "r4Brust",
     };
-    } else {
-      lines[respId] = {
-        id: respId,
-        speaker: opp === "brust" ? "BRUST" : "VOSSBECK",
-        text:
-          opp === "brust"
-            ? "Also — das … einen Moment. (Brust blättert, findet nichts.) Das müsste ich … nachschlagen. — Punkt Worag."
-            : "(Vossbeck hält den Bleistift an.) Das ist … so nicht vorgesehen. Weiter. — Punkt Worag.",
-        subtext:
-          opp === "brust"
-            ? "Brust hat die Phrase nie gehört. Sichtbarer Aussetzer — Treffer für Layard."
-            : "Vossbeck kennt die Phrase nicht. Kurzer Riss in der Fassade — Treffer.",
-        next: "r4Brust",
-      };
-    }
-  }
-
-  // Bodo-Special — gelernt bei Bodo.
-  {
-    const id = "a-vorgesetzten-bodo";
-    const atk = ATTACK_PHRASES[id]!;
-    const respId = `${opp}Resp_${id}`;
-    choices.push({
+    return {
       text: atk.text,
-      requires: ["learnedAttackVorgesetzten"],
-      action: (a) => a.bumpDuelHit(),
-      next: respId,
-    });
-    lines[respId] = {
-      id: respId,
-      speaker: opp === "brust" ? "BRUST" : "VOSSBECK",
-      text:
-        opp === "brust"
-          ? "Ich — ich, also … (Brust schaut auf den Aushang. Findet den Satz nicht. Versucht es zweimal.) Den Vorgesetzten, ja, den könnte ich … einen Moment. — Punkt Worag."
-          : "(Vossbeck setzt den Bleistift ab. Zum ersten Mal.) Den Vorgesetzten. Ich. — Notiert. — Punkt Worag.",
-      subtext:
-        opp === "brust"
-          ? "Bodo hatte recht. Brust stottert sichtbar. Treffer für Layard."
-          : "Vossbeck stottert. Sehr kurz, sehr trocken — aber er stottert. Treffer.",
-      next: "r4Brust",
+      action: reply.hit ? (a) => a.bumpDuelHit() : undefined,
+      next: id,
     };
-  }
-
-  // Helka-Special — gelernt bei Helka.
-  {
-    const id = "a-tuerschild-helka";
-    const atk = ATTACK_PHRASES[id]!;
-    const respId = `${opp}Resp_${id}`;
-    choices.push({
-      text: atk.text,
-      requires: ["learnedAttackTuerschild"],
-      action: (a) => a.bumpDuelHit(),
-      next: respId,
-    });
-    lines[respId] = {
-      id: respId,
-      speaker: opp === "brust" ? "BRUST" : "VOSSBECK",
-      text:
-        opp === "brust"
-          ? "Mein Türschild — also, das Türschild — das ist der … das ist eine andere Frage. (Pause.) Weiter. — Punkt Worag."
-          : "(Vossbeck schaut hoch.) Mein Türschild ist sektorintern. Nicht — also, das ist nicht hier zu klären. Weiter. — Punkt Worag.",
-      subtext:
-        opp === "brust"
-          ? "Helkas Klassiker zieht. Brust verliert kurz die Spur. Treffer."
-          : "Vossbecks Antwort verliert die Schärfe. Treffer.",
-      next: "r4Brust",
-    };
-  }
+  };
+  const hits = OWN_ATTACKS.filter((a) => a[opp].hit).map(choice);
+  const misses = OWN_ATTACKS.filter((a) => !a[opp].hit).map(choice);
+  const learned = LEARNED_ATTACKS.map((a) => ({ ...choice(a), requires: [a.flag] }));
 
   return {
     // Je Duell neu gezogen: vier eigene Angriffe, mindestens einer davon trifft.
     choicesFn: () => {
-      const ids = [...own.keys()];
-      const hit = sample(ids.filter((id) => !opponentCounters(opp, id)), 1);
-      const rest = sample(ids.filter((id) => !hit.includes(id)), 4 - hit.length);
-      return [...sample([...hit, ...rest], 4).map((id) => own.get(id)!), ...choices];
+      const hit = sample(hits, 1);
+      const rest = sample([...hits, ...misses].filter((c) => !hit.includes(c)), 3);
+      return [...sample([...hit, ...rest], 4), ...learned];
     },
     lines,
   };
@@ -357,7 +268,7 @@ function buildTrainingFall(
       speaker: "BRUST",
       text: `Falsche Antwort, Bewohner Worag. Korrekt wäre gewesen: »${ohnePunkt(r1Correct.text)}« — notieren Sie sich das. — Punkt Brust.`,
       subtext:
-        "Kowalk schaut nicht hoch. Aber sie hat zugehört. Brust gibt den Konter sauber preis.",
+        "Er sagt den Satz gegen sich selbst, langsam, zum Mitschreiben.",
       choices: [
         {
           text: `[ »${ohnePunkt(r1Correct.shortLabel)}« ins Phrasenbuch übernehmen ]`,
@@ -449,6 +360,7 @@ function buildTrainingFall(
 
   return {
     id: treeId,
+    repeatable: true,
     start: "intro",
     onStart: (api) => {
       api.resetDuelHits();
@@ -513,7 +425,7 @@ const cafeteriaTrainingD = buildTrainingFall(
   "c-vordruck",
   "p-dienstweg",
   "c-dienstweg",
-  "Konstellation: Bewohner reicht Formular ein, dessen Nummer noch nicht vergeben wurde. Der Beamte verweist. Ich eröffne.",
+  "Konstellation: Bewohner reicht Formular ein, dessen Nummer noch nicht vergeben wurde. Beamter vergibt keine Nummern. Ich eröffne.",
 );
 
 const cafeteriaTrainingE = buildTrainingFall(
@@ -537,7 +449,7 @@ const cafeteriaTrainingF = buildTrainingFall(
   "c-termin",
   "p-quartalsende",
   "c-quartalsende",
-  "Konstellation: Bewohner fragt nach eigenem Vorgang. Beamter beruft sich auf Vertraulichkeit, Quartalsende und Terminzwang. Ich eröffne.",
+  "Konstellation: Bewohner fragt nach dem eigenen Vorgang. Beamter bedauert. Ich eröffne.",
 );
 
 const cafeteriaTrainingG = buildTrainingFall(
@@ -549,7 +461,7 @@ const cafeteriaTrainingG = buildTrainingFall(
   "c-unterschrift",
   "p-vorgesetzte",
   "c-vorgesetzte",
-  "Konstellation: Bewohner steht drei Zentimeter zu weit vorn am Tresen. Beamter zieht Grenze, verweist auf Vorgesetzten und fehlende Unterschrift. Ich eröffne.",
+  "Konstellation: Bewohner steht drei Zentimeter zu weit vorn am Tresen. Beamter misst nach. Ich eröffne.",
 );
 
 const cafeteriaTrainingH = buildTrainingFall(
@@ -663,13 +575,14 @@ const vossbeckDuel: DialogTree = (() => {
 
   return {
     id: "vossbeckDuel",
+    repeatable: true,
     start: "intro",
     onStart: (api) => api.resetDuelHits(),
     lines: {
       intro: {
         id: "intro",
         speaker: "VOSSBECK",
-        text: "Vier Runden, Bewohner Worag. Drei aus dem Verfahren, eine aus Ihrer Feder. Beginn.",
+        text: "Vier Runden, Bewohner Worag. Drei eröffne ich, eine eröffnen Sie. Beginn.",
         subtext: "Vossbeck setzt den Bleistift senkrecht. Schaut zum ersten Mal nicht in die Akte.",
         next: "r1Brust",
       },
@@ -690,7 +603,7 @@ const vossbeckDuel: DialogTree = (() => {
         id: "r1Miss",
         speaker: "VOSSBECK",
         text: "Schwach, Bewohner Worag. Ich hatte mit mehr gerechnet. — Punkt Verwaltung.",
-        subtext: "Kein Konter wird nachgereicht. Vossbeck lehrt nicht. Brust hätte das tun sollen.",
+        subtext: "Die richtige Antwort behält er für sich. Dafür ist Brust da.",
         next: "r2Brust",
       },
       r2Brust: {
@@ -774,8 +687,8 @@ const duelEndgameResult: DialogTree = {
     checkLost: {
       id: "checkLost",
       speaker: "VOSSBECK",
-      text: "Abschlägig beschieden. Antrag auf Tagescode bleibt — für heute — unbearbeitet. Drei Versuche verbraucht.",
-      subtext: "„Der Vorgang ist damit nicht erledigt, Bewohner Worag. Üben Sie bei Herrn Brust. Danach nehme ich Ihre Vorsprache erneut entgegen.“",
+      text: "Drei Versuche, drei Vermerke. Der Antrag ist abschlägig beschieden. — Üben Sie bei Herrn Brust, Bewohner Worag. Danach nehme ich Ihre Vorsprache erneut entgegen.",
+      subtext: "Er schließt den Aktendeckel. Dann schlägt er ihn wieder auf.",
       requires: ["duelEndgameLost"],
       next: "tryAgain",
       end: true,
@@ -783,7 +696,7 @@ const duelEndgameResult: DialogTree = {
     tryAgain: {
       id: "tryAgain",
       speaker: "VOSSBECK",
-      text: "Knapp daneben, Bewohner Worag. Noch sind nicht alle Versuche verbraucht. Üben Sie. Kommen Sie wieder.",
+      text: "Nicht ausreichend, Bewohner Worag. Ihre Versuche sind noch nicht verbraucht. Üben Sie. Kommen Sie wieder.",
       end: true,
     },
   },
