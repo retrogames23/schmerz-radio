@@ -1,4 +1,5 @@
 import type { DialogTree } from "../types";
+import { bodo2615Choices, giveWartungskarte } from "./bodo2615";
 
 export const bodoDialogs: Record<string, DialogTree> = {
   bodoIntro: {
@@ -162,6 +163,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
             next: "bodoLottiReveal",
             hiddenWhen: ["knowsLotti"],
           },
+          ...bodo2615Choices,
           {
             text: "Hatten Sie bei den Stadtwerken mit Resonanz-Hygiene zu tun?",
             next: "bodoResonanzHygiene1",
@@ -414,6 +416,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
             requires: ["toldBodoBowl", "toldBodoCans"],
             next: "bc6",
           },
+          ...bodo2615Choices,
           { text: "Etwas anderes.", nextDialog: "bodoSmalltalk" },
           { text: "[ Sich erst einmal im Zimmer umsehen ]", endsDialog: true },
         ],
@@ -526,17 +529,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
           {
             text: "[ Karte einstecken ]",
             action: (api) => {
-              // Nur einstecken, wenn Layard nicht schon eine Karte hat
-              // (Philippe-Spur vergibt dieselbe Karte aus der Werkbank).
-              if (!api.hasItem("wartungsnotiz5610")) {
-                api.addItem({
-                  id: "wartungsnotiz5610",
-                  name: "Wartungskarte (E67 · Korridor 56)",
-                  description:
-                    "Eine abgegriffene blaue Plastikkarte. Auf der Rückseite mit Bleistift: »5610 · nur Bodo«. Bodo hat sie Layard ohne Aufhebens in die Hand gedrückt — als Gefälligkeit, mit Auftrag: Thermoskanne aus dem Tech-Knoten 5610 holen.",
-                });
-              }
-              api.setFlag("bodoGaveWartungskarte");
+              giveWartungskarte(api);
             },
             next: "bc11",
           },
@@ -734,6 +727,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
             requires: ["sawLottiWater"],
             next: "bd2",
           },
+          ...bodo2615Choices,
           { text: "Etwas anderes.", nextDialog: "bodoSmalltalk" },
           { text: "[ Sich erst einmal im Zimmer umsehen ]", endsDialog: true },
         ],

@@ -418,6 +418,11 @@ export type StoryFlag =
   | "elevatorMaintBlocked"
   | "elevatorMaintSeen"
   | "elevatorMaintCleared"
+  // Der ehrliche Weg (dialogs/bodo2615.ts): Siegel an 2615 gesehen, Bodo
+  // ausgewichen, Bodo erzählt, was war. Dann gibt er den Aufzug selbst frei.
+  | "saw2615Seal"
+  | "bodo2615Evaded"
+  | "bodo2615Told"
   // Tür 5610 (Serverraum, Korridor 56) — Entdeckung & Zustand
   | "saw5610Door"
   | "serverRoom5610Open"

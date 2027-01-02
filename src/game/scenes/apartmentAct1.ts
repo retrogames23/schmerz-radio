@@ -833,7 +833,9 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           } else if (
             api.hasFlag("knowsLotti") &&
             api.hasFlag("elevatorMaintSeen") &&
-            !api.hasFlag("bodoBackAfterB3")
+            !api.hasFlag("bodoBackAfterB3") &&
+            // Nach dem ehrlichen Gespräch (bodo2615) gibt es keinen Grund mehr.
+            !api.hasFlag("bodo2615Told")
           ) {
             // Layard kann Bodo überzeugen, los zu gehen — aber erst, wenn
             // er einen konkreten Grund hat, ungestört an Bodos Terminal zu
@@ -891,7 +893,8 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
           if (
             api.hasFlag("knowsLotti") &&
             !api.hasFlag("sawLottiHungry") &&
-            !api.hasFlag("bodoLeftForB3")
+            !api.hasFlag("bodoLeftForB3") &&
+            !api.hasFlag("bodo2615Told")
           ) {
             api.setFlag("sawLottiHungry");
             api.showText([
@@ -955,6 +958,11 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
               "Der Futternapf ist wieder voll. Daneben der Wassernapf: halb leer, und was noch darin ist, sieht trübe aus.",
               "Lotti hat das Futter angerührt. Das Wasser nicht.",
             ]);
+            return;
+          }
+          // Bodo war nie für B3 unterwegs (bodo2615), ab Freitag ist geliefert.
+          if (api.hasFlag("act2Started")) {
+            api.showText(["Der Napf ist voll. Daneben stehen sechs Dosen B3, alle Fisch."]);
             return;
           }
           api.setFlag("sawLottiCans");
@@ -1157,7 +1165,8 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         label: "Tür 2615 (versiegelt)",
         kind: "look",
         requires: ["paramedicsCutsceneSeen"],
-        onUse: (api) =>
+        onUse: (api) => {
+          api.setFlag("saw2615Seal");
           api.showText(
             api.hasFlag("act2Started")
               ? [
@@ -1170,7 +1179,8 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
                   "„Quarantäne — Resonanz-Überlastung — bis auf Widerruf“.",
                   "Niemand wird hier in absehbarer Zeit einziehen.",
                 ],
-          ),
+          );
+        },
       },
       // Tür 2610 — Helka Vint. Nur Türgespräch, keine Szene.
       {

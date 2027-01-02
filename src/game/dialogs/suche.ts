@@ -167,7 +167,7 @@ export const sucheDialogs: Record<string, DialogTree> = {
       l(
         "b6",
         "BODO",
-        "Heise, Liegenschaften. Höflicher Mann. Grauer Kittel, bedankt sich für alles dreimal. Früher hat er einmal im Quartal angerufen, ob im 46er alles ruhig ist. Seit September ruft er jede Woche an.",
+        "Heise, Liegenschaften. Höflicher Mann. Grauer Kittel, bedankt sich für alles dreimal. Früher kam er einmal im Quartal und hat gefragt, ob im 46er alles ruhig ist. Seit September kommt er jede Woche.",
         "b7",
       ),
       l("b7", "LAYARD", "Fragt er nach den Messwerten?", "b8"),
@@ -183,9 +183,13 @@ export const sucheDialogs: Record<string, DialogTree> = {
         "b8b",
         "BODO",
         "Nie. Nur, ob sich jemand beschwert hat. — Der Strang 46 ist übrigens zu, seit gestern. Das hat das Mädchen von der Wartung selbst gemacht. Es ist da oben immer noch zu warm.",
-        undefined,
+        "b9",
         { requires: ["heatingStrang46Raised"] },
       ),
+      // Nach dem Gespräch über 2615 (dialogs/bodo2615.ts).
+      l("b9", "BODO", "Gestern war er wieder da. Ob sich jemand beschwert hat. Ich habe gesagt: Ja. Ich.", undefined, {
+        requires: ["bodo2615Told"],
+      }),
     ],
     {
       onEnd: (api) => {

@@ -162,12 +162,19 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
     has("metBodo") && {
       id: "bodo",
       image: "bodo",
-      lines: [
-        "Bodo Marschke liest. Lotti schläft.",
-        on
-          ? "Er müsste einmal aufs Dach und nachsehen. Bei dem Wetter nicht."
-          : "Vom Dach hat er eine Halterung abgeschraubt, die in keinem Plan steht. Sie liegt jetzt im Keller. Man weiß ja nie.",
-      ],
+      lines: has("bodo2615Told")
+        ? [
+            "Bodo Marschke liest. Seinen Gang hat er schon hinter sich. Er klopft jetzt jeden Abend an alle Türen.",
+            on
+              ? "In 2615 macht niemand auf. Er klopft trotzdem."
+              : "In 2615 macht ihm seit Februar wieder jemand auf.",
+          ]
+        : [
+            "Bodo Marschke liest. Lotti schläft.",
+            on
+              ? "Er müsste einmal aufs Dach und nachsehen. Bei dem Wetter nicht."
+              : "Vom Dach hat er eine Halterung abgeschraubt, die in keinem Plan steht. Sie liegt jetzt im Keller. Man weiß ja nie.",
+          ],
     },
     has("metRpgGroup") && {
       id: "runde",

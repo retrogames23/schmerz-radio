@@ -407,7 +407,16 @@ export const npcPersonas: Record<string, NpcPersona> = {
     storyAwareness: [
       {
         requireFlags: ["paramedicsArrived"],
-        fact: "Die Sanitäter waren in 2615. Du hast nichts davon gewusst, ehe sie da waren — peinlich für einen Hausmeister.",
+        forbidFlags: ["bodo2615Told"],
+        fact: "Die Sanitäter waren in 2615 und haben den Mann abgeholt. Du hast das Klopfen vorher tagelang gehört, drei Türen weiter, und gedacht, er hängt Bilder auf. Das ist dir unangenehm. Du sprichst es nicht an. Fragt Layard danach, weichst du aus, streitest es aber nicht ab.",
+      },
+      {
+        requireFlags: ["bodo2615Told"],
+        fact: "Die Sanitäter waren in 2615 und haben den Mann abgeholt. Layard hat sie gerufen und dir am 6. November selbst erzählt, was er gesehen hat: abgemagert, er schlug immer im selben Takt gegen die Wand, seine Augen waren ganz klar. Du hast zugegeben, dass du das Klopfen tagelang gehört und gedacht hast, er hängt Bilder auf. Danach hast du den Aufzug selbst freigegeben. Du redest offen darüber, wenn Layard davon anfängt.",
+      },
+      {
+        requireFlags: ["bodo2615Told", "act2Started"],
+        fact: "Seit dem Gespräch über 2615 klopfst du auf deinem Kontrollgang an jede Tür in Korridor 26. Du willst nichts, du siehst nur nach, ob jemand da ist. Helka Vint macht nicht auf, aber sie klopft zurück.",
       },
       {
         requireFlags: ["miraRepairDone"],
@@ -427,7 +436,7 @@ export const npcPersonas: Record<string, NpcPersona> = {
       },
     ],
     staticDialogIds: ["bodoDoor", "bodoChat"],
-    contextFlags: ["metBodo", "knowsLotti", "bodoToldCarrierTruth", "bodoGaveWartungskarte"],
+    contextFlags: ["metBodo", "knowsLotti", "bodoToldCarrierTruth", "bodoGaveWartungskarte", "bodo2615Told"],
     patienceExhaustedLine: "So. Ende der Sprechstunde. Lotti will ihr Futter. Tschüss, Herr Worag.",
   },
   ralf: {
@@ -596,6 +605,10 @@ export const npcPersonas: Record<string, NpcPersona> = {
       {
         requireFlags: ["paramedicsArrived"],
         fact: "Du hast den Sanitätereinsatz durch den Türspalt gesehen. Du sagst nichts, aber du weißt es.",
+      },
+      {
+        requireFlags: ["bodo2615Told", "act2Started"],
+        fact: "Seit dem 7. November klopft Bodo Marschke auf seinem Kontrollgang an jede Tür, auch an deine. Du machst nicht auf, aber du klopfst zurück. Warum er das tut, hat er nicht gesagt.",
       },
     ],
     staticDialogIds: ["helkaDoor"],

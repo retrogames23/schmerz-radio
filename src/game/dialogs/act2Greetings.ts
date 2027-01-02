@@ -51,7 +51,7 @@ const GREETINGS: Greeting[] = [
     known: "bodoKnownAct1",
     // Bodo ließ seine Kanne am Sonntag in 5610 stehen. Erst mit der Rückgabe
     // (`gaveBodoThermos`) übernimmt die zweite Variante unten.
-    hiddenWhen: ["gaveBodoThermos"],
+    hiddenWhen: ["gaveBodoThermos", "bodo2615Told"],
     trees: ["bodoSmalltalk"],
   },
   {
@@ -62,6 +62,16 @@ const GREETINGS: Greeting[] = [
     flag: "bodoAct2Greeted",
     known: "bodoKnownAct1",
     requires: ["gaveBodoThermos"],
+    hiddenWhen: ["bodo2615Told"],
+    trees: ["bodoSmalltalk"],
+  },
+  {
+    // Nach dem Gespräch über 2615 (dialogs/bodo2615.ts).
+    speaker: "BODO",
+    text: "Morgen. Kontrollgang. Ich habe heute an jede Tür geklopft. Alle da, bis auf 2615. Frau Vint macht nicht auf, aber sie hat zurückgeklopft.",
+    flag: "bodoAct2Greeted",
+    known: "bodoKnownAct1",
+    requires: ["bodo2615Told"],
     trees: ["bodoSmalltalk"],
   },
   {
@@ -76,6 +86,16 @@ const GREETINGS: Greeting[] = [
     text: "Morgen, Herr Worag. Gut geschlafen? Ich nie. Aber man fragt ja.",
     flag: "ennisAct2Greeted",
     known: "ennisKnownAct1",
+    hiddenWhen: ["bodo2615Told"],
+    trees: ["ennisSmalltalk", "ennisAfterFlyer", "ennisSchild"],
+  },
+  {
+    speaker: "ENNIS",
+    text: "Morgen, Herr Worag. Der Hausmeister war eben da. Er hat geklopft. Ich habe gefragt, was er will, und er hat gesagt: nichts.",
+    subtext: "Er scheint noch darüber nachzudenken.",
+    flag: "ennisAct2Greeted",
+    known: "ennisKnownAct1",
+    requires: ["bodo2615Told"],
     trees: ["ennisSmalltalk", "ennisAfterFlyer", "ennisSchild"],
   },
   {

@@ -194,8 +194,8 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) => a.hasFlag("elevatorMaintCleared"),
     hints: [
       "Der Aufzug fährt nicht mehr. Sieh dir zuerst seine Anzeige an. Die Sperre wurde nicht zentral, sondern von einem Hausmeister gesetzt.",
-      "In Korridor 26 wohnt Bodo (2612). Er hat einen Hausmeister-Account — aber du musst die Wohnung leer haben, um an sein Terminal zu kommen.",
-      "Bodo geht nur für Lotti. Sieh dir in 2612 die Katze und die Rückseite des Hockers an und sag ihm, was dir aufgefallen ist. Sobald er weg ist, öffne sein Terminal und lösche die Wartungssperre 4711. War er schon einmal weg, sieh noch einmal hinter dem Hocker nach.",
+      "In Korridor 26 wohnt Bodo (2612). Nur sein Hausmeister-Account kann die Sperre aufheben. Entweder tut er es selbst, oder du kommst an sein Terminal, wenn er nicht da ist.",
+      "Es gibt zwei Wege. Ehrlich: Sieh dir die versiegelte Tür 2615 an und erzähl Bodo, was dort war. Heimlich: Bodo geht nur für Lotti. Sieh dir in 2612 die Katze und die Rückseite des Hockers an und sag ihm, was dir aufgefallen ist. Sobald er weg ist, öffne sein Terminal und lösche die Wartungssperre 4711. War er schon einmal weg, sieh noch einmal hinter dem Hocker nach.",
     ],
   },
 
