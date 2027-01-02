@@ -1,10 +1,22 @@
+import { useT } from "@/i18n";
 import { useState } from "react";
 import { Backpack, Coins, Droplet, Heart, Sparkles, WandSparkles } from "lucide-react";
 import { upgradeToHero } from "@/game/dsa/advancement";
 import { coinFor, formatKreuzer, purseKreuzer } from "@/game/dsa/money";
+import { nameOf, type DsaLang } from "@/game/dsa/names";
 import { SPELLS } from "@/game/dsa/rules/spells";
 import { TALENTS } from "@/game/dsa/rules/talents";
 import type { DsaCharacterSummary } from "@/game/types";
+
+/** Satzanfänge, die der Spieler zu Ende schreibt; sie gehen an den Meister. */
+const PHRASE: Record<DsaLang, Record<"talent" | "spell" | "item", (name: string) => string>> = {
+  de: {
+    talent: (n) => `Ich setze ${n} ein, um `,
+    spell: (n) => `Ich wirke ${n} auf `,
+    item: (n) => `Ich benutze ${n}, um `,
+  },
+  en: { talent: (n) => `I use ${n} to `, spell: (n) => `I cast ${n} on `, item: (n) => `I use ${n} to ` },
+};
 
 type Panel = "talents" | "spells" | "items";
 
@@ -24,45 +36,49 @@ interface Entry {
 export function HeroBar({
   character,
   onUse,
+  lang,
 }: {
   character: DsaCharacterSummary;
   /** Fehlt, solange der Spieler nichts sagen kann. */
   onUse?: (phrase: string) => void;
+  /** Sprache des Abenteuers: So beginnt der Satz im Eingabefeld. */
+  lang: DsaLang;
 }) {
+  const t = useT();
   const [panel, setPanel] = useState<Panel | null>(null);
   const hero = upgradeToHero(character);
   if (!hero) return null;
 
   const entries: Record<Panel, Entry[]> = {
-    talents: TALENTS.filter((t) => (hero.talents[t.id] ?? 0) > 0)
+    talents: TALENTS.filter((x) => (hero.talents[x.id] ?? 0) > 0)
       .sort((a, b) => hero.talents[b.id] - hero.talents[a.id])
-      .map((t) => ({
-        id: t.id,
-        label: t.name,
-        detail: `${hero.talents[t.id]}`,
-        phrase: `Ich setze ${t.name} ein, um `,
+      .map((x) => ({
+        id: x.id,
+        label: t(x.name),
+        detail: `${hero.talents[x.id]}`,
+        phrase: PHRASE[lang].talent(nameOf(lang, "talents", x.id, x.name)),
       })),
     spells: SPELLS.filter((s) => typeof hero.spells[s.id] === "number").map((s) => ({
       id: s.id,
-      label: s.name,
-      detail: `${hero.spells[s.id]} · ${s.cost} AsP`,
-      phrase: `Ich wirke ${s.name} auf `,
+      label: t(s.name),
+      detail: `${hero.spells[s.id]} · ${t("{n} AsP", { vars: { n: t(s.cost) } })}`,
+      phrase: PHRASE[lang].spell(nameOf(lang, "spells", s.id, s.name)),
     })),
     items: (hero.gear?.items ?? [])
       .filter((it) => !coinFor(it.id))
       .map((it) => ({
         id: it.id,
-        label: it.name,
+        label: t(it.name),
         detail: (it.count ?? 1) > 1 ? `×${it.count}` : undefined,
-        phrase: `Ich benutze ${it.name}, um `,
+        phrase: PHRASE[lang].item(it.name),
       })),
   };
   const tabs: { id: Panel; label: string; Icon: typeof Backpack }[] = [
-    { id: "talents", label: "Talente", Icon: Sparkles },
+    { id: "talents", label: t("Talente"), Icon: Sparkles },
     ...(entries.spells.length > 0
-      ? [{ id: "spells" as const, label: "Zauber", Icon: WandSparkles }]
+      ? [{ id: "spells" as const, label: t("Zauber"), Icon: WandSparkles }]
       : []),
-    { id: "items", label: "Gepäck", Icon: Backpack },
+    { id: "items", label: t("Gepäck"), Icon: Backpack },
   ];
   const low = hero.le <= Math.max(5, Math.floor(hero.leMax * 0.3));
 
@@ -73,27 +89,27 @@ export function HeroBar({
           <span
             className="inline-flex items-center gap-1"
             style={low ? { color: "#8a1a0e" } : undefined}
-            title="Lebensenergie"
+            title={t("Lebensenergie")}
           >
             <Heart className="h-4 w-4" strokeWidth={2.5} />
-            {hero.le}/{hero.leMax} LE
+            {t("{le}/{leMax} LE", { vars: { le: hero.le, leMax: hero.leMax } })}
           </span>
           {!!hero.wounds && (
-            <span className="inline-flex items-center gap-1" style={{ color: "#8a1a0e" }} title={`Offene Wunden: Angriff und Abwehr −${hero.wounds}, bis sie versorgt sind`}>
+            <span className="inline-flex items-center gap-1" style={{ color: "#8a1a0e" }} title={t("Offene Wunden: Angriff und Abwehr −{wounds}, bis sie versorgt sind", { vars: { wounds: hero.wounds } })}>
               <Droplet className="h-4 w-4" strokeWidth={2.5} />
-              {hero.wounds} {hero.wounds === 1 ? "Wunde" : "Wunden"}
+              {hero.wounds === 1 ? t("1 Wunde") : t("{n} Wunden", { vars: { n: hero.wounds } })}
             </span>
           )}
           {hero.ae !== null && (
-            <span className="inline-flex items-center gap-1" title="Astralenergie">
+            <span className="inline-flex items-center gap-1" title={t("Astralenergie")}>
               <WandSparkles className="h-4 w-4" strokeWidth={2.5} />
-              {hero.ae}/{hero.aeMax ?? hero.ae} AsP
+              {t("{ae}/{n} AsP", { vars: { ae: hero.ae, n: hero.aeMax ?? hero.ae } })}
             </span>
           )}
           {hero.gear && (
-            <span className="inline-flex items-center gap-1" title="Geld">
+            <span className="inline-flex items-center gap-1" title={t("Geld")}>
               <Coins className="h-4 w-4" strokeWidth={2.5} />
-              {formatKreuzer(purseKreuzer(hero.gear))}
+              {t(formatKreuzer(purseKreuzer(hero.gear)))}
             </span>
           )}
         </div>
@@ -119,7 +135,7 @@ export function HeroBar({
       </div>
       {panel && (
         <div className="mt-2 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto pb-1">
-          {entries[panel].length === 0 && <span className="text-sm italic">Nichts dabei.</span>}
+          {entries[panel].length === 0 && <span className="text-sm italic">{t("Nichts dabei.")}</span>}
           {entries[panel].map((e) => (
             <button
               key={e.id}

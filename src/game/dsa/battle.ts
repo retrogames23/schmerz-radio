@@ -7,7 +7,9 @@
  * jedem Ereignis hängt als `view` daran.
  */
 import { castCombatSpell, type CombatEvent, type Combatant, type WoundedCombatant } from "./combat";
+import { battleText, type OddsNote } from "./battleText";
 import { ATTR_LABEL, type Attr } from "./dice";
+import { nameOf, type DsaLang } from "./names";
 import { SPELLS } from "./rules/spells";
 import { TALENTS } from "./rules/talents";
 import { rollThreeD20Probe } from "./rules/probe";
@@ -114,6 +116,8 @@ export interface BattleState {
   tricks: Partial<Record<IdeaEffect, number>>;
   /** Geglückte Ideen, für den Meister. */
   deeds: string[];
+  /** Sprache der Kampftexte, vom Start des Abenteuers. */
+  lang: DsaLang;
 }
 
 const die = (s: BattleState, n: number) => Math.floor(s.rng() * n) + 1;
@@ -126,11 +130,7 @@ export const unitAt = (s: BattleState, c: Cell) => s.units.find((u) => inPlay(u)
 export const unit = (s: BattleState, id: string | null | undefined) => s.units.find((u) => u.id === id) ?? null;
 export const active = (s: BattleState) => unit(s, s.order[s.turn]);
 export const enemiesOf = (s: BattleState, u: BattleUnit) => s.units.filter((o) => o.side !== u.side && inPlay(o));
-const short = (u: BattleUnit) => u.name.replace(/\s*\(.*\)$/, "");
-/** „der Schütze“ → „den Schützen“ */
-const bend = (u: BattleUnit) => short(u).replace(/^der (\S*e)$/, "der $1n");
-const acc = (u: BattleUnit) => bend(u).replace(/^der /, "den ");
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const say = (s: BattleState) => battleText(s.lang);
 
 function view(s: BattleState): UnitView[] {
   return s.units.map((u) => ({
@@ -151,8 +151,8 @@ export function placeUnit(
   };
 }
 
-export function createBattle(units: BattleUnit[], rocks: Cell[], rng: () => number = Math.random): BattleState {
-  return { units, rocks, round: 0, order: [], turn: -1, phase: "ongoing", focusId: null, groupOrder: "frei", rng, tricks: {}, deeds: [] };
+export function createBattle(units: BattleUnit[], rocks: Cell[], rng: () => number = Math.random, lang: DsaLang = "de"): BattleState {
+  return { units, rocks, round: 0, order: [], turn: -1, phase: "ongoing", focusId: null, groupOrder: "frei", rng, tricks: {}, deeds: [], lang };
 }
 
 // ── Felder ───────────────────────────────────────────────────────
@@ -250,22 +250,22 @@ export function odds(s: BattleState, a: BattleUnit, t: BattleUnit, strike: Strik
   const los = shot ? lineOfFire(s, from, t) : "frei";
   if (los === "verdeckt") return null;
   const k = STRIKES[strike];
-  const notes: string[] = [];
+  const why: OddsNote[] = [];
   let at = a.at + EASE_AT + k.at + (a.atMod ?? 0) - a.wounds + (a.axxeleratus ? 2 : 0);
   let pa = t.pa + k.pa + (t.paMod ?? 0) - t.wounds + (t.axxeleratus ? 2 : 0);
-  if (los === "deckung") { at += COVER; notes.push("Fels gibt Deckung"); }
-  if (a.ranged && d === 1) { at += CROWDED; notes.push("zu nah zum Schießen"); }
-  if (!shot && t.fx * (from.x - t.x) + t.fy * (from.y - t.y) < 0) { at += BACK_AT; pa += BACK_PA; notes.push("von hinten"); }
-  if (t.guard) { pa += GUARD_PA; notes.push("in Deckung gegangen"); }
-  if (t.open) { pa += OPEN_PA; notes.push("steht offen da"); }
-  if (t.parries > 0) { pa += NEXT_PARRY * t.parries; notes.push("schon bedrängt"); }
+  if (los === "deckung") { at += COVER; why.push("fels"); }
+  if (a.ranged && d === 1) { at += CROWDED; why.push("nah"); }
+  if (!shot && t.fx * (from.x - t.x) + t.fy * (from.y - t.y) < 0) { at += BACK_AT; pa += BACK_PA; why.push("hinten"); }
+  if (t.guard) { pa += GUARD_PA; why.push("deckung"); }
+  if (t.open) { pa += OPEN_PA; why.push("offen"); }
+  if (t.parries > 0) { pa += NEXT_PARRY * t.parries; why.push("bedraengt"); }
   if (a.side === "foe" && !a.leader && s.units.some((u) => u.leader && inPlay(u))) at += LEADER_AT;
   if (shot) { pa = Math.floor(pa / 2); }
   at = Math.min(19, Math.max(1, at));
   pa = Math.min(17, Math.max(0, pa));
   const chance = 1 / 20 + ((at - 1) / 20) * (1 - pa / 20);
   const avg = Math.max(1, a.tpDice * 3.5 + a.tpBonus + k.tp - t.rs);
-  return { at, pa, chance, avg, shot, notes };
+  return { at, pa, chance, avg, shot, notes: why.map((n) => say(s).notes[n]) };
 }
 
 function push(s: BattleState, ev: BattleEvent[], e: Omit<BattleEvent, "view">) {
@@ -277,10 +277,10 @@ function checkEnd(s: BattleState, ev: BattleEvent[]): boolean {
   const hero = unit(s, "hero");
   if (hero && !inPlay(hero)) {
     s.phase = "defeat";
-    push(s, ev, { kind: "end", text: "Dir wird schwarz vor Augen. Der Kampf ist verloren." });
+    push(s, ev, { kind: "end", text: say(s).lost });
   } else if (!s.units.some((u) => u.side === "foe" && inPlay(u))) {
     s.phase = "victory";
-    push(s, ev, { kind: "end", text: "Dann ist es still. Der Kampf ist gewonnen." });
+    push(s, ev, { kind: "end", text: say(s).won });
   }
   return s.phase !== "ongoing";
 }
@@ -289,11 +289,9 @@ function wound(s: BattleState, ev: BattleEvent[], a: BattleUnit, t: BattleUnit, 
   t.le = Math.max(0, t.le - dmg);
   push(s, ev, {
     kind: "hit", actorId: a.id, targetId: t.id, amount: dmg, crit, dice,
-    text: crit
-      ? `Ein Meisterhieb! ${cap(short(a))} trifft ${acc(t)} für ${dmg}.`
-      : `${cap(short(a))} trifft ${acc(t)} für ${dmg}.`,
+    text: say(s).hit(a.name, t.name, dmg, crit),
   });
-  if (t.le <= 0) push(s, ev, { kind: "fall", actorId: a.id, targetId: t.id, text: `${cap(short(t))} geht zu Boden.` });
+  if (t.le <= 0) push(s, ev, { kind: "fall", actorId: a.id, targetId: t.id, text: say(s).falls(t.name) });
   else tear(s, ev, t, dmg);
 }
 
@@ -301,24 +299,24 @@ function wound(s: BattleState, ev: BattleEvent[], a: BattleUnit, t: BattleUnit, 
 function tear(s: BattleState, ev: BattleEvent[], t: BattleUnit, dmg: number) {
   if (dmg < woundAt(t.leMax) || t.wounds >= MAX_WOUNDS || !inPlay(t)) return;
   t.wounds += 1;
-  push(s, ev, { kind: "wound", targetId: t.id, text: `Der Treffer reißt eine Wunde: ${cap(short(t))} kämpft schlechter (Angriff und Abwehr −${t.wounds}).` });
+  push(s, ev, { kind: "wound", targetId: t.id, text: say(s).wound(t.name, t.wounds) });
   if (t.hotHead) tempt(s, ev, t, "jaehzorn");
 }
 
 /** Prüft, ob den Helden seine Schwäche packt. Er behält immer die Kontrolle über seinen Zug. */
 function tempt(s: BattleState, ev: BattleEvent[], u: BattleUnit, id: FlawId) {
   const roll = die(s, 20);
-  const name = flawById(id)!.name;
+  const name = nameOf(s.lang, "flaws", id, flawById(id)!.name);
+  const rage = id === "jaehzorn";
   const value = flawValue(u.flawValues, id);
-  const dice = `${name}: W20 ${roll}, bis ${value} gibt ${short(u)} nach`;
+  const dice = say(s).flawDice(name, roll, value, u.name);
   if (roll > value) {
-    push(s, ev, { kind: "mood", actorId: u.id, dice, text: id === "jaehzorn" ? `${cap(short(u))} beißt die Zähne zusammen und bleibt ruhig.` : `${name} regt sich, aber ${short(u)} reißt sich zusammen.` });
+    push(s, ev, { kind: "mood", actorId: u.id, dice, text: say(s).calm(u.name, name, rage) });
     return;
   }
-  const rage = id === "jaehzorn";
   u.atMod = rage ? 3 : -2; u.paMod = rage ? -4 : -2;
-  u.effectLabel = rage ? "Jähzorn" : "Angst"; u.effectRoundsLeft = 2;
-  push(s, ev, { kind: "mood", actorId: u.id, dice, text: rage ? `Der Jähzorn packt ${short(u)}: Angriff +3, Abwehr −4 bis zum Ende der nächsten Runde.` : `${name} packt ${short(u)}: Angriff und Abwehr −2 bis zum Ende der nächsten Runde.` });
+  u.effectLabel = say(s).effects[rage ? "Jähzorn" : "Angst"]; u.effectRoundsLeft = 2;
+  push(s, ev, { kind: "mood", actorId: u.id, dice, text: say(s).mood(u.name, name, rage) });
 }
 
 function strikeAt(s: BattleState, a: BattleUnit, t: BattleUnit, strike: Strike, ev: BattleEvent[], free = false) {
@@ -327,34 +325,33 @@ function strikeAt(s: BattleState, a: BattleUnit, t: BattleUnit, strike: Strike, 
   a.fx = Math.sign(t.x - a.x); a.fy = Math.sign(t.y - a.y);
   a.guard = false;
   if (!o.shot && strike === "wucht") a.open = true;
-  const word = o.shot ? (strike === "wucht" ? "zielt genau und schießt" : "schießt")
-    : strike === "wucht" ? "holt weit aus" : strike === "finte" ? "täuscht an" : "greift an";
+  const tx = say(s);
   push(s, ev, {
     kind: o.shot ? "shot" : "strike", actorId: a.id, targetId: t.id,
-    text: free ? `${cap(short(a))} schlägt nach, als ${short(t)} sich löst!` : `${cap(short(a))} ${word}.`,
+    text: free ? tx.freeHit(a.name, t.name) : tx.swing(a.name, o.shot ? (strike === "wucht" ? "zielen" : "schiessen") : strike),
   });
   const at = die(s, 20);
   if (at === 20 || at > o.at) {
-    push(s, ev, { kind: "miss", actorId: a.id, targetId: t.id, dice: `Angriff ${at} gegen ${o.at}`, text: `${cap(short(a))} verfehlt ${acc(t)}.` });
+    push(s, ev, { kind: "miss", actorId: a.id, targetId: t.id, dice: tx.attackDice(at, o.at), text: tx.miss(a.name, t.name) });
     return;
   }
   const crit = at === 1;
-  let diceText = `Angriff ${at} gegen ${o.at}`;
+  let diceText = tx.attackDice(at, o.at);
   if (!crit) {
     const pa = die(s, 20);
-    diceText += ` · Abwehr ${pa} gegen ${o.pa}`;
+    diceText += ` · ${tx.parryDice(pa, o.pa)}`;
     t.parries += 1;
     if (pa <= o.pa && pa !== 20) {
       // Wer abwehrt, dreht sich zum Angreifer.
       if (!o.shot) { t.fx = Math.sign(a.x - t.x); t.fy = Math.sign(a.y - t.y); }
-      push(s, ev, { kind: "parry", actorId: a.id, targetId: t.id, dice: diceText, text: `${cap(short(t))} ${o.shot ? "weicht aus" : "wehrt ab"}.` });
+      push(s, ev, { kind: "parry", actorId: a.id, targetId: t.id, dice: diceText, text: tx.parry(t.name, o.shot) });
       return;
     }
   }
   let tp = a.tpBonus + STRIKES[strike].tp;
   for (let i = 0; i < a.tpDice * (crit ? 2 : 1); i++) tp += die(s, 6);
   if (!o.shot) { t.fx = Math.sign(a.x - t.x); t.fy = Math.sign(a.y - t.y); }
-  wound(s, ev, a, t, Math.max(1, tp - t.rs), crit, `${diceText} · ${tp} Schaden − ${t.rs} Rüstung`);
+  wound(s, ev, a, t, Math.max(1, tp - t.rs), crit, `${diceText} · ${tx.damageDice(tp, t.rs)}`);
 }
 
 function walk(s: BattleState, u: BattleUnit, r: Reach, ev: BattleEvent[]) {
@@ -366,7 +363,7 @@ function walk(s: BattleState, u: BattleUnit, r: Reach, ev: BattleEvent[]) {
   const before = r.path[r.path.length - 2] ?? { x: u.x, y: u.y };
   u.fx = Math.sign(r.cell.x - before.x); u.fy = Math.sign(r.cell.y - before.y);
   u.x = r.cell.x; u.y = r.cell.y; u.moved = true;
-  push(s, ev, { kind: "move", actorId: u.id, path: r.path, text: `${cap(short(u))} rückt vor.` });
+  push(s, ev, { kind: "move", actorId: u.id, path: r.path, text: say(s).walk(u.name) });
 }
 
 // ── Züge des Spielers ────────────────────────────────────────────
@@ -419,7 +416,7 @@ export function heroGuard(s: BattleState): BattleEvent[] {
   const u = myTurn(s);
   if (!u || u.acted) return ev;
   u.acted = true; u.guard = true;
-  push(s, ev, { kind: "guard", actorId: u.id, text: `${cap(short(u))} geht in Deckung.` });
+  push(s, ev, { kind: "guard", actorId: u.id, text: say(s).guard(u.name) });
   return ev;
 }
 
@@ -432,7 +429,7 @@ export function heroPotion(s: BattleState): BattleEvent[] {
   u.le += heal;
   const closed = u.wounds > 0;
   if (closed) u.wounds -= 1;
-  push(s, ev, { kind: "potion", actorId: u.id, amount: heal, text: `${cap(short(u))} trinkt einen Heiltrank: ${heal} Leben zurück${closed ? ", eine Wunde schließt sich" : ""}.` });
+  push(s, ev, { kind: "potion", actorId: u.id, amount: heal, text: say(s).potion(u.name, heal, closed) });
   return ev;
 }
 
@@ -454,14 +451,16 @@ export function heroFlee(s: BattleState): BattleEvent[] {
   }
   const goal = Math.round(fleeChance(s, u) * 20);
   const roll = die(s, 20);
-  const dice = `Gewandtheit ${roll} gegen ${goal}`;
+  const dice = say(s).attrDice(nameOf(s.lang, "attrNames", "GE", ATTR_LABEL.GE), roll, goal);
   u.acted = true; u.moved = true;
   if (roll <= goal) {
     s.phase = "aborted";
-    push(s, ev, { kind: "end", actorId: u.id, dice, text: "Ihr löst euch und rennt, bis euch niemand mehr folgt." });
-  } else push(s, ev, { kind: "miss", actorId: u.id, dice, text: "Der Weg ist versperrt. Ihr kommt nicht weg." });
+    push(s, ev, { kind: "end", actorId: u.id, dice, text: say(s).fled });
+  } else push(s, ev, { kind: "miss", actorId: u.id, dice, text: say(s).blocked });
   return ev;
 }
+
+const attrShort = (s: BattleState, id: string) => nameOf(s.lang, "attrs", id, id);
 
 /** Zauber nutzen dieselben Regeln wie der bisherige Kampf. */
 function cast(s: BattleState, u: BattleUnit, t: BattleUnit, spellId: string, ev: BattleEvent[]): boolean {
@@ -473,7 +472,7 @@ function cast(s: BattleState, u: BattleUnit, t: BattleUnit, spellId: string, ev:
   const used = castCombatSpell(
     u, spell, zfw,
     { heroes: [], foes: [t], round: s.round, phase: "ongoing", consequenceKind: null, fallenHeroes: [], lastTactic: "spell" },
-    s.units, raw,
+    s.units, raw, s.lang,
   );
   const main = raw[0];
   if (!main) return used;
@@ -481,11 +480,11 @@ function cast(s: BattleState, u: BattleUnit, t: BattleUnit, spellId: string, ev:
   push(s, ev, {
     kind: main.kind === "spell-cast" ? "spell" : "spell-fail",
     actorId: u.id, targetId: main.targetId, amount: lost > 0 ? lost : undefined,
-    dice: main.dice?.filter((d) => d.target !== undefined).map((d) => `${d.label.slice(0, 2)} ${d.value} gegen ${d.target}`).join(" · "),
-    text: main.text.replaceAll(`auf ${t.name}`, `auf ${acc(t)}`).replaceAll(`von ${t.name}`, `von ${bend(t)}`).replace(/\bvon der /g, "vom ").replace(/([.:!]) der /g, "$1 Der "),
+    dice: main.dice?.filter((d) => d.target !== undefined).map((d) => say(s).attrDice(attrShort(s, d.label.slice(0, 2)), d.value, d.target!)).join(" · "),
+    text: main.text,
   });
-  if (lost > 0 && t.le <= 0) push(s, ev, { kind: "fall", actorId: u.id, targetId: t.id, text: `${cap(short(t))} geht zu Boden.` });
-  else if (t.outOfFight) push(s, ev, { kind: "flee", actorId: t.id, text: `${cap(short(t))} ist aus dem Kampf.` });
+  if (lost > 0 && t.le <= 0) push(s, ev, { kind: "fall", actorId: u.id, targetId: t.id, text: say(s).falls(t.name) });
+  else if (t.outOfFight) push(s, ev, { kind: "flee", actorId: t.id, text: say(s).out(t.name) });
   else tear(s, ev, t, lost);
   return used;
 }
@@ -522,7 +521,7 @@ export interface IdeaPlan {
 /** Probe, Chance und Weg für eine Idee; ein Text sagt, warum es nicht geht. */
 export function ideaPlan(s: BattleState, idea: Pick<Idea, "effect" | "check">, targetId: string | null): IdeaPlan | string {
   const u = myTurn(s);
-  if (!u || u.acted) return "Du hast in diesem Zug schon gehandelt.";
+  if (!u || u.acted) return say(s).ideaNo.acted;
   const rule = IDEA_EFFECTS[idea.effect];
   let target: BattleUnit | null = null;
   let go: Reach | null = null;
@@ -531,17 +530,17 @@ export function ideaPlan(s: BattleState, idea: Pick<Idea, "effect" | "check">, t
     target = s.units.filter((x) => x.side === "hero" && inPlay(x) && (x.le < x.leMax || x.wounds > 0) && (x.id === u.id || dist(x, u) <= STEPS + 1))
       .filter((x) => x.id === u.id || dist(x, u) === 1 || reachable(s, u).some((r) => dist(r.cell, x) === 1))
       .sort((a, b) => hurt(a) - hurt(b))[0] ?? null;
-    if (!target) return "Niemand in deiner Nähe braucht Hilfe.";
+    if (!target) return say(s).ideaNo.noFriend;
   } else if (rule.goal === "foe") {
     target = unit(s, targetId);
-    if (!target || !inPlay(target) || target.side === u.side) return "Wähle zuerst einen Gegner.";
+    if (!target || !inPlay(target) || target.side === u.side) return say(s).ideaNo.noFoe;
   }
   if (target && target.id !== u.id) {
     const t = target;
     const near = (c: Cell) => dist(c, t) <= rule.range && (dist(c, t) === 1 || lineOfFire(s, c, t) !== "verdeckt");
     if (!near(u)) {
       go = reachable(s, u).filter((r) => near(r.cell)).sort((a, b) => a.risk - b.risk || a.path.length - b.path.length)[0] ?? null;
-      if (!go) return `Du kommst nicht nah genug an ${acc(t)} heran.`;
+      if (!go) return say(s).ideaNo.far(t.name);
     }
   }
   const known = s.tricks[idea.effect] ?? 0;
@@ -588,6 +587,7 @@ export function heroIdea(s: BattleState, idea: Idea, targetId: string | null): B
   push(s, ev, { kind: "idea", actorId: u.id, targetId: t?.id, text: idea.text });
 
   const { check } = p;
+  const tx = say(s);
   const rolls: [number, number, number] = [die(s, 20), die(s, 20), die(s, 20)];
   let won: boolean, near: boolean, dice: string;
   const def = TALENTS.find((x) => x.id === check.talentId);
@@ -596,12 +596,12 @@ export function heroIdea(s: BattleState, idea: Idea, targetId: string | null): B
     const r = rollThreeD20Probe(values, u.talents?.[def.id] ?? 0, check.modifier, rolls);
     won = r.success;
     near = !won && r.special !== "double20" && r.pointsLeft >= -NEAR_MISS;
-    dice = `${check.label}: ${def.probe.map((a, i) => `${a} ${rolls[i]} gegen ${r.targets[i]}`).join(" · ")}`;
+    dice = `${check.label}: ${def.probe.map((a, i) => tx.attrDice(attrShort(s, a), rolls[i], r.targets[i])).join(" · ")}`;
   } else {
     const goal = ((u.attrs as Record<string, number> | undefined)?.[check.attr ?? ""] ?? 10) - check.modifier;
     won = rolls[0] === 1 || (rolls[0] !== 20 && rolls[0] <= goal);
     near = !won && rolls[0] !== 20 && rolls[0] - goal <= NEAR_MISS;
-    dice = `${ATTR_LABEL[check.attr as Attr] ?? check.label} ${rolls[0]} gegen ${goal}`;
+    dice = tx.attrDice(nameOf(s.lang, "attrNames", check.attr ?? "", ATTR_LABEL[check.attr as Attr] ?? check.label), rolls[0], goal);
   }
   if (!won && !near) {
     push(s, ev, { kind: "idea-fail", actorId: u.id, targetId: t?.id, dice, text: idea.lose });
@@ -609,41 +609,41 @@ export function heroIdea(s: BattleState, idea: Idea, targetId: string | null): B
   }
   if (near) u.open = true;
   s.deeds.push(idea.text);
-  const say = (extra = "") => push(s, ev, { kind: "idea-win", actorId: u.id, targetId: t?.id, dice, text: `${idea.win}${extra ? ` ${extra}` : ""}${near ? " Dabei stehst du kurz offen da." : ""}` });
-  const hurt = (tp: number) => wound(s, ev, u, t!, Math.max(1, tp - t!.rs), false, `${tp} Schaden − ${t!.rs} Rüstung`);
+  const done = (extra = "") => push(s, ev, { kind: "idea-win", actorId: u.id, targetId: t?.id, dice, text: `${idea.win}${extra ? ` ${extra}` : ""}${near ? ` ${tx.exposed}` : ""}` });
+  const hurt = (tp: number) => wound(s, ev, u, t!, Math.max(1, tp - t!.rs), false, tx.damageDice(tp, t!.rs));
   switch (idea.effect) {
-    case "blenden": stagger(s, t!, "geblendet", -3, true); say(); break;
-    case "umwerfen": stagger(s, t!, "am Boden", -6, true); say(); break;
-    case "ablenken": stagger(s, t!, "abgelenkt", -5, false); t!.effectRoundsLeft = 2; say(); break;
+    case "blenden": stagger(s, t!, tx.effects.geblendet, -3, true); done(); break;
+    case "umwerfen": stagger(s, t!, tx.effects["am Boden"], -6, true); done(); break;
+    case "ablenken": stagger(s, t!, tx.effects.abgelenkt, -5, false); t!.effectRoundsLeft = 2; done(); break;
     case "stossen": {
       const crash = shove(s, u, t!);
-      say(crash ? "Der Aufprall ist hart!" : "");
+      done(crash ? tx.crash : "");
       hurt(die(s, 6) + (crash ? die(s, 6) + 2 : 0) + t!.rs);
       break;
     }
-    case "schaden": say(); hurt(die(s, 6) + die(s, 6) + 2); break;
+    case "schaden": done(); hurt(die(s, 6) + die(s, 6) + 2); break;
     case "einschuechtern":
       if (t!.coward && t!.le < t!.leMax * 0.7) {
-        t!.outOfFight = "geflohen";
-        say();
-        push(s, ev, { kind: "flee", actorId: t!.id, text: `${cap(short(t!))} hat genug und rennt davon.` });
-      } else { t!.atMod = -4; t!.paMod = 0; t!.effectLabel = "eingeschüchtert"; t!.effectRoundsLeft = 2; say(); }
+        t!.outOfFight = tx.left.geflohen;
+        done();
+        push(s, ev, { kind: "flee", actorId: t!.id, text: tx.givesUp(t!.name) });
+      } else { t!.atMod = -4; t!.paMod = 0; t!.effectLabel = tx.effects.eingeschüchtert; t!.effectRoundsLeft = 2; done(); }
       break;
     case "verteidigen":
       u.guard = true;
       // Die Gefährten ziehen gleich weiter; ihre Deckung hält trotzdem.
       for (const m of s.units) if (m.side === u.side && m !== u && inPlay(m) && dist(m, u) === 1) {
-        m.atMod = 0; m.paMod = 4; m.effectLabel = "gedeckt"; m.effectRoundsLeft = 2;
+        m.atMod = 0; m.paMod = 4; m.effectLabel = tx.effects.gedeckt; m.effectRoundsLeft = 2;
       }
-      say();
+      done();
       break;
     case "versorgen": {
       const heal = Math.min(t!.leMax - t!.le, die(s, 6) + 2);
       t!.le += heal;
       const closed = t!.wounds > 0;
       if (closed) t!.wounds -= 1;
-      say();
-      push(s, ev, { kind: "potion", actorId: t!.id, amount: heal, text: `${cap(short(t!))} bekommt ${heal} Leben zurück${closed ? ", eine Wunde schließt sich" : ""}.` });
+      done();
+      push(s, ev, { kind: "potion", actorId: t!.id, amount: heal, text: tx.healed(t!.name, heal, closed) });
     }
   }
   checkEnd(s, ev);
@@ -663,8 +663,8 @@ function autoTurn(s: BattleState, u: BattleUnit, ev: BattleEvent[]) {
   }
   const mates = s.units.filter((o) => o.side === u.side && inPlay(o));
   if (u.coward && (u.le < u.leMax * 0.35 || (mates.length === 1 && u.le < u.leMax * 0.6))) {
-    u.outOfFight = "geflohen";
-    push(s, ev, { kind: "flee", actorId: u.id, text: `${cap(short(u))} wirft einen Blick auf die anderen und rennt davon.` });
+    u.outOfFight = say(s).left.geflohen;
+    push(s, ev, { kind: "flee", actorId: u.id, text: say(s).runs(u.name) });
     checkEnd(s, ev);
     return;
   }
@@ -725,7 +725,7 @@ function newRound(s: BattleState, ev: BattleEvent[]) {
     .flatMap((u) => (u.twice ? [u, u] : [u]).map((_, i) => ({ id: u.id, ini: u.iniBase + die(s, 6) + s.rng() * 0.5 - i * 5 })))
     .sort((a, b) => b.ini - a.ini).map((o) => o.id);
   s.turn = -1;
-  push(s, ev, { kind: "round", text: `Runde ${s.round}` });
+  push(s, ev, { kind: "round", text: say(s).round(s.round) });
   const hero = unit(s, "hero");
   if (s.round === 1 && hero?.fear) tempt(s, ev, hero, hero.fear);
 }

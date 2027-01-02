@@ -9,6 +9,8 @@ import { ARMORS } from "./rules/armor";
 import { gearRestriction, type HeroGear } from "./gear";
 import type { CombatIntent, CompanionIntent } from "./combatIntent";
 import { EMPTY_COMBAT_INTENT, mergeCombatIntents, YELVA_DEFAULT_SPELLS } from "./combatIntent";
+import { battleText, type CombatSpellId, type SpellFacts } from "./battleText";
+import { nameOf, type DsaLang } from "./names";
 
 /**
  * Vereinfachte DSA-Kampfregeln für die automatischen Tafelrunden-Kämpfe.
@@ -1173,10 +1175,6 @@ function rollSpellProbe(
   return { dice, success: r.success, bufferLeft: r.pointsLeft, zfpStar: r.success ? Math.max(1, r.pointsLeft) : 0 };
 }
 
-function aeTag(c: WoundedCombatant, spent: number): string {
-  return `AsP −${spent} → ${c.ae ?? 0}`;
-}
-
 /**
  * Wirkt einen Zauber im Kampf. Liefert true, wenn die Aktion des Zaubernden
  * damit verbraucht ist (Spruch begonnen, egal ob gelungen).
@@ -1188,15 +1186,15 @@ export function castCombatSpell(
   state: CombatState,
   all: WoundedCombatant[],
   events: CombatEvent[],
+  lang: DsaLang = "de",
 ): boolean {
   const who = caster.name.split(" ")[0];
+  const tx = battleText(lang);
+  const name = nameOf(lang, "spells", spell.id, spell.name);
   if (!spell.combat) {
     events.push({
       kind: "spell-fizzle",
-      text:
-        spell.id === "balsam_salabunde"
-          ? `${who} kann Balsam Salabunde nicht im Kampfgetümmel wirken — der Spruch braucht eine volle Spielrunde Ruhe. Nach dem Kampf ist Zeit dafür.`
-          : `${spell.name} hat im Kampfgetümmel keine unmittelbare Wirkung — ${who} lässt es bleiben.`,
+      text: tx.spellNotHere(who, name, spell.id === "balsam_salabunde"),
       snapshot: snapshotW(all),
       actorId: caster.id,
     });
@@ -1209,8 +1207,8 @@ export function castCombatSpell(
     events.push({
       kind: "spell-fizzle",
       text: already
-        ? `${spell.name} liegt bereits auf ${who}.`
-        : `${who} hat zu wenig Astralenergie für ${spell.name} (mind. ${spellCost(spell)} AsP).`,
+        ? tx.spellOnAlready(who, name)
+        : tx.spellTooWeak(who, name, spellCost(spell)),
       snapshot: snapshotW(all),
       actorId: caster.id,
     });
@@ -1219,7 +1217,6 @@ export function castCombatSpell(
   const attrs = caster.attrs;
   if (!attrs) return false;
   const ownSchool = spellOwnSchool(caster.classId, spell);
-  const school = ownSchool ? " (Hauszauber)" : "";
   const stufe = Math.max(1, caster.stufe ?? 1);
   const isBuff = spell.combat === "buff";
   const foe = isBuff ? null : pickFoeTargetW(state.foes);
@@ -1236,7 +1233,7 @@ export function castCombatSpell(
     caster.ae = Math.max(0, ae - lost);
     events.push({
       kind: "spell-fail",
-      text: `${who} wirkt ${spell.name}${foe ? ` auf ${foe.name}` : ""} — die Probe misslingt${difficulty ? ` (MR +${difficulty})` : ""}. ${aeTag(caster, lost)}.`,
+      text: tx.spellFails({ who, spell: name, foe: foe?.name, resist: difficulty, spent: lost, left: caster.ae }),
       dice: probe.dice,
       snapshot: snapshotW(all),
       actorId: caster.id,
@@ -1246,7 +1243,10 @@ export function castCombatSpell(
   }
 
   const zfp = probe.zfpStar;
-  let text = "";
+  const facts: SpellFacts = {
+    who, spell: name, own: ownSchool, foe: foe?.name ?? "", foeLe: 0, foeLeMax: foe?.leMax ?? 0,
+    spent: 0, left: 0, dice: 0, tp: 0, damage: 0, armor: 0, armorLoss: 0, rounds: 0,
+  };
   const extraDice: { label: string; value: number }[] = [];
 
   switch (spell.id) {
@@ -1266,7 +1266,7 @@ export function castCombatSpell(
       foe!.le = Math.max(0, foe!.le - dmg);
       const rsLoss = Math.floor(tp / 10);
       if (rsLoss > 0) foe!.rs = Math.max(0, foe!.rs - rsLoss);
-      text = `${who} wirkt Ignifaxius${school} — ${maxDice}W6 = ${tp} TP auf ${foe!.name}, ${dmg} SP nach RS ${rsBefore}${rsLoss ? `, Rüstung schmilzt (RS −${rsLoss})` : ""}. ${aeTag(caster, tp)}. ${foe!.name}: ${foe!.le}/${foe!.leMax} LE.`;
+      Object.assign(facts, { dice: maxDice, tp, damage: dmg, armor: rsBefore, armorLoss: rsLoss });
       break;
     }
     case "fulminictus": {
@@ -1280,7 +1280,7 @@ export function castCombatSpell(
       sp = Math.min(sp, ae);
       caster.ae = ae - sp;
       foe!.le = Math.max(0, foe!.le - sp);
-      text = `${who} wirkt Fulminictus${school} — ${sp} SP durchdringen jede Rüstung von ${foe!.name}. ${aeTag(caster, sp)}. ${foe!.name}: ${foe!.le}/${foe!.leMax} LE.`;
+      facts.damage = sp;
       break;
     }
     case "blitz_dich_find": {
@@ -1290,8 +1290,8 @@ export function castCombatSpell(
       foe!.atMod = Math.min(foe!.atMod ?? 0, -5);
       foe!.paMod = Math.min(foe!.paMod ?? 0, -5);
       foe!.effectRoundsLeft = Math.max(foe!.effectRoundsLeft ?? 0, rounds);
-      foe!.effectLabel = "geblendet";
-      text = `${who} wirkt Blitz dich find${school} — ${foe!.name} ist ${rounds} KR geblendet (AT/PA −5). ${aeTag(caster, cost)}.`;
+      foe!.effectLabel = tx.effects.geblendet;
+      facts.rounds = rounds;
       break;
     }
     case "wurzelgriff": {
@@ -1301,22 +1301,20 @@ export function castCombatSpell(
       foe!.noAttack = true;
       foe!.paMod = Math.min(foe!.paMod ?? 0, -4);
       foe!.effectRoundsLeft = Math.max(foe!.effectRoundsLeft ?? 0, rounds);
-      foe!.effectLabel = "umschlungen";
-      text = `${who} wirkt Wurzelgriff${school} — Wurzeln halten ${foe!.name} ${rounds} KR fest (kein Angriff, PA −4). ${aeTag(caster, cost)}.`;
+      foe!.effectLabel = tx.effects.umschlungen;
+      facts.rounds = rounds;
       break;
     }
     case "horriphobus": {
       const cost = spellCost(spell);
       caster.ae = ae - cost;
-      foe!.outOfFight = "flieht in Panik";
-      text = `${who} wirkt Horriphobus${school} — ${foe!.name} flieht schreiend und ist aus dem Kampf. ${aeTag(caster, cost)}.`;
+      foe!.outOfFight = tx.left.panik;
       break;
     }
     case "bannbaladin": {
       const cost = spellCost(spell);
       caster.ae = ae - cost;
-      foe!.outOfFight = "bezaubert";
-      text = `${who} wirkt Bannbaladin${school} — ${foe!.name} hält ${who} für den besten Freund und senkt die Waffe. Kampf für ihn vorbei. ${aeTag(caster, cost)}.`;
+      foe!.outOfFight = tx.left.bezaubert;
       break;
     }
     case "armatrutz": {
@@ -1329,23 +1327,25 @@ export function castCombatSpell(
       caster.ae = ae - cost;
       caster.armatrutzRs = rsGain;
       caster.rs += rsGain;
-      text = `${who} wirkt Armatrutz${school} — unsichtbare Rüstung, RS +${rsGain} (jetzt ${caster.rs}) für diesen Kampf. ${aeTag(caster, cost)}.`;
+      Object.assign(facts, { armor: caster.rs, armorLoss: rsGain });
       break;
     }
     case "axxeleratus": {
       const cost = spellCost(spell);
       caster.ae = ae - cost;
       caster.axxeleratus = true;
-      text = `${who} wirkt Axxeleratus${school} — doppelt so schnell, AT und PA +2 für den Rest des Kampfes. ${aeTag(caster, cost)}.`;
       break;
     }
     default:
       return false;
   }
 
+  facts.spent = ae - (caster.ae ?? 0);
+  facts.left = caster.ae ?? 0;
+  facts.foeLe = foe?.le ?? 0;
   events.push({
     kind: "spell-cast",
-    text,
+    text: tx.spells[spell.id as CombatSpellId](facts),
     dice: [...probe.dice, ...extraDice],
     snapshot: snapshotW(all),
     actorId: caster.id,
@@ -1354,7 +1354,7 @@ export function castCombatSpell(
   if (foe && foe.le <= 0) {
     events.push({
       kind: "downed",
-      text: `${foe.name} ist kampfunfähig.`,
+      text: tx.out(foe.name),
       snapshot: snapshotW(all),
       actorId: caster.id,
       targetId: foe.id,

@@ -4,6 +4,8 @@
  * `at`/`pa` and `reach` are existing simplified game parameters, NOT book WV.
  * Original WV and ranges are preserved separately without inventing a conversion.
  */
+import { foreignWeaponId } from "../names";
+
 export interface WeaponStats {
   id: string;
   name: string;
@@ -238,7 +240,7 @@ export function matchWeaponId(name: string): string | null {
   for (const [kw, id] of WEAPON_KEYWORDS) {
     if (` ${n} `.includes(` ${kw} `)) return id;
   }
-  return null;
+  return foreignWeaponId(name);
 }
 
 /** Source facts plus explicit labels for the existing simplified combat model. */

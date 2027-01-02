@@ -1,0 +1,101 @@
+{
+  "attrs": { "MU": "COU", "KL": "SGC", "CH": "CHA", "FF": "DEX", "GE": "AGI", "IN": "INT", "KK": "STR" },
+  "attrNames": { "MU": "Courage", "KL": "Sagacity", "CH": "Charisma", "FF": "Dexterity", "GE": "Agility", "IN": "Intuition", "KK": "Strength" },
+  "difficulties": { "leicht": "easy", "normal": "normal", "schwer": "hard", "meisterlich": "masterful" },
+  "talents": {
+    "klettern": "Climbing", "schleichen": "Stealth", "sich_verstecken": "Hiding", "schwimmen": "Swimming",
+    "athletik": "Body Control", "selbstbeherrschung": "Self-Control", "sinnenschaerfe": "Perception", "reiten": "Riding",
+    "zechen": "Carousing", "ueberreden": "Fast-Talk", "menschenkenntnis": "Empathy", "gassenwissen": "Streetwise",
+    "feilschen": "Haggling", "lehren": "Teaching", "etikette": "Etiquette", "betoeren": "Seduction", "tanzen": "Dancing",
+    "faehrtenlesen": "Tracking", "orientierung": "Orienting", "wildnisleben": "Survival", "tierkunde": "Animal Lore",
+    "pflanzenkunde": "Plant Lore", "alchimie": "Alchemy", "geographie": "Geography", "geschichte": "History",
+    "goetter_kulte": "Religions", "magiekunde": "Magical Lore", "kriegskunst": "Warfare", "rechnen": "Maths",
+    "heilkunde_wunden": "Treat Wounds", "heilkunde_gift": "Treat Poison", "schloesser": "Pick Locks",
+    "taschendiebstahl": "Pickpocketing", "musizieren": "Music", "schmieden": "Metalworking", "fahrzeug": "Driving"
+  },
+  "spells": {
+    "flim_flam": "Flim Flam", "blitz_dich_find": "Blinding Flash", "ignifaxius": "Ignifaxius", "fulminictus": "Fulminictus",
+    "balsam_salabunde": "Balsam Salabunde", "horriphobus": "Horriphobus", "bannbaladin": "Bannbaladin", "armatrutz": "Armatrutz",
+    "axxeleratus": "Axxeleratus", "adlerauge": "Eagle Eye", "manifesto": "Manifesto", "odem_arcanum": "Odem Arcanum",
+    "herr_der_tiere": "Lord of the Beasts", "kroetensprung": "Toad Jump", "pentagramma": "Pentagramma", "wolkenruf": "Cloud Call",
+    "wurzelgriff": "Root Grip"
+  },
+  "flaws": {
+    "aberglaube": "Superstition", "hoehenangst": "Fear of Heights", "goldgier": "Avarice", "jaehzorn": "Short Temper",
+    "neugier": "Curiosity", "raumangst": "Fear of Cramped Spaces", "totenangst": "Fear of the Dead"
+  },
+  "coins": { "dukaten": "Ducats", "silbertaler": "Silverthalers", "heller": "Halers", "kreuzer": "Kreutzers" },
+  "armor": {
+    "keine": "no armour", "robe": "Mage's Robe", "lederwams": "Leather Doublet", "lederruestung": "Leather Armour",
+    "lederharnisch": "Leather Cuirass", "kettenhemd": "Chain Mail", "schuppenpanzer": "Scale Armour", "plattenharnisch": "Plate Armour",
+    "buckler": "Buckler", "rundschild": "Round Shield", "reiterschild": "Cavalry Shield"
+  },
+  "foes": {
+    "wegelagerer_anfuehrer": "the Leader", "wegelagerer_armbrust": "the Crossbowman", "wegelagerer_stab": "the Thug",
+    "glatzkopf": "the Bald Man", "bandit_revenant": "the Leader", "sumpfwurm": "the Swamp Worm", "spiegelhueter": "the Keeper",
+    "spiegelhueter_zornig": "the Keeper", "spiegelhueter_milde": "the Keeper", "brem_npc": "Brem", "yelva_npc": "Yelva",
+    "schlaeger2": "the Cutthroat"
+  },
+  "weapons": {
+    "beil": "Hatchet", "byakka": "Byakka", "kriegsbeil": "War Hatchet", "lindwurmschlaeger": "Lindworm Slayer", "molokdeschnaja": "Molokdeschnaja",
+    "orknase": "Orc-Nose (one-handed)", "schneidzahn": "Snaggletooth", "skraja": "Skraja", "wurfbeil": "Throwing Hatchet", "zwergenskraja": "Dwarven Skraja",
+    "barbarenstreitaxt": "Barbarian Battleaxe", "echsische_axt": "Lizardfolk Axe", "felsspalter": "Rocksplitter", "holzfaelleraxt": "Woodcutter's Axe",
+    "langaxt": "Long Axe", "orknase_zweihaendig": "Orc-Nose (two-handed)", "pailos": "Pailos", "drachentoeter": "Dragonslayer", "dreschflegel": "Threshing Flail",
+    "glefe": "Glaive", "hakenspiess": "Hooked Spear", "hellebarde": "Halberd", "kriegsflegel": "War Flail", "kriegslanze": "War Lance", "partisane": "Partisan",
+    "pike": "Pike", "prunkhellebarde": "Ceremonial Halberd", "sense": "Scythe", "sturmsense": "War Scythe", "turnierlanze": "Tournament Lance",
+    "wurmspiess": "Worm Spear", "drachentoeter_vierhaendig": "Dragonslayer (four-handed)", "pike_vierhaendig": "Pike (four-handed)", "morgenstern": "Morning Star",
+    "ochsenherde": "Ox Herd", "ogerschelle": "Ogre Bell", "kettenstab": "Chain Staff", "basiliskenzunge": "Basilisk Tongue",
+    "basiliskenzunge_meisterlich": "Basilisk Tongue, masterwork", "borndorn": "Born Thorn", "dolch": "Dagger", "drachenzahn": "Dragon Tooth",
+    "eberfaenger": "Boar Catcher", "hakendolch": "Hooked Dagger", "jagdmesser": "Hunting Knife", "jagdmesser_firnelfisches": "Hunting Knife, firnelven",
+    "kurzschwert": "Short Sword", "langdolch": "Long Dagger", "linkhand": "Main Gauche", "mengbilar": "Mengbilar", "messer": "Knife", "ogerfaenger": "Ogre Catcher",
+    "schwerer_dolch": "Heavy Dagger", "vulkanglasdolch": "Obsidian Dagger", "wurfdolch": "Throwing Dagger", "wurfmesser": "Throwing Knife",
+    "andergaster": "Andergaster", "anderthalbhand": "Bastard Sword", "boronssichel": "Boron's Sickle", "nachtwind_zweihaendig": "Nightwind (two-handed)",
+    "rondrakamm_aus_arivor": "Rondra's Comb of Arivor", "rondrakamm": "Rondra's Comb", "tuzakmesser": "Tuzak Knife", "zweihaender": "Greatsword",
+    "neunschwaenzige": "Cat-o'-Nine-Tails", "peitsche": "Whip", "amazonensaebel": "Amazon Sabre", "arbach": "Arbach", "entermesser": "Cutlass",
+    "fleischerbeil": "Cleaver", "haumesser": "Machete", "kharkush_arbach": "Kharkush Arbach", "khunchomer": "Khunchomer", "robbentoeter": "Seal Slayer",
+    "saebel": "Sabre", "schnitter": "Reaper", "schnitter_alanfanisch": "Reaper, Al'Anfan", "sichel": "Sickle", "sklaventod": "Slave's Death",
+    "waqqif": "Waqqif", "doppelkhunchomer": "Double Khunchomer", "grosser_sklaventod": "Great Slave's Death", "schnitter_zweihaendig": "Reaper (two-handed)",
+    "schnitter_alanfanisch_zweihaendig": "Reaper, Al'Anfan (two-handed)", "barbarenschwert": "Barbarian Sword", "bastardschwert_einhaendig": "Bastard Sword (one-handed)",
+    "breitschwert": "Broadsword", "kusliker_saebel": "Kuslik Sabre", "langschwert": "Long Sword", "nachtwind": "Nightwind", "turnierschwert": "Tournament Sword",
+    "dschadra_vom_pferd": "Dschadra, mounted", "jagdspiess_einhaendig": "Hunting Spear (one-handed)", "speer": "Spear", "dreizack": "Trident", "dschadra": "Dschadra",
+    "efferdbart": "Efferd's Beard", "holzspeer": "Wooden Spear", "jagdspiess": "Hunting Spear", "jagdspiess_elfisch": "Hunting Spear, elven", "stab": "Quarterstaff",
+    "speer_zweihaendig": "Spear (two-handed)", "stossspeer": "Thrusting Spear", "zweililien": "Two Lilies", "degen": "Smallsword", "florett": "Foil",
+    "magierflorett": "Mage's Foil", "rapier": "Rapier", "stockdegen": "Sword Cane", "wolfsmesser": "Wolf Knife", "brabakbengel": "Brabak Cudgel", "fackel": "Torch",
+    "gruufhai": "Gruufhai", "keule": "Club", "knueppel": "Cudgel", "rabenschnabel_vom_pferd": "Raven's Beak, mounted", "rabenschnabel": "Raven's Beak",
+    "rabenschnabel_rituell": "Raven's Beak, ritual", "schmiedehammer": "Smith's Hammer", "sonnenzepter": "Sun Sceptre", "streitkolben": "Mace", "stuhlbein": "Chair Leg",
+    "wurfkeule": "Throwing Club", "kriegshammer": "War Hammer", "magierstab": "Mage's Staff", "spitzhacke": "Pickaxe", "vorschlaghammer": "Sledgehammer",
+    "zwergenschlaegel": "Dwarven Maul", "bock": "Caestus", "orchidee": "Orchid", "panzerarm": "Armoured Arm", "schlagring": "Brass Knuckles",
+    "veteranenhand": "Veteran's Hand", "kurzbogen": "Short Bow", "kompositbogen": "Composite Bow", "kriegsbogen": "War Bow", "langbogen": "Longbow",
+    "elfenbogen": "Elven Bow", "orkischer_reiterbogen": "Orcish Horse Bow", "armbrust": "Light Crossbow", "windenarmbrust": "Windlass Crossbow",
+    "eisenwalder": "Eisenwalder", "ballaester": "Stone Crossbow", "arbalone": "Arbalone", "arbalette": "Arbalette (bolts)", "arbalette_kugeln": "Arbalette (bullets)",
+    "balestra": "Balestra", "balestrina": "Balestrina", "blasrohr": "Blowgun", "stein_flasche": "Rock, Bottle", "dolch_geworfen": "Dagger (thrown)",
+    "wurfbeil_geworfen": "Throwing Hatchet (thrown)", "schneidzahn_geworfen": "Snaggletooth (thrown)", "speer_geworfen": "Spear (thrown)",
+    "wurfkeule_geworfen": "Throwing Club (thrown)", "granatapfel": "Fire Pomegranate", "wurfmesser_geworfen": "Throwing Knife (thrown)",
+    "wurfdolch_geworfen": "Throwing Dagger (thrown)", "borndorn_geworfen": "Born Thorn (thrown)", "wurfscheibe": "Throwing Disc",
+    "wurfscheibe_aus_stahl": "Steel Throwing Disc", "holzspeer_geworfen": "Wooden Spear (thrown)", "wurfspeer": "Javelin",
+    "efferdbart_geworfen": "Efferd's Beard (thrown)", "fledermaus": "Bolas", "schleuder_steine": "Sling with Stones", "schleuder": "Sling with Lead Bullets",
+    "wurfnetz": "Throwing Net", "wurfnetz_schwer": "Throwing Net, heavy", "streitaxt": "Battleaxe"
+  },
+  "checkWords": {
+    "strength test": "KK", "might": "KK", "force": "KK", "brawling": "KK", "wrestling": "KK", "attack": "KK", "melee": "KK",
+    "constitution": "KK", "con": "KK", "endurance": "selbstbeherrschung", "dodge": "GE", "dodging": "GE", "parry": "GE", "fencing": "GE", "finesse": "FF", "throwing": "FF", "aiming": "FF", "shooting": "FF",
+    "ranged combat": "FF", "escape bonds": "FF", "cleverness": "KL", "intelligence": "KL", "willpower": "selbstbeherrschung",
+    "acrobatics": "athletik", "athletics": "athletik", "jumping": "athletik", "balance": "athletik", "running": "athletik",
+    "sneaking": "schleichen", "sneak": "schleichen", "hide": "sich_verstecken", "listening": "sinnenschaerfe", "searching": "sinnenschaerfe",
+    "search": "sinnenschaerfe", "notice": "sinnenschaerfe", "persuasion": "ueberreden", "persuade": "ueberreden", "intimidation": "ueberreden",
+    "lying": "ueberreden", "bluff": "ueberreden", "negotiation": "ueberreden", "human nature": "menschenkenntnis", "insight": "menschenkenntnis",
+    "gods and cults": "goetter_kulte", "religion": "goetter_kulte", "commerce": "feilschen", "trading": "feilschen", "bargaining": "feilschen",
+    "orientation": "orientierung", "navigation": "orientierung", "wilderness survival": "wildnisleben", "herbalism": "pflanzenkunde",
+    "arcane lore": "magiekunde", "magic lore": "magiekunde", "first aid": "heilkunde_wunden", "healing": "heilkunde_wunden",
+    "medicine": "heilkunde_wunden", "lockpicking": "schloesser", "locks": "schloesser", "pickpocket": "taschendiebstahl", "stealing": "taschendiebstahl",
+    "sing": "musizieren", "singing": "musizieren", "play an instrument": "musizieren", "math": "rechnen", "flirting": "betoeren", "drinking": "zechen",
+    "tactics": "kriegskunst", "smithing": "schmieden"
+  },
+  "weaponWords": {
+    "sword": "langschwert", "longsword": "langschwert", "axe": "streitaxt", "battle axe": "streitaxt", "dwarven axe": "streitaxt", "bow": "kurzbogen", "long bow": "langbogen",
+    "crossbow": "armbrust", "staff": "stab", "walking staff": "stab", "lance": "kriegslanze", "flail": "dreschflegel", "sling": "schleuder",
+    "warhammer": "kriegshammer", "two handed sword": "zweihaender", "saber": "saebel", "shortsword": "kurzschwert", "orc nose": "orknase",
+    "sickle knife": "dolch", "scimitar": "khunchomer", "bludgeon": "knueppel"
+  },
+  "noWeapon": ["sheath", "scabbard", "arrow", "bowstring", "whetstone", "quiver", "hilt", "holster", "broken blade"]
+}

@@ -1,5 +1,6 @@
 import { splitCheck } from "./difficulty";
 import { matchWeaponId, WEAPONS } from "./rules/weapons";
+import { idAtStart, idOf, idOfWord, nameOf, type DsaLang } from "./names";
 import { parseMoney } from "./money";
 import { TALENTS } from "./rules/talents";
 import { FLAWS } from "./flaws";
@@ -215,12 +216,18 @@ export function resolveCheckTarget(rawName: string, modifier: number): MasterChe
   if (alias && ATTR_IDS.includes(alias)) return { attr: alias, label: alias, modifier };
   const aliased = alias ? TALENTS.find((t) => t.id === alias) : undefined;
   if (aliased) return { talentId: aliased.id, label: aliased.name, modifier };
-  const flaw = FLAWS.find((f) => normTalentKey(f.name) === key);
+  // Nicht deutsche Namen: nur, wenn sie ganz passen.
+  const foreign = idOf("attrs", name) ?? idOf("attrNames", name) ?? idOfWord("checkWords", name);
+  if (foreign && ATTR_IDS.includes(foreign)) return { attr: foreign, label: foreign, modifier };
+  const flaw = FLAWS.find((f) => normTalentKey(f.name) === key || f.id === idOf("flaws", name));
   if (flaw) return { flawId: flaw.id, label: flaw.name, modifier: 0 };
   const hit =
     TALENTS.find((t) => normTalentKey(t.name) === key || normTalentKey(t.id) === key) ??
+    TALENTS.find((t) => t.id === (idOf("talents", name) ?? idOfWord("checkWords", name))) ??
     TALENTS.find((t) => normTalentKey(t.name).startsWith(key) || key.startsWith(normTalentKey(t.name).slice(0, 6)));
   if (hit) return { talentId: hit.id, label: hit.name, modifier };
+  const begins = TALENTS.find((t) => t.id === idAtStart("talents", name));
+  if (begins) return { talentId: begins.id, label: begins.name, modifier };
   // Mit Waffen kämpft man über die Eigenschaft, die sie verlangen.
   const weapon = WEAPONS[matchWeaponId(name) ?? ""];
   if (weapon) {
@@ -230,6 +237,13 @@ export function resolveCheckTarget(rawName: string, modifier: number): MasterChe
   // Fallback: „KL/IN" o. ä. → erste genannte Eigenschaft.
   const attr = ATTR_IDS.find((a) => up.startsWith(a));
   return attr ? { attr, label: attr, modifier } : null;
+}
+
+/** Dieselbe Probe, beschriftet in der Sprache des Abenteuers. */
+export function checkIn(check: MasterCheck, lang: DsaLang): MasterCheck {
+  const kind = check.flawId ? "flaws" : check.talentId ? "talents" : "attrs";
+  const id = check.flawId ?? check.talentId ?? check.attr ?? "";
+  return { ...check, label: nameOf(lang, kind, id, check.label) };
 }
 const OUTTIME_RE = /\[OUTTIME_WARN\]/i;
 const END_RE = /\[END:\s*(victory|defeat|aborted)\s*\]/i;

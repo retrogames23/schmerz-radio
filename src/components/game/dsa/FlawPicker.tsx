@@ -1,9 +1,11 @@
+import { useT } from "@/i18n";
 import { FLAW_COUNT, FLAWS, pickFlaw, type FlawId } from "@/game/dsa/flaws";
 
 /** Auswahl der zwei Schwächen, bei der Erschaffung und im Heldenbogen. */
 export function FlawPicker({ chosen, onChange }: { chosen: FlawId[]; onChange: (next: FlawId[]) => void }) {
+  const t = useT();
   return (
-    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2" role="group" aria-label={`Schwächen, ${FLAW_COUNT} wählen`}>
+    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2" role="group" aria-label={t("Schwächen, {n} wählen", { vars: { n: FLAW_COUNT } })}>
       {FLAWS.map((f) => {
         const on = chosen.includes(f.id);
         return (
@@ -19,8 +21,8 @@ export function FlawPicker({ chosen, onChange }: { chosen: FlawId[]; onChange: (
                 : "border-[rgba(30,18,8,0.6)] hover:bg-[rgba(255,250,230,0.5)]")
             }
           >
-            <span className="font-bold">{on ? "✓ " : ""}{f.name}</span>
-            <span className="block text-xs leading-snug">{f.hint}</span>
+            <span className="font-bold">{on ? "✓ " : ""}{t(f.name)}</span>
+            <span className="block text-xs leading-snug">{t(f.hint)}</span>
           </button>
         );
       })}

@@ -1,6 +1,9 @@
 import { NEAR_MISS } from "./difficulty";
 import { TALENTS } from "./rules/talents";
 import { rollThreeD20Probe } from "./rules/probe";
+import { CHECK_WORDS } from "./checkResult";
+import { nameOf, type DsaLang } from "./names";
+
 /**
  * Sammelt Heldenbogen-Änderungen (Umrüsten, Wegwerfen, Porträt) lokal und
  * hängt sie der nächsten regulären Spielereingabe an. So kostet ein
@@ -50,6 +53,7 @@ export function rollTalentCheck(
   taw: number,
   modifier: number,
   rolls?: [number, number, number],
+  lang: DsaLang = "de",
 ): { line: string; success: boolean; pointsLeft: number } {
   const def = TALENTS.find((t) => t.id === talentId);
   if (!def) throw new Error(`unknown talent ${talentId}`);
@@ -60,13 +64,15 @@ export function rollTalentCheck(
     rolls,
   );
   const mod = modifier === 0 ? "±0" : modifier > 0 ? `+${modifier}` : `${modifier}`;
-  const detail = r.rolls.map((v, i) => `${def.probe[i]} ${v}/${r.targets[i]}`).join(", ");
-  const special = r.special === "double1" ? " · Doppel-1" : r.special === "double20" ? " · Doppel-20" : "";
-  const result = r.success ? `gelungen (TaP* ${Math.max(0, r.pointsLeft)})` : r.special !== "double20" && r.pointsLeft >= -NEAR_MISS
-      ? "knapp misslungen"
-      : "misslungen";
+  const w = CHECK_WORDS[lang];
+  const detail = r.rolls.map((v, i) => `${nameOf(lang, "attrs", def.probe[i], def.probe[i])} ${v}/${r.targets[i]}`).join(", ");
+  const special = r.special === "double1" ? ` · ${w.double1}` : r.special === "double20" ? ` · ${w.double20}` : "";
+  const near = r.special !== "double20" && r.pointsLeft >= -NEAR_MISS;
+  const result = r.success
+    ? `${w.result.gelungen} (${w.left} ${Math.max(0, r.pointsLeft)})`
+    : w.result[near ? "knapp" : "misslungen"];
   return {
-    line: `[PROBE] ${def.name} ${mod}: 3W20=${r.rolls.join("/")} (${detail}), TaW ${taw}${special} — ${result}`,
+    line: `[PROBE] ${nameOf(lang, "talents", def.id, def.name)} ${mod}: 3${w.die}20=${r.rolls.join("/")} (${detail}), ${w.rating} ${taw}${special} — ${result}`,
     success: r.success,
     pointsLeft: r.pointsLeft,
   };

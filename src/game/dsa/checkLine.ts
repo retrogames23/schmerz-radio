@@ -1,9 +1,11 @@
+import { CHECK_WORDS, RATING_RE, readResult, SINGLE_RE } from "./checkResult";
 import { NEAR_MISS } from "./difficulty";
-import type { MasterCheck } from "./llmAdventure";
+import { checkIn, type MasterCheck } from "./llmAdventure";
 import { rollAttributeCheck, rollTalentCheck } from "./pendingMasterNotes";
 import { rollThreeD20Probe } from "./rules/probe";
 import { TALENTS } from "./rules/talents";
 import { FLAW_VALUE } from "./flaws";
+import type { DsaLang } from "./names";
 
 /** Ein Würfel einer Probe: Wurf und der Wert, der nicht überschritten werden darf. */
 export interface CheckDie {
@@ -33,47 +35,38 @@ export function parseCheckLine(line: string): CheckLine | null {
   const head = /^\[PROBE\]\s+(.+?)\s+([+−-]\d+|±0):\s+(.*)$/.exec(line.trim());
   if (!head) return null;
   const [, label, modifier, rest] = head;
-  const flaw = /—\s*(widerstanden|nachgegeben)\s*$/.exec(rest);
-  if (flaw) {
-    const d = /^1W20=(\d+) gegen (\d+)/.exec(rest);
+  const r = readResult(rest, true);
+  if (!r) return null;
+  const single = SINGLE_RE.exec(rest);
+  const one = single ? [{ label, roll: Number(single[1]), target: Number(single[2]) }] : [];
+  if (r.result === "widerstanden" || r.result === "nachgegeben") {
     return {
       label, modifier, flaw: true,
-      outcome: flaw[1] === "widerstanden" ? "success" : "fail",
-      dice: d ? [{ label, roll: Number(d[1]), target: Number(d[2]), above: true }] : [],
-      notes: d ? [] : ["freiwillig, ohne Wurf"],
+      outcome: r.result === "widerstanden" ? "success" : "fail",
+      dice: one.map((d) => ({ ...d, above: true })),
+      notes: single ? [] : ["freiwillig, ohne Wurf"],
     };
   }
-  const result = /—\s*(gelungen|knapp misslungen|misslungen)(?:\s*\(TaP\*\s*(\d+)\))?\s*$/.exec(rest);
-  if (!result) return null;
-  const outcome: CheckOutcome =
-    result[1] === "gelungen" ? "success" : result[1] === "misslungen" ? "fail" : "near";
-  const single = /^1W20=(\d+) gegen (-?\d+)/.exec(rest);
-  if (single) {
-    return {
-      label,
-      modifier,
-      outcome,
-      dice: [{ label, roll: Number(single[1]), target: Number(single[2]) }],
-      notes: [],
-    };
-  }
-  const dice = [...rest.matchAll(/([A-Z]{2}) (\d+)\/(-?\d+)/g)].map((m) => ({
+  const outcome: CheckOutcome = r.result === "gelungen" ? "success" : r.result === "knapp" ? "near" : "fail";
+  if (single) return { label, modifier, outcome, dice: one, notes: [] };
+  const dice = [...rest.matchAll(/([A-Z]{2,3}) (\d+)\/(-?\d+)/g)].map((m) => ({
     label: m[1],
     roll: Number(m[2]),
     target: Number(m[3]),
   }));
   if (dice.length !== 3) return null;
   const notes: string[] = [];
-  const taw = /TaW (-?\d+)/.exec(rest);
+  const taw = RATING_RE.exec(rest);
   if (taw) notes.push(`Talentwert ${taw[1]}`);
-  if (/Doppel-1 /.test(rest)) notes.push("Doppel-1: gelingt immer");
-  if (/Doppel-20 /.test(rest)) notes.push("Doppel-20: misslingt immer");
-  if (outcome === "success" && result[2]) notes.push(`${result[2]} Punkte übrig`);
+  if (r.double === 1) notes.push("Doppel-1: gelingt immer");
+  if (r.double === 20) notes.push("Doppel-20: misslingt immer");
+  if (outcome === "success" && r.left !== undefined) notes.push(`${r.left} Punkte übrig`);
   return { label, modifier, dice, outcome, notes };
 }
 
 /** Der Held gibt seiner Schwäche ohne Wurf nach. */
-export const giveIn = (check: MasterCheck) => `[PROBE] ${check.label} ±0: freiwillig — nachgegeben`;
+export const giveIn = (check: MasterCheck, lang: DsaLang = "de") =>
+  `[PROBE] ${checkIn(check, lang).label} ±0: ${CHECK_WORDS[lang].voluntary} — ${CHECK_WORDS[lang].result.nachgegeben}`;
 
 /** Würfelt eine Probe und baut die Zeile, die an den Meister geht. */
 export function rollCheck(
@@ -81,21 +74,24 @@ export function rollCheck(
   attrs: Record<string, number>,
   taw: number,
   rolls?: [number, number, number],
+  lang: DsaLang = "de",
 ): string {
+  const w = CHECK_WORDS[lang];
+  const { label } = checkIn(check, lang);
   if (check.flawId) {
     const roll = rolls?.[0] ?? 1 + Math.floor(Math.random() * 20);
     const value = check.flawValue ?? FLAW_VALUE;
-    return `[PROBE] ${check.label} ±0: 1W20=${roll} gegen ${value} — ${roll > value ? "widerstanden" : "nachgegeben"}`;
+    return `[PROBE] ${label} ±0: 1${w.die}20=${roll} ${w.against} ${value} — ${w.result[roll > value ? "widerstanden" : "nachgegeben"]}`;
   }
   if (check.talentId) {
-    return rollTalentCheck(check.talentId, attrs, taw, check.modifier, rolls).line;
+    return rollTalentCheck(check.talentId, attrs, taw, check.modifier, rolls, lang).line;
   }
   const r = rollAttributeCheck(attrs[check.attr ?? ""] ?? 10, check.modifier, rolls?.[0]);
   const near = r.roll !== 20 && r.roll - r.target <= NEAR_MISS;
   const m = check.modifier;
   const mod = m === 0 ? "±0" : m > 0 ? `+${m}` : `${m}`;
-  const result = r.success ? "gelungen" : near ? "knapp misslungen" : "misslungen";
-  return `[PROBE] ${check.label} ${mod}: 1W20=${r.roll} gegen ${r.target} — ${result}`;
+  const result = w.result[r.success ? "gelungen" : near ? "knapp" : "misslungen"];
+  return `[PROBE] ${label} ${mod}: 1${w.die}20=${r.roll} ${w.against} ${r.target} — ${result}`;
 }
 
 /** Chancen in Prozent, nach denselben Regeln wie der Wurf selbst. */

@@ -88,8 +88,8 @@ export function pickFlaw(chosen: FlawId[], id: FlawId): FlawId[] {
   return chosen.includes(id) ? chosen : [...chosen.slice(-(FLAW_COUNT - 1)), id];
 }
 
-const UNDEAD = /skelett|untot|zombie|ghul|mumie|wiederg|revenant|leiche/;
-const EERIE = /geist|gespenst|spuk|d(ae|ä)mon|hexe|magier|druide|schaman|beschw(oe|ö)r|spiegel/;
+const UNDEAD = /skelett|untot|zombie|ghul|mumie|wiederg|revenant|leiche|skeleton|undead|ghoul|mummy|wight|corpse/;
+const EERIE = /geist|gespenst|spuk|d(ae|ä)mon|hexe|magier|druide|schaman|beschw(oe|ö)r|spiegel|ghost|spectre|demon|witch|druid|shaman|wizard|sorcer/;
 const NARROW = /dungeon|cave|catacomb|mine|underground|sewers|crypt|prison|lair/;
 
 /** Welche Schwäche der Kampf von Anfang an reizt. */

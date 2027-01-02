@@ -1,3 +1,5 @@
+import { useT } from "@/i18n";
+import { Satz } from "@/i18n/Satz";
 import { useEffect, useMemo, useState } from "react";
 import { CloseButton } from "./CloseButton";
 import { ATTR_LABEL, ATTR_ORDER, type Attr } from "@/game/dsa/dice";
@@ -28,6 +30,7 @@ export function DsaHeroAdvancement({
   onChange: (h: DsaHero) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const [tab, setTab] = useState<"attrs" | "talents" | "spells">("attrs");
   const ap = availableAp(hero);
   const magic = isMagicClass(hero.classId);
@@ -42,7 +45,7 @@ export function DsaHeroAdvancement({
   function handleAutoAdvance() {
     if (ap <= 0) return;
     const ok = window.confirm(
-      `Soll Tjark deinen Helden für dich steigern? Verfügbare AP: ${ap}.\n\nDie KI verteilt die Punkte sinnvoll und ausgeglichen — bevorzugt deine Klassen-Stärken, vertieft gelernte Talente und Hauszauber. Neue Talente oder Zauber lernt sie nicht.`,
+      t("Soll Tjark deinen Helden für dich steigern? Verfügbare AP: {ap}.\n\nDie KI verteilt die Punkte sinnvoll und ausgeglichen — bevorzugt deine Klassen-Stärken, vertieft gelernte Talente und Hauszauber. Neue Talente oder Zauber lernt sie nicht.", { vars: { ap } }),
     );
     if (!ok) return;
     const next = autoAdvance(hero);
@@ -61,29 +64,29 @@ export function DsaHeroAdvancement({
 
         <div className="dsa-adventure-header shrink-0 px-5 sm:px-6 pt-5 pb-3 border-b-2 border-[rgba(30,18,8,0.85)]">
           <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold">
-            Heldensteigerung · DSA 3
+            {t("Heldensteigerung · DSA 3")}
           </div>
           <div className="mt-1 flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="font-display text-2xl sm:text-3xl dsa-ink font-extrabold">
               {hero.name}
             </h2>
             <div className="dsa-typed text-sm dsa-ink font-bold">
-              Verfügbare AP: <span className="font-display text-xl">{ap}</span>
+              <Satz teile={{ ap: <span className="font-display text-xl">{ap}</span> }}>{t("Verfügbare AP: {ap}")}</Satz>
               <span className="ml-2 opacity-70 text-[11px] uppercase tracking-widest">
-                (gesamt {hero.apTotal} · ausgegeben {hero.apSpent})
+                {t("(gesamt {apTotal} · ausgegeben {apSpent})", { vars: { apTotal: hero.apTotal, apSpent: hero.apSpent } })}
               </span>
             </div>
           </div>
           <div className="mt-3 flex gap-1.5 flex-wrap">
             <TabBtn active={tab === "attrs"} onClick={() => setTab("attrs")}>
-              Eigenschaften
+              {t("Eigenschaften")}
             </TabBtn>
             <TabBtn active={tab === "talents"} onClick={() => setTab("talents")}>
-              Talente
+              {t("Talente")}
             </TabBtn>
             {magic && (
               <TabBtn active={tab === "spells"} onClick={() => setTab("spells")}>
-                Zauber
+                {t("Zauber")}
               </TabBtn>
             )}
           </div>
@@ -99,7 +102,7 @@ export function DsaHeroAdvancement({
 
         <div className="dsa-adventure-footer shrink-0 flex items-center justify-between px-5 sm:px-6 py-3 text-xs">
           <span className="opacity-80">
-            Einmal tippen wählt, noch einmal tippen bezahlt.
+            {t("Einmal tippen wählt, noch einmal tippen bezahlt.")}
           </span>
           <div className="flex items-center gap-3">
             <button
@@ -114,17 +117,17 @@ export function DsaHeroAdvancement({
               }
               title={
                 ap > 0
-                  ? "Die KI verteilt deine AP sinnvoll und ausgeglichen."
-                  : "Keine AP zum Verteilen."
+                  ? t("Die KI verteilt deine AP sinnvoll und ausgeglichen.")
+                  : t("Keine AP zum Verteilen.")
               }
             >
-              KI steigert
+              {t("KI steigert")}
             </button>
             <button
               onClick={onClose}
               className="underline-offset-2 hover:underline"
             >
-              Fertig
+              {t("Fertig")}
             </button>
           </div>
         </div>
@@ -176,6 +179,7 @@ function Row({
   onStep: () => void;
   hint?: string;
 }) {
+  const t = useT();
   const can = ap >= cost;
   // Ausgegebene AP gibt es nicht zurück: erst der zweite Tipp bezahlt.
   const [ask, setAsk] = useState(false);
@@ -209,9 +213,9 @@ function Row({
             ? "border-[rgba(30,18,8,0.85)] bg-[rgba(30,18,8,0.85)] text-[#f1e6c8] hover:bg-[rgba(30,18,8,1)]"
             : "border-[rgba(20,12,4,0.3)] opacity-40 cursor-not-allowed")
         }
-        title={can ? `+1 für ${cost} AP` : `Benötigt ${cost} AP`}
+        title={can ? t("+1 für {cost} AP", { vars: { cost } }) : t("Benötigt {cost} AP", { vars: { cost } })}
       >
-        {ask && can ? `${cost} AP ausgeben?` : `+1 · ${cost} AP`}
+        {ask && can ? t("{cost} AP ausgeben?", { vars: { cost } }) : t("+1 · {cost} AP", { vars: { cost } })}
       </button>
     </div>
   );
@@ -226,6 +230,7 @@ function AttrTab({
   ap: number;
   onStep: (a: Advancement) => void;
 }) {
+  const t = useT();
   return (
     <div>
       {ATTR_ORDER.map((a) => {
@@ -233,13 +238,13 @@ function AttrTab({
         return (
           <Row
             key={a}
-            label={`${ATTR_LABEL[a]} (${a})`}
+            label={`${t(ATTR_LABEL[a])} (${t(a)})`}
             value={cur}
             cost={previewCost(hero, { kind: "attr", attr: a as Attr })}
             ap={ap}
             onStep={() => onStep({ kind: "attr", attr: a as Attr })}
             hint={
-              a === "KK" ? "+1 LE" : a === "IN" && hero.ae !== null ? "+1 AE" : undefined
+              a === "KK" ? t("+1 LE") : a === "IN" && hero.ae !== null ? t("+1 AE") : undefined
             }
           />
         );
@@ -257,6 +262,7 @@ function TalentTab({
   ap: number;
   onStep: (a: Advancement) => void;
 }) {
+  const t = useT();
   const talents = useMemo(() => listAllTalents(), []);
   const byCat = useMemo(() => {
     const m: Record<string, typeof talents> = {};
@@ -279,23 +285,23 @@ function TalentTab({
         .map((k) => (
           <section key={k}>
             <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold mb-1 border-b-2 border-[rgba(20,12,4,0.85)] pb-1">
-              {labels[k]}
+              {t(labels[k])}
             </div>
-            {byCat[k].map((t) => {
-              const cur = hero.talents[t.id];
+            {byCat[k].map((x) => {
+              const cur = hero.talents[x.id];
               const known = cur !== undefined;
               return (
                 <Row
-                  key={t.id}
-                  label={t.name}
+                  key={x.id}
+                  label={t(x.name)}
                   value={known ? cur! : "—"}
-                  cost={previewCost(hero, { kind: "talent", id: t.id })}
+                  cost={previewCost(hero, { kind: "talent", id: x.id })}
                   ap={ap}
-                  onStep={() => onStep({ kind: "talent", id: t.id })}
+                  onStep={() => onStep({ kind: "talent", id: x.id })}
                   hint={
                     known
-                      ? `Probe ${t.probe.join("/")}`
-                      : `neu lernen · Probe ${t.probe.join("/")}`
+                      ? t("Probe {n}", { vars: { n: x.probe.map((a) => t(a)).join("/") } })
+                      : t("neu lernen · Probe {n}", { vars: { n: x.probe.map((a) => t(a)).join("/") } })
                   }
                 />
               );
@@ -315,6 +321,7 @@ function SpellTab({
   ap: number;
   onStep: (a: Advancement) => void;
 }) {
+  const t = useT();
   const spells = useMemo(() => listSpellsForClass(hero.classId), [hero.classId]);
   return (
     <div className="space-y-2">
@@ -325,21 +332,24 @@ function SpellTab({
         return (
           <Row
             key={s.id}
-            label={`${s.name}${own ? "" : " *"}`}
+            label={`${t(s.name)}${own ? "" : " *"}`}
             value={known ? cur! : "—"}
             cost={previewCost(hero, { kind: "spell", id: s.id })}
             ap={ap}
             onStep={() => onStep({ kind: "spell", id: s.id })}
             hint={
-              (known ? "" : "neu lernen · ") +
-              `Probe ${s.probe.join("/")} · ${s.cost} AsP` +
-              (own ? "" : " · Fremdzauber")
+              [
+                !known && t("neu lernen"),
+                t("Probe {n}", { vars: { n: s.probe.map((a) => t(a)).join("/") } }),
+                t("{n} AsP", { vars: { n: t(s.cost) } }),
+                !own && t("Fremdzauber"),
+              ].filter(Boolean).join(" · ")
             }
           />
         );
       })}
       <p className="dsa-typed text-[11px] dsa-ink opacity-70 italic pt-2">
-        * = Fremdzauber (doppelte Kosten).
+        {t("* = Fremdzauber (doppelte Kosten).")}
       </p>
     </div>
   );

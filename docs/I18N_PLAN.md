@@ -1,6 +1,6 @@
 # Mehrsprachigkeit: Bauplan
 
-Stand: 2.1.2027. Etappe 1 bis 3 sind gebaut (Abschnitt 9). Die Entscheidungen in
+Stand: 2.1.2027. Etappe 1 bis 4 sind gebaut (Abschnitt 9). Die Entscheidungen in
 Abschnitt 10 sind getroffen. Ton und Vorgehen der Übersetzung stehen in
 `docs/UEBERSETZUNG.md`.
 
@@ -196,17 +196,17 @@ Figuren im Haus reden darüber. Das bleibt, auf Englisch als *The Dark Eye* und
 | 6 | Sprachwahl, `/en`, Mails, Bilder durchsehen | bereit für eine zweite Sprache |
 | 7 | Akt I auf Englisch als Probe, dann der Rest | Englische Ausgabe |
 
-**Stand:** Etappe 1 bis 3 sind gebaut.
+**Stand:** Etappe 1 bis 4 sind gebaut.
 
 - `?lang=en` zeigt die vorhandenen englischen Texte, `?lang=xx` die Testsprache,
   `?lang=de` stellt zurück. Der Browser merkt sich die Wahl. Im Spiel weist nichts
   darauf hin.
 - Das ganze Hauptspiel läuft durch die Übersetzung, samt Bedienoberfläche, Terminals,
-  Workbench, FastWeb und Servermeldungen. Ausgenommen sind Rollenspiel, Impressum und
-  Mails.
+  Workbench, FastWeb und Servermeldungen. Das Rollenspiel auch: Heldenbogen, Spieltisch,
+  Gruppenraum und Kampf. Ausgenommen sind Impressum und Mails.
 - Figuren, MARV-9, Bram, die Chaträume und `auskunft.bin` antworten auf Englisch, wenn
-  Englisch gewählt ist. An echten Antworten ist das noch nicht geprüft.
-- Englisch gibt es die Bedienoberfläche und die Probe aus `PROBE_EN.md`. Geschichte
+  Englisch gewählt ist. An echten Antworten geprüft.
+- Englisch gibt es die Bedienoberfläche, das Rollenspiel ohne Tjarks Erzählung und die Probe aus `PROBE_EN.md`. Geschichte
   und Terminalausgaben bleiben bis Etappe 7 deutsch.
 - `bun run i18n:check` zählt je Bereich, was fehlt. Mit `--offen` nennt es fest
   verdrahtete Texte und Sätze mit eingesetzten Werten ohne Übersetzung, mit
@@ -231,7 +231,17 @@ So funktioniert es:
   die Sprachregel und hängt Ton, Wortliste und Anrede an. Unbekannte Sprachen gelten
   als Deutsch. Die deutschen Anweisungen sind Zeichen für Zeichen gleich geblieben.
   Feste Zeilen der Figuren stehen im Katalog. Tjarks Rückblick zitiert die Chronik,
-  sie bleibt bis Etappe 4 in der Sprache des Abenteuers.
+  sie bleibt in der Sprache des Abenteuers.
+- **Rollenspiel:** Regeln rechnen mit Kennungen und festen Ergebnissen, nie mit dem
+  deutschen Wort. Die englischen Namen stehen in `src/game/dsa/names/en.json`, die
+  Sätze des Kampfs in `battleText.ts`, die übrigen Texte in
+  `src/i18n/en/rollenspiel.json`. Jedes Abenteuer merkt sich seine Sprache. Neue
+  Abenteuer laufen deutsch, bis `"en"` in `READY` steht (`names/index.ts`). Der
+  Probekampf ist schon englisch spielbar.
+- **Offen für Etappe 5:** die Anweisungen an Tjark, auch für eigene Ideen, Verluste
+  und das Haushaltsbuch; Meldungen des Heldenbogens an ihn; Startausrüstung und Namen
+  in der Sprache des Abenteuers; Namen von Gegnern, die Tjark selbst erfindet; die
+  Dateien zum Herunterladen.
 - **Browserstimme:** Sie richtet sich nach der Sprache, auf Englisch zuerst britisch.
 - **Zufallspartien:** `bun run quest:play` meldet jeden gezeigten Satz, den kein
   Katalog finden kann. Ein Test prüft dasselbe für die Textprogramme.

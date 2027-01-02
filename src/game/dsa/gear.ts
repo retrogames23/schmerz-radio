@@ -2,6 +2,7 @@ import { addCoins, applyMoneyDelta, coinFor, formatKreuzer, purseKreuzer } from 
 import type { DsaClassId } from "./classes";
 import { WEAPONS, matchWeaponId } from "./rules/weapons";
 import { ARMORS } from "./rules/armor";
+import { allNames, idOf, nameOf, type DsaLang } from "./names";
 
 /** Freier Item-Slot im Held-Inventar. Story-Items dürfen frei benannt werden. */
 export interface GearItem {
@@ -207,7 +208,7 @@ export function addItem(
   } else {
     if (items.length >= MAX_GEAR_ITEMS) return gear;
     // Rüstung und Schild wieder anlegbar machen, wenn man sie zurückbekommt.
-    const worn = Object.values(ARMORS).find((a) => a.id !== "keine" && a.name.toLowerCase() === name.toLowerCase());
+    const worn = Object.values(ARMORS).find((a) => a.id !== "keine" && (a.name.toLowerCase() === name.toLowerCase() || a.id === idOf("armor", name)));
     const weaponId = worn ? undefined : matchWeaponId(name) ?? undefined;
     const w = weaponId ? WEAPONS[weaponId] : null;
     items.push({
@@ -250,15 +251,22 @@ export function withWeaponIds(gear: HeroGear): HeroGear {
   return changed ? { ...gear, items } : gear;
 }
 
-const PURSE_RE = /geldkatze|geldbeutel|geldb(ö|oe)rse|m(ü|ue)nzbeutel|(alles|gesamtes?|ganzes?) geld/i;
+const PURSE_RE = /geldkatze|geldbeutel|geldb(ö|oe)rse|m(ü|ue)nzbeutel|(alles|gesamtes?|ganzes?) geld|\b(purse|money ?bag|coin pouch)\b|\ball (my|your|his|her|their|the) (money|coins)\b/i;
+const PURSE: Record<DsaLang, string> = { de: "Geldbeutel", en: "Purse" };
+export const isPurse = (name: string) => Object.values(PURSE).includes(name);
 
 /** Alles, was der Held bei sich hat, mit den Namen, unter denen man es streichen kann. */
-export function carriedNames(gear: HeroGear): string[] {
-  const worn = [gear.weaponId && WEAPONS[gear.weaponId]?.name, gear.armorId && gear.armorId !== "keine" && ARMORS[gear.armorId]?.name, gear.shieldId && ARMORS[gear.shieldId]?.name];
+export function carriedNames(gear: HeroGear, lang: DsaLang = "de"): string[] {
+  const armor = (id: string | null) => id && ARMORS[id] && nameOf(lang, "armor", id, ARMORS[id].name);
+  const worn = [
+    gear.weaponId && WEAPONS[gear.weaponId] && nameOf(lang, "weapons", gear.weaponId, WEAPONS[gear.weaponId].name),
+    gear.armorId !== "keine" && armor(gear.armorId),
+    armor(gear.shieldId),
+  ];
   return [
     ...worn.filter((n): n is string => !!n),
     ...gear.items.filter((it) => !coinFor(it.id)).map((it) => it.name),
-    ...(purseKreuzer(gear) > 0 ? ["Geldbeutel"] : []),
+    ...(purseKreuzer(gear) > 0 ? [PURSE[lang]] : []),
   ];
 }
 
@@ -267,7 +275,8 @@ export function carriedNames(gear: HeroGear): string[] {
  * es zu streichen, liefert dies die Namen. Es zählen nur Sätze, die einen
  * Verlust aussprechen.
  */
-export function lostInStory(story: string, gear: HeroGear): string[] {
+export function lostInStory(story: string, gear: HeroGear, lang: DsaLang = "de"): string[] {
+  if (lang === "en") return lostInEnglish(story, gear);
   const sentences = story
     .split(/(?<=[.!?…“"])\s+/)
     .filter((s) => /\b(fort|weg|verschwunden|geraubt|gestohlen|abgenommen|weggenommen|fehlt|fehlen|entwaffnet)\b/i.test(s))
@@ -287,6 +296,26 @@ export function lostInStory(story: string, gear: HeroGear): string[] {
   });
 }
 
+function lostInEnglish(story: string, gear: HeroGear): string[] {
+  const sentences = story
+    .split(/(?<=[.!?…”"])\s+/)
+    .filter((s) => /\b(gone|taken|stolen|robbed|missing|disarmed|stripped|vanished|lost)\b/i.test(s))
+    .map((s) => s.toLowerCase());
+  const said = (re: RegExp) => sentences.some((s) => re.test(s));
+  const all = said(/\b(everything|all (of )?(your|his|her|their) (gear|things|belongings|possessions|equipment))\b/);
+  const id = (kind: "weapons" | "armor", slot: string | null, german: string | undefined) =>
+    slot && german ? nameOf("en", kind, slot, german) : null;
+  return carriedNames(gear, "en").filter((name) => {
+    if (all) return true;
+    if (isPurse(name)) return said(PURSE_RE);
+    if (said(new RegExp(`\\b${name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`))) return true;
+    if (name === id("armor", gear.shieldId, gear.shieldId ? ARMORS[gear.shieldId]?.name : undefined)) return said(/\bshield\b/);
+    if (name === id("armor", gear.armorId, gear.armorId ? ARMORS[gear.armorId]?.name : undefined)) return said(/\barmou?r\b/);
+    if (name === id("weapons", gear.weaponId, gear.weaponId ? WEAPONS[gear.weaponId]?.name : undefined)) return said(/\b(weapons?|sword|blade)\b/);
+    return false;
+  });
+}
+
 /** Liest {"weg":[1,3]}; null, wenn die Antwort unbrauchbar ist. */
 export function lossAnswer(raw: string, names: string[]): string[] | null {
   try {
@@ -299,10 +328,10 @@ export function lossAnswer(raw: string, names: string[]): string[] | null {
 }
 
 /** Erinnert den Meister nach Gefangennahme oder Raub daran, Verlorenes auch zu streichen. */
-export function gearLossNote(gear: HeroGear): string {
-  const names = carriedNames(gear);
+export function gearLossNote(gear: HeroGear, lang: DsaLang = "de"): string {
+  const names = carriedNames(gear, lang);
   if (names.length === 0) return "";
-  return `VERLUST VERBUCHEN: Der Held trägt gerade: ${names.join(", ")}. Setze für JEDES davon, das er laut deiner Erzählung verliert, eine eigene Zeile [ITEM-: <Name>] mit genau diesem Namen. Schreibst du, dass »alles« fort ist, gehört auch der Geldbeutel dazu. Was du nicht streichst, hat er noch — erzähle es dann nicht als verloren. Umgekehrt gilt: Was du streichst, muss die Szene ausdrücklich als verloren erzählen, und der Held trägt es darin an keiner Stelle mehr.`;
+  return `VERLUST VERBUCHEN: Der Held trägt gerade: ${names.join(", ")}. Setze für JEDES davon, das er laut deiner Erzählung verliert, eine eigene Zeile [ITEM-: <Name>] mit genau diesem Namen. Schreibst du, dass »alles« fort ist, gehört auch ${lang === "de" ? "der Geldbeutel" : `»${PURSE[lang]}«`} dazu. Was du nicht streichst, hat er noch — erzähle es dann nicht als verloren. Umgekehrt gilt: Was du streichst, muss die Szene ausdrücklich als verloren erzählen, und der Held trägt es darin an keiner Stelle mehr.`;
 }
 
 /** Streicht ein Item per ID oder Name (case-insensitive, Teilstring erlaubt). */
@@ -336,10 +365,11 @@ export function removeItem(gear: HeroGear, idOrName: string): HeroGear {
   if (idx < 0) {
     if (PURSE_RE.test(needle)) return applyMoneyDelta(gear, -purseKreuzer(gear));
     // Nicht im Gepäck: dann ist das gemeint, was der Held gerade trägt.
-    const is = (name: string | undefined) => !!name && name.toLowerCase().includes(needle);
-    if (gear.weaponId && is(WEAPONS[gear.weaponId]?.name)) return { ...gear, weaponId: null };
-    if (gear.shieldId && is(ARMORS[gear.shieldId]?.name)) return { ...gear, shieldId: null };
-    if (gear.armorId && is(ARMORS[gear.armorId]?.name)) return { ...gear, armorId: null };
+    const is = (kind: "weapons" | "armor", id: string, name: string | undefined) =>
+      !!name && allNames(kind, id, name).some((n) => n.toLowerCase().includes(needle));
+    if (gear.weaponId && is("weapons", gear.weaponId, WEAPONS[gear.weaponId]?.name)) return { ...gear, weaponId: null };
+    if (gear.shieldId && is("armor", gear.shieldId, ARMORS[gear.shieldId]?.name)) return { ...gear, shieldId: null };
+    if (gear.armorId && is("armor", gear.armorId, ARMORS[gear.armorId]?.name)) return { ...gear, armorId: null };
     return gear;
   }
   const items = [...gear.items];

@@ -5,7 +5,9 @@
  */
 import type { PropId, GroundId } from "./battleSetup";
 import { snapModifier, splitCheck } from "./difficulty";
-import { resolveCheckTarget, type MasterCheck } from "./llmAdventure";
+import { checkIn, resolveCheckTarget, type MasterCheck } from "./llmAdventure";
+import { battleText } from "./battleText";
+import type { DsaLang } from "./names";
 
 export const IDEA_EFFECTS = {
   blenden: { range: 3, goal: "foe", result: "Dein Ziel sieht nichts und kann eine Runde nicht angreifen." },
@@ -33,15 +35,15 @@ export type IdeaAnswer = Idea | { refused: string };
 
 export const MAX_IDEA = 160;
 
-const FALLBACK: Record<IdeaEffect, { check: string; win: string; lose: string }> = {
-  blenden: { check: "FF", win: "Volltreffer, mitten in die Augen!", lose: "Es geht daneben." },
-  umwerfen: { check: "Athletik / Akrobatik", win: "Dein Gegner verliert den Halt und stürzt.", lose: "Dein Gegner bleibt auf den Beinen." },
-  stossen: { check: "KK", win: "Dein Gegner taumelt zurück.", lose: "Dein Gegner stemmt sich dagegen." },
-  schaden: { check: "KK", win: "Es kracht, und dein Gegner steckt mittendrin.", lose: "Es kracht, aber dein Gegner war schneller." },
-  einschuechtern: { check: "MU", win: "Dein Gegner wird bleich.", lose: "Dein Gegner lässt sich nichts anmerken." },
-  ablenken: { check: "Überreden", win: "Dein Gegner sieht für einen Moment weg.", lose: "Dein Gegner fällt nicht darauf herein." },
-  verteidigen: { check: "GE", win: "Ihr rückt zusammen und seid gut gedeckt.", lose: "Es bleibt eine Lücke." },
-  versorgen: { check: "Heilkunde: Wunden", win: "Der Verband sitzt.", lose: "Der Verband rutscht wieder ab." },
+const FALLBACK: Record<IdeaEffect, string> = {
+  blenden: "FF",
+  umwerfen: "Athletik / Akrobatik",
+  stossen: "KK",
+  schaden: "KK",
+  einschuechtern: "MU",
+  ablenken: "Überreden",
+  verteidigen: "GE",
+  versorgen: "Heilkunde: Wunden",
 };
 
 /** Reihenfolge zählt: das Eindeutigere zuerst. */
@@ -57,30 +59,41 @@ const WORDS: [IdeaEffect, RegExp, string?][] = [
   ["ablenken", /ablenk|t(ä|a)usch|rede|frag|zeig|hinter dir|beleidig|spott|trick/],
 ];
 
-const checkFrom = (raw: string): MasterCheck | null => {
+const ENGLISH_WORDS: typeof WORDS = [
+  ["versorgen", /bandage|dress .*wound|bleeding|patch .*up|tend|heal/],
+  ["blenden", /blind|\beyes?\b|\bface\b|\bsand\b|\bdust\b|\bash(es)?\b|\bsnow\b|\bmud\b|\bdirt\b|\bearth\b|\bflour\b/],
+  ["schaden", /chandelier|\bbeam\b|tip .* (on|over|onto)|set .*(fire|alight)|\bfire\b|\btorch\b|\b(hurl|throw|fling|toss)/],
+  ["umwerfen", /\btrip|\blegs?\b|\bfeet\b|stumble|knock .*(down|over)|\brug\b|carpet|\broll\b|\brope\b/],
+  ["stossen", /\bpush|\bshove|\bram\b|\bkick|\bbarge/],
+  ["ablenken", /music|\bsing\b|\bsong\b|\bflute\b/, "Musizieren"],
+  ["einschuechtern", /\broar|\bshout|\byell|\bscream|threat|intimidat|\bfear|frighten|\bscare|surrender|lose heart|loses? (his|her|their|its) nerve/],
+  ["verteidigen", /\bcover\b|\bshield\b|\btable\b|barricade|protect|defend/],
+  ["ablenken", /distract|deceive|\btalk|\bask\b|\bpoint|behind you|insult|mock|taunt|\btrick/],
+];
+
+const checkFrom = (raw: string, lang: DsaLang): MasterCheck | null => {
   const c = splitCheck(raw);
   const r = resolveCheckTarget(c.name, c.modifier);
-  return r && !r.flawId ? r : null;
+  return r && !r.flawId ? checkIn(r, lang) : null;
 };
 
 /** Regelfester Ersatz, wenn Tjark nicht antwortet. */
-export function guessIdea(text: string): Idea {
+export function guessIdea(text: string, lang: DsaLang = "de"): Idea {
   const t = ` ${text.toLowerCase()} `;
-  const hit = WORDS.find(([, re]) => re.test(t));
+  const hit = (lang === "en" ? [...ENGLISH_WORDS, ...WORDS] : WORDS).find(([, re]) => re.test(t));
   const effect = hit?.[0] ?? "ablenken";
-  const f = FALLBACK[effect];
-  return { effect, check: checkFrom(hit?.[2] ?? f.check)!, text: text.trim(), win: f.win, lose: f.lose };
+  return { effect, check: checkFrom(hit?.[2] ?? FALLBACK[effect], lang)!, text: text.trim(), ...battleText(lang).ideas[effect] };
 }
 
 /** Prüft die Antwort des Modells. Unbrauchbares ersetzt die Wortliste. */
-export function readIdea(raw: unknown, asked: string, clean: (v: unknown, max: number) => string): IdeaAnswer {
+export function readIdea(raw: unknown, asked: string, clean: (v: unknown, max: number) => string, lang: DsaLang = "de"): IdeaAnswer {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  if (r.moeglich === false) return { refused: clean(r.grund, 160) || "Das geht hier nicht." };
-  const base = guessIdea(asked);
+  if (r.moeglich === false) return { refused: clean(r.grund, 160) || battleText(lang).refused };
+  const base = guessIdea(asked, lang);
   if (!isIdeaEffect(r.wirkung)) return base;
-  const f = FALLBACK[r.wirkung];
-  const probe = typeof r.probe === "string" ? checkFrom(clean(r.probe, 60)) : null;
-  const check = probe ?? checkFrom(f.check)!;
+  const f = battleText(lang).ideas[r.wirkung];
+  const probe = typeof r.probe === "string" ? checkFrom(clean(r.probe, 60), lang) : null;
+  const check = probe ?? checkFrom(FALLBACK[r.wirkung], lang)!;
   const level = typeof r.stufe === "string" ? splitCheck(`KK | ${r.stufe}`).modifier : check.modifier;
   return {
     effect: r.wirkung,
@@ -103,8 +116,19 @@ export function cleanIdea(raw: unknown, clean: (v: unknown, max: number) => stri
 
 const LOOSE: Record<GroundId, string> = { wald: "Erde", stein: "Staub", holz: "Asche", schnee: "Schnee", sumpf: "Schlamm", sand: "Sand" };
 
+const LOOSE_EN: Record<GroundId, string> = { wald: "dirt", stein: "dust", holz: "ash", schnee: "snow", sumpf: "mud", sand: "sand" };
+
 /** Drei passende Vorschläge zum Antippen. */
-export function ideaHints(place: { ground: GroundId; props: PropId[] }, hurtFriend: string | null): string[] {
+export function ideaHints(place: { ground: GroundId; props: PropId[] }, hurtFriend: string | null, lang: DsaLang = "de"): string[] {
+  if (lang === "en") {
+    return [
+      `I throw ${LOOSE_EN[place.ground]} in my opponent’s eyes`,
+      place.ground === "holz" ? "I tip a table over and take cover behind it"
+        : place.props.includes("fass") ? "I roll a barrel at my opponent’s feet"
+        : "I trip my opponent up",
+      hurtFriend ? `I bandage ${hurtFriend}` : "I roar at my opponent to make them lose heart",
+    ];
+  }
   const thing = place.ground === "holz" ? "Ich kippe einen Tisch um und nehme dahinter Deckung"
     : place.props.includes("fass") ? "Ich rolle dem Gegner ein Fass vor die Füße"
     : "Ich stelle dem Gegner ein Bein";

@@ -1,3 +1,5 @@
+import { useT } from "@/i18n";
+import { Satz } from "@/i18n/Satz";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dices } from "lucide-react";
 import { useDsaHost } from "@/game/dsa/DsaHostContext";
@@ -35,6 +37,7 @@ import { defaultFlaws, rollFlawValues, type FlawId } from "@/game/dsa/flaws";
 type Phase = "class" | "rolling" | "review" | "done";
 
 export function DsaCharacterCreator() {
+  const t = useT();
   const {
     dsaCreatorOpen,
     closeDsaCreator,
@@ -276,15 +279,15 @@ export function DsaCharacterCreator() {
   };
   const rerollLabel =
     rollCount === 0
-      ? "Würfeln"
-      : `Nochmal würfeln (${rollCount}× geworfen)`;
+      ? t("Würfeln")
+      : t("Nochmal würfeln ({n}× geworfen)", { vars: { n: rollCount } });
 
   return (
     <div ref={topRef} className="fixed inset-0 z-50 flex items-start justify-center overflow-x-hidden overflow-y-auto bg-black/85 px-2 py-2 sm:absolute sm:items-center sm:px-4 sm:py-4">
       <div className="relative my-2 w-full max-w-4xl sm:my-auto">
         <CloseButton
           onClick={handleCancel}
-          label="Charakter-Erschaffung abbrechen"
+          label={t("Charakter-Erschaffung abbrechen")}
           // Handy: links, rechts oben sitzt dort der Musikknopf.
           className="absolute -left-1 -top-1 z-20 sm:left-auto sm:-right-1"
         />
@@ -299,24 +302,24 @@ export function DsaCharacterCreator() {
               </div>
               <div className="min-w-0">
                 <div className="dsa-typed truncate text-[8px] uppercase tracking-[0.18em] dsa-ink-faded sm:text-[10px] sm:tracking-[0.35em]">
-                  Schmidt-Spiele · Verlag
+                  {t("Schmidt-Spiele · Verlag")}
                 </div>
                 <div className="font-display text-xl sm:text-3xl dsa-ink leading-tight">
-                  HELDEN-DOKUMENT
+                  {t("HELDEN-DOKUMENT")}
                 </div>
                 <div className="dsa-typed truncate text-[9px] tracking-normal dsa-ink-faded sm:text-[11px] sm:tracking-widest">
-                  DAS SCHWARZE AUGE · Dritte Edition
+                  {t("DAS SCHWARZE AUGE · Dritte Edition")}
                 </div>
               </div>
             </div>
             {phase === "review" && chosenClass && (
               <div className="dsa-stamp hidden text-sm sm:block">
-                {chosenClass.name}
+                {t(chosenClass.name)}
               </div>
             )}
             {rollCount > 1 && (
               <div className="absolute right-12 top-3 dsa-stamp text-[10px] opacity-70">
-                {rollCount}. Wurf
+                {t("{n}. Wurf", { vars: { n: rollCount } })}
               </div>
             )}
           </div>
@@ -329,7 +332,7 @@ export function DsaCharacterCreator() {
             {/* Name — editierbar, sobald eine Klasse gewählt wurde */}
             <div className="flex min-w-0 items-end gap-2">
               <span className="dsa-typed text-[9px] uppercase tracking-widest dsa-ink-faded shrink-0">
-                Name
+                {t("Name")}
               </span>
               {phase === "review" ? (
                 <>
@@ -340,7 +343,7 @@ export function DsaCharacterCreator() {
                       setChosenName(e.target.value);
                       setNameTouched(true);
                     }}
-                    placeholder="Charaktername eintragen …"
+                    placeholder={t("Charaktername eintragen …")}
                     className="dsa-rule min-w-0 flex-1 dsa-typed text-sm dsa-ink pb-0.5 bg-transparent outline-none focus:bg-[rgba(255,250,230,0.4)]"
                   />
                   <button
@@ -350,7 +353,7 @@ export function DsaCharacterCreator() {
                       setChosenName(pickRandomName(cid, chosenGender));
                       setNameTouched(true);
                     }}
-                    title="Zufallsname"
+                    title={t("Zufallsname")}
                     className="dsa-typed text-[10px] uppercase tracking-widest dsa-ink underline shrink-0"
                   >
                     🎲
@@ -362,12 +365,12 @@ export function DsaCharacterCreator() {
                 </span>
               )}
             </div>
-            <Field label="Typus" value={persona.typus} />
-            <Field label="Stand" value={persona.stand} />
+            <Field label={t("Typus")} value={t(persona.typus)} />
+            <Field label={t("Stand")} value={t(persona.stand)} />
             {/* Geschlecht — Auswahl */}
             <div className="flex min-w-0 items-end gap-2">
               <span className="dsa-typed text-[9px] uppercase tracking-widest dsa-ink-faded shrink-0">
-                Geschlecht
+                {t("Geschlecht")}
               </span>
               {phase === "review" ? (
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 pb-0.5">
@@ -382,20 +385,20 @@ export function DsaCharacterCreator() {
                           : "border-[rgba(30,18,8,0.45)] dsa-ink-faded hover:bg-[rgba(255,250,230,0.5)]"
                       }`}
                     >
-                      {g}
+                      {t(g)}
                     </button>
                   ))}
                 </div>
               ) : (
                 <span className="dsa-rule min-w-0 flex-1 dsa-typed text-sm dsa-ink pb-0.5 truncate">
-                  {persona.geschlecht}
+                  {t(persona.geschlecht)}
                 </span>
               )}
             </div>
-            <Field label="Heimat" value={persona.heimat} />
-            <Field label="Götter" value={persona.goetter} />
-            <Field label="Haar" value={persona.haar} />
-            <Field label="Augen" value={persona.augen} />
+            <Field label={t("Heimat")} value={t(persona.heimat)} />
+            <Field label={t("Götter")} value={t(persona.goetter)} />
+            <Field label={t("Haar")} value={t(persona.haar)} />
+            <Field label={t("Augen")} value={t(persona.augen)} />
           </div>
           )}
 
@@ -404,7 +407,7 @@ export function DsaCharacterCreator() {
           <div className="flex flex-col lg:flex-row gap-5 mb-5">
             <div className="flex-1">
               <div className="dsa-typed text-[10px] uppercase tracking-[0.3em] dsa-ink-faded mb-2 border-b border-[rgba(30,18,8,0.55)] pb-1">
-                Eigenschaftswerte (1W6 + 7)
+                {t("Eigenschaftswerte (1W6 + 7)")}
               </div>
               <div className="grid min-w-0 grid-cols-7 gap-1 sm:gap-2">
                 {ATTR_ORDER.map((a, idx) => (
@@ -422,7 +425,7 @@ export function DsaCharacterCreator() {
             <div className="flex flex-row lg:flex-col gap-3 lg:w-32">
               <div className="flex-1">
                 <div className="dsa-typed text-[9px] uppercase tracking-widest dsa-ink-faded text-center mb-1">
-                  Lebensenergie
+                  {t("Lebensenergie")}
                 </div>
                 <div className="dsa-box-thick flex h-14 items-center justify-center">
                   <span className="font-display text-3xl dsa-ink">
@@ -432,7 +435,7 @@ export function DsaCharacterCreator() {
               </div>
               <div className="flex-1">
                 <div className="dsa-typed text-[9px] uppercase tracking-widest dsa-ink-faded text-center mb-1">
-                  Astralenergie
+                  {t("Astralenergie")}
                 </div>
                 <div className="dsa-box-thick flex h-14 items-center justify-center">
                   <span className="font-display text-3xl dsa-ink">
@@ -450,20 +453,20 @@ export function DsaCharacterCreator() {
           <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr] gap-5 mb-5">
             <div>
               <div className="dsa-typed text-[10px] uppercase tracking-[0.3em] dsa-ink-faded mb-2 border-b border-[rgba(30,18,8,0.55)] pb-1">
-                Schwächen (wähle zwei)
+                {t("Schwächen (wähle zwei)")}
               </div>
-              <p className="dsa-typed text-xs dsa-ink mb-2">Wie stark jede ist, wird beim Unterschreiben ausgewürfelt: 2 bis 7, je nach Klasse.</p>
+              <p className="dsa-typed text-xs dsa-ink mb-2">{t("Wie stark jede ist, wird beim Unterschreiben ausgewürfelt: 2 bis 7, je nach Klasse.")}</p>
               <FlawPicker chosen={flaws ?? defaultFlaws(chosenClass?.id)} onChange={setFlaws} />
             </div>
             <div className="hidden sm:block">
               <div className="dsa-typed text-[10px] uppercase tracking-[0.3em] dsa-ink-faded mb-2 border-b border-[rgba(30,18,8,0.55)] pb-1">
-                Talente · Auswahl
+                {t("Talente · Auswahl")}
               </div>
               <div className="dsa-typed text-[11px] dsa-ink space-y-1">
-                {talentsFor(chosenClass?.id).map((t) => (
-                  <div key={t} className="flex items-center justify-between border-b border-[rgba(40,25,5,0.35)]">
-                    <span>{t.split(" ").slice(0, -1).join(" ") || t}</span>
-                    <span className="dsa-ink-faded">{t.split(" ").slice(-1)}</span>
+                {talentsFor(chosenClass?.id).map((x) => (
+                  <div key={x} className="flex items-center justify-between border-b border-[rgba(40,25,5,0.35)]">
+                    <span>{t(x.split(" ").slice(0, -1).join(" ") || x)}</span>
+                    <span className="dsa-ink-faded">{x.split(" ").slice(-1)}</span>
                   </div>
                 ))}
               </div>
@@ -482,21 +485,19 @@ export function DsaCharacterCreator() {
             {phase === "class" && (
               <>
                 <p className="dsa-typed text-sm dsa-ink leading-relaxed">
-                  „Bevor wir würfeln," sagt Tjark, „sag mir, wen du spielen
-                  willst. Klasse zuerst, Werte danach. So weißt du, worauf du
-                  hinwürfelst." Er klopft auf das Regelheft.
+                  {t("„Bevor wir würfeln,\" sagt Tjark, „sag mir, wen du spielen willst. Klasse zuerst, Werte danach. So weißt du, worauf du hinwürfelst.\" Er klopft auf das Regelheft.")}
                 </p>
                 <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
                   {DSA_CLASSES.map((c) => {
                     const selected = chosenClassId === c.id;
                     const minBits = c.min
                       ? Object.entries(c.min)
-                          .map(([k, v]) => `${k} ≥ ${v}`)
+                          .map(([k, v]) => `${t(k)} ≥ ${v}`)
                           .join(" · ")
                       : "";
                     const maxBits = c.max
                       ? Object.entries(c.max)
-                          .map(([k, v]) => `${k} ≤ ${v}`)
+                          .map(([k, v]) => `${t(k)} ≤ ${v}`)
                           .join(" · ")
                       : "";
                     return (
@@ -504,14 +505,14 @@ export function DsaCharacterCreator() {
                         key={c.id}
                         type="button"
                         onClick={() => setChosenClassId(c.id)}
-                        title={c.blurb}
+                        title={t(c.blurb)}
                         className={`dsa-typed text-xs px-2 py-1.5 text-left transition border ${
                           selected
                             ? "border-[#6b1a0e] bg-[rgba(180,60,40,0.18)] dsa-ink"
                             : "border-[rgba(30,18,8,0.6)] dsa-ink hover:bg-[rgba(255,250,230,0.5)]"
                         }`}
                       >
-                        <div className="font-semibold">{c.name}</div>
+                        <div className="font-semibold">{t(c.name)}</div>
                         {(minBits || maxBits) && (
                           <div className="text-[10px] dsa-ink-faded mt-0.5">
                             {minBits}
@@ -525,23 +526,23 @@ export function DsaCharacterCreator() {
                 </div>
                 {chosenClass && (
                   <>
-                    <p className="dsa-typed text-sm dsa-ink italic">{chosenClass.blurb}</p>
+                    <p className="dsa-typed text-sm dsa-ink italic">{t(chosenClass.blurb)}</p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       <button
                         type="button"
                         onClick={() => handlePickPremade(chosenClass.id)}
                         className="dsa-typed min-h-11 border-2 border-[#6b1a0e] px-3 py-2 text-left hover:bg-[rgba(180,60,40,0.12)]"
                       >
-                        <span className="block text-sm font-bold">Fertigen Helden nehmen</span>
-                        <span className="block text-xs">Ausgewogene Werte, gleich weiter zum Namen.</span>
+                        <span className="block text-sm font-bold">{t("Fertigen Helden nehmen")}</span>
+                        <span className="block text-xs">{t("Ausgewogene Werte, gleich weiter zum Namen.")}</span>
                       </button>
                       <button
                         type="button"
                         onClick={handleConfirmClass}
                         className="dsa-typed min-h-11 border-2 border-[#6b1a0e] px-3 py-2 text-left hover:bg-[rgba(180,60,40,0.12)]"
                       >
-                        <span className="block text-sm font-bold">Selbst würfeln</span>
-                        <span className="block text-xs">Sieben Würfe mit 1W6+7, die du frei verteilst.</span>
+                        <span className="block text-sm font-bold">{t("Selbst würfeln")}</span>
+                        <span className="block text-xs">{t("Sieben Würfe mit 1W6+7, die du frei verteilst.")}</span>
                       </button>
                     </div>
                   </>
@@ -551,7 +552,7 @@ export function DsaCharacterCreator() {
                   onClick={handleCancel}
                   className="dsa-typed text-xs uppercase tracking-widest dsa-ink-faded underline px-2 py-2"
                 >
-                  Doch nicht
+                  {t("Doch nicht")}
                 </button>
               </>
             )}
@@ -564,21 +565,21 @@ export function DsaCharacterCreator() {
                     onClick={rollOne}
                     disabled={pendingRoll !== null || diceRolling}
                     className="dsa-stamp inline-flex items-center gap-2 text-base px-4 py-2 cursor-pointer hover:bg-[rgba(255,250,230,0.5)] disabled:opacity-40 disabled:cursor-not-allowed"
-                    title="Einen Wurf (1W6+7) machen"
+                    title={t("Einen Wurf (1W6+7) machen")}
                   >
                     <Dices className="h-5 w-5" aria-hidden="true" />
-                    <span>{diceRolling ? "Würfel rollt …" : "1W6 + 7 würfeln"}</span>
+                    <span>{diceRolling ? t("Würfel rollt …") : t("1W6 + 7 würfeln")}</span>
                   </button>
                   {pendingRoll !== null && (
                     <div className="flex items-center gap-2">
                       <span className="dsa-typed text-[10px] uppercase tracking-widest dsa-ink-faded">
-                        Ergebnis:
+                        {t("Ergebnis:")}
                       </span>
                       <div className="dsa-box-thick flex h-12 w-12 items-center justify-center bg-amber-100/60">
                         <span className="font-display text-2xl dsa-ink">{pendingRoll}</span>
                       </div>
                       <span className="dsa-typed text-xs dsa-ink italic">
-                        → einer Eigenschaft zuweisen:
+                        {t("→ einer Eigenschaft zuweisen:")}
                       </span>
                     </div>
                   )}
@@ -599,12 +600,12 @@ export function DsaCharacterCreator() {
                           onClick={() => assignRollTo(a)}
                           title={
                             taken
-                              ? `${ATTR_LABEL[a]} schon belegt`
+                              ? t("{n} schon belegt", { vars: { n: t(ATTR_LABEL[a]) } })
                               : wouldFailMin
-                              ? `${ATTR_LABEL[a]} verlangt ≥ ${need}`
+                              ? t("{n} verlangt ≥ {need}", { vars: { n: t(ATTR_LABEL[a]), need } })
                               : wouldFailMax
-                              ? `${ATTR_LABEL[a]} maximal ${cap}`
-                              : `${pendingRoll} → ${ATTR_LABEL[a]}`
+                              ? t("{n} maximal {cap}", { vars: { n: t(ATTR_LABEL[a]), cap } })
+                              : `${pendingRoll} → ${t(ATTR_LABEL[a])}`
                           }
                           className={`dsa-typed text-xs px-1 py-2 border transition ${
                             taken
@@ -614,7 +615,7 @@ export function DsaCharacterCreator() {
                               : "border-[rgba(30,18,8,0.6)] dsa-ink hover:bg-[rgba(255,250,230,0.6)]"
                           }`}
                         >
-                          <div className="font-bold">{a}</div>
+                          <div className="font-bold">{t(a)}</div>
                           {need !== undefined && (
                             <div className="text-[9px] dsa-ink-faded">≥{need}</div>
                           )}
@@ -627,11 +628,11 @@ export function DsaCharacterCreator() {
                   </div>
                 )}
                 <div className="dsa-typed text-[11px] dsa-ink-faded">
-                  Klasse: <span className="dsa-ink font-semibold">{chosenClass?.name}</span>
+                  <Satz teile={{ klasse: <span className="dsa-ink font-semibold">{t(chosenClass?.name ?? "")}</span> }}>{t("Klasse: {klasse}")}</Satz>
                   {chosenClass?.min &&
-                    ` (${Object.entries(chosenClass.min).map(([k, v]) => `${k} ≥ ${v}`).join(", ")})`}
+                    ` (${Object.entries(chosenClass.min).map(([k, v]) => `${t(k)} ≥ ${v}`).join(", ")})`}
                   {" · "}
-                  Geworfen: {ATTR_ORDER.filter((a) => typeof attrs[a] === "number").length} / 7
+                  {t("Geworfen: {n} / 7", { vars: { n: ATTR_ORDER.filter((a) => typeof attrs[a] === "number").length } })}
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
                   <button
@@ -639,14 +640,14 @@ export function DsaCharacterCreator() {
                     onClick={handleReroll}
                     className="dsa-typed text-xs uppercase tracking-widest dsa-ink-faded underline px-2"
                   >
-                    Alles zurücksetzen
+                    {t("Alles zurücksetzen")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setPhase("class")}
                     className="dsa-typed text-xs uppercase tracking-widest dsa-ink-faded underline px-2"
                   >
-                    Klasse ändern
+                    {t("Klasse ändern")}
                   </button>
                 </div>
               </>
@@ -657,15 +658,14 @@ export function DsaCharacterCreator() {
                 {snippy && (
                   <div className="dsa-table-aside text-sm italic">
                     <span className="font-semibold not-italic mr-1">
-                      {snippy.speaker}:
+                      {t(snippy.speaker, { ctx: "sprecher" })}:
                     </span>
-                    „{snippy.text}"
+                    {t(`„${snippy.text}"`)}
                   </div>
                 )}
                 {!meetsMinimums() && chosenClass && (
                   <div className="dsa-typed text-sm" style={{ color: "#6b1a0e" }}>
-                    Die Werte erfüllen die Voraussetzungen für „{chosenClass.name}" nicht.
-                    Du kannst nochmal würfeln oder die Klasse ändern.
+                    {t("Die Werte erfüllen die Voraussetzungen für „{name}\" nicht. Du kannst nochmal würfeln oder die Klasse ändern.", { vars: { name: t(chosenClass.name) } })}
                   </div>
                 )}
 
@@ -677,7 +677,7 @@ export function DsaCharacterCreator() {
                     className="dsa-typed min-h-11 w-full border-2 border-[#6b1a0e] bg-[#6b1a0e] px-4 text-base font-bold hover:bg-[#4f1209] disabled:opacity-40"
                     style={{ color: "#f1e6c8" }}
                   >
-                    Unterschreiben und losspielen
+                    {t("Unterschreiben und losspielen")}
                   </button>
                 )}
 
@@ -686,7 +686,7 @@ export function DsaCharacterCreator() {
                     type="button"
                     onClick={handleReroll}
                     className="dsa-stamp inline-flex items-center gap-2 text-base px-4 py-2 cursor-pointer hover:bg-[rgba(255,250,230,0.5)]"
-                    title="Eigenschaften neu auswürfeln"
+                    title={t("Eigenschaften neu auswürfeln")}
                   >
                     <Dices className="h-5 w-5" aria-hidden="true" />
                     <span>{rerollLabel}</span>
@@ -696,7 +696,7 @@ export function DsaCharacterCreator() {
                     onClick={() => setPhase("class")}
                     className="dsa-typed text-xs uppercase tracking-widest dsa-ink-faded underline px-2"
                   >
-                    Klasse ändern
+                    {t("Klasse ändern")}
                   </button>
                 </div>
               </>
@@ -705,8 +705,8 @@ export function DsaCharacterCreator() {
 
           {/* Fußzeile */}
           <div className="mt-4 pt-2 border-t border-[rgba(30,18,8,0.4)] flex items-center justify-between dsa-typed text-[9px] dsa-ink-faded uppercase tracking-widest">
-            <span>Formular HD-2 / 1988</span>
-            <span>© Schmidt-Spiele · Ulisses</span>
+            <span>{t("Formular HD-2 / 1988")}</span>
+            <span>{t("© Schmidt-Spiele · Ulisses")}</span>
           </div>
         </div>
       </div>
@@ -716,6 +716,7 @@ export function DsaCharacterCreator() {
 
 /** Zeigt, welcher der drei Schritte gerade dran ist. */
 function StepLine({ phase }: { phase: Phase }) {
+  const t = useT();
   const current = phase === "class" ? 0 : phase === "rolling" ? 1 : 2;
   return (
     <ol className="dsa-typed mb-4 grid grid-cols-3 gap-2 text-xs sm:text-sm">
@@ -729,7 +730,7 @@ function StepLine({ phase }: { phase: Phase }) {
             (i === current ? " font-bold" : " opacity-70")
           }
         >
-          {label}
+          {t(label)}
         </li>
       ))}
     </ol>

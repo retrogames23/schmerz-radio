@@ -1,6 +1,7 @@
 import { AI_MODEL_LIGHT, OPENROUTER_CHAT_URL, openRouterHeaders } from "@/lib/aiModel";
-import { carriedNames, lossAnswer, lostInStory, type HeroGear } from "./gear";
+import { carriedNames, isPurse, lossAnswer, lostInStory, type HeroGear } from "./gear";
 import { parseMasterTurn } from "./llmAdventure";
+import type { DsaLang } from "./names";
 
 const PROMPT = `Du prüfst eine Szene aus einem Rollenspiel. Der Held wurde gerade besiegt und gefangen genommen oder ausgeraubt. Du bekommst die Szene und eine nummerierte Liste seiner Sachen. Welche davon hat er laut Szene JETZT NICHT MEHR bei sich?
 - Verloren ist auch, was ein anderer in der Hand hält, einsteckt, trägt oder durchwühlt, und was dem Helden abgerissen oder weggenommen wurde.
@@ -17,27 +18,26 @@ Antworte nur mit JSON: {"weg":[Nummern]}. Fehlt nichts: {"weg":[]}.`;
  * Bleibt die Antwort aus, gilt, was der Meister gestrichen hat, ergänzt um die
  * Wortliste. Liefert die Antwort mit berichtigten Markern.
  */
-export async function settleLosses(apiKey: string, reply: string, gear: HeroGear): Promise<string> {
+export async function settleLosses(apiKey: string, reply: string, gear: HeroGear, lang: DsaLang = "de"): Promise<string> {
   const parsed = parseMasterTurn(reply);
   const story = parsed.lines.map((l) => l.text).join("\n");
-  const asked = await askWhatIsLost(apiKey, story, gear);
+  const asked = await askWhatIsLost(apiKey, story, carriedNames(gear, lang));
   const mark = (names: string[]) => names.map((n) => `\n[ITEM-: ${n}]`).join("");
   if (asked) {
     let out = reply.replace(/[ \t]*\[ITEM\s*-\s*:[^\]]*\]/gi, "");
     // Ist der ganze Geldbeutel weg, gibt es nichts zusätzlich abzuziehen.
-    if (asked.includes("Geldbeutel")) out = out.replace(/[ \t]*\[GELD:\s*[-−–][^\]]*\]/gi, "");
+    if (asked.some(isPurse)) out = out.replace(/[ \t]*\[GELD:\s*[-−–][^\]]*\]/gi, "");
     return out.trimEnd() + mark(asked);
   }
   // Hat der Meister selbst gestrichen, fehlt höchstens noch das Geld.
-  const missing = lostInStory(story, gear).filter((n) =>
-    n === "Geldbeutel" ? parsed.moneyDelta === 0 : parsed.itemsRemoved.length === 0,
+  const missing = lostInStory(story, gear, lang).filter((n) =>
+    isPurse(n) ? parsed.moneyDelta === 0 : parsed.itemsRemoved.length === 0,
   );
   return reply + mark(missing);
 }
 
 /** null, wenn keine brauchbare Antwort kam. */
-async function askWhatIsLost(apiKey: string, story: string, gear: HeroGear): Promise<string[] | null> {
-  const names = carriedNames(gear);
+async function askWhatIsLost(apiKey: string, story: string, names: string[]): Promise<string[] | null> {
   if (names.length === 0) return [];
   try {
     const resp = await fetch(OPENROUTER_CHAT_URL, {

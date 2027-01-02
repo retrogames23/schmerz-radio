@@ -1,3 +1,5 @@
+import { useT } from "@/i18n";
+import { Satz } from "@/i18n/Satz";
 import { queueMasterNote } from "@/game/dsa/pendingMasterNotes";
 import { useEffect, useRef, useState } from "react";
 import { useDsaHost } from "@/game/dsa/DsaHostContext";
@@ -38,6 +40,7 @@ import type { DsaHero } from "@/game/types";
  * lesend. Lässt sich per Knopf (TopBar) oder Taste „C" öffnen/schließen.
  */
 export function DsaCharacterSheet() {
+  const t = useT();
   const { dsaSheetOpen, closeDsaSheet, dsaCharacter, updateHero, notifyMaster, dsaRuntimeMode } =
     useDsaHost();
   const [flawsDraft, setFlawsDraft] = useState<FlawId[] | null>(null);
@@ -147,28 +150,28 @@ export function DsaCharacterSheet() {
         {/* Header */}
         <div className="dsa-adventure-header px-5 sm:px-6 pt-5 pb-3 border-b-2 border-[rgba(30,18,8,0.85)]">
           <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold">
-            Charakterbogen · DSA 3
+            {t("Charakterbogen · DSA 3")}
           </div>
           <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 className="font-display text-2xl sm:text-3xl dsa-ink font-extrabold">
               {dsaCharacter.name}
             </h2>
             <span className="dsa-typed text-sm dsa-ink font-bold">
-              · {cls ? classDisplayName(cls, dsaCharacter.geschlecht) : dsaCharacter.className}
-              {cls?.magic ? " · magiebegabt" : ""}
+              · {t(cls ? classDisplayName(cls, dsaCharacter.geschlecht) : dsaCharacter.className)}
+              {cls?.magic ? ` · ${t("magiebegabt")}` : ""}
             </span>
           </div>
           {cls?.blurb && (
             <p className="dsa-typed mt-2 text-sm italic dsa-ink leading-snug font-semibold">
-              {classBlurb(cls, dsaCharacter.geschlecht)}
+              {t(classBlurb(cls, dsaCharacter.geschlecht))}
             </p>
           )}
           {canAdvance && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded border-2 border-[rgba(30,18,8,0.65)] bg-[rgba(30,18,8,0.08)] px-3 py-2">
               <div className="dsa-typed text-[12px] dsa-ink font-bold">
-                Verfügbare AP: <span className="font-display text-lg">{ap}</span>
+                <Satz teile={{ ap: <span className="font-display text-lg">{ap}</span> }}>{t("Verfügbare AP: {ap}")}</Satz>
                 <span className="ml-2 opacity-70 text-[10px] uppercase tracking-widest">
-                  · gespielt {hero.adventuresPlayed} · siegreich {hero.adventuresWon}
+                  {t("· gespielt {adventuresPlayed} · siegreich {adventuresWon}", { vars: { adventuresPlayed: hero.adventuresPlayed, adventuresWon: hero.adventuresWon } })}
                 </span>
               </div>
               <button
@@ -182,7 +185,7 @@ export function DsaCharacterSheet() {
                     : "dsa-ink border-[rgba(30,18,8,0.4)] opacity-50 cursor-not-allowed")
                 }
               >
-                Held steigern
+                {t("Held steigern")}
               </button>
             </div>
           )}
@@ -194,7 +197,7 @@ export function DsaCharacterSheet() {
           <section className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-center sm:items-start">
             <div className="flex flex-col items-center gap-2">
               <div className="dsa-portrait-frame h-40 w-32 sm:h-44 sm:w-36 overflow-hidden">
-                <img src={portraitUrl} alt={`Porträt von ${dsaCharacter.name}`} />
+                <img src={portraitUrl} alt={t("Porträt von {name}", { vars: { name: dsaCharacter.name } })} />
               </div>
               {canUploadPortrait && (
                 <div className="flex flex-col items-center gap-1">
@@ -214,7 +217,7 @@ export function DsaCharacterSheet() {
                     className="dsa-mini-btn"
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    Eigenes Bild
+                    {t("Eigenes Bild")}
                   </button>
                   {(dsaCharacter as unknown as { portraitDataUrl?: string })
                     .portraitDataUrl && (
@@ -223,7 +226,7 @@ export function DsaCharacterSheet() {
                       className="dsa-mini-btn"
                       onClick={resetPortrait}
                     >
-                      Standard
+                      {t("Standard")}
                     </button>
                   )}
                 </div>
@@ -231,7 +234,7 @@ export function DsaCharacterSheet() {
             </div>
             <div className="flex-1 min-w-0 w-full">
               <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold mb-2 border-b-2 border-[rgba(20,12,4,0.85)] pb-1">
-                Eigenschaftswerte
+                {t("Eigenschaftswerte")}
               </div>
               <div className="grid grid-cols-7 gap-1 sm:gap-2">
                 {ATTR_ORDER.map((a) => (
@@ -248,7 +251,7 @@ export function DsaCharacterSheet() {
           {/* Eigenschaften + LE/AE */}
           <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Stat
-              label="Lebensenergie"
+              label={t("Lebensenergie")}
               value={
                 dsaCharacter.leMax && dsaCharacter.leMax !== dsaCharacter.le
                   ? `${dsaCharacter.le} / ${dsaCharacter.leMax}`
@@ -258,28 +261,27 @@ export function DsaCharacterSheet() {
             />
             {dsaCharacter.ae !== null ? (
               <Stat
-                label="Astralenergie"
+                label={t("Astralenergie")}
                 value={`${dsaCharacter.ae} / ${Math.max(dsaCharacter.ae, dsaCharacter.aeMax ?? dsaCharacter.ae)}`}
               />
             ) : (
-              <Stat label="Astralenergie" value="—" />
+              <Stat label={t("Astralenergie")} value="—" />
             )}
             <Stat
-              label="Geschlecht"
+              label={t("Geschlecht")}
               value={
-                (dsaCharacter as unknown as { geschlecht?: string }).geschlecht ??
-                "—"
+                t((dsaCharacter as unknown as { geschlecht?: string }).geschlecht ?? "") || "—"
               }
               small
             />
             <Stat
-              label="Status"
+              label={t("Status")}
               value={
                 hero.wounds
-                  ? hero.wounds === 1 ? "1 Wunde" : `${hero.wounds} Wunden`
+                  ? hero.wounds === 1 ? t("1 Wunde") : t("{n} Wunden", { vars: { n: hero.wounds } })
                   : dsaCharacter.le <= Math.max(5, Math.floor((dsaCharacter.leMax ?? 30) * 0.3))
-                  ? "angeschlagen"
-                  : "kampftauglich"
+                  ? t("angeschlagen")
+                  : t("kampftauglich")
               }
               small
             />
@@ -288,51 +290,51 @@ export function DsaCharacterSheet() {
           {/* Kampfwerte (Held in der Tafelrunde) */}
           <section>
             <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold mb-2 border-b-2 border-[rgba(20,12,4,0.85)] pb-1">
-              Kampfwerte (im Abenteuer)
+              {t("Kampfwerte (im Abenteuer)")}
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <Stat label="Attacke (AT)" value={`${combatant.at}`} small />
-              <Stat label="Parade (PA)" value={`${combatant.pa}`} small />
+              <Stat label={t("Attacke (AT)")} value={`${combatant.at}`} small />
+              <Stat label={t("Parade (PA)")} value={`${combatant.pa}`} small />
               <Stat
-                label="Trefferpunkte"
-                value={`${combatant.tpDice}W6${
+                label={t("Trefferpunkte")}
+                value={`${combatant.tpDice}${t("W6")}${
                   combatant.tpBonus ? `+${combatant.tpBonus}` : ""
                 }`}
                 small
               />
               <Stat
-                label="Rüstungsschutz"
+                label={t("Rüstungsschutz")}
                 value={`${combatant.rs}`}
                 small
               />
             </div>
             <div className="dsa-typed mt-2 text-sm dsa-ink font-semibold">
-              Bewaffnung: <span className="dsa-ink font-extrabold">{combatant.weapon}</span>
+              <Satz teile={{ waffe: <span className="dsa-ink font-extrabold">{t(combatant.weapon)}</span> }}>{t("Bewaffnung: {waffe}")}</Satz>
             </div>
           </section>
 
           {/* Schwächen; wer nie gewählt hat, darf es hier nachholen. */}
           <section>
             <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold mb-2 border-b-2 border-[rgba(20,12,4,0.85)] pb-1">
-              Schwächen
+              {t("Schwächen")}
             </div>
             <div className="space-y-1 dsa-typed text-sm dsa-ink">
               {flawsOf(hero).map((id) => (
-                <div key={id}><span className="font-bold">{flawById(id)?.name} {flawValue(hero.flawValues, id)}:</span> {flawById(id)?.hint}</div>
+                <div key={id}><span className="font-bold">{t(flawById(id)?.name ?? "")} {flawValue(hero.flawValues, id)}:</span> {t(flawById(id)?.hint ?? "")}</div>
               ))}
               <p className="text-xs">
-                Reizt etwas eine Schwäche, würfelst du einen W20. Bis zu ihrem Wert gibt {dsaCharacter.name} ihr nach.
+                {t("Reizt etwas eine Schwäche, würfelst du einen W20. Bis zu ihrem Wert gibt {name} ihr nach.", { vars: { name: dsaCharacter.name } })}
               </p>
             </div>
             {!hero.flaws && updateHero && (
               <details className="mt-2">
-                <summary className="dsa-typed min-h-11 cursor-pointer py-2 text-sm font-bold dsa-ink">Andere Schwächen wählen</summary>
+                <summary className="dsa-typed min-h-11 cursor-pointer py-2 text-sm font-bold dsa-ink">{t("Andere Schwächen wählen")}</summary>
                 <FlawPicker chosen={flawsDraft ?? flawsOf(hero)} onChange={setFlawsDraft} />
                 <button type="button" className="dsa-mini-btn mt-2 min-h-11" onClick={() => {
                   const picked = flawsDraft ?? flawsOf(hero);
                   updateHero({ ...hero, flaws: picked, flawValues: rollFlawValues(hero.classId, picked) });
                 }}>
-                  Endgültig übernehmen
+                  {t("Endgültig übernehmen")}
                 </button>
               </details>
             )}
@@ -342,7 +344,7 @@ export function DsaCharacterSheet() {
           {hero.gear && (
             <section>
               <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold mb-2 border-b-2 border-[rgba(20,12,4,0.85)] pb-1">
-                Ausrüstung
+                {t("Ausrüstung")}
               </div>
               {(() => {
                 if (!hero.gear) return null;
@@ -354,8 +356,8 @@ export function DsaCharacterSheet() {
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3 dsa-typed text-[13px] dsa-ink font-semibold">
                       <GearSlot
-                        label="Waffe"
-                        value={weapon ? `${weapon.name} (TP ${weapon.tp})` : "— unbewaffnet —"}
+                        label={t("Waffe")}
+                        value={weapon ? t("{name} (TP {tp})", { vars: { name: t(weapon.name), tp: weapon.tp.replace("W", t("W")) } }) : t("— unbewaffnet —")}
                         onUnequip={
                           canEditGear && g.weaponId
                             ? () =>
@@ -367,8 +369,8 @@ export function DsaCharacterSheet() {
                         }
                       />
                       <GearSlot
-                        label="Rüstung"
-                        value={armor ? `${armor.name} (RS ${armor.rs})` : "— keine —"}
+                        label={t("Rüstung")}
+                        value={armor ? t("{name} (RS {rs})", { vars: { name: t(armor.name), rs: armor.rs } }) : t("— keine —")}
                         onUnequip={
                           canEditGear && g.armorId
                             ? () =>
@@ -380,8 +382,8 @@ export function DsaCharacterSheet() {
                         }
                       />
                       <GearSlot
-                        label="Schild"
-                        value={shield ? `${shield.name} (PA +${shield.paBonus ?? 0})` : "—"}
+                        label={t("Schild")}
+                        value={shield ? t("{name} (PA +{pa})", { vars: { name: t(shield.name), pa: shield.paBonus ?? 0 } }) : "—"}
                         onUnequip={
                           canEditGear && g.shieldId
                             ? () =>
@@ -394,11 +396,11 @@ export function DsaCharacterSheet() {
                       />
                     </div>
                     <div className="dsa-typed text-[11px] uppercase tracking-widest dsa-ink-faded font-bold mb-1">
-                      Inventar
+                      {t("Inventar")}
                     </div>
                     {g.items.length === 0 ? (
                       <div className="dsa-typed text-[13px] dsa-ink italic font-semibold">
-                        Die Taschen sind leer.
+                        {t("Die Taschen sind leer.")}
                       </div>
                     ) : (
                       <ul className="dsa-typed text-[13px] dsa-ink font-semibold space-y-1">
@@ -408,12 +410,12 @@ export function DsaCharacterSheet() {
                             className="flex items-center justify-between gap-3 border-b border-[rgba(20,12,4,0.45)] py-1"
                           >
                             <span className="min-w-0">
-                              <span className="font-extrabold">{it.name}</span>
+                              <span className="font-extrabold">{t(it.name)}</span>
                               {(it.count ?? 1) > 1 && (
                                 <span className="ml-1 opacity-70">×{it.count}</span>
                               )}
                               {it.description && (
-                                <span className="italic ml-2 opacity-80">— {it.description}</span>
+                                <span className="italic ml-2 opacity-80">— {t(it.description)}</span>
                               )}
                             </span>
                             {canEditGear && (
@@ -423,7 +425,7 @@ export function DsaCharacterSheet() {
                                     type="button"
                                     className="dsa-mini-btn"
                                     disabled={!!gearRestriction(dsaCharacter.classId, g, { weaponId: it.weaponId })}
-                                    title={gearRestriction(dsaCharacter.classId, g, { weaponId: it.weaponId }) ?? undefined}
+                                    title={t(gearRestriction(dsaCharacter.classId, g, { weaponId: it.weaponId }) ?? "") || undefined}
                                     onClick={() =>
                                       applyGear(
                                         equipWeapon(g, it.id),
@@ -431,7 +433,7 @@ export function DsaCharacterSheet() {
                                       )
                                     }
                                   >
-                                    Anlegen
+                                    {t("Anlegen")}
                                   </button>
                                 )}
                                 {it.armorId && (
@@ -439,7 +441,7 @@ export function DsaCharacterSheet() {
                                     type="button"
                                     className="dsa-mini-btn"
                                     disabled={!!gearRestriction(dsaCharacter.classId, g, { armorId: it.armorId })}
-                                    title={gearRestriction(dsaCharacter.classId, g, { armorId: it.armorId }) ?? undefined}
+                                    title={t(gearRestriction(dsaCharacter.classId, g, { armorId: it.armorId }) ?? "") || undefined}
                                     onClick={() =>
                                       applyGear(
                                         equipArmor(g, it.id),
@@ -447,7 +449,7 @@ export function DsaCharacterSheet() {
                                       )
                                     }
                                   >
-                                    Anlegen
+                                    {t("Anlegen")}
                                   </button>
                                 )}
                                 {it.shieldId && (
@@ -455,7 +457,7 @@ export function DsaCharacterSheet() {
                                     type="button"
                                     className="dsa-mini-btn"
                                     disabled={!!gearRestriction(dsaCharacter.classId, g, { shieldId: it.shieldId })}
-                                    title={gearRestriction(dsaCharacter.classId, g, { shieldId: it.shieldId }) ?? undefined}
+                                    title={t(gearRestriction(dsaCharacter.classId, g, { shieldId: it.shieldId }) ?? "") || undefined}
                                     onClick={() =>
                                       applyGear(
                                         equipShield(g, it.id),
@@ -463,22 +465,22 @@ export function DsaCharacterSheet() {
                                       )
                                     }
                                   >
-                                    Anlegen
+                                    {t("Anlegen")}
                                   </button>
                                 )}
                                 <button
                                   type="button"
                                   className="dsa-mini-btn is-danger"
-                                  title="Item wegwerfen"
+                                  title={t("Item wegwerfen")}
                                   onClick={() => {
-                                    if (!window.confirm(`„${it.name}" wirklich wegwerfen?`)) return;
+                                    if (!window.confirm(t("„{name}“ wirklich wegwerfen?", { vars: { name: t(it.name) } }))) return;
                                     applyGear(
                                       discardItemById(g, it.id),
                                       `${dsaCharacter.name} wirft ${it.name} weg.`,
                                     );
                                   }}
                                 >
-                                  Weg
+                                  {t("Weg")}
                                 </button>
                               </span>
                             )}
@@ -487,7 +489,7 @@ export function DsaCharacterSheet() {
                       </ul>
                     )}
                     <div className="dsa-typed text-[10px] uppercase tracking-widest dsa-ink-faded font-bold mt-2 opacity-70">
-                      Der Meister erfährt jede Änderung am Inventar.
+                      {t("Der Meister erfährt jede Änderung am Inventar.")}
                     </div>
                   </>
                 );
@@ -501,7 +503,7 @@ export function DsaCharacterSheet() {
           {cls?.magic && (
             <section>
               <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold mb-2 border-b-2 border-[rgba(20,12,4,0.85)] pb-1">
-                Zauber · Gelernt
+                {t("Zauber · Gelernt")}
               </div>
               {(() => {
                 const list = learnedSpells.length > 0
@@ -512,7 +514,7 @@ export function DsaCharacterSheet() {
                 if (list.length === 0) {
                   return (
                     <div className="dsa-typed text-[13px] dsa-ink italic font-semibold">
-                      Keine Hauszauber für diese Klasse verzeichnet.
+                      {t("Keine Hauszauber für diese Klasse verzeichnet.")}
                     </div>
                   );
                 }
@@ -525,13 +527,13 @@ export function DsaCharacterSheet() {
                       >
                         <div className="flex flex-wrap items-baseline gap-x-2">
                           <span className="font-display dsa-ink font-extrabold text-[15px]">
-                            {s.name} <span className="text-[12px] opacity-80">(ZfW {value})</span>
+                            {t(s.name)} <span className="text-[12px] opacity-80">{t("(ZfW {value})", { vars: { value } })}</span>
                           </span>
                           <span className="text-[11px] uppercase tracking-widest">
-                            Probe {s.probe.join("/")} · {s.cost} AsP · {s.target}
+                            {t("Probe {n} · {cost} AsP · {target}", { vars: { n: s.probe.map((a) => t(a)).join("/"), cost: t(s.cost), target: t(s.target) } })}
                           </span>
                         </div>
-                        <div className="italic mt-0.5">{s.effect}</div>
+                        <div className="italic mt-0.5">{t(s.effect)}</div>
                       </div>
                     ))}
                   </div>
@@ -543,7 +545,7 @@ export function DsaCharacterSheet() {
           {/* Talente nach DSA3-Kategorien */}
           <section>
             <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold mb-2 border-b-2 border-[rgba(20,12,4,0.85)] pb-1">
-              Talente
+              {t("Talente")}
             </div>
             <div className="space-y-3">
               {TALENT_CATEGORIES.map(([cat, label]) => {
@@ -552,21 +554,21 @@ export function DsaCharacterSheet() {
                 return (
                   <div key={cat}>
                     <div className="dsa-typed text-[10px] uppercase tracking-widest dsa-ink-faded font-bold mb-0.5">
-                      {label}
+                      {t(label)}
                     </div>
                     <div className="dsa-typed text-[13px] dsa-ink font-semibold grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5">
-                      {list.map((t) => (
+                      {list.map((x) => (
                         <div
-                          key={t.id}
+                          key={x.id}
                           className="flex items-center justify-between border-b border-[rgba(20,12,4,0.55)] py-0.5"
                         >
                           <span>
-                            {t.name}{" "}
+                            {t(x.name)}{" "}
                             <span className="text-[10px] opacity-60 uppercase tracking-wider">
-                              {t.probe.join("/")}
+                              {x.probe.map((a) => t(a)).join("/")}
                             </span>
                           </span>
-                          <span className="dsa-ink font-bold">{hero.talents[t.id] ?? 0}</span>
+                          <span className="dsa-ink font-bold">{hero.talents[x.id] ?? 0}</span>
                         </div>
                       ))}
                     </div>
@@ -580,15 +582,13 @@ export function DsaCharacterSheet() {
         {/* Footer */}
         <div className="dsa-adventure-footer flex items-center justify-between px-5 sm:px-6 py-3 text-xs">
           <span className="opacity-80">
-            Drücke <kbd className="px-1 border border-current rounded">C</kbd>{" "}
-            oder <kbd className="px-1 border border-current rounded">Esc</kbd>{" "}
-            zum Schließen.
+            <Satz teile={{ c: <kbd className="px-1 border border-current rounded">C</kbd>, esc: <kbd className="px-1 border border-current rounded">Esc</kbd> }}>{t("Drücke {c} oder {esc} zum Schließen.")}</Satz>
           </span>
           <button
             onClick={closeDsaSheet}
             className="underline-offset-2 hover:underline"
           >
-            Bogen weglegen
+            {t("Bogen weglegen")}
           </button>
         </div>
       </div>
@@ -605,16 +605,17 @@ export function DsaCharacterSheet() {
 }
 
 function ReadAttr({ attr, value }: { attr: Attr; value: number }) {
+  const t = useT();
   return (
     <div className="flex flex-col items-center min-w-0">
       <div className="dsa-typed text-[10px] uppercase tracking-widest dsa-ink font-bold">
-        {attr}
+        {t(attr)}
       </div>
       <div className="dsa-box-thick mt-1 flex h-12 w-full items-center justify-center">
         <span className="font-display text-2xl dsa-ink font-extrabold">{value}</span>
       </div>
       <div className="dsa-typed text-[10px] dsa-ink font-semibold mt-1 truncate hidden sm:block w-full text-center">
-        {ATTR_LABEL[attr]}
+        {t(ATTR_LABEL[attr])}
       </div>
     </div>
   );
@@ -672,13 +673,14 @@ function GearSlot({
   value: string;
   onUnequip?: () => void;
 }) {
+  const t = useT();
   return (
     <div>
       <div className="dsa-typed text-[10px] uppercase tracking-widest dsa-ink-faded font-bold mb-1 flex items-center justify-between gap-2">
         <span>{label}</span>
         {onUnequip && (
           <button type="button" className="dsa-mini-btn" onClick={onUnequip}>
-            Ablegen
+            {t("Ablegen")}
           </button>
         )}
       </div>
