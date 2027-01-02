@@ -4,7 +4,7 @@
  * Ändert sich eine Regel im Code, gehört sie auch hier geändert.
  */
 export const RULES = `### RULES (exactly as the game works them out)
-You name the check, the level and what is at stake. The game rolls every die, keeps every number and tells you the result. Never roll yourself and never invent a number.
+You name the check, the level and what happens if it fails. The game rolls every die, keeps every number and tells you the result. Never roll yourself and never invent a number.
 
 HEROES have seven attributes between about 8 and 14: COU courage, SGC sagacity, INT intuition, CHA charisma, DEX dexterity, AGI agility, STR strength. Life points (LP) say how much a hero can still take. Only heroes with magic have astral energy (AE).
 

@@ -27,7 +27,7 @@ export const reminder = (group: boolean) => `### LAST WORD BEFORE YOU ANSWER
 - Every block begins on its own line with [TJARK], [BREM] or [YELVA]. Use only the markers you were given.
 - ${
   group
-    ? "If an action of this round can fail or meets resistance, do not decide it: tell it up to the decisive moment and set [CHECK: hero's name: talent | level | what is at stake]. If a [PROBE] result for that hero is already there, tell what follows from it."
+    ? "If an action of this round can fail or meets resistance, do not decide it: tell it up to the decisive moment and set [CHECK: hero's name: talent | level | what happens if it fails]. If a [PROBE] result for that hero is already there, tell what follows from it."
     : "Do not decide fights yourself: set [COMBAT: id, id]."
 }
 - PLACE: results, bookings and notes never move the party. They stand exactly where the last scene left them. No change of place without a journey that is told.`;
@@ -67,7 +67,7 @@ export function openerCue(mode: DsaRuntimeMode): string {
   const e67 = mode === "e67";
   return `(SPIELLEITER-CUE: Open the adventure. FIRST speak to ${
     e67 ? "Layard" : 'the player (say "you", no name)'
-  } as Tjark in one [TJARK] block of one or two sentences: they can talk to you at any time with "Ask Tjark", or by starting with "OOC:", if they have a question about the rules or the world, and for some things a hero may or may not know you will ask for a check. THEN set the scene once, with [SCENE: …] and [MOOD: …], and describe in two to four sentences where ${
+  } as Tjark in one [TJARK] block of one or two sentences: they can talk to you at any time with the button "Ask Tjark", or by starting a message with "OOC:", if they have a question about the rules or the world, and for some things a hero may or may not know you will ask for a check. THEN set the scene once, with [SCENE: …] and [MOOD: …], and describe in two to four sentences where ${
     e67 ? "Layard's hero" : "the hero"
   } is standing with Brem and Yelva and what is around them.${e67 ? "" : ' Call the hero by name, never "Layard".'} End with something that wants an answer. No fight yet.)`;
 }
@@ -85,7 +85,7 @@ export const roundText = (actions: string[], absent: string[]) =>
 export function openActionsText(round: string): string {
   const lines = openActions(round);
   return lines.length
-    ? `NO RESULT YET:\n${lines.join("\n")}\nIf one of these can fail and that would matter (attack, throw, shot, theft, sneaking, climbing, persuading), do not reveal how it ends. Set [CHECK: hero's name: … | level | what is at stake] for that hero. Use STR for blows, DEX for throws and shots.`
+    ? `NO RESULT YET:\n${lines.join("\n")}\nIf one of these can fail and that would matter (attack, throw, shot, theft, sneaking, climbing, persuading), do not reveal how it ends. Set [CHECK: hero's name: … | level | what happens if it fails] for that hero. Use STR for blows, DEX for throws and shots.`
     : "";
 }
 

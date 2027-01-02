@@ -14,6 +14,9 @@ import { SPELLS } from "../../rules";
 import { TALENTS } from "../../rules/talents";
 import type { DsaCharacterSummary } from "@/game/types";
 import { className, gearIn } from "./gear";
+import catalog from "@/i18n/en/rollenspiel.json";
+import { DIFFICULTIES } from "../../difficulty";
+import { cutParaphrasedRestart } from "../../replyCleanup";
 import * as EN from "./prompts";
 
 const hero = (classId: string): DsaCharacterSummary => {
@@ -129,4 +132,10 @@ test("Namensvorschläge: kein deutscher Beiname bleibt", () => {
   for (const pool of Object.values(NAME_POOL))
     for (const name of [...pool.männlich, ...pool.weiblich])
       assert.doesNotMatch(englishHeroName(name), /[äöüß]|\b(der|die|das|des|vom|mit)\b/, name);
+});
+
+test("Anzeige: Jede Stufe hat einen englischen Namen, und „(OOC)“ gilt wie „(Outtime)“", () => {
+  for (const { id } of DIFFICULTIES) if (id !== "normal") assert.ok((catalog[""] as Record<string, string>)[id], id);
+  const para = "The lantern swings above the narrow bridge while the river roars below and the guards watch every traveller with tired suspicious eyes.";
+  assert.equal(cutParaphrasedRestart(`[TJARK] (OOC) ${para}\n\n[TJARK] ${para}`), `[TJARK] (OOC) ${para}\n\n[TJARK] ${para}`);
 });

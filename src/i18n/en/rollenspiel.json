@@ -420,6 +420,9 @@
     "Der Held": "The hero",
     "Tafelrunde": "Round of The Dark Eye",
     "Tafelrunde: {name}": "The Dark Eye: {name}",
-    "Szene: {bild}": "Scene: {bild}"
+    "Szene: {bild}": "Scene: {bild}",
+    "leicht": "easy",
+    "schwer": "hard",
+    "meisterlich": "masterful"
   }
 }

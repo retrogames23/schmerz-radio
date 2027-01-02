@@ -46,7 +46,7 @@ export function sanitizeReply(reply: string): string {
 }
 
 function cutRepeatedStart(text: string): string {
-  const body = text.replace(/^\s*\[(?:TJARK|BREM|YELVA)\]\s*(?:\(Outtime\)\s*)?/i, "");
+  const body = text.replace(/^\s*\[(?:TJARK|BREM|YELVA)\]\s*(?:\((?:Outtime|OOC)\)\s*)?/i, "");
   const m = /^([\s\S]{40,}?[.!?])(?:\s|$)/.exec(body);
   if (!m) return text;
   const probe = m[1].slice(0, 40);
@@ -54,7 +54,7 @@ function cutRepeatedStart(text: string): string {
   const again = text.indexOf(probe, first + probe.length);
   if (first < 0 || again < 0) return text;
   let cut = again;
-  const tag = text.slice(0, again).match(/\[(?:TJARK|BREM|YELVA)\][^\S\n]*(?:\(Outtime\)\s*)?$/i);
+  const tag = text.slice(0, again).match(/\[(?:TJARK|BREM|YELVA)\][^\S\n]*(?:\((?:Outtime|OOC)\)\s*)?$/i);
   if (tag) cut = again - tag[0].length;
   return text.slice(0, cut).trimEnd();
 }
@@ -71,7 +71,7 @@ function contentWords(p: string): Set<string> {
 export function cutParaphrasedRestart(text: string): string {
   const paras = text.split(/\n\s*\n/);
   if (paras.length < 2) return text;
-  const isNarr = (p: string) => !/^\s*\[(?:BREM|YELVA)\]/i.test(p) && !/\(Outtime\)/i.test(p);
+  const isNarr = (p: string) => !/^\s*\[(?:BREM|YELVA)\]/i.test(p) && !/\((?:Outtime|OOC)\)/i.test(p);
   const firstIdx = paras.findIndex((p) => isNarr(p) && p.length >= 120);
   if (firstIdx < 0) return text;
   const a = contentWords(paras[firstIdx]);
