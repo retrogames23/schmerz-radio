@@ -1,5 +1,7 @@
 import { AI_MODEL_LIGHT, OPENROUTER_CHAT_URL, openRouterHeaders } from "@/lib/aiModel";
 import type { StoredTurn } from "./llmAdventure";
+import type { DsaLang } from "./names";
+import { SUMMARY_PROMPT_EN } from "./world/en/prompts";
 
 /**
  * Fasst die ältere Hälfte des wörtlichen Verlaufs zusammen, sobald er
@@ -12,6 +14,7 @@ export async function summarizeOlderHalf(
   prevSummary: string,
   messages: StoredTurn[],
   trigger: number,
+  lang: DsaLang = "de",
 ): Promise<{ summary: string; folded: number }> {
   const unchanged = { summary: prevSummary, folded: 0 };
   if (messages.length <= trigger) return unchanged;
@@ -30,12 +33,14 @@ export async function summarizeOlderHalf(
         messages: [
           {
             role: "system",
-            content:
+            content: lang === "en" ? SUMMARY_PROMPT_EN :
               "Du fasst einen DSA-Spielabend in 4–8 Stichpunkten auf Deutsch zusammen. Der ERSTE Stichpunkt ist immer der AKTUELLE SCHAUPLATZ (genauer Ort, wer anwesend ist, was gerade unmittelbar geschieht) — er darf bei späteren Zusammenfassungen nur aktualisiert, nie weggelassen werden. Danach: Setting, wichtige NPCs, getroffene Entscheidungen, gefundene/erlittene Dinge, offene Fäden. Kein Geschwafel, keine Sprecherkürzel.",
           },
           {
             role: "user",
-            content: `BISHERIGE ZUSAMMENFASSUNG:\n${prevSummary || "(noch keine)"}\n\nNEUE EREIGNISSE:\n${transcript}`,
+            content: lang === "en"
+              ? `SUMMARY SO FAR:\n${prevSummary || "(none yet)"}\n\nNEW EVENTS:\n${transcript}`
+              : `BISHERIGE ZUSAMMENFASSUNG:\n${prevSummary || "(noch keine)"}\n\nNEUE EREIGNISSE:\n${transcript}`,
           },
         ],
         temperature: 0.3,

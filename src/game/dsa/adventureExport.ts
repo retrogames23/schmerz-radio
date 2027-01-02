@@ -9,6 +9,7 @@ import {
 } from "docx";
 import { jsPDF } from "jspdf";
 import { resolveSceneImage } from "./sceneImages";
+import type { T } from "@/i18n";
 import type { SpokenLine } from "./llmAdventure";
 import type { DsaCharacterSummary } from "@/game/types";
 
@@ -25,10 +26,11 @@ export interface ExportPayload {
   settingTitle: string;
   endingLabel: string;
   turns: ExportTurn[];
+  t: T;
 }
 
-function speakerLabel(s: SpokenLine["speaker"]): string {
-  if (s === "TJARK") return "Tjark (Meister)";
+function speakerLabel(s: SpokenLine["speaker"], t: T): string {
+  if (s === "TJARK") return t("Tjark (Meister)");
   if (s === "BREM") return "Brem";
   return "Yelva";
 }
@@ -114,11 +116,11 @@ export async function exportAdventureAsDocx(p: ExportPayload): Promise<void> {
   children.push(
     new Paragraph({
       heading: HeadingLevel.HEADING_1,
-      children: [new TextRun({ text: `Tafelrunde: ${p.character.name}` })],
+      children: [new TextRun({ text: p.t("Tafelrunde: {name}", { vars: { name: p.character.name } }) })],
     }),
     new Paragraph({
       children: [
-        new TextRun({ text: `${p.character.className} · ${p.settingTitle}`, italics: true }),
+        new TextRun({ text: `${p.t(p.character.className)} · ${p.settingTitle}`, italics: true }),
       ],
     }),
     new Paragraph({
@@ -146,7 +148,7 @@ export async function exportAdventureAsDocx(p: ExportPayload): Promise<void> {
                   transformation: { width: targetW, height: targetH },
                   altText: {
                     title: t.sceneTag,
-                    description: `Szene: ${t.sceneTag}`,
+                    description: p.t("Szene: {bild}", { vars: { bild: t.sceneTag } }),
                     name: t.sceneTag,
                   },
                 }),
@@ -160,7 +162,7 @@ export async function exportAdventureAsDocx(p: ExportPayload): Promise<void> {
         children.push(
           new Paragraph({
             children: [
-              new TextRun({ text: `${speakerLabel(line.speaker)}: `, bold: true }),
+              new TextRun({ text: `${speakerLabel(line.speaker, p.t)}: `, bold: true }),
               new TextRun({ text: line.text }),
             ],
           }),
@@ -181,7 +183,7 @@ export async function exportAdventureAsDocx(p: ExportPayload): Promise<void> {
 
   const doc = new Document({
     creator: "Schmerz-Radio DSA",
-    title: `Tafelrunde ${p.character.name}`,
+    title: p.t("Tafelrunde: {name}", { vars: { name: p.character.name } }),
     sections: [{ children }],
   });
   const blob = await Packer.toBlob(doc);
@@ -210,11 +212,11 @@ export async function exportAdventureAsPdf(p: ExportPayload): Promise<void> {
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
-  doc.text(`Tafelrunde: ${p.character.name}`, margin, y);
+  doc.text(p.t("Tafelrunde: {name}", { vars: { name: p.character.name } }), margin, y);
   y += 24;
   doc.setFont("helvetica", "italic");
   doc.setFontSize(11);
-  doc.text(`${p.character.className} · ${p.settingTitle}`, margin, y);
+  doc.text(`${p.t(p.character.className)} · ${p.settingTitle}`, margin, y);
   y += 16;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
@@ -239,7 +241,7 @@ export async function exportAdventureAsPdf(p: ExportPayload): Promise<void> {
         }
       }
       for (const line of t.lines) {
-        const label = `${speakerLabel(line.speaker)}: `;
+        const label = `${speakerLabel(line.speaker, p.t)}: `;
         const full = `${label}${line.text}`;
         const wrapped = doc.splitTextToSize(full, contentW);
         const lineH = 14;

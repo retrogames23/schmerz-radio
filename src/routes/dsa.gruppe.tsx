@@ -40,6 +40,21 @@ interface RoomRow {
   member_count?: number;
 }
 
+/** Besetzte Plätze je offenem Raum; null, wenn der Server nicht antwortet. */
+async function memberCounts(): Promise<Record<string, number> | null> {
+  try {
+    const token = await getFreshAccessToken();
+    const resp = await fetch("/api/public/dsa-group", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ action: "counts" }),
+    });
+    return resp.ok ? ((await resp.json()) as { counts: Record<string, number> }).counts : null;
+  } catch {
+    return null;
+  }
+}
+
 function GruppeLobby() {
   const t = useT();
   const { user: authUser, loading } = useAuth();
@@ -88,22 +103,17 @@ function GruppeLobby() {
         if (r && r.status !== "done" && !map.has(r.id)) map.set(r.id, r);
       }
       const rows = Array.from(map.values());
-      // Mitgliederzahl pro Raum nachladen.
-      const ids = rows.map((r) => r.id);
-      if (ids.length > 0) {
-        const { data: members } = await supabase
-          .from("dsa_group_members")
-          .select("room_id")
-          .in("room_id", ids);
-        const counts = new Map<string, number>();
-        for (const m of (members ?? []) as { room_id: string }[]) {
-          counts.set(m.room_id, (counts.get(m.room_id) ?? 0) + 1);
-        }
-        for (const r of rows) r.member_count = counts.get(r.id) ?? 0;
+      // Mitglieder fremder Räume sieht nur der Server.
+      if (rows.length > 0) {
+        const counts = await memberCounts();
+        if (!alive) return;
+        for (const r of rows) r.member_count = counts?.[r.id];
       }
       setRooms(rows);
     }
     void load();
+    // Wer fremden Räumen beitritt, meldet Realtime nicht.
+    const poll = window.setInterval(() => !document.hidden && void load(), 30_000);
     // Realtime: Räume aktualisieren
     const ch = supabase
       .channel("dsa_group_rooms_lobby")
@@ -120,6 +130,7 @@ function GruppeLobby() {
       .subscribe();
     return () => {
       alive = false;
+      window.clearInterval(poll);
       void supabase.removeChannel(ch);
     };
   }, [user]);
@@ -284,7 +295,7 @@ function GruppeLobby() {
                         {isActive ? ` · ${t("läuft ({status})", { vars: { status: r.status } })}` : ""}
                       </p>
                       <p className="mt-2 inline-flex items-center gap-1 text-[11px] uppercase tracking-wider opacity-70">
-                        <Users className="h-3 w-3" /> {r.member_count ?? 0}/{r.max_players}
+                        <Users className="h-3 w-3" /> {r.member_count ?? "–"}/{r.max_players}
                       </p>
                       <div className="mt-3 flex gap-2">
                         <button

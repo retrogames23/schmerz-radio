@@ -19,7 +19,7 @@ const OTHERS: Partial<Record<DsaLang, Names>> = { en };
  * Sprachen, für die es ein Weltpaket gibt. Ein Abenteuer läuft nur in einer
  * davon, sonst auf Deutsch (docs/I18N_PLAN.md, Abschnitt 6).
  */
-const READY: readonly DsaLang[] = ["de"];
+const READY: readonly DsaLang[] = ["de", "en"];
 
 /** Sprache eines neuen Abenteuers. */
 export const startLang = (asked: unknown): DsaLang => READY.find((l) => l === asked) ?? "de";

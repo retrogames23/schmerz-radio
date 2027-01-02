@@ -1,5 +1,7 @@
 import { AI_MODEL_LIGHT, OPENROUTER_CHAT_URL, openRouterHeaders } from "@/lib/aiModel";
 import { parseMasterTurn } from "../llmAdventure";
+import type { DsaLang } from "../names";
+import { LEDGER_PROMPT_EN } from "../world/en/prompts";
 import { holdingsText, ledgerMarkers, type LedgerHero } from "./ledger";
 
 const PROMPT = `Du führst Buch über den Besitz der Helden in einem Rollenspiel. Du bekommst die VORIGE Szene, den aktuellen Besitz, die Aktionen dieser Runde, die NEUE Szene und die Notizen des Spielleiters. Welche Dinge und Münzen haben in der NEUEN Szene den Besitzer gewechselt?
@@ -31,6 +33,7 @@ export async function settleLedger(
   /** Letzter Meisterzug davor: Er sagt, worum es bei einer Probe geht. */
   previous: string,
   heroes: LedgerHero[],
+  lang: DsaLang = "de",
 ): Promise<string> {
   const plain = (text: string) =>
     parseMasterTurn(text)
@@ -46,10 +49,12 @@ export async function settleLedger(
         model: AI_MODEL_LIGHT,
         reasoning_effort: "low",
         messages: [
-          { role: "system", content: PROMPT },
+          { role: "system", content: lang === "en" ? LEDGER_PROMPT_EN : PROMPT },
           {
             role: "user",
-            content: `VORIGE SZENE:\n${plain(previous) || "keine"}\n\nAKTUELLER BESITZ:\n${holdingsText(heroes)}\n\nAKTIONEN:\n${actions}\n\nNEUE SZENE:\n${plain(reply)}\n\nNOTIZEN DES SPIELLEITERS:\n${notes.join("\n") || "keine"}`,
+            content: lang === "en"
+              ? `PREVIOUS SCENE:\n${plain(previous) || "none"}\n\nWHAT THEY OWN NOW:\n${holdingsText(heroes, lang)}\n\nACTIONS:\n${actions}\n\nNEW SCENE:\n${plain(reply)}\n\nNOTES OF THE GAMEMASTER:\n${notes.join("\n") || "none"}`
+              : `VORIGE SZENE:\n${plain(previous) || "keine"}\n\nAKTUELLER BESITZ:\n${holdingsText(heroes)}\n\nAKTIONEN:\n${actions}\n\nNEUE SZENE:\n${plain(reply)}\n\nNOTIZEN DES SPIELLEITERS:\n${notes.join("\n") || "keine"}`,
           },
         ],
         temperature: 0,
@@ -59,7 +64,7 @@ export async function settleLedger(
     });
     if (resp.ok) {
       const data = (await resp.json()) as { choices?: Array<{ message?: { content?: string } }> };
-      const marks = ledgerMarkers(data.choices?.[0]?.message?.content ?? "", heroes);
+      const marks = ledgerMarkers(data.choices?.[0]?.message?.content ?? "", heroes, lang);
       if (marks) return [reply.replace(OWN_MARKER_RE_G, "").trimEnd(), ...marks].join("\n");
     }
     console.warn("dsa group ledger without usable answer", resp.status);

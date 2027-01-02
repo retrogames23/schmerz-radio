@@ -73,9 +73,13 @@ export function playerLine(text: unknown, clean: (s: unknown) => string): string
   return parseCheckLine(line) ? line : clean(raw);
 }
 
-/** Nennt dem Meister die Aktionen, zu denen noch kein Wurf vorliegt. */
+/** Aktionen der Runde, zu denen noch kein Wurf vorliegt. */
+export const openActions = (round: string): string[] =>
+  round.split("\n").filter((l) => /^\s*·/.test(l) && !/\[PROBE\]|: (Outtime|OT|OOC):/i.test(l));
+
+/** Nennt sie dem Meister. */
 export function openActionsNote(round: string): string {
-  const open = round.split("\n").filter((l) => /^\s*·/.test(l) && !/\[PROBE\]|: Outtime:/i.test(l));
+  const open = openActions(round);
   if (open.length === 0) return "";
   return `NOCH OHNE WURF:\n${open.join("\n")}\nKann eine davon misslingen und hätte das Folgen (Angriff, Wurf, Schuss, Diebstahl, Schleichen, Klettern, Überreden), dann verrate ihren Ausgang nicht, sondern setze für diesen Helden [CHECK: Heldname: … | Stufe | was droht]. Für Angriffe nimm KK, für Würfe und Schüsse FF.`;
 }

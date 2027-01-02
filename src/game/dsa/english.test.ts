@@ -132,8 +132,9 @@ test("Namen: Alles, was Regeln hat, heißt auch auf Englisch, und jeder Name fü
   assert.equal(parseMoney("2 Ducats"), parseMoney("2 Dukaten"));
 });
 
-test("Sprache: Ein Abenteuer behält seine; neue beginnen deutsch, bis das Weltpaket da ist", () => {
-  assert.equal(startLang("en"), "de");
+test("Sprache: Ein Abenteuer behält seine, Unbekanntes ist deutsch", () => {
+  assert.equal(startLang("en"), "en");
+  assert.equal(startLang("xx"), "de");
   assert.equal(storedLang(null), "de");
   assert.equal(storedLang({ lang: "en" }), "en");
   assert.deepEqual(readGroupSummary(writeGroupSummary("They fled.", 12, "en")), { text: "They fled.", upTo: 12, lang: "en" });

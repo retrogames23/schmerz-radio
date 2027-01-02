@@ -2,14 +2,16 @@ import { ARMORS } from "../rules/armor";
 import { WEAPONS } from "../rules/weapons";
 import type { HeroGear } from "../gear";
 import { coinFor, formatKreuzer, purseKreuzer } from "../money";
+import { nameOf, type DsaLang } from "../names";
 import { isHeroNamed } from "./turn";
 
 /** Was ein Held bei sich hat, mit Mengen, in den Namen des Heldenbogens. */
-function holdings(gear: HeroGear): Array<{ name: string; count: number }> {
+function holdings(gear: HeroGear, lang: DsaLang): Array<{ name: string; count: number }> {
+  const armor = (id: string | null) => id && ARMORS[id] && nameOf(lang, "armor", id, ARMORS[id].name);
   const worn = [
-    gear.weaponId && WEAPONS[gear.weaponId]?.name,
-    gear.armorId && gear.armorId !== "keine" && ARMORS[gear.armorId]?.name,
-    gear.shieldId && ARMORS[gear.shieldId]?.name,
+    gear.weaponId && WEAPONS[gear.weaponId] && nameOf(lang, "weapons", gear.weaponId, WEAPONS[gear.weaponId].name),
+    gear.armorId !== "keine" && armor(gear.armorId),
+    armor(gear.shieldId),
   ].filter((n): n is string => !!n);
   return [
     ...worn.map((name) => ({ name, count: 1 })),
@@ -24,13 +26,13 @@ export interface LedgerHero {
   gear: HeroGear;
 }
 
-export function holdingsText(heroes: LedgerHero[]): string {
+export function holdingsText(heroes: LedgerHero[], lang: DsaLang = "de"): string {
   return heroes
     .map(
       (h) =>
         `${h.name}: ${[
-          ...holdings(h.gear).map((t) => `${t.count}× ${t.name}`),
-          `Geld: ${formatKreuzer(purseKreuzer(h.gear))}`,
+          ...holdings(h.gear, lang).map((t) => `${t.count}× ${t.name}`),
+          `${lang === "en" ? "Money" : "Geld"}: ${formatKreuzer(purseKreuzer(h.gear), lang)}`,
         ].join(", ")}`,
     )
     .join("\n");
@@ -41,7 +43,7 @@ export function holdingsText(heroes: LedgerHero[]): string {
  * Jede Buchung nennt, von wem etwas kommt und an wen es geht; wer kein Held
  * ist, zählt als „niemand“. null, wenn die Antwort unbrauchbar ist.
  */
-export function ledgerMarkers(raw: string, heroes: LedgerHero[]): string[] | null {
+export function ledgerMarkers(raw: string, heroes: LedgerHero[], lang: DsaLang = "de"): string[] | null {
   let rows: unknown;
   try {
     rows = (JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)) as { buchungen?: unknown })
@@ -66,7 +68,7 @@ export function ledgerMarkers(raw: string, heroes: LedgerHero[]): string[] | nul
     if (!coinFor(thing) && from) {
       // Abgeben lässt sich nur, was der Held wirklich hat.
       const low = thing.toLowerCase();
-      const own = holdings(from.gear).map((t) => t.name);
+      const own = holdings(from.gear, lang).map((t) => t.name);
       const match =
         own.find((o) => o.toLowerCase() === low) ??
         own.find((o) => o.toLowerCase().includes(low) || low.includes(o.toLowerCase()));

@@ -197,7 +197,7 @@ export function addItem(
   const count = Math.max(1, Math.min(99, Math.round(input.count ?? 1)));
   const description = (input.description || "").trim().slice(0, 160) || undefined;
   const items = [...gear.items];
-  const existing = items.findIndex((it) => it.id === id);
+  const existing = items.findIndex((it) => it.id === id || it.name.toLowerCase() === name.toLowerCase());
   if (existing >= 0) {
     const cur = items[existing];
     items[existing] = {
@@ -328,10 +328,10 @@ export function lossAnswer(raw: string, names: string[]): string[] | null {
 }
 
 /** Erinnert den Meister nach Gefangennahme oder Raub daran, Verlorenes auch zu streichen. */
-export function gearLossNote(gear: HeroGear, lang: DsaLang = "de"): string {
-  const names = carriedNames(gear, lang);
+export function gearLossNote(gear: HeroGear): string {
+  const names = carriedNames(gear);
   if (names.length === 0) return "";
-  return `VERLUST VERBUCHEN: Der Held trägt gerade: ${names.join(", ")}. Setze für JEDES davon, das er laut deiner Erzählung verliert, eine eigene Zeile [ITEM-: <Name>] mit genau diesem Namen. Schreibst du, dass »alles« fort ist, gehört auch ${lang === "de" ? "der Geldbeutel" : `»${PURSE[lang]}«`} dazu. Was du nicht streichst, hat er noch — erzähle es dann nicht als verloren. Umgekehrt gilt: Was du streichst, muss die Szene ausdrücklich als verloren erzählen, und der Held trägt es darin an keiner Stelle mehr.`;
+  return `VERLUST VERBUCHEN: Der Held trägt gerade: ${names.join(", ")}. Setze für JEDES davon, das er laut deiner Erzählung verliert, eine eigene Zeile [ITEM-: <Name>] mit genau diesem Namen. Schreibst du, dass »alles« fort ist, gehört auch der Geldbeutel dazu. Was du nicht streichst, hat er noch — erzähle es dann nicht als verloren. Umgekehrt gilt: Was du streichst, muss die Szene ausdrücklich als verloren erzählen, und der Held trägt es darin an keiner Stelle mehr.`;
 }
 
 /** Streicht ein Item per ID oder Name (case-insensitive, Teilstring erlaubt). */

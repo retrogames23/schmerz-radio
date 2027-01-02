@@ -116,9 +116,42 @@ export const NAME_POOL: Record<DsaClassId, { männlich: string[]; weiblich: stri
   },
 };
 
-export function pickRandomName(cid: DsaClassId, g: Geschlecht): string {
+/** Sprechende Beinamen auf Englisch. Alles andere ist ein Eigenname und bleibt. */
+const ENGLISH_BYNAMES: Record<string, string> = {
+  "vom Eberstamm": "von Eberstamm", Greifenklau: "Gryphonclaw", "von Garlischgrötz": "von Garlischgrotz", Sturmfels: "Stormrock", Schattenstrich: "Shadowstroke", Pfennigfuchs: "Pennyfox", Krummfinger: "Crookfinger",
+  Rattenpfote: "Ratpaw", Dreifaltig: "Threefold", Spitzohr: "Sharp-Ear", Nimmersatt: "Neverfull", Halbschatten: "Halfshade",
+  Silberzahn: "Silvertooth", Wegelagerer: "Waylay", Wegelagerin: "Waylay", Kröte: "the Toad", Glücksstern: "Luckystar",
+  "der Schiefe": "the Crooked", "die Schiefe": "the Crooked", Hehler: "the Fence", Hehlerin: "the Fence",
+  "der Genaue": "the Exact", "die Genaue": "the Exact", "vom Drachenstein": "of Dragonstone", "der Stille": "the Quiet", "die Stille": "the Quiet",
+  "Galottas Adept Korian": "Korian the Adept", "Thargunitoth-Schüler Brandil": "Brandil Deepsight", Eisenfels: "Ironcliff", "von Khunchom": "of Khunchom",
+  Sonnenstaub: "Sundust", "von Punin": "of Punin", Sterndeuterin: "the Stargazer", Tiefsicht: "Deepsight",
+  Silberlied: "Silversong", Mondhauch: "Moonbreath", Tiefwurzel: "Deeproot", Quellwasser: "Springwater", "vom Sternenpfad": "of the Star Path",
+  Windkuss: "Windkiss", Tautropf: "Dewdrop", Schattenhain: "Shadowgrove", Morgenwind: "Morningwind", Blattlicht: "Leaflight",
+  "Mond-Trinker": "Moon-Drinker", "Sturm-Reiter": "Storm-Rider", "Wolken-Tänzer": "Cloud-Dancer",
+  "Mond-Sängerin": "Moon-Singer", "Sturm-Reiterin": "Storm-Rider", "Wolken-Tänzerin": "Cloud-Dancer",
+  "Sohn des": "son of", "Tochter des": "daughter of", Steinaxt: "Stoneaxe", Erzhand: "Orehand", Hammerschlag: "Hammerblow", Eisenbart: "Ironbeard",
+  Tiefgräber: "Deepdelver", Tiefgräberin: "Deepdelver", Goldfaust: "Goldfist", Felsbeißer: "Rockbiter", Felsbeißerin: "Rockbiter",
+  Schildwart: "Shieldwarden", Schildwartin: "Shieldwarden", Runenritzer: "Runecarver", Runenritzerin: "Runecarver", Schwarzkiesel: "Blackpebble",
+  "mit dem doppelten Gesicht": "Two-Face", Buntfuß: "Motleyfoot", Lautenklang: "Lutestring", "al'Schelmin": "al'Schelm", Schellenklang: "Jinglebell",
+  Funkenwurf: "Sparkthrow", Maskenwechsler: "Maskchanger", Maskenwechslerin: "Maskchanger", "vom Phexcaer-Markt": "of Phexcaer Market",
+  Feuerschlucker: "Fire-Eater", Feuerschluckerin: "Fire-Eater", Sonnenrad: "Sunwheel", Tausendzunge: "Thousandtongue",
+  Walfangsohn: "Whalerson", Walfangstochter: "Whalersdaughter", Eisbart: "Icebeard", Sturmhand: "Stormhand", Drachentöter: "Dragonslayer",
+  Drachentöterin: "Dragonslayer", Salzhaar: "Salthair", Mövenfreund: "Gullfriend", Mövenfreundin: "Gullfriend", Wellenreiter: "Waverider",
+  Wellenreiterin: "Waverider", Hochmast: "Highmast", Robbenstecher: "Sealspear", Robbenstecherin: "Sealspear",
+  Brandungssohn: "Surfson", Brandungstochter: "Surfdaughter", "von der Eiche": "of the Oak", Mistelzweig: "Mistletoe", Hainwacht: "Grovewatch",
+  Wurzelbruder: "Rootbrother", Wurzelschwester: "Rootsister", Rabenstimme: "Ravenvoice", Mondsichel: "Crescent", Krähenruf: "Crowcall",
+  Beerenzunge: "Berrytongue", Steinkreis: "Stonecircle", Fünfblatt: "Cinquefoil", Erlenweh: "Alderwind",
+};
+
+export const englishHeroName = (name: string): string =>
+  Object.keys(ENGLISH_BYNAMES)
+    .sort((a, b) => b.length - a.length)
+    .reduce((n, de) => (n === de || n.endsWith(` ${de}`) || n.startsWith(`${de} `) || n.includes(` ${de} `) ? n.replace(de, ENGLISH_BYNAMES[de]) : n), name);
+
+export function pickRandomName(cid: DsaClassId, g: Geschlecht, lang: string = "de"): string {
   const pool = NAME_POOL[cid][g];
-  return pool[Math.floor(Math.random() * pool.length)];
+  const name = pool[Math.floor(Math.random() * pool.length)];
+  return lang === "en" ? englishHeroName(name) : name;
 }
 
 /** Bissige Kommentare nach 10 Re-Rolls. */

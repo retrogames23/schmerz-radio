@@ -9,6 +9,8 @@ import { buildCoreLoreAppend, buildContextualLoreBlock, buildCompanionBackstorie
 import type { DsaCharacterSummary } from "@/game/types";
 import { defaultGearFor, serializeGearForPrompt, serializeCompanionGearForPrompt, type HeroGear } from "../gear";
 import { buildBfTimeAnchorPrompt } from "../time";
+import type { DsaLang } from "../names";
+import { dynamicGroupMasterEn, staticGroupMasterEn } from "../world/en/master";
 import { GEOGRAPHY_BLOCK, STORYTELLING_BLOCK } from "../llmMasterPrompt";
 
 export interface GroupHero {
@@ -32,7 +34,9 @@ export interface BuildGroupPromptArgs {
 export function buildStaticGroupMasterLore(
   setting: DsaSettingId,
   includeCompanions: boolean,
+  lang: DsaLang = "de",
 ): string {
+  if (lang === "en") return staticGroupMasterEn(setting, includeCompanions);
   const s = getSetting(setting);
   const isOpen = setting === "sandbox" || setting === "wish";
 
@@ -130,7 +134,11 @@ ${isOpen ? "OFFENE RUNDE — kein Akt-Korsett, kein Pflicht-Showdown." : "PLANE 
 }
 
 /** DYNAMISCHER Gruppen-State: Helden, Summary, Wunsch, Turns, Präsenz. */
-export function buildDynamicGroupMasterState({
+export function buildDynamicGroupMasterState(args: BuildGroupPromptArgs, lang: DsaLang = "de"): string {
+  return lang === "en" ? dynamicGroupMasterEn(args) : dynamicGroupMasterDe(args);
+}
+
+function dynamicGroupMasterDe({
   setting,
   heroes,
   summary,

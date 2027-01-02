@@ -2,6 +2,7 @@ import { AI_MODEL_LIGHT, OPENROUTER_CHAT_URL, openRouterHeaders } from "@/lib/ai
 import { carriedNames, isPurse, lossAnswer, lostInStory, type HeroGear } from "./gear";
 import { parseMasterTurn } from "./llmAdventure";
 import type { DsaLang } from "./names";
+import { LOSS_PROMPT_EN } from "./world/en/prompts";
 
 const PROMPT = `Du prüfst eine Szene aus einem Rollenspiel. Der Held wurde gerade besiegt und gefangen genommen oder ausgeraubt. Du bekommst die Szene und eine nummerierte Liste seiner Sachen. Welche davon hat er laut Szene JETZT NICHT MEHR bei sich?
 - Verloren ist auch, was ein anderer in der Hand hält, einsteckt, trägt oder durchwühlt, und was dem Helden abgerissen oder weggenommen wurde.
@@ -21,7 +22,7 @@ Antworte nur mit JSON: {"weg":[Nummern]}. Fehlt nichts: {"weg":[]}.`;
 export async function settleLosses(apiKey: string, reply: string, gear: HeroGear, lang: DsaLang = "de"): Promise<string> {
   const parsed = parseMasterTurn(reply);
   const story = parsed.lines.map((l) => l.text).join("\n");
-  const asked = await askWhatIsLost(apiKey, story, carriedNames(gear, lang));
+  const asked = await askWhatIsLost(apiKey, story, carriedNames(gear, lang), lang);
   const mark = (names: string[]) => names.map((n) => `\n[ITEM-: ${n}]`).join("");
   if (asked) {
     let out = reply.replace(/[ \t]*\[ITEM\s*-\s*:[^\]]*\]/gi, "");
@@ -37,7 +38,7 @@ export async function settleLosses(apiKey: string, reply: string, gear: HeroGear
 }
 
 /** null, wenn keine brauchbare Antwort kam. */
-async function askWhatIsLost(apiKey: string, story: string, names: string[]): Promise<string[] | null> {
+async function askWhatIsLost(apiKey: string, story: string, names: string[], lang: DsaLang): Promise<string[] | null> {
   if (names.length === 0) return [];
   try {
     const resp = await fetch(OPENROUTER_CHAT_URL, {
@@ -48,10 +49,10 @@ async function askWhatIsLost(apiKey: string, story: string, names: string[]): Pr
         model: AI_MODEL_LIGHT,
         reasoning_effort: "none",
         messages: [
-          { role: "system", content: PROMPT },
+          { role: "system", content: lang === "en" ? LOSS_PROMPT_EN : PROMPT },
           {
             role: "user",
-            content: `SACHEN:\n${names.map((n, i) => `${i + 1}. ${n}`).join("\n")}\n\nSZENE:\n${story}`,
+            content: `${lang === "en" ? "BELONGINGS" : "SACHEN"}:\n${names.map((n, i) => `${i + 1}. ${n}`).join("\n")}\n\n${lang === "en" ? "SCENE" : "SZENE"}:\n${story}`,
           },
         ],
         temperature: 0,

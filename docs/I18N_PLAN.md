@@ -1,6 +1,6 @@
 # Mehrsprachigkeit: Bauplan
 
-Stand: 2.1.2027. Etappe 1 bis 4 sind gebaut (Abschnitt 9). Die Entscheidungen in
+Stand: 2.1.2027. Etappe 1 bis 5 sind gebaut (Abschnitt 9). Die Entscheidungen in
 Abschnitt 10 sind getroffen. Ton und Vorgehen der Übersetzung stehen in
 `docs/UEBERSETZUNG.md`.
 
@@ -131,16 +131,21 @@ dass es eigens beschlossen ist.
 - **Selbst geschriebene Dateien.** Ein Weltpaket je Ausgabe, kurz genug, dass der
   Spielleiter es immer ganz kennt:
 
-| Datei | Inhalt | Umfang |
-| --- | --- | --- |
-| `regeln.md` | Proben, Kampf, Wunden, Zauber, wie das Spiel sie rechnet | etwa 800 Wörter |
-| `welt.md` | Aventurien in Kürze: ein Landstrich, drei Orte, Machthaber, Götter, Alltag | etwa 1.200 Wörter |
-| `wesen.md` | die Gegner, die das Spiel schon kennt | etwa 500 Wörter |
-| `helden.md` | Berufe, Brem und Yelva, Schwächen | etwa 600 Wörter |
-| `namen.json` | Talente, Waffen, Zauber, Münzen mit ihren Kennungen | Liste |
+| Datei in `src/game/dsa/world/en/` | Inhalt |
+| --- | --- |
+| `rules.ts` | Proben, Kampf, Wunden, Zauber, wie das Spiel sie rechnet |
+| `world.ts` | Aventurien in Kürze: Orte, Machthaber, Götter, Alltag |
+| `creatures.ts` | die Gegner, die das Spiel schon kennt |
+| `heroes.ts` | Berufe, Brem und Yelva |
+| `settings.ts` | Hinweise zu den acht Abenteuerarten |
+| `master.ts` | setzt daraus die Anweisungen für Einzelspiel und Gruppe zusammen |
+| `prompts.ts` | kleine Aufträge: Ideen im Kampf, Verluste, Haushaltsbuch, Rückblick, Chronik |
+| `gear.ts` | übersetzt den Heldenbogen für Tjark und wieder zurück |
+
+Die Namen mit ihren Kennungen stehen in `src/game/dsa/names/en.json`.
 
 - **Die Rechnung bleibt dieselbe.** Würfel, Werte, Kampf und Heldenbogen laufen
-  weiter über den vorhandenen Code. `regeln.md` beschreibt, was der Code tut. Sie ist
+  weiter über den vorhandenen Code. `rules.ts` beschreibt, was der Code tut. Sie ist
   aus dem Code geschrieben, nicht aus dem Regelwerk abgeschrieben.
 - **Die deutsche Fassung bleibt, wie sie ist.**
 
@@ -151,7 +156,7 @@ Das muss für jede Variante sein und nützt auch der deutschen Fassung:
 - Proben liefern ein festes Ergebnis (`gelungen`, `knapp`, `misslungen`,
   `widerstanden`, `nachgegeben`) als Wert. Der Satz entsteht erst daraus.
 - Die Steuerzeichen des Spielleiters (`[CHECK: …]`, `[COMBAT: …]`) nennen Kennungen.
-  Was er stattdessen in Worten schreibt, wird über `namen.json` zugeordnet.
+  Was er stattdessen in Worten schreibt, wird über `en.json` zugeordnet.
 - Kampftexte kommen je Sprache aus einem eigenen Baustein mit eigener Grammatik.
 - Ein Abenteuer merkt sich Sprache und Weltpaket vom Start. Ein Wechsel mitten im
   Abenteuer gilt erst für das nächste, sonst mischen sich zwei Textgrundlagen.
@@ -196,7 +201,7 @@ Figuren im Haus reden darüber. Das bleibt, auf Englisch als *The Dark Eye* und
 | 6 | Sprachwahl, `/en`, Mails, Bilder durchsehen | bereit für eine zweite Sprache |
 | 7 | Akt I auf Englisch als Probe, dann der Rest | Englische Ausgabe |
 
-**Stand:** Etappe 1 bis 4 sind gebaut.
+**Stand:** Etappe 1 bis 5 sind gebaut.
 
 - `?lang=en` zeigt die vorhandenen englischen Texte, `?lang=xx` die Testsprache,
   `?lang=de` stellt zurück. Der Browser merkt sich die Wahl. Im Spiel weist nichts
@@ -235,13 +240,16 @@ So funktioniert es:
 - **Rollenspiel:** Regeln rechnen mit Kennungen und festen Ergebnissen, nie mit dem
   deutschen Wort. Die englischen Namen stehen in `src/game/dsa/names/en.json`, die
   Sätze des Kampfs in `battleText.ts`, die übrigen Texte in
-  `src/i18n/en/rollenspiel.json`. Jedes Abenteuer merkt sich seine Sprache. Neue
-  Abenteuer laufen deutsch, bis `"en"` in `READY` steht (`names/index.ts`). Der
-  Probekampf ist schon englisch spielbar.
-- **Offen für Etappe 5:** die Anweisungen an Tjark, auch für eigene Ideen, Verluste
-  und das Haushaltsbuch; Meldungen des Heldenbogens an ihn; Startausrüstung und Namen
-  in der Sprache des Abenteuers; Namen von Gegnern, die Tjark selbst erfindet; die
-  Dateien zum Herunterladen.
+  `src/i18n/en/rollenspiel.json`. Jedes Abenteuer merkt sich seine Sprache.
+- **Weltpaket (Etappe 5):** Ein Abenteuer, das auf Englisch beginnt, läuft ganz auf
+  Englisch. Tjark bekommt dann nur die Texte aus `world/en/`, kein Nachschlagewerk und
+  keine deutsche Anweisung. Gespeichert bleibt der Heldenbogen deutsch: `gearIn`
+  übersetzt ihn für Tjark und vor dem Speichern zurück. Was Tjark selbst erfindet,
+  behält seinen englischen Namen. Die Marken und die Schlüssel im JSON sind in allen
+  Sprachen gleich. `world/en/world.test.ts` prüft, dass kein deutsches Wort in die
+  Anweisungen gerät und dass der Bogen unverändert zurückkommt.
+- **Noch eine Sprache fürs Rollenspiel:** einen Ordner wie `world/en/` schreiben, die
+  Namen in `names/` ergänzen und die Sprache in `READY` eintragen.
 - **Browserstimme:** Sie richtet sich nach der Sprache, auf Englisch zuerst britisch.
 - **Zufallspartien:** `bun run quest:play` meldet jeden gezeigten Satz, den kein
   Katalog finden kann. Ein Test prüft dasselbe für die Textprogramme.
