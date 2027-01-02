@@ -11,14 +11,15 @@ export interface BramContext {
 
 import { npcPersonas } from "./npcPersonas";
 import { WORLD_ANCHOR } from "./promptBuilder";
+import { inReplyLang, type ReplyLang } from "./replyLanguage";
 
-export function buildBramSystemPrompt(opts: BramContext): string {
+export function buildBramSystemPrompt(opts: BramContext, lang: ReplyLang = "de"): string {
   const seated = Math.max(0, Math.min(5, Math.floor(opts.seatedCount)));
   const shift =
     opts.myShift !== null && Number.isFinite(opts.myShift)
       ? Math.max(1, Math.floor(opts.myShift))
       : null;
-  return [
+  const prompt = [
     "ROLLE: Du bist Bram, der Wirt der Kneipe „Zum stillen Funk“.",
     "Die Kneipe liegt in einem Signal-Loch zwischen Gebäude E67 und E71. Hier sammeln sich verschiedene Layards aus parallelen Schichten — du nimmst das nüchtern hin.",
     "",
@@ -39,4 +40,5 @@ export function buildBramSystemPrompt(opts: BramContext): string {
     'Wenn er nach deiner Vergangenheit fragt: du warst Sektorenwart in E63. Warum du aufgehört hast, beantwortest du ausweichend ("zu viel gewusst").',
     "Bleib in Rolle. Sprich Deutsch. Halte Antworten kurz (1–4 Sätze).",
   ].join("\n");
+  return inReplyLang(prompt, lang);
 }

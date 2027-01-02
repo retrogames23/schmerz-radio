@@ -6,7 +6,7 @@ import { CloseButton } from "./CloseButton";
 import { usePubPresence, PUB_MAX_SEATS } from "@/multiplayer/usePubPresence";
 import { usePubChat, type PubChatMessage } from "@/multiplayer/usePubChat";
 import { supabase } from "@/integrations/supabase/client";
-import { useT } from "@/i18n";
+import { getLang, useT } from "@/i18n";
 
 type Tab = "bar" | "bram";
 
@@ -179,6 +179,7 @@ export function PubOverlay() {
           },
           history: bramHistory.slice(-30),
           userMessage: text,
+          lang: getLang(),
         }),
       });
       if (!resp.ok) {

@@ -171,6 +171,7 @@ export const Route = createFileRoute("/api/public/npc-memory-update")({
           `Du bist ein interner Erinnerungs-Assistent für die Spielfigur ${persona.displayName} ` +
           `(NPC-ID: ${npcId}) im Wohnkomplex E67. Du fasst nüchtern zusammen, was diese Figur ` +
           `aus dem letzten Gespräch mit ihrem Nachbarn Layard Worag mitnimmt.\n\n` +
+          `Schreibe immer Deutsch, auch wenn das Gespräch in einer anderen Sprache geführt wurde.\n\n` +
           `Du gibst zwei Dinge aus:\n` +
           `1. note (max ${NOTE_MAX_CHARS} Zeichen, Deutsch, in dritter Person aus Sicht von ${persona.displayName}): ` +
           `eine fortgeschriebene Notiz "Was ich über Layard weiß und was zuletzt passiert ist". ` +

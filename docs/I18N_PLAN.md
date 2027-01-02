@@ -1,6 +1,6 @@
 # Mehrsprachigkeit: Bauplan
 
-Stand: 2.1.2027. Etappe 1 und 2 sind gebaut (Abschnitt 9). Die Entscheidungen in
+Stand: 2.1.2027. Etappe 1 bis 3 sind gebaut (Abschnitt 9). Die Entscheidungen in
 Abschnitt 10 sind getroffen. Ton und Vorgehen der Übersetzung stehen in
 `docs/UEBERSETZUNG.md`.
 
@@ -196,14 +196,16 @@ Figuren im Haus reden darüber. Das bleibt, auf Englisch als *The Dark Eye* und
 | 6 | Sprachwahl, `/en`, Mails, Bilder durchsehen | bereit für eine zweite Sprache |
 | 7 | Akt I auf Englisch als Probe, dann der Rest | Englische Ausgabe |
 
-**Stand:** Etappe 1 und 2 sind gebaut.
+**Stand:** Etappe 1 bis 3 sind gebaut.
 
 - `?lang=en` zeigt die vorhandenen englischen Texte, `?lang=xx` die Testsprache,
   `?lang=de` stellt zurück. Der Browser merkt sich die Wahl. Im Spiel weist nichts
   darauf hin.
 - Das ganze Hauptspiel läuft durch die Übersetzung, samt Bedienoberfläche, Terminals,
-  Workbench, FastWeb und Servermeldungen. Ausgenommen sind Rollenspiel, KI-Antworten,
-  Impressum und Mails.
+  Workbench, FastWeb und Servermeldungen. Ausgenommen sind Rollenspiel, Impressum und
+  Mails.
+- Figuren, MARV-9, Bram, die Chaträume und `auskunft.bin` antworten auf Englisch, wenn
+  Englisch gewählt ist. An echten Antworten ist das noch nicht geprüft.
 - Englisch gibt es die Bedienoberfläche und die Probe aus `PROBE_EN.md`. Geschichte
   und Terminalausgaben bleiben bis Etappe 7 deutsch.
 - `bun run i18n:check` zählt je Bereich, was fehlt. Mit `--offen` nennt es fest
@@ -225,6 +227,12 @@ So funktioniert es:
   `befehl` (Lotti, Wartungsrechner): deutsches Wort → `"take | get"`, das erste ist das
   übliche. Die deutschen Worte gelten weiter. Die Gegenstände des Textadventures
   kommen mit Etappe 7 dazu, ebenso seine Texte. Programm- und Dateinamen bleiben.
+- **KI-Gespräche:** Jede Anfrage nennt die Sprache (`lang`). `replyLanguage.ts` tauscht
+  die Sprachregel und hängt Ton, Wortliste und Anrede an. Unbekannte Sprachen gelten
+  als Deutsch. Die deutschen Anweisungen sind Zeichen für Zeichen gleich geblieben.
+  Feste Zeilen der Figuren stehen im Katalog. Tjarks Rückblick zitiert die Chronik,
+  sie bleibt bis Etappe 4 in der Sprache des Abenteuers.
+- **Browserstimme:** Sie richtet sich nach der Sprache, auf Englisch zuerst britisch.
 - **Zufallspartien:** `bun run quest:play` meldet jeden gezeigten Satz, den kein
   Katalog finden kann. Ein Test prüft dasselbe für die Textprogramme.
 

@@ -21,56 +21,75 @@ let currentFetch: AbortController | null = null;
 let currentSpeechFinalizer: (() => void) | null = null;
 
 /**
- * Bevorzugte deutsche Browser-Stimmen für den Erzähler (SYSTEM), wenn
+ * Bevorzugte Browser-Stimmen je Sprache für den Erzähler (SYSTEM), wenn
  * der ElevenLabs-Fallback greift. Wir nehmen bewusst weibliche, möglichst
  * "natural"/"neural" Stimmen, weil die deutlich weniger roboterhaft
  * klingen als die männlichen Default-Stimmen vieler OS.
  *
  * Reihenfolge = Priorität. Der erste Treffer (case-insensitive Substring)
- * gewinnt. Fallback ist die System-Default-Stimme für `de-DE`.
+ * gewinnt. Fallback ist die System-Default-Stimme der Sprache.
  */
-const NARRATOR_FALLBACK_VOICE_HINTS = [
-  // macOS / iOS — Premium/Enhanced sind die "natural"-Varianten
-  "Anna (Premium)",
-  "Anna (Enhanced)",
-  "Petra (Premium)",
-  "Petra (Enhanced)",
-  "Helena (Premium)",
-  "Helena (Enhanced)",
-  // Windows / Edge "Online (Natural)"-Stimmen
-  "Katja Online (Natural)",
-  "Hedda Online (Natural)",
-  "Amala Online (Natural)",
-  // Google Chrome
-  "Google Deutsch",
-  // Plain-Varianten als letzter Ausweg
-  "Anna",
-  "Petra",
-  "Helena",
-  "Katja",
-  "Hedda",
-] as const;
+const NARRATOR_VOICE_HINTS: Record<string, string[]> = {
+  de: [
+    // macOS / iOS — Premium/Enhanced sind die "natural"-Varianten
+    "Anna (Premium)",
+    "Anna (Enhanced)",
+    "Petra (Premium)",
+    "Petra (Enhanced)",
+    "Helena (Premium)",
+    "Helena (Enhanced)",
+    // Windows / Edge "Online (Natural)"-Stimmen
+    "Katja Online (Natural)",
+    "Hedda Online (Natural)",
+    "Amala Online (Natural)",
+    // Google Chrome
+    "Google Deutsch",
+    // Plain-Varianten als letzter Ausweg
+    "Anna",
+    "Petra",
+    "Helena",
+    "Katja",
+    "Hedda",
+    "Amala",
+    "Marlene",
+    "Vicki",
+    "Claudia",
+    "Sabine",
+    "Stefanie",
+  ],
+  en: [
+    "Serena (Premium)",
+    "Serena (Enhanced)",
+    "Kate (Premium)",
+    "Kate (Enhanced)",
+    "Sonia Online (Natural)",
+    "Libby Online (Natural)",
+    "Google UK English Female",
+    "Serena",
+    "Kate",
+    "Martha",
+    "Sonia",
+    "Libby",
+    "Hazel",
+  ],
+};
 
-function pickNarratorVoice(): SpeechSynthesisVoice | null {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    return null;
-  }
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices.length) return null;
-
-  const german = voices.filter((v) => /^de(-|_)/i.test(v.lang));
-  if (!german.length) return null;
-
-  for (const hint of NARRATOR_FALLBACK_VOICE_HINTS) {
-    const match = german.find((v) => v.name.toLowerCase().includes(hint.toLowerCase()));
-    if (match) return match;
-  }
-  // Falls nichts auf der Wunschliste passt: erste deutsche Stimme nehmen,
-  // die nach weiblichem Namen klingt — sonst irgendeine deutsche Stimme.
-  const female = german.find((v) =>
-    /(anna|petra|helena|katja|hedda|amala|marlene|vicki|claudia|sabine|stefanie)/i.test(v.name),
-  );
-  return female ?? german[0] ?? null;
+/** Beste Stimme für einen Sprachcode wie `en-GB`, sonst null. */
+export function narratorVoice<V extends Pick<SpeechSynthesisVoice, "lang" | "name">>(
+  all: readonly V[],
+  locale: string,
+): V | null {
+  const code = (v: V) => v.lang.toLowerCase().replace("_", "-");
+  const lang = locale.slice(0, 2).toLowerCase();
+  const voices = all.filter((v) => code(v).startsWith(`${lang}-`));
+  // Eine Stimme aus dem richtigen Land geht vor: Die Texte sind britisch.
+  const local = voices.filter((v) => code(v) === locale.toLowerCase());
+  for (const list of [local, voices])
+    for (const hint of NARRATOR_VOICE_HINTS[lang] ?? []) {
+      const match = list.find((v) => v.name.toLowerCase().includes(hint.toLowerCase()));
+      if (match) return match;
+    }
+  return local[0] ?? voices[0] ?? null;
 }
 
 /** Stimme des Browsers, solange eine Zeile noch keine Aufnahme hat. */
@@ -85,11 +104,11 @@ function browserFallback(text: string, volume: number, narrator: boolean): Promi
   u.lang = LOCALES[lang];
   u.volume = volume;
 
-  // Für den Erzähler eine möglichst natürliche deutsche Stimme wählen.
+  // Für den Erzähler eine möglichst natürliche Stimme wählen.
   // Andere Sprecher behalten die System-Default — die TTS-Stimmen sind
   // ohnehin der Normalfall, der Browser-Fallback nur ein Notnagel.
-  if (narrator && lang !== "en") {
-    const voice = pickNarratorVoice();
+  if (narrator) {
+    const voice = narratorVoice(synth.getVoices(), LOCALES[lang]);
     if (voice) {
       u.voice = voice;
       // Etwas langsamer + etwas tiefer, damit die Stimme erzählerischer
@@ -249,9 +268,8 @@ export function stopSpeech() {
 /**
  * Vorab die Browser-Stimmenliste initialisieren. Auf Chrome/Edge wird
  * `getVoices()` erst nach dem `voiceschanged`-Event befüllt; ohne Warm-up
- * würde der allererste Fallback noch keine deutsche Stimme finden und
- * auf den globalen Default zurückfallen (oft eine englische Roboter-
- * Stimme).
+ * würde der allererste Fallback noch keine passende Stimme finden und
+ * auf den globalen Default zurückfallen (oft eine Roboter-Stimme).
  */
 export function preloadVoices() {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;

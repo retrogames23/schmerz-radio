@@ -15,6 +15,7 @@ import {
   AUSKUNFT_TRANSFER_RULES,
   stationSystemPrompt,
 } from "@/game/auskunftPrompt";
+import { auskunftStyle, replyLang } from "@/game/replyLanguage";
 
 /**
  * `auskunft.bin` — amtliches Auskunftssystem im Terminal.
@@ -112,7 +113,8 @@ export const Route = createFileRoute("/api/public/auskunft")({
         } catch {
           return json(400, { error: "Invalid JSON" });
         }
-        const b = body as { question?: unknown; history?: unknown; station?: unknown };
+        const b = body as { question?: unknown; history?: unknown; station?: unknown; lang?: unknown };
+        const style = auskunftStyle(replyLang(b.lang));
         const question = sanitize(b.question, 600);
         if (question.length < 1) return json(400, { error: "Leere Anfrage." });
         const station = sanitize(b.station, 80);
@@ -149,6 +151,7 @@ export const Route = createFileRoute("/api/public/auskunft")({
               model: AUSKUNFT_MODEL,
               messages: [
                 { role: "system", content: systemPrompt },
+                ...(style ? [{ role: "system" as const, content: style }] : []),
                 ...historyMessages,
                 { role: "user", content: question },
               ],

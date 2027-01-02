@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getChatRoom, type ChatRoomId } from "@/game/fastWebChat/rooms";
 import { getFreshAccessToken } from "@/auth/freshToken";
 import { onCloudError } from "@/llm/cloudLlmRuntime";
+import { getLang, useT } from "@/i18n";
 import { chatLiveTrack } from "@/dev/chatLive";
 
 export interface FastWebChatMessage {
@@ -78,6 +79,7 @@ export interface FastWebChatApi {
 
 export function useFastWebChat(active: boolean, roomId: ChatRoomId = "amiga"): FastWebChatApi {
   const room = getChatRoom(roomId);
+  const tr = useT();
   const [state, setState] = useState<PersistedState>(() =>
     typeof window === "undefined"
       ? { v: 1, messages: [], count: 0, sleepingUntil: null }
@@ -143,7 +145,7 @@ export function useFastWebChat(active: boolean, roomId: ChatRoomId = "amiga"): F
         id: newId(),
         ts: Date.now(),
         persona: wake.persona,
-        text: wake.text,
+        text: tr(wake.text),
         kind: "persona",
       };
       persist({
@@ -154,7 +156,7 @@ export function useFastWebChat(active: boolean, roomId: ChatRoomId = "amiga"): F
       });
       setError(null);
     }
-  }, [persist, room]);
+  }, [persist, room, tr]);
 
   useEffect(() => {
     if (!active) return;
@@ -184,13 +186,13 @@ export function useFastWebChat(active: boolean, roomId: ChatRoomId = "amiga"): F
         id: newId(),
         ts: t,
         persona: bye.persona,
-        text: bye.text,
+        text: tr(bye.text),
         kind: "persona",
       });
     }
     messages = messages.slice(-MAX_BUFFER);
     persist({ v: 1, messages, count: prev.count, sleepingUntil: until });
-  }, [persist, room]);
+  }, [persist, room, tr]);
 
   const callServer = useCallback(
     async (trigger: "idle" | "player", chooseFrom?: string[]): Promise<void> => {
@@ -235,6 +237,7 @@ export function useFastWebChat(active: boolean, roomId: ChatRoomId = "amiga"): F
             chooseFrom: chooseFrom ?? room.personaIds,
             playerName,
             room: room.id,
+            lang: getLang(),
           }),
         });
         if (!resp.ok) {

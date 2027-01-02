@@ -6,6 +6,7 @@ import { npcPersonas, personaFlags } from "@/game/npcPersonas";
 import { buildSystemPrompt, getFewshotMetaDeflection } from "@/game/promptBuilder";
 import { buildBramSystemPrompt } from "@/game/bramPrompt";
 import { buildMarvSystemPrompt, MARV_EMPATHY_RATER_PROMPT } from "@/game/marvPrompt";
+import { inReplyLang, replyLang, replyStyle } from "@/game/replyLanguage";
 import type { StoryFlag } from "@/game/types";
 import { createClient } from "@supabase/supabase-js";
 
@@ -234,7 +235,9 @@ export const Route = createFileRoute("/api/public/npc-chat")({
           history?: unknown;
           userMessage?: unknown;
           anonId?: unknown;
+          lang?: unknown;
         };
+        const lang = replyLang(b.lang);
         const anonIdRaw = typeof b.anonId === "string" ? b.anonId : "";
         const anonId = /^[0-9a-zA-Z_-]{8,64}$/.test(anonIdRaw) ? anonIdRaw : null;
         if (!uid) {
@@ -367,17 +370,20 @@ export const Route = createFileRoute("/api/public/npc-chat")({
             delta,
             justUnlocked,
           };
-          systemPrompt = buildMarvSystemPrompt({
-            empathyScore: newScore,
-            unlocked: unlockedAfter,
-            justUnlocked,
-            oiled: marvBefore.oiled,
-            messageCount: marvBefore.message_count,
-          });
+          systemPrompt = buildMarvSystemPrompt(
+            {
+              empathyScore: newScore,
+              unlocked: unlockedAfter,
+              justUnlocked,
+              oiled: marvBefore.oiled,
+              messageCount: marvBefore.message_count,
+            },
+            lang,
+          );
         } else if (npcId === "bram") {
           const seatedCount = typeof ctxRaw.seatedCount === "number" ? ctxRaw.seatedCount : 0;
           const myShift = typeof ctxRaw.myShift === "number" ? ctxRaw.myShift : null;
-          systemPrompt = buildBramSystemPrompt({ seatedCount, myShift });
+          systemPrompt = buildBramSystemPrompt({ seatedCount, myShift }, lang);
         } else {
           const persona = npcPersonas[npcId];
           const sceneTitle = sanitizePromptField(ctxRaw.sceneTitle, 120);
@@ -399,12 +405,16 @@ export const Route = createFileRoute("/api/public/npc-chat")({
           const playedDialogIds = playedRaw
             .filter((d): d is string => typeof d === "string" && allowedDialogIds.has(d))
             .slice(0, 64);
-          systemPrompt = buildSystemPrompt(persona, {
-            sceneTitle,
-            resonance,
-            activeFlags,
-            playedDialogIds,
-          });
+          systemPrompt = buildSystemPrompt(
+            persona,
+            {
+              sceneTitle,
+              resonance,
+              activeFlags,
+              playedDialogIds,
+            },
+            lang,
+          );
         }
         // Langzeitgedächtnis laden: Notiz dieses NPC + Flurfunk, der ihn
         // erreicht haben darf. Nur als zusätzlicher System-Kontext —
@@ -505,15 +515,17 @@ export const Route = createFileRoute("/api/public/npc-chat")({
         const memoryPrompt = memoryBlocks.join("\n\n");
 
         // Few-Shot: zeigt dem Modell, wie eine Meta-Frage in Rolle bleibt.
-        const fewshot = getFewshotMetaDeflection(persona).flatMap((f) => [
+        const fewshot = getFewshotMetaDeflection(persona, lang).flatMap((f) => [
           { role: "user" as const, content: f.user },
           { role: "assistant" as const, content: f.assistant },
         ]);
 
+        const style = replyStyle(lang);
         const messages = [
-          { role: "system", content: serverGuard },
+          { role: "system", content: inReplyLang(serverGuard, lang) },
           { role: "system", content: systemPrompt },
           ...(memoryPrompt ? [{ role: "system" as const, content: memoryPrompt }] : []),
+          ...(style ? [{ role: "system" as const, content: style }] : []),
           ...fewshot,
           ...recentMessages,
           ...history,
