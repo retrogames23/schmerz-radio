@@ -30,6 +30,8 @@ import {
 } from "@/game/dsa/pendingMasterNotes";
 import { giveIn, rollCheck } from "@/game/dsa/checkLine";
 import { flawsOf, flawValue } from "@/game/dsa/flaws";
+import { storedLang, type DsaLang } from "@/game/dsa/names";
+import { getLang, useT } from "@/i18n";
 import { readIdea, type IdeaAnswer } from "@/game/dsa/ideas";
 import { fairCheck } from "@/game/dsa/difficulty";
 import type { HeroMemory } from "@/game/dsa/heroMemory";
@@ -73,6 +75,8 @@ function readEnterSubmits(): boolean {
  */
 
 interface ServerReply {
+  /** Nur beim Start: die Sprache dieses Abenteuers. */
+  lang?: DsaLang;
   reply: string;
   parsed: ParsedMasterTurn;
   imageTag: string;
@@ -88,6 +92,7 @@ interface ServerReply {
 }
 
 interface LoadedAdventure {
+  character_snapshot?: { lang?: DsaLang };
   setting: DsaSettingId;
   messages: { role: "user" | "assistant" | "system"; content: string }[];
   current_image_tag: string;
@@ -224,19 +229,21 @@ function normalizeHeroSlot(value: number | undefined): 1 | 2 | 3 | 4 | 5 | 6 {
  * Read-only Anzeige des KI-Meister-Modells (für alle gleich).
  */
 function DsaModelBadge() {
+  const t = useT();
   return (
     <span
       className="hidden sm:inline-flex items-center gap-1.5 rounded border border-[#3a2c1a]/40 bg-[#f5e6c8]/60 px-2 py-1 text-[11px] font-serif text-[#2a1f10] shadow-sm"
-      title="KI-Meister: DeepSeek V4.1 Flash"
+      title={t("KI-Meister: DeepSeek V4.1 Flash")}
     >
       <Cpu className="h-3 w-3 opacity-70" strokeWidth={2} aria-hidden />
-      <span className="opacity-70">KI:</span>
-      <span className="font-semibold">DeepSeek</span>
+      <span className="opacity-70">{t("KI:")}</span>
+      <span className="font-semibold">{t("DeepSeek")}</span>
     </span>
   );
 }
 
 export function DsaLlmAdventureScene() {
+  const t = useT();
   const {
     dsaAdventureOpen,
     dsaCharacter,
@@ -285,6 +292,7 @@ export function DsaLlmAdventureScene() {
   const [endState, setEndState] = useState<AdventureStatus | null>(null);
   const [endAp, setEndAp] = useState<{ value: number; reason: string } | null>(null);
   const [settingId, setSettingId] = useState<DsaSettingId | null>(null);
+  const [advLang, setAdvLang] = useState<DsaLang>("de");
   const [imageZoomed, setImageZoomed] = useState(false);
   const turnIdRef = useRef(0);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -367,6 +375,7 @@ export function DsaLlmAdventureScene() {
         const adv = data.adventure;
         setImageTag(adv.current_image_tag || "forest_path");
         setSettingId(adv.setting);
+        setAdvLang(storedLang(adv.character_snapshot));
         // Verlauf rekonstruieren — nur user/assistant, keine System-Cues.
         const restored: typeof turns = [];
         for (const m of adv.messages) {
@@ -577,6 +586,7 @@ export function DsaLlmAdventureScene() {
           setting: settingId,
           heroSlot,
           character: healed,
+          lang: getLang(),
           sheet: sheetOf(healed),
           ...(wishBrief ? { wishBrief } : {}),
         },
@@ -593,6 +603,7 @@ export function DsaLlmAdventureScene() {
       const data = (await r.json()) as ServerReply;
       setTurns([]);
       setSettingId(settingId);
+      setAdvLang(storedLang(data));
       setMode({ kind: "play" });
       // SID gegen Cloud-Hydration sperren: ein verspätet eintreffender
       // `cloudFetchActiveSessionId`-Aufruf darf die SID nicht rotieren,
@@ -671,6 +682,8 @@ export function DsaLlmAdventureScene() {
       fairCheck(heroCheck, taw),
       dsaCharacter.attrs as Record<string, number>,
       taw,
+      undefined,
+      advLang,
     );
     setPendingCheck(null);
     void handleSend({ override: line });
@@ -679,7 +692,7 @@ export function DsaLlmAdventureScene() {
   function handleGiveIn() {
     if (!pendingCheck) return;
     setPendingCheck(null);
-    void handleSend({ override: giveIn(pendingCheck) });
+    void handleSend({ override: giveIn(pendingCheck, advLang) });
   }
 
   /** Tjark beurteilt eine eigene Idee im Kampf. null = nicht erreichbar, dann gilt die Wortliste. */
@@ -694,7 +707,7 @@ export function DsaLlmAdventureScene() {
       );
       if (!r.ok) return null;
       const { idea } = (await r.json()) as { idea?: unknown };
-      return idea ? readIdea(idea, text, (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "")) : null;
+      return idea ? readIdea(idea, text, (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : ""), advLang) : null;
     };
     return Promise.race([ask().catch(() => null), stop]);
   }
@@ -885,10 +898,10 @@ export function DsaLlmAdventureScene() {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="text-xs uppercase tracking-[0.3em] opacity-70">
-                Tjark erzählt
+                {t("Tjark erzählt")}
               </div>
               <h2 className="font-serif text-xl sm:text-2xl mt-1 truncate">
-                {dsaCharacter.name} · {dsaCharacter.className}
+                {dsaCharacter.name} · {t(dsaCharacter.className)}
               </h2>
             </div>
             <div className="flex shrink-0 items-center gap-2 mr-10">
@@ -896,8 +909,8 @@ export function DsaLlmAdventureScene() {
               <button
                 type="button"
                 onClick={toggleFullscreen}
-                title={isFullscreen ? "Vollbild verlassen" : "Vollbild"}
-                aria-label={isFullscreen ? "Vollbild verlassen" : "Vollbild aktivieren"}
+                title={isFullscreen ? t("Vollbild verlassen") : t("Vollbild")}
+                aria-label={isFullscreen ? t("Vollbild verlassen") : t("Vollbild aktivieren")}
                 className="hidden sm:inline-flex items-center justify-center rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-2 py-1.5 text-[#2a1f10] hover:bg-[#f1d99a]"
               >
                 {isFullscreen ? (
@@ -909,7 +922,7 @@ export function DsaLlmAdventureScene() {
               <button
                 type="button"
                 onClick={toggleDsaSheet}
-                title="Charakterbogen (C)"
+                title={t("Charakterbogen (C)")}
                 className={
                   "inline-flex items-center gap-1.5 rounded border-2 px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all " +
                   (dsaSheetOpen
@@ -918,7 +931,7 @@ export function DsaLlmAdventureScene() {
                 }
               >
                 <ScrollText className="h-3.5 w-3.5" strokeWidth={2.5} />
-                <span>Bogen</span>
+                <span>{t("Bogen")}</span>
               </button>
             </div>
           </div>
@@ -928,7 +941,7 @@ export function DsaLlmAdventureScene() {
         {mode.kind === "loading" && (
           <div className="flex-1 flex items-center justify-center py-16 text-[#2a1f10]">
             <Loader2 className="h-6 w-6 animate-spin" />
-            <span className="ml-3 font-serif text-lg">Tjark blättert in seinen Notizen …</span>
+            <span className="ml-3 font-serif text-lg">{t("Tjark blättert in seinen Notizen …")}</span>
           </div>
         )}
 
@@ -944,14 +957,14 @@ export function DsaLlmAdventureScene() {
 
         {mode.kind === "loadError" && (
           <div className="flex-1 px-6 py-16 text-center text-[#2a1f10]">
-            <p className="font-serif text-lg">Tjark findet seine Notizen gerade nicht.</p>
-            <p className="mt-1 text-sm">{mode.error}</p>
+            <p className="font-serif text-lg">{t("Tjark findet seine Notizen gerade nicht.")}</p>
+            <p className="mt-1 text-sm">{t(mode.error)}</p>
             <button
               type="button"
               onClick={() => setLoadAttempt((n) => n + 1)}
               className="mt-5 inline-flex min-h-11 items-center gap-2 rounded border-2 border-[#3a2c1a] bg-[#3a2c1a] px-4 text-xs font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#2a1f10]"
             >
-              <RotateCcw className="h-4 w-4" strokeWidth={2.5} /> Nochmal versuchen
+              <RotateCcw className="h-4 w-4" strokeWidth={2.5} /> {t("Nochmal versuchen")}
             </button>
           </div>
         )}
@@ -959,6 +972,7 @@ export function DsaLlmAdventureScene() {
         {mode.kind === "play" && (
           <>
             <HeroBar
+              lang={advLang}
               character={dsaCharacter}
               onUse={busy || endState || pendingCombat || retry?.kind === "combat" ? undefined : startPhrase}
             />
@@ -967,7 +981,7 @@ export function DsaLlmAdventureScene() {
                 <button
                   type="button"
                   onClick={() => setImageZoomed(true)}
-                  title="Bild vergrößern"
+                  title={t("Bild vergrößern")}
                   className="relative block w-full cursor-zoom-in focus:outline-none overflow-hidden rounded-sm"
                   style={{
                     WebkitMaskImage:
@@ -978,7 +992,7 @@ export function DsaLlmAdventureScene() {
                 >
                   <img
                     src={imgSrc}
-                    alt={sceneCaption(imageTag) ?? "Szene"}
+                    alt={t(sceneCaption(imageTag) ?? "Szene")}
                     loading="lazy"
                     className="w-full h-24 sm:h-40 object-cover sepia-[.25] saturate-[.85]"
                     style={{ objectPosition: `50% ${sceneFocus(imageTag)}%` }}
@@ -991,7 +1005,7 @@ export function DsaLlmAdventureScene() {
                 </button>
                 {sceneCaption(imageTag) && (
                   <figcaption className="mt-1 text-center font-serif italic text-xs sm:text-sm tracking-wide text-[#2a1f10]/70">
-                    ❧ {sceneCaption(imageTag)} ❧
+                    ❧ {t(sceneCaption(imageTag) ?? "")} ❧
                   </figcaption>
                 )}
               </figure>
@@ -1028,7 +1042,7 @@ export function DsaLlmAdventureScene() {
                 {busy && (
                   <div className="mb-2 flex items-center gap-2 italic text-[#2a1f10]/70 font-serif">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Tjark überlegt …
+                    {t("Tjark überlegt …")}
                   </div>
                 )}
                 {error && !busy && (
@@ -1036,14 +1050,14 @@ export function DsaLlmAdventureScene() {
                     role="alert"
                     className="mb-2 flex items-center justify-between gap-3 rounded border-2 border-red-900/40 bg-red-100/60 px-3 py-2 text-sm text-red-900"
                   >
-                    <span>{error}</span>
+                    <span>{t(error)}</span>
                     {retry && (
                       <button
                         type="button"
                         onClick={handleRetry}
                         className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded border-2 border-red-900/60 bg-[#fbf2d8] px-3 text-xs font-bold uppercase tracking-wider hover:bg-[#f1d99a]"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.5} /> Nochmal
+                        <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.5} /> {t("Nochmal")}
                       </button>
                     )}
                   </div>
@@ -1075,7 +1089,7 @@ export function DsaLlmAdventureScene() {
                     className="mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded border-2 border-[#6b1a0e] bg-[#6b1a0e] px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#4f1209]"
                   >
                     <Swords className="h-4 w-4" strokeWidth={2.5} />
-                    Die Waffen ziehen!
+                    {t("Die Waffen ziehen!")}
                   </button>
                 )}
                 <div className="flex items-end gap-2">
@@ -1100,8 +1114,8 @@ export function DsaLlmAdventureScene() {
                     }}
                     placeholder={
                       pendingCombat
-                        ? "Erst der Kampf …"
-                        : `Was tut ${dsaCharacter.name}?`
+                        ? t("Erst der Kampf …")
+                        : t("Was tut {name}?", { vars: { name: dsaCharacter.name } })
                     }
                     rows={2}
                     disabled={busy || !!pendingCombat || retry?.kind === "combat"}
@@ -1112,10 +1126,10 @@ export function DsaLlmAdventureScene() {
                       type="button"
                       onClick={() => void handleSend({ outtime: true })}
                       disabled={busy || !composerText.trim() || !!pendingCombat || retry?.kind === "combat"}
-                      title="Als Outtime-Frage an Tjark (Regeln, Welt, Meta) schicken"
+                      title={t("Als Outtime-Frage an Tjark (Regeln, Welt, Meta) schicken")}
                       className="inline-flex items-center justify-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#2a1f10] hover:bg-[#f1d99a] disabled:opacity-50"
                     >
-                      Outtime
+                      {t("Outtime")}
                     </button>
                     <button
                       type="button"
@@ -1124,14 +1138,14 @@ export function DsaLlmAdventureScene() {
                       className="inline-flex items-center justify-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#3a2c1a] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#2a1f10] disabled:opacity-50"
                     >
                       <Send className="h-3.5 w-3.5" strokeWidth={2.5} />
-                      Sagen
+                      {t("Sagen")}
                     </button>
                   </div>
                 </div>
                 {askEnd && (
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded border-2 border-[#3a2c1a]/50 bg-[#fbf2d8] px-3 py-2 text-sm text-[#2a1f10]">
                     <span className="font-serif">
-                      Abenteuer abbrechen? Dafür gibt es keine Abenteuerpunkte.
+                      {t("Abenteuer abbrechen? Dafür gibt es keine Abenteuerpunkte.")}
                     </span>
                     <span className="flex gap-2">
                       <button
@@ -1139,14 +1153,14 @@ export function DsaLlmAdventureScene() {
                         onClick={() => void handleEndAdventure()}
                         className="min-h-11 rounded border-2 border-[#6b1a0e] bg-[#6b1a0e] px-3 text-xs font-bold uppercase tracking-wider text-[#f1e6c8]"
                       >
-                        Abbrechen
+                        {t("Abbrechen")}
                       </button>
                       <button
                         type="button"
                         onClick={() => setAskEnd(false)}
                         className="min-h-11 rounded border-2 border-[#3a2c1a] px-3 text-xs font-bold uppercase tracking-wider"
                       >
-                        Weiterspielen
+                        {t("Weiterspielen")}
                       </button>
                     </span>
                   </div>
@@ -1156,10 +1170,10 @@ export function DsaLlmAdventureScene() {
                     <button
                       type="button"
                       onClick={handleStandUp}
-                      title="Der Stand bleibt gespeichert"
+                      title={t("Der Stand bleibt gespeichert")}
                       className="inline-flex items-center gap-1 py-1 hover:text-[#2a1f10]"
                     >
-                      <LogOut className="h-3 w-3" /> Vom Tisch aufstehen
+                      <LogOut className="h-3 w-3" /> {t("Vom Tisch aufstehen")}
                     </button>
                     <button
                       type="button"
@@ -1167,7 +1181,7 @@ export function DsaLlmAdventureScene() {
                       disabled={busy}
                       className="inline-flex items-center gap-1 py-1 hover:text-[#2a1f10] disabled:opacity-50"
                     >
-                      <Flag className="h-3 w-3" /> Abenteuer beenden
+                      <Flag className="h-3 w-3" /> {t("Abenteuer beenden")}
                     </button>
                   </span>
                   {!isCoarse && (
@@ -1178,7 +1192,7 @@ export function DsaLlmAdventureScene() {
                         onChange={(e) => setEnterSubmits(e.target.checked)}
                         className="h-3 w-3 accent-[#3a2c1a]"
                       />
-                      Enter = Abschicken
+                      {t("Enter = Abschicken")}
                     </label>
                   )}
                   <span>{composerText.length}/500</span>
@@ -1196,6 +1210,7 @@ export function DsaLlmAdventureScene() {
           intent={combat.intent}
           hero={combat.hero}
           sceneTag={imageTag}
+          lang={advLang}
           askIdea={askIdea}
           onDone={(r) => void handleCombatDone(r)}
         />
@@ -1212,7 +1227,7 @@ export function DsaLlmAdventureScene() {
           />
           <img
             src={imgSrc}
-            alt="Szene (vergrößert)"
+            alt={t("Szene (vergrößert)")}
             className="max-h-full max-w-full object-contain shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />
@@ -1227,6 +1242,7 @@ export function DsaLlmAdventureScene() {
 // ──────────────────────────────────────────────────────────────
 
 function MasterTurn({ lines }: { lines: SpokenLine[] }) {
+  const t = useT();
   return (
     <div className="space-y-1.5">
       {lines.map((l, i) => (
@@ -1243,10 +1259,10 @@ function MasterTurn({ lines }: { lines: SpokenLine[] }) {
             }
           >
             {l.speaker === "TJARK"
-              ? "Tjark (Meister)"
+              ? t("Tjark (Meister)")
               : l.speaker === "BREM"
-                ? "Brem (Streuner)"
-                : "Yelva (Elfe)"}
+                ? t("Brem (Streuner)")
+                : t("Yelva (Elfe)")}
           </span>
           )}
           <span>{l.text}</span>
@@ -1277,6 +1293,7 @@ function SettingPicker({
   onPick: (id: DsaSettingId, level: FightLevel, wishBrief?: string) => void;
   onStandUp: () => void;
 }) {
+  const t = useT();
   const { user } = useAuth();
   const donation = useDonationStatus();
   const isDonor = !!user && donation.unlocked;
@@ -1292,11 +1309,10 @@ function SettingPicker({
           <span className="inline-block mr-2 text-[10px] font-bold uppercase tracking-widest bg-[#3a2c1a] text-[#f1e6c8] px-1.5 py-0.5 rounded">
             Tjark
           </span>
-          Also gut. Brem (Streuner) schiebt die Würfel hin und her, Yelva
-          (Elfe) poliert ihre Brille. Worauf hast du heute Lust?
+          {t("Also gut. Brem (Streuner) schiebt die Würfel hin und her, Yelva (Elfe) poliert ihre Brille. Worauf hast du heute Lust?")}
         </p>
         <p id="dsa-fight-level" className="text-xs uppercase tracking-[0.3em] opacity-60 mt-6 mb-3">
-          Wie schwer sollen die Kämpfe sein?
+          {t("Wie schwer sollen die Kämpfe sein?")}
         </p>
         <div role="radiogroup" aria-labelledby="dsa-fight-level" className="grid grid-cols-3 gap-2 sm:gap-3">
           {FIGHT_LEVELS.map((l) => (
@@ -1312,18 +1328,18 @@ function SettingPicker({
                 (level === l.id ? "bg-[#3a2c1a] text-[#f1e6c8]" : "bg-[#fbf2d8] hover:bg-[#f1d99a]")
               }
             >
-              <span className="block font-serif text-base font-bold">{l.title}</span>
-              <span className="block text-xs leading-snug opacity-80">{l.hint}</span>
+              <span className="block font-serif text-base font-bold">{t(l.title)}</span>
+              <span className="block text-xs leading-snug opacity-80">{t(l.hint)}</span>
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs opacity-70">Gilt für das ganze Abenteuer.</p>
+        <p className="mt-2 text-xs opacity-70">{t("Gilt für das ganze Abenteuer.")}</p>
         <p className="text-xs uppercase tracking-[0.3em] opacity-60 mt-6 mb-3">
-          Welches Abenteuer?
+          {t("Welches Abenteuer?")}
         </p>
         {error && (
           <div className="mb-3 rounded border-2 border-red-900/40 bg-red-100/60 px-3 py-2 text-sm text-red-900">
-            {error}
+            {t(error)}
           </div>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1347,8 +1363,8 @@ function SettingPicker({
                 title={
                   locked
                     ? user
-                     ? "Nur für Unterstützer:innen — bitte unterstütze das Projekt, um diese Abenteuerart freizuschalten."
-                      : "Bitte melde dich an und unterstütze das Projekt, um diese Abenteuerart freizuschalten."
+                     ? t("Nur für Unterstützer:innen — bitte unterstütze das Projekt, um diese Abenteuerart freizuschalten.")
+                      : t("Bitte melde dich an und unterstütze das Projekt, um diese Abenteuerart freizuschalten.")
                     : undefined
                 }
                 className={
@@ -1362,14 +1378,14 @@ function SettingPicker({
               >
                 <div className="flex items-center gap-2 mb-1">
                   <Icon className="h-4 w-4" strokeWidth={2.5} />
-                  <h3 className="font-serif text-base font-bold">{s.title}</h3>
+                  <h3 className="font-serif text-base font-bold">{t(s.title)}</h3>
                   {s.donorOnly && (
                     <span className="ml-auto inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest text-[#6b4a1a]">
-                       {locked && <Lock className="h-3 w-3" />} Unterstützer*in
+                       {locked && <Lock className="h-3 w-3" />} {t("Unterstützer*in")}
                     </span>
                   )}
                 </div>
-                <p className="text-xs leading-snug opacity-80">{s.blurb}</p>
+                <p className="text-xs leading-snug opacity-80">{t(s.blurb)}</p>
               </button>
             );
           })}
@@ -1377,26 +1393,24 @@ function SettingPicker({
         {!isDonor && (
           <p className="mt-3 text-[11px] leading-snug text-[#2a1f10]/70">
             <Lock className="inline h-3 w-3 mr-1" />
-            Sandbox- und Wunsch-Abenteuer sind Unterstützer:innen vorbehalten —
-            {user ? " unterstütze das Projekt einmalig, um sie freizuschalten." : " melde dich an und unterstütze das Projekt, um sie freizuschalten."}
+            {user
+              ? t("Sandbox- und Wunsch-Abenteuer sind Unterstützer:innen vorbehalten — unterstütze das Projekt einmalig, um sie freizuschalten.")
+              : t("Sandbox- und Wunsch-Abenteuer sind Unterstützer:innen vorbehalten — melde dich an und unterstütze das Projekt, um sie freizuschalten.")}
           </p>
         )}
         {wishOpen && (
           <div className="mt-5 rounded border-2 border-[#6b4a1a] bg-[#fbf2d8] p-4">
             <div className="flex items-center gap-2 mb-2">
               <Sparkles className="h-4 w-4" strokeWidth={2.5} />
-              <h4 className="font-serif text-base font-bold">Wunsch-Abenteuer</h4>
+              <h4 className="font-serif text-base font-bold">{t("Wunsch-Abenteuer")}</h4>
             </div>
             <p className="text-xs leading-snug opacity-80 mb-2">
-              Beschreibe in 1–3 Sätzen, was du erleben willst — Ort, Stimmung,
-              Gegenspieler, Genre-Wink. Tjark prüft, ob es lore-treu umsetzbar
-              ist, und passt notfalls behutsam an Aventurien an (andere
-              Zeitalter ok, andere Welten/Genres nicht).
+              {t("Beschreibe in 1–3 Sätzen, was du erleben willst — Ort, Stimmung, Gegenspieler, Genre-Wink. Tjark prüft, ob es lore-treu umsetzbar ist, und passt notfalls behutsam an Aventurien an (andere Zeitalter ok, andere Welten/Genres nicht).")}
             </p>
             <textarea
               value={wishText}
               onChange={(e) => setWishText(e.target.value.slice(0, 600))}
-              placeholder="z. B. Eine Reise zu einer verschollenen Echsenruine im südlichen Regengebirge, drückende Hitze, ein zwielichtiger Tulamide als Führer."
+              placeholder={t("z. B. Eine Reise zu einer verschollenen Echsenruine im südlichen Regengebirge, drückende Hitze, ein zwielichtiger Tulamide als Führer.")}
               rows={4}
               disabled={busy}
               className="w-full resize-none rounded border-2 border-[#3a2c1a] bg-[#f1e6c8] px-3 py-2 font-sans text-sm leading-relaxed text-[#2a1f10] placeholder:text-[#2a1f10]/40 focus:outline-none focus:ring-2 focus:ring-[#3a2c1a]/40 disabled:opacity-50"
@@ -1411,7 +1425,7 @@ function SettingPicker({
                 disabled={busy}
                 className="hover:text-[#2a1f10]"
               >
-                Abbrechen
+                {t("Abbrechen")}
               </button>
               <span>{wishLen}/600</span>
             </div>
@@ -1423,7 +1437,7 @@ function SettingPicker({
                 className="inline-flex items-center gap-1.5 rounded border-2 border-[#6b4a1a] bg-[#6b4a1a] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#523713] disabled:opacity-50"
               >
                 <Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} />
-                Wunsch an Tjark schicken
+                {t("Wunsch an Tjark schicken")}
               </button>
             </div>
           </div>
@@ -1435,7 +1449,7 @@ function SettingPicker({
             disabled={busy}
             className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#2a1f10]/60 hover:text-[#2a1f10] disabled:opacity-50"
           >
-            <LogOut className="h-3 w-3" /> Doch nicht spielen
+            <LogOut className="h-3 w-3" /> {t("Doch nicht spielen")}
           </button>
         </div>
       </div>
@@ -1467,13 +1481,14 @@ function EndBanner({
   onResume?: () => void;
   resuming?: boolean;
 }) {
+  const t = useT();
   const label =
     status === "victory"
-      ? "Sieg! Das Abenteuer ist zu Ende."
+      ? t("Sieg! Das Abenteuer ist zu Ende.")
       : status === "defeat"
-        ? "Niederlage. Dieses Abenteuer ist verloren."
-        : "Abenteuer abgebrochen.";
-  const newLabel = "Neues Abenteuer wählen";
+        ? t("Niederlage. Dieses Abenteuer ist verloren.")
+        : t("Abenteuer abgebrochen.");
+  const newLabel = t("Neues Abenteuer wählen");
 
   const [downloading, setDownloading] = useState<"docx" | "pdf" | null>(null);
   const exportPayload = () => ({
@@ -1494,7 +1509,7 @@ function EndBanner({
       else await exportAdventureAsPdf(exportPayload());
     } catch (e) {
       console.error("dsa export failed", e);
-      alert("Download fehlgeschlagen.");
+      alert(t("Download fehlgeschlagen."));
     } finally {
       setDownloading(null);
     }
@@ -1506,11 +1521,11 @@ function EndBanner({
       {ap && ap.value > 0 && (
         <div className="mb-3 rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-3 py-2 text-sm">
           <div className="font-bold uppercase tracking-wider text-[11px] text-[#2a1f10]/70">
-            Abenteuerpunkte
+            {t("Abenteuerpunkte")}
           </div>
           <div className="font-serif text-lg leading-tight">
-            +{ap.value} AP{" "}
-            <span className="text-xs opacity-70">für {character.name}</span>
+            {t("+{n} AP", { vars: { n: ap.value } })}{" "}
+            <span className="text-xs opacity-70">{t("für {name}", { vars: { name: character.name } })}</span>
           </div>
           {ap.reason && (
             <div className="font-serif text-[13px] italic mt-1 opacity-80">
@@ -1521,13 +1536,13 @@ function EndBanner({
       )}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="text-[10px] uppercase tracking-wider opacity-70 mr-1">
-          Abenteuer mitnehmen:
+          {t("Abenteuer mitnehmen:")}
         </span>
         <button
           type="button"
           onClick={() => void handleDownload("docx")}
           disabled={!!downloading}
-          title="Word/OpenOffice/LibreOffice (.docx)"
+          title={t("Word/OpenOffice/LibreOffice (.docx)")}
           className="inline-flex items-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#2a1f10] hover:bg-[#f1d99a] disabled:opacity-50"
         >
           {downloading === "docx" ? (
@@ -1535,7 +1550,7 @@ function EndBanner({
           ) : (
             <FileDown className="h-3 w-3" strokeWidth={2.5} />
           )}
-          Word / OpenOffice
+          {t("Word / OpenOffice")}
         </button>
         <button
           type="button"
@@ -1565,7 +1580,7 @@ function EndBanner({
             ) : (
               <Play className="h-3.5 w-3.5" strokeWidth={2.5} />
             )}
-            Weiterspielen
+            {t("Weiterspielen")}
           </button>
         )}
         <button
@@ -1582,7 +1597,7 @@ function EndBanner({
           className="inline-flex items-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#2a1f10] hover:bg-[#f1d99a]"
         >
           <LogOut className="h-3.5 w-3.5" strokeWidth={2.5} />
-          Vom Tisch aufstehen
+          {t("Vom Tisch aufstehen")}
         </button>
       </div>
     </div>

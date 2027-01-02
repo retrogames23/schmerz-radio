@@ -1,3 +1,4 @@
+import { storedLang, type DsaLang } from "./names";
 import type { StoredTurn } from "./llmAdventure";
 
 /**
@@ -66,15 +67,15 @@ export function capStoredMessages(
  * Index steht deshalb als Kopfzeile in der Zusammenfassung und wandert so
  * immer gemeinsam mit ihr.
  */
-export function readGroupSummary(stored: string | null | undefined): { text: string; upTo: number } {
-  const m = /^\[bis:(\d+)\]\n?/.exec(stored ?? "");
+export function readGroupSummary(stored: string | null | undefined): { text: string; upTo: number; lang: DsaLang } {
+  const m = /^\[bis:(-?\d+)(?: lang:([a-z]{2}))?\]\n?/.exec(stored ?? "");
   return m
-    ? { text: (stored ?? "").slice(m[0].length), upTo: Number(m[1]) }
-    : { text: stored ?? "", upTo: -1 };
+    ? { text: (stored ?? "").slice(m[0].length), upTo: Number(m[1]), lang: storedLang({ lang: m[2] }) }
+    : { text: stored ?? "", upTo: -1, lang: "de" };
 }
 
-export function writeGroupSummary(text: string, upTo: number): string {
-  return `[bis:${upTo}]\n${text}`;
+export function writeGroupSummary(text: string, upTo: number, lang: DsaLang = "de"): string {
+  return `[bis:${upTo}${lang === "de" ? "" : ` lang:${lang}`}]\n${text}`;
 }
 
 /** Verwirft ein zu frühes Ende — auch wenn der Marker mitten in der Zeile steht. */

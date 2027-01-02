@@ -1,3 +1,6 @@
+import { useT } from "@/i18n";
+import type { DsaLang } from "@/game/dsa/names";
+import { readGroupSummary } from "@/game/dsa/adventureLog";
 import { CheckPrompt, PlayerTurn } from "@/components/game/dsa/CheckViews";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -83,6 +86,7 @@ interface RoomRow {
 }
 
 function SpielraumPage() {
+  const t = useT();
   const { roomId } = useParams({ from: "/dsa/gruppe/$roomId/spiel" });
   const { user: authUser } = useAuth();
   const user = registeredUser(authUser);
@@ -421,14 +425,15 @@ function SpielraumPage() {
   }
 
   if (!user) {
-    return <div className="min-h-screen bg-[#1a120a] p-8 text-[#f1e6c8]">Bitte anmelden.</div>;
+    return <div className="min-h-screen bg-[#1a120a] p-8 text-[#f1e6c8]">{t("Bitte anmelden.")}</div>;
   }
-  if (!room) return <div className="min-h-screen bg-[#1a120a] p-8 text-[#f1e6c8]">Lade …</div>;
+  if (!room) return <div className="min-h-screen bg-[#1a120a] p-8 text-[#f1e6c8]">{t("Lade …")}</div>;
 
   const me = members.find((m) => m.user_id === user.id);
   const myCheck = checkForHero(turns.lastReply, me?.hero_snapshot?.name);
   const hasPending = pending.some((p) => p.user_id === user.id);
   const isDone = room.status === "done";
+  const { lang } = readGroupSummary(room.summary);
 
   const hostMember = members.find((m) => m.user_id === room.host_user_id);
   const hostAbsent =
@@ -452,7 +457,7 @@ function SpielraumPage() {
     if (!check || !snap) return;
     if (sfxVolume > 0) playDiceRoll(0.6 * sfxVolume);
     const taw = check.talentId ? myTaw(check.talentId) : 0;
-    const line = rollCheck(fairCheck(check, taw), snap.attrs ?? {}, taw);
+    const line = rollCheck(fairCheck(check, taw), snap.attrs ?? {}, taw, undefined, lang);
     void call("submitAction", { text: line });
   }
 
@@ -470,9 +475,9 @@ function SpielraumPage() {
                   to="/dsa/gruppe"
                   className="inline-flex items-center gap-1 rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-2 py-1 text-[#2a1f10] hover:bg-[#f1d99a]"
                 >
-                  <ArrowLeft className="h-3 w-3" strokeWidth={2.5} /> Lobby
+                  <ArrowLeft className="h-3 w-3" strokeWidth={2.5} /> {t("Lobby")}
                 </Link>
-                <span className="ml-1">Tjark erzählt · Runde {room.turn_idx}</span>
+                <span className="ml-1">{t("Tjark erzählt · Runde {turn_idx}", { vars: { turn_idx: room.turn_idx } })}</span>
               </div>
               <h1 className="font-serif text-xl sm:text-2xl mt-1 truncate">{room.name}</h1>
             </div>
@@ -480,7 +485,7 @@ function SpielraumPage() {
               <button
                 type="button"
                 onClick={toggleFullscreen}
-                title={isFullscreen ? "Vollbild verlassen" : "Vollbild"}
+                title={isFullscreen ? t("Vollbild verlassen") : t("Vollbild")}
                 className="hidden sm:inline-flex items-center justify-center rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-2 py-1.5 text-[#2a1f10] hover:bg-[#f1d99a]"
               >
                 {isFullscreen ? (
@@ -497,11 +502,11 @@ function SpielraumPage() {
                     view: "sheet",
                     returnTo: `/dsa/gruppe/${roomId}/spiel`,
                   }}
-                  title="Charakterbogen"
+                  title={t("Charakterbogen")}
                   className="inline-flex items-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#2a1f10] hover:bg-[#f1d99a]"
                 >
                   <ScrollText className="h-3.5 w-3.5" strokeWidth={2.5} />
-                  <span>Bogen</span>
+                  <span>{t("Bogen")}</span>
                 </Link>
               ) : null}
             </div>
@@ -514,7 +519,7 @@ function SpielraumPage() {
             <button
               type="button"
               onClick={() => setImageZoomed(true)}
-              title="Bild vergrößern"
+              title={t("Bild vergrößern")}
               className="relative block w-full cursor-zoom-in focus:outline-none overflow-hidden"
               style={{
                 WebkitMaskImage:
@@ -525,7 +530,7 @@ function SpielraumPage() {
             >
               <img
                 src={imgSrc}
-                alt={sceneCaption(turns.sceneTag) ?? "Szene"}
+                alt={sceneCaption(turns.sceneTag) ?? t("Szene")}
                 loading="lazy"
                 className="w-full h-32 sm:h-48 object-cover opacity-90 sepia-[.25] saturate-[.85]"
               />
@@ -537,7 +542,7 @@ function SpielraumPage() {
             </button>
             {sceneCaption(turns.sceneTag) && (
               <figcaption className="pointer-events-none absolute bottom-1 left-0 right-0 text-center font-serif italic text-xs tracking-wide text-[#f1e6c8]/85 [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]">
-                ❧ {sceneCaption(turns.sceneTag)} ❧
+                ❧ {t(sceneCaption(turns.sceneTag) ?? "")} ❧
               </figcaption>
             )}
           </figure>
@@ -549,7 +554,7 @@ function SpielraumPage() {
             <div ref={logRef} className="flex-1 px-4 sm:px-6 py-4 space-y-3 text-[#2a1f10]">
               {turns.items.length === 0 ? (
                 <p className="font-serif italic text-[#2a1f10]/70">
-                  Tjark setzt sich gleich an den Tisch …
+                  {t("Tjark setzt sich gleich an den Tisch …")}
                 </p>
               ) : (
                 turns.items.map((t) =>
@@ -571,21 +576,20 @@ function SpielraumPage() {
               {narrating && turns.items.length > 0 && (
                 <div className="flex items-center gap-2 font-serif italic text-[#2a1f10]/70">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Tjark erzählt …
+                  {t("Tjark erzählt …")}
                 </div>
               )}
               {pending.length > 0 && !narrating && (
                 <div className="flex items-center gap-2 font-serif italic text-[#2a1f10]/70">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Gesammelte Aktionen ({pending.length}):{" "}
-                  {pending.map((p) => p.hero_name).join(", ")}
-                  {!showHostPause && secondsLeft != null && ` · Tjark erzählt weiter in ${secondsLeft}s …`}
+                  {t("Gesammelte Aktionen ({n}): {names}", { vars: { n: pending.length, names: pending.map((p) => p.hero_name).join(", ") } })}
+                  {!showHostPause && secondsLeft != null && ` · ${t("Tjark erzählt weiter in {n} s …", { vars: { n: secondsLeft } })}`}
                   {!showHostPause && secondsLeft != null && (
                     <button
                       type="button"
                       onClick={() => void call("extend")}
                       disabled={busy || extensionsUsed >= MAX_EXTENSIONS}
-                      title={`Verlängert die Runde für alle um ${EXTEND_MS / 1000} Sekunden`}
+                      title={t("Verlängert die Runde für alle um {n} Sekunden", { vars: { n: EXTEND_MS / 1000 } })}
                       className="ml-auto not-italic rounded border border-[#3a2c1a]/50 bg-[#fbf2d8] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#2a1f10] hover:bg-[#f1d99a] disabled:opacity-40"
                     >
                       +20 s ({MAX_EXTENSIONS - extensionsUsed})
@@ -595,13 +599,12 @@ function SpielraumPage() {
               )}
               {showHostPause && (
                 <div className="rounded border-2 border-[#3a2c1a]/50 bg-[#fbf2d8] px-3 py-2 font-serif text-sm text-[#2a1f10]">
-                  ⏸ Der Gastgeber ist gerade offline — das Spiel pausiert.
-                  Sobald er zurück ist, geht es weiter.
+                  {t("⏸ Der Gastgeber ist gerade offline — das Spiel pausiert. Sobald er zurück ist, geht es weiter.")}
                 </div>
               )}
               {error && (
                 <div className="rounded border-2 border-red-900/40 bg-red-100/60 px-3 py-2 text-sm text-red-900">
-                  {error}
+                  {t(error)}
                 </div>
               )}
             </div>
@@ -642,10 +645,10 @@ function SpielraumPage() {
                     }}
                     placeholder={
                       narrating
-                        ? "Tjark erzählt gerade. Du kannst schon schreiben und danach abschicken."
+                        ? t("Tjark erzählt gerade. Du kannst schon schreiben und danach abschicken.")
                         : hasPending
-                        ? "Deine Aktion liegt vor — du kannst sie noch ändern, bis Tjark weitererzählt."
-                        : "Was tust du?"
+                        ? t("Deine Aktion liegt vor — du kannst sie noch ändern, bis Tjark weitererzählt.")
+                        : t("Was tust du?")
                     }
                     rows={2}
                     disabled={busy}
@@ -656,10 +659,10 @@ function SpielraumPage() {
                       type="button"
                       onClick={() => void submitAction({ outtime: true })}
                       disabled={busy || narrating || !draft.trim()}
-                      title="Als Outtime-Frage an Tjark (Regeln, Welt, Meta) schicken"
+                      title={t("Als Outtime-Frage an Tjark (Regeln, Welt, Meta) schicken")}
                       className="inline-flex items-center justify-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#2a1f10] hover:bg-[#f1d99a] disabled:opacity-50"
                     >
-                      Outtime
+                      {t("Outtime")}
                     </button>
                     <button
                       type="button"
@@ -668,17 +671,17 @@ function SpielraumPage() {
                       className="inline-flex items-center justify-center gap-1.5 rounded border-2 border-[#3a2c1a] bg-[#3a2c1a] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#f1e6c8] hover:bg-[#2a1f10] disabled:opacity-50"
                     >
                       <Send className="h-3.5 w-3.5" strokeWidth={2.5} />
-                      {hasPending ? "Ändern" : "Sagen"}
+                      {hasPending ? t("Ändern") : t("Sagen")}
                     </button>
                     {!hasPending && (
                       <button
                         type="button"
-                        onClick={() => void call("submitAction", { text: "(hält sich zurück und beobachtet das Geschehen)" })}
+                        onClick={() => void call("submitAction", { text: WAITING[lang] })}
                         disabled={busy || narrating}
-                        title="Diese Runde nichts tun — beschleunigt Tjarks nächste Antwort"
+                        title={t("Diese Runde nichts tun — beschleunigt Tjarks nächste Antwort")}
                         className="inline-flex items-center justify-center rounded border-2 border-[#3a2c1a]/60 bg-transparent px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#2a1f10] hover:bg-[#f1d99a] disabled:opacity-50"
                       >
-                        Abwarten
+                        {t("Abwarten")}
                       </button>
                     )}
                   </div>
@@ -693,7 +696,7 @@ function SpielraumPage() {
                         onChange={(e) => setEnterSubmits(e.target.checked)}
                         className="h-3 w-3 accent-[#3a2c1a]"
                       />
-                      Enter = Abschicken
+                      {t("Enter = Abschicken")}
                     </label>
                   )}
                   <span>{draft.length}/500</span>
@@ -701,14 +704,14 @@ function SpielraumPage() {
               </div>
             ) : (
               <div className="dsa-adventure-header border-t border-[#3a2c1a]/30 px-4 py-3 text-sm text-[#2a1f10]/80">
-                Das Abenteuer ist beendet. AP wurde vergeben.
+                {t("Das Abenteuer ist beendet. AP wurde vergeben.")}
               </div>
             )}
           </section>
 
           <aside className="border-l border-[#3a2c1a]/30 bg-[#e8dab8]/60 p-3">
             <h2 className="mb-2 text-[10px] uppercase tracking-[0.3em] text-[#2a1f10]/70">
-              Gruppe
+              {t("Gruppe")}
             </h2>
             <ul className="space-y-2 text-xs text-[#2a1f10]">
               {members.map((m) => {
@@ -727,20 +730,20 @@ function SpielraumPage() {
                     {portraitSrc ? (
                       <img
                         src={portraitSrc}
-                        alt={snap?.name ? `Porträt von ${snap.name}` : "Porträt"}
+                        alt={snap?.name ? t("Porträt von {name}", { vars: { name: snap.name } }) : t("Porträt")}
                         className="h-14 w-14 flex-none rounded border border-[#3a2c1a]/40 object-cover sepia-[0.35]"
                         loading="lazy"
                       />
                     ) : null}
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-serif text-sm">{snap?.name ?? "?"}</div>
-                      <div className="truncate opacity-70">{snap?.className}</div>
+                      <div className="truncate opacity-70">{t(snap?.className ?? "")}</div>
                       <div className="mt-1 flex items-center justify-between gap-2">
                         <span>
-                          LE {snap?.le ?? "?"}/{snap?.leMax ?? "?"}
+                          {t("LE {le}/{leMax}", { vars: { le: snap?.le ?? "?", leMax: snap?.leMax ?? "?" } })}
                         </span>
                         {stale && (
-                          <span className="text-[10px] uppercase text-amber-700">abwesend</span>
+                          <span className="text-[10px] uppercase text-amber-700">{t("abwesend")}</span>
                         )}
                       </div>
                     </div>
@@ -760,14 +763,14 @@ function SpielraumPage() {
           <button
             type="button"
             onClick={() => setImageZoomed(false)}
-            title="Schließen"
+            title={t("Schließen")}
             className="absolute top-3 left-3 z-10 rounded border-2 border-[#3a2c1a] bg-[#fbf2d8] px-2 py-1 text-[#2a1f10] hover:bg-[#f1d99a]"
           >
             ✕
           </button>
           <img
             src={imgSrc}
-            alt="Szene (vergrößert)"
+            alt={t("Szene (vergrößert)")}
             className="max-h-full max-w-full object-contain shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />
@@ -777,7 +780,14 @@ function SpielraumPage() {
   );
 }
 
+/** Geht als Aktion an den Meister, deshalb in der Sprache des Abenteuers. */
+const WAITING: Record<DsaLang, string> = {
+  de: "(hält sich zurück und beobachtet das Geschehen)",
+  en: "(holds back and watches what happens)",
+};
+
 function MasterTurn({ lines }: { lines: SpokenLine[] }) {
+  const t = useT();
   return (
     <div className="space-y-1.5">
       {lines.map((l, i) => (
@@ -794,10 +804,10 @@ function MasterTurn({ lines }: { lines: SpokenLine[] }) {
               }
             >
               {l.speaker === "TJARK"
-                ? "Tjark (Meister)"
+                ? t("Tjark (Meister)")
                 : l.speaker === "BREM"
-                  ? "Brem (Streuner)"
-                  : "Yelva (Elfe)"}
+                  ? t("Brem (Streuner)")
+                  : t("Yelva (Elfe)")}
             </span>
           )}
           <span>{l.text}</span>

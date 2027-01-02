@@ -34,7 +34,7 @@ export function sanitizeReply(reply: string): string {
   out = out.replace(/[\u200b-\u200f\u2060\ufeff]/g, "");
   // 5) Assistenten-Floskeln am Anfang
   out = out.replace(
-    /^\s*(?:Hier ist (?:die|meine) (?:Fortsetzung|Antwort|nächste Szene)[^\n]*:|Gerne!?[^\n]{0,40}:|Natürlich!?[^\n]{0,40}:)\s*/i,
+    /^\s*(?:Hier ist (?:die|meine) (?:Fortsetzung|Antwort|nächste Szene)[^\n]*:|Gerne!?[^\n]{0,40}:|Natürlich!?[^\n]{0,40}:|Here is (?:the|my) (?:continuation|answer|reply|next scene)[^\n]*:|(?:Sure|Certainly|Of course)[!,]?[^\n]{0,40}:)\s*/i,
     "",
   );
   out = healMarkers(out);
@@ -59,7 +59,7 @@ function cutRepeatedStart(text: string): string {
   return text.slice(0, cut).trimEnd();
 }
 
-const STOP = new Set("der die das den dem des ein eine einen einem einer und oder aber mit von zu im in am an auf aus bei für über unter vor nach ist sind war wird sich nicht noch schon auch nur wie als dass ihr euch du dich dir er sie es wir uns so da hier dort wenn während".split(" "));
+const STOP = new Set("der die das den dem des ein eine einen einem einer und oder aber mit von zu im in am an auf aus bei für über unter vor nach ist sind war wird sich nicht noch schon auch nur wie als dass ihr euch du dich dir er sie es wir uns so da hier dort wenn während with from into that this then than there here your they them their have been were when while".split(" "));
 
 function contentWords(p: string): Set<string> {
   const words = p.toLowerCase().replace(/\[[^\]]*\]/g, " ").match(/[a-zäöüß]{4,}/g) ?? [];

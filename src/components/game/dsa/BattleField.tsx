@@ -1,3 +1,6 @@
+import { useT, type T } from "@/i18n";
+import { Satz } from "@/i18n/Satz";
+import { plainName } from "@/game/dsa/battleText";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { playDiceRoll, playSpellChime, playSwordClash, playThud } from "@/audio/sfx";
 import {
@@ -33,7 +36,7 @@ const PACE: Partial<Record<BattleEvent["kind"], number>> = {
 const TEXTURE = 150;
 
 const pct = (o: Odds) => `${Math.round(o.chance * 100)} %`;
-const plain = (u: { name: string }) => u.name.replace(/^der /, "");
+const plain = (u: { name: string }) => plainName(u.name);
 
 /** Spielstein für Wesen, von denen es noch keine Figur gibt. */
 function Token({ name }: { name: string }) {
@@ -46,19 +49,20 @@ function Token({ name }: { name: string }) {
   );
 }
 
-const list = (n: string[]) => (n.length > 1 ? `${n.slice(0, -1).join(", ")} und ${n[n.length - 1]}` : n[0]);
+const list = (n: string[], t: T) =>
+  n.length > 1 ? t("{rest} und {last}", { vars: { rest: n.slice(0, -1).join(", "), last: n[n.length - 1] } }) : n[0];
 
 /** Was der Kampf hinterlässt: gefallene Gefährten, besiegte und geflohene Gegner. */
-function aftermath(s: BattleState): string[] {
+function aftermath(s: BattleState, t: T): string[] {
   const names = (side: string, test: (u: BattleUnit) => boolean) =>
     s.units.filter((u) => u.id !== "hero" && u.side === side && test(u)).map(plain);
   const out: string[] = [];
   const hurt = names("hero", (u) => u.le <= 0);
   const beaten = names("foe", (u) => u.le <= 0);
   const gone = names("foe", (u) => u.le > 0 && !!u.outOfFight);
-  if (hurt.length) out.push(`Am Boden: ${list(hurt)}.`);
-  if (beaten.length) out.push(`Besiegt: ${list(beaten)}.`);
-  if (gone.length) out.push(`Entkommen: ${list(gone)}.`);
+  if (hurt.length) out.push(t("Am Boden: {names}.", { vars: { names: list(hurt, t) } }));
+  if (beaten.length) out.push(t("Besiegt: {names}.", { vars: { names: list(beaten, t) } }));
+  if (gone.length) out.push(t("Entkommen: {names}.", { vars: { names: list(gone, t) } }));
   return out;
 }
 
@@ -82,6 +86,7 @@ export interface BattleFieldProps {
 }
 
 export function BattleField({ create, place, back, where = "Kampf", heroHead, volume = 0, askIdea, onDone }: BattleFieldProps) {
+  const t = useT();
   // Aufbau und erste Züge gehören zusammen: So bleibt der Stand auch dann
   // richtig, wenn React die Komponente zweimal aufbaut.
   const [{ battle, first, opening }] = useState(() => {
@@ -301,9 +306,9 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
   const strikeHint = (k: Strike) => {
     const p = plans[k];
     if (!mine || !hero) return "";
-    if (hero.acted) return "schon gehandelt";
-    if (!p) return k === "finte" && shooting ? "nur im Nahkampf" : "nicht erreichbar";
-    return `${pct(p.o)}, ${Math.round(p.o.avg)} Schaden`;
+    if (hero.acted) return t("schon gehandelt");
+    if (!p) return k === "finte" && shooting ? t("nur im Nahkampf") : t("nicht erreichbar");
+    return t("{chance} %, {avg} Schaden", { vars: { chance: Math.round(p.o.chance * 100), avg: Math.round(p.o.avg) } });
   };
   const strikeNow = (k: Strike) => { if (targetId) after(heroStrike(battle, targetId, k)); };
   const known = hero ? SPELLS.filter((s) => s.combat && hero.spells?.[s.id] !== undefined) : [];
@@ -345,34 +350,37 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
   const veiled = (v: UnitView) => v.id !== targetId && seen.some((o) => o && !o.out && o.x + 1 === v.x && o.y + 1 === v.y);
   const canFlee = mine && !!hero && !hero.acted && !hero.moved && !hero.noAttack;
   const over = !busy && battle.phase !== "ongoing";
-  const rounds = battle.round === 1 ? "einer Runde" : `${battle.round} Runden`;
+  const rounds = battle.round === 1 ? t("einer Runde") : t("{n} Runden", { vars: { n: battle.round } });
   const notes = plans.angriff?.o.notes ?? [];
 
   // ── Was der Spieler jetzt tun kann, in ganzen Sätzen ───────────
   const canWalk = walks.length > 0;
-  const foeName = target ? <b>{plain(target)}</b> : null;
+  const aimed = { ziel: target ? <b>{battle.lang === "de" ? plain(target) : target.name}</b> : null, knopf: shooting ? t("Schießen") : t("Angriff"), gruende: notes.length ? ` (${notes.join(", ")})` : "" };
   const prompt = !hero || !mine ? null
-    : hero.acted ? (canWalk ? "Du kannst noch auf ein gelbes Feld gehen. Sonst tippe auf „Zug beenden“." : "Tippe auf „Zug beenden“.")
-    : hero.noAttack ? "Angreifen geht gerade nicht. Geh auf ein gelbes Feld oder nimm Deckung."
-    : plans.angriff && target ? <>Mit „{shooting ? "Schießen" : "Angriff"}“ {go && shooting ? <>gehst du ein Stück und schießt auf {foeName}</> : go ? <>gehst du zu {foeName} und schlägst zu</> : shooting ? <>schießt du auf {foeName}</> : <>schlägst du auf {foeName} ein</>}{notes.length > 0 && ` (${notes.join(", ")})`}.{go?.risk ? " Vorsicht: Beim Weggehen schlägt ein Gegner nach." : ""}</>
-    : canWalk ? <>{foeName} ist nicht zu erreichen. Tippe auf ein gelbes Feld, um näher heranzugehen.</>
-    : <>{foeName} ist nicht zu erreichen. Nimm Deckung oder beende den Zug.</>;
+    : hero.acted ? (canWalk ? t("Du kannst noch auf ein gelbes Feld gehen. Sonst tippe auf „Zug beenden“.") : t("Tippe auf „Zug beenden“."))
+    : hero.noAttack ? t("Angreifen geht gerade nicht. Geh auf ein gelbes Feld oder nimm Deckung.")
+    : plans.angriff && target ? <>
+        <Satz teile={aimed}>{go && shooting ? t("Mit „{knopf}“ gehst du ein Stück und schießt auf {ziel}{gruende}.")
+          : go ? t("Mit „{knopf}“ gehst du zu {ziel} und schlägst zu{gruende}.")
+          : shooting ? t("Mit „{knopf}“ schießt du auf {ziel}{gruende}.")
+          : t("Mit „{knopf}“ schlägst du auf {ziel} ein{gruende}.")}</Satz>{!!go?.risk && ` ${t("Vorsicht: Beim Weggehen schlägt ein Gegner nach.")}`}</>
+    : <Satz teile={aimed}>{canWalk ? t("{ziel} ist nicht zu erreichen. Tippe auf ein gelbes Feld, um näher heranzugehen.") : t("{ziel} ist nicht zu erreichen. Nimm Deckung oder beende den Zug.")}</Satz>;
   const hurt = hero ? battle.units.find((u) => u.side === "hero" && u.id !== "hero" && inPlay(u) && u.le < u.leMax * 0.7) : undefined;
-  const hints = ideaHints(place, hurt ? plain(hurt) : null);
-  const tip = hero?.acted ? "Danach ziehen die anderen."
-    : `Gegner antippen: anderes Ziel.${canWalk ? " Gelbes Feld: gehen." : ""}`;
+  const hints = ideaHints(place, hurt ? plain(hurt) : null, battle.lang);
+  const tip = hero?.acted ? t("Danach ziehen die anderen.")
+    : canWalk ? t("Gegner antippen: anderes Ziel. Gelbes Feld: gehen.") : t("Gegner antippen: anderes Ziel.");
 
   return (
-    <div className={`bk ${place.dark ? "dark" : ""}`} role="dialog" aria-modal="true" aria-label="Kampf" data-battle={battle.phase} data-turn={mine ? "hero" : ""}>
+    <div className={`bk ${place.dark ? "dark" : ""}`} role="dialog" aria-modal="true" aria-label={t("Kampf")} data-battle={battle.phase} data-turn={mine ? "hero" : ""}>
       <div className="bk-back" style={{ backgroundImage: `url(${back || battleImage("hintergrund")})` }} aria-hidden="true" />
       <div className="bk-top">
-        <span className="bk-round">{battle.round ? `Runde ${battle.round}` : where}</span>
+        <span className="bk-round">{battle.round ? t("Runde {round}", { vars: { round: battle.round } }) : where}</span>
         {queue.map((u) => {
           const foe = u.side === "foe", out = !!vMap.get(u.id)?.out;
           const cls = `bk-chip ${foe ? "foe" : ""} ${mine && u.id === "hero" ? "on" : ""} ${foe && mine && u.id === targetId ? "aimed" : ""} ${out ? "done" : ""}`;
           // Auch hier wählbar: Auf dem Feld kann eine Figur eine andere verdecken.
           return foe
-            ? <button key={u.id} type="button" className={cls} disabled={!mine || out} aria-label={`Ziel: ${plain(u)}`} onClick={() => aim(u.id)}>{portrait(u)}</button>
+            ? <button key={u.id} type="button" className={cls} disabled={!mine || out} aria-label={t("Ziel: {n}", { vars: { n: plain(u) } })} onClick={() => aim(u.id)}>{portrait(u)}</button>
             : <span key={u.id} className={cls} title={plain(u)}>{portrait(u)}</span>;
         })}
       </div>
@@ -390,7 +398,7 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
               const move = () => after(heroMove(battle, c));
               return w ? (
                 <polygon key={`${c.x},${c.y}`} className={cls} points={pts} role="button" tabIndex={0}
-                  aria-label={`Auf Feld ${c.x + 1}/${c.y + 1} gehen${w.risk ? ", Gegner schlagen nach" : ""}`}
+                  aria-label={w.risk ? t("Auf Feld {x}/{y} gehen, Gegner schlagen nach", { vars: { x: c.x + 1, y: c.y + 1 } }) : t("Auf Feld {x}/{y} gehen", { vars: { x: c.x + 1, y: c.y + 1 } })}
                   onClick={move} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); move(); } }} />
               ) : <polygon key={`${c.x},${c.y}`} className={cls} points={pts} />;
             })}
@@ -419,7 +427,7 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
                 style={{ transform: `translate(${p.x}px,${p.y}px)`, zIndex: (v.x + v.y) * 10 + 5 }}>
                 <button type="button" className="bk-body" ref={(el) => { if (el) bodies.current.set(u.id, el); else bodies.current.delete(u.id); }}
                   disabled={!foe || !mine || v.out} tabIndex={foe && mine && !v.out ? 0 : -1}
-                  aria-label={foe ? `${plain(u)} als Ziel wählen, ${v.le} von ${u.leMax} Leben` : `${plain(u)}, ${v.le} von ${u.leMax} Leben`}
+                  aria-label={foe ? t("{n} als Ziel wählen, {le} von {leMax} Leben", { vars: { n: plain(u), le: v.le, leMax: u.leMax } }) : t("{n}, {le} von {leMax} Leben", { vars: { n: plain(u), le: v.le, leMax: u.leMax } })}
                   onClick={() => aim(u.id)} style={{ width: geo.tw * 0.4, height: h * 0.86, left: -geo.tw * 0.2, top: -h * 0.86 }}>
                   <span className="bk-base"><span className="bk-look" style={{ transform: `scaleY(${geo.th / geo.tw}) rotate(${Math.atan2(Math.sin(turn) * (geo.tw / geo.th), Math.cos(turn))}rad)`, ["--r" as string]: `${geo.tw * 0.36}px` }} /></span>
                   {look.body
@@ -427,7 +435,7 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
                     : <span className={`bk-img bk-piece ${flash === u.id ? "white" : ""}`} style={{ width: geo.tw * 0.56, marginLeft: -geo.tw * 0.28 }}><Token name={plain(u)} /></span>}
                   {v.guard && <svg className="bk-shield" viewBox="0 0 24 28"><path d="M2 3 L12 1 L22 3 V14 Q21 22 12 27 Q3 22 2 14Z" /></svg>}
                   <span className="bk-tag">{named(u) && plain(u)}
-                    {v.wounds > 0 && !v.out && <span className="bk-wounds" role="img" aria-label={`${v.wounds} ${v.wounds === 1 ? "Wunde" : "Wunden"}`}> {"✚".repeat(v.wounds)}</span>}
+                    {v.wounds > 0 && !v.out && <span className="bk-wounds" role="img" aria-label={v.wounds === 1 ? t("1 Wunde") : t("{n} Wunden", { vars: { n: v.wounds } })}> {"✚".repeat(v.wounds)}</span>}
                     {v.effect && <span className="bk-fx"> · {v.effect}</span>}
                     <span className="bk-hp" style={{ display: "block", width: geo.tw * 0.56 }}><i style={{ width: `${Math.round((v.le / u.leMax) * 100)}%` }} /></span>
                   </span>
@@ -439,19 +447,19 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
             const v = vMap.get(x.id);
             if (!v) return null;
             const p = geo.mid(v);
-            return <span key={x.key} className={`bk-num ${x.tone}`} style={{ left: p.x, top: p.y - figH * 0.92 }} onAnimationEnd={() => setNums((l) => l.filter((y) => y.key !== x.key))}>{x.text}</span>;
+            return <span key={x.key} className={`bk-num ${x.tone}`} style={{ left: p.x, top: p.y - figH * 0.92 }} onAnimationEnd={() => setNums((l) => l.filter((y) => y.key !== x.key))}>{t(x.text)}</span>;
           })}
         </div>
       </div>
 
       <div className="bk-low">
         <div className={`bk-say ${mine ? "mine" : ""}`} aria-live="polite">
-          {mine && hero ? <><b className="bk-turn">Du bist dran!</b> {prompt}</> : line.text}
-          <small>{mine ? tip : line.dice ?? (over ? "\u00a0" : "Die anderen ziehen, gleich bist du wieder dran.")}</small>
+          {mine && hero ? <><b className="bk-turn">{t("Du bist dran!")}</b> {prompt}</> : t(line.text)}
+          <small>{mine ? tip : line.dice ?? (over ? "\u00a0" : t("Die anderen ziehen, gleich bist du wieder dran."))}</small>
         </div>
         {!over && <div className="bk-tools">
-          <button type="button" aria-pressed={fast} onClick={() => setFast((f) => !f)}>{fast ? "Tempo: schnell" : "Tempo: normal"}</button>
-          <button type="button" disabled={!mine} onClick={rollOut}>Kampf auswürfeln</button>
+          <button type="button" aria-pressed={fast} onClick={() => setFast((f) => !f)}>{fast ? t("Tempo: schnell") : t("Tempo: normal")}</button>
+          <button type="button" disabled={!mine} onClick={rollOut}>{t("Kampf auswürfeln")}</button>
         </div>}
       </div>
 
@@ -463,30 +471,30 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
           <div className="bk-pop">
             {known.map((s) => (
               <button key={s.id} type="button" disabled={!spellOpen(s)} onClick={() => after(heroCast(battle, s.id, targetId))}>
-                {s.name}<small>ab {spellCost(s)} AsP{s.combat === "buff" ? ", auf dich" : target ? `, auf ${plain(target)}` : ""}</small>
+                {t(s.name)}<small>{s.combat === "buff" ? t("ab {n} AsP, auf dich", { vars: { n: spellCost(s) } }) : target ? t("ab {n} AsP, auf {ziel}", { vars: { n: spellCost(s), ziel: plain(target) } }) : t("ab {n} AsP", { vars: { n: spellCost(s) } })}</small>
               </button>
             ))}
           </div>
         )}
         <div className="bk-acts">
           <div className="bk-strikes">
-          <button type="button" className={`bk-main ${mine && battle.round <= 2 ? "lure" : ""}`} disabled={!plans.angriff} onClick={() => strikeNow("angriff")}><Ink name={shooting ? "bogen" : "schwert"} />{shooting ? "Schießen" : "Angriff"}<small>{strikeHint("angriff")}</small></button>
-          <button type="button" disabled={!plans.wucht} onClick={() => strikeNow("wucht")}><Ink name={shooting ? "bogen" : "axt"} />{shooting ? "Genau zielen" : "Wuchtschlag"}<small>{strikeHint("wucht")}{plans.wucht && !shooting ? ", danach offen" : ""}</small></button>
-          <button type="button" disabled={!plans.finte} onClick={() => strikeNow("finte")}><Ink name="finte" />Finte<small>{strikeHint("finte")}</small></button>
-          <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={open === "idea"} onClick={() => setOpen((x) => (x === "idea" ? null : "idea"))}><Ink name="gedanke" />Eigene Idee<small>frei beschreiben</small></button>
+          <button type="button" className={`bk-main ${mine && battle.round <= 2 ? "lure" : ""}`} disabled={!plans.angriff} onClick={() => strikeNow("angriff")}><Ink name={shooting ? "bogen" : "schwert"} />{shooting ? t("Schießen") : t("Angriff")}<small>{strikeHint("angriff")}</small></button>
+          <button type="button" disabled={!plans.wucht} onClick={() => strikeNow("wucht")}><Ink name={shooting ? "bogen" : "axt"} />{shooting ? t("Genau zielen") : t("Wuchtschlag")}<small>{plans.wucht && !shooting ? t("{chance}, danach offen", { vars: { chance: strikeHint("wucht") } }) : strikeHint("wucht")}</small></button>
+          <button type="button" disabled={!plans.finte} onClick={() => strikeNow("finte")}><Ink name="finte" />{t("Finte")}<small>{strikeHint("finte")}</small></button>
+          <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={open === "idea"} onClick={() => setOpen((x) => (x === "idea" ? null : "idea"))}><Ink name="gedanke" />{t("Eigene Idee")}<small>{t("frei beschreiben")}</small></button>
           </div>
           <div className="bk-more">
-          <button type="button" disabled={!mine || !!hero?.acted} onClick={() => after(heroGuard(battle))}><Ink name="schild" />Deckung<small>Abwehr +{GUARD_PA}</small></button>
-          {known.length > 0 && <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={open === "spells"} onClick={() => setOpen((x) => (x === "spells" ? null : "spells"))}><Ink name="stern" />Zauber<small>{vMap.get("hero")?.ae ?? hero?.ae ?? 0} AsP</small></button>}
-          <button type="button" disabled={!mine || !!hero?.acted || !hero?.potions || (hero.le >= hero.leMax && !hero.wounds)} onClick={() => after(heroPotion(battle))}><Ink name="trank" />Heiltrank<small>{hero?.potions ? `${hero.potions} dabei` : "leer"}</small></button>
-          <button type="button" disabled={!canFlee} title="Ihr zieht euch zurück" onClick={() => after(heroFlee(battle))}><Ink name="flucht" />Flucht<small>{canFlee && hero ? `Chance ${Math.round(fleeChance(battle, hero) * 100)}\u00a0%` : "nur am Zuganfang"}</small></button>
-          <button type="button" className={mine && hero?.acted ? "bk-main" : ""} disabled={!mine} onClick={endTurn}><Ink name="sanduhr" />Zug beenden<small>{hero?.acted ? "fertig" : "abwarten"}</small></button>
+          <button type="button" disabled={!mine || !!hero?.acted} onClick={() => after(heroGuard(battle))}><Ink name="schild" />{t("Deckung")}<small>{t("Abwehr +{n}", { vars: { n: GUARD_PA } })}</small></button>
+          {known.length > 0 && <button type="button" disabled={!mine || !!hero?.acted} aria-expanded={open === "spells"} onClick={() => setOpen((x) => (x === "spells" ? null : "spells"))}><Ink name="stern" />{t("Zauber")}<small>{t("{n} AsP", { vars: { n: vMap.get("hero")?.ae ?? hero?.ae ?? 0 } })}</small></button>}
+          <button type="button" disabled={!mine || !!hero?.acted || !hero?.potions || (hero.le >= hero.leMax && !hero.wounds)} onClick={() => after(heroPotion(battle))}><Ink name="trank" />{t("Heiltrank")}<small>{hero?.potions ? t("{potions} dabei", { vars: { potions: hero.potions } }) : t("leer")}</small></button>
+          <button type="button" disabled={!canFlee} title={t("Ihr zieht euch zurück")} onClick={() => after(heroFlee(battle))}><Ink name="flucht" />{t("Flucht")}<small>{canFlee && hero ? t("Chance {n} %", { vars: { n: Math.round(fleeChance(battle, hero) * 100) } }) : t("nur am Zuganfang")}</small></button>
+          <button type="button" className={mine && hero?.acted ? "bk-main" : ""} disabled={!mine} onClick={endTurn}><Ink name="sanduhr" />{t("Zug beenden")}<small>{hero?.acted ? t("fertig") : t("abwarten")}</small></button>
           </div>
         </div>
         {mates.length > 0 && (
-          <div className="bk-orders" role="group" aria-label="Anweisung an die Gefährten">
-            <span>{mates.map(plain).join(" und ")} {mates.length > 1 ? "sollen" : "soll"} …</span>
-            {ORDERS.map((o) => <button key={o.id} type="button" aria-pressed={order === o.id} onClick={() => command(o.id)}>{o.title}</button>)}
+          <div className="bk-orders" role="group" aria-label={t("Anweisung an die Gefährten")}>
+            <span>{t(mates.length > 1 ? "{names} sollen …" : "{names} soll …", { vars: { names: list(mates.map(plain), t) } })}</span>
+            {ORDERS.map((o) => <button key={o.id} type="button" aria-pressed={order === o.id} onClick={() => command(o.id)}>{t(o.title)}</button>)}
           </div>
         )}
       </div>
@@ -494,15 +502,17 @@ export function BattleField({ create, place, back, where = "Kampf", heroHead, vo
       {over && hero && (
         <div className="bk-over">
           <div className="bk-start">
-            <h1>{battle.phase === "victory" ? "Ihr habt gewonnen" : battle.phase === "aborted" ? "Ihr seid entkommen" : "Ihr seid geschlagen"}</h1>
+            <h1>{battle.phase === "victory" ? t("Ihr habt gewonnen") : battle.phase === "aborted" ? t("Ihr seid entkommen") : t("Ihr seid geschlagen")}</h1>
             <InkRule />
             <p>{battle.phase === "victory"
-              ? `Nach ${rounds} ist es vorbei. ${hero.name} hat noch ${hero.le} von ${hero.leMax} Leben.`
-              : battle.phase === "aborted" ? `Nach ${rounds} lasst ihr den Kampf hinter euch. ${hero.name} hat noch ${hero.le} von ${hero.leMax} Leben.`
-              : `In Runde ${battle.round} geht ${hero.name} zu Boden.`}</p>
-            {hero.wounds > 0 && battle.phase !== "defeat" && <p>{hero.wounds === 1 ? "Eine Wunde bleibt" : `${hero.wounds} Wunden bleiben`}: Angriff und Abwehr −{hero.wounds}, bis {hero.wounds === 1 ? "sie" : "alle"} versorgt {hero.wounds === 1 ? "ist" : "sind"}. Rast, Heilkunde, Heiltrank oder Heilzauber helfen.</p>}
-            {aftermath(battle).map((t) => <p key={t}>{t}</p>)}
-            <button type="button" className="bk-main" autoFocus onClick={() => onDone(battle)}>Weiter</button>
+              ? t("Nach {rounds} ist es vorbei. {name} hat noch {le} von {leMax} Leben.", { vars: { rounds, name: hero.name, le: hero.le, leMax: hero.leMax } })
+              : battle.phase === "aborted" ? t("Nach {rounds} lasst ihr den Kampf hinter euch. {name} hat noch {le} von {leMax} Leben.", { vars: { rounds, name: hero.name, le: hero.le, leMax: hero.leMax } })
+              : t("In Runde {round} geht {name} zu Boden.", { vars: { round: battle.round, name: hero.name } })}</p>
+            {hero.wounds > 0 && battle.phase !== "defeat" && <p>{hero.wounds === 1
+              ? t("Eine Wunde bleibt: Angriff und Abwehr −1, bis sie versorgt ist. Rast, Heilkunde, Heiltrank oder Heilzauber helfen.")
+              : t("{wounds} Wunden bleiben: Angriff und Abwehr −{wounds}, bis alle versorgt sind. Rast, Heilkunde, Heiltrank oder Heilzauber helfen.", { vars: { wounds: hero.wounds } })}</p>}
+            {aftermath(battle, t).map((x) => <p key={x}>{x}</p>)}
+            <button type="button" className="bk-main" autoFocus onClick={() => onDone(battle)}>{t("Weiter")}</button>
           </div>
         </div>
       )}

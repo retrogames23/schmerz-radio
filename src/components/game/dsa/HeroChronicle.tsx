@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import type { ReactNode } from "react";
 import { knownPlaces, openThreads, type HeroMemory } from "@/game/dsa/heroMemory";
 import { getSetting } from "@/game/dsa/llmAdventure";
@@ -6,6 +7,7 @@ const OUTCOME = { victory: "Erfolg", defeat: "Niederlage", aborted: "Abgebrochen
 
 /** Heldenchronik im Bogen: was der Meister sich über diesen Helden merkt. */
 export function HeroChronicle({ memory }: { memory: HeroMemory }) {
+  const t = useT();
   const open = openThreads(memory);
   const places = knownPlaces(memory);
   const npcs = [...memory.npcs].reverse();
@@ -13,13 +15,13 @@ export function HeroChronicle({ memory }: { memory: HeroMemory }) {
   return (
     <section data-dsa-chronicle>
       <div className="dsa-typed text-[11px] uppercase tracking-[0.3em] dsa-ink font-bold mb-2 border-b-2 border-[rgba(20,12,4,0.85)] pb-1">
-        Heldenchronik
+        {t("Heldenchronik")}
       </div>
       <div className="dsa-typed text-[13px] dsa-ink font-semibold space-y-3">
         {open.length > 0 && (
-          <Block title="Noch offen">
-            {open.map((t) => (
-              <Row key={t}>{t}</Row>
+          <Block title={t("Noch offen")}>
+            {open.map((x) => (
+              <Row key={x}>{x}</Row>
             ))}
           </Block>
         )}
@@ -33,7 +35,7 @@ export function HeroChronicle({ memory }: { memory: HeroMemory }) {
           const list = group(stance);
           if (list.length === 0) return null;
           return (
-            <Block key={stance} title={title}>
+            <Block key={stance} title={t(title)}>
               {list.map((n) => (
                 <Row key={n.name}>
                   <span className="font-extrabold">{n.name}</span>, {n.role}
@@ -44,7 +46,7 @@ export function HeroChronicle({ memory }: { memory: HeroMemory }) {
           );
         })}
         {places.length > 0 && (
-          <Block title="Orte">
+          <Block title={t("Orte")}>
             {places.map((p) => (
               <Row key={p.name}>
                 <span className="font-extrabold">{p.name}</span>
@@ -54,13 +56,13 @@ export function HeroChronicle({ memory }: { memory: HeroMemory }) {
           </Block>
         )}
         {memory.chronicle.length > 0 && (
-          <Block title="Abenteuer">
+          <Block title={t("Abenteuer")}>
             {[...memory.chronicle].reverse().map((c, i) => (
               <Row key={i}>
                 <span className="font-extrabold">
-                  {c.title ?? getSetting(c.setting)?.title ?? "Abenteuer"}
+                  {c.title ?? t(getSetting(c.setting)?.title ?? "Abenteuer")}
                 </span>{" "}
-                <span className="opacity-80">({OUTCOME[c.status]})</span>
+                <span className="opacity-80">({t(OUTCOME[c.status])})</span>
                 <div className="mt-0.5">{c.summary}</div>
               </Row>
             ))}

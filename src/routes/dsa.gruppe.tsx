@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Lock, Plus, Users, LogIn, Trash2 } from "lucide-react";
@@ -40,6 +41,7 @@ interface RoomRow {
 }
 
 function GruppeLobby() {
+  const t = useT();
   const { user: authUser, loading } = useAuth();
   const user = registeredUser(authUser);
   const navigate = useNavigate();
@@ -127,7 +129,7 @@ function GruppeLobby() {
     setError(null);
     let password: string | null = null;
     if (room.has_password) {
-      const pw = window.prompt(`Passwort für „${room.name}":`);
+      const pw = window.prompt(t("Passwort für „{name}“:", { vars: { name: room.name } }));
       if (pw == null) return;
       password = pw;
     }
@@ -160,7 +162,7 @@ function GruppeLobby() {
 
   async function handleDelete(room: RoomRow) {
     if (!user) return;
-    if (!window.confirm(`Raum „${room.name}" wirklich löschen?`)) return;
+    if (!window.confirm(t("Raum „{name}“ wirklich löschen?", { vars: { name: room.name } }))) return;
     setError(null);
     const token = await getFreshAccessToken();
     if (!token) {
@@ -212,10 +214,10 @@ function GruppeLobby() {
               to="/dsa"
               className="inline-flex items-center gap-1 rounded border border-[#3a2c1a] px-2 py-1 text-[10px] uppercase tracking-wider opacity-70 hover:opacity-100"
             >
-              <ArrowLeft className="h-3 w-3" /> Zurück
+              <ArrowLeft className="h-3 w-3" /> {t("Zurück")}
             </Link>
             <div>
-              <h1 className="font-serif text-xl sm:text-2xl">Gruppen-Lobby</h1>
+              <h1 className="font-serif text-xl sm:text-2xl">{t("Gruppen-Lobby")}</h1>
             </div>
           </div>
         </div>
@@ -223,42 +225,42 @@ function GruppeLobby() {
 
       <main className="relative z-10 mx-auto max-w-5xl px-4 py-8 sm:px-6">
         {loading ? (
-          <p className="opacity-60">Lade …</p>
+          <p className="opacity-60">{t("Lade …")}</p>
         ) : !user ? (
           <div className="rounded border border-[#3a2c1a] bg-[#241a0e]/85 p-6 text-center backdrop-blur-sm">
             <p className="mb-4 text-sm opacity-80">
-              Für den Gruppenmodus brauchst du eine Anmeldung — sonst wandert dein Held nicht zwischen Geräten.
+              {t("Für den Gruppenmodus brauchst du eine Anmeldung — sonst wandert dein Held nicht zwischen Geräten.")}
             </p>
             <button
               type="button"
               onClick={() => setAuthOpen(true)}
               className="inline-flex items-center gap-2 rounded border-2 border-[#c9a84c] bg-[#c9a84c] px-4 py-2 text-sm font-bold uppercase tracking-wider text-[#1a120a] hover:bg-[#e0bf65]"
             >
-              <LogIn className="h-4 w-4" /> Anmelden
+              <LogIn className="h-4 w-4" /> {t("Anmelden")}
             </button>
           </div>
         ) : (
           <>
             <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xs uppercase tracking-[0.3em] opacity-70">Offene Räume</h2>
+              <h2 className="text-xs uppercase tracking-[0.3em] opacity-70">{t("Offene Räume")}</h2>
               <button
                 type="button"
                 onClick={() => setCreateOpen(true)}
                 className="inline-flex items-center gap-2 rounded border-2 border-[#c9a84c] bg-[#c9a84c] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1a120a] hover:bg-[#e0bf65]"
               >
-                <Plus className="h-4 w-4" /> Neuen Raum eröffnen
+                <Plus className="h-4 w-4" /> {t("Neuen Raum eröffnen")}
               </button>
             </div>
 
             {error && (
               <div className="mb-4 rounded border border-red-700/60 bg-red-900/30 p-3 text-sm text-red-200">
-                {error}
+                {t(error)}
               </div>
             )}
 
             {rooms.length === 0 ? (
               <p className="rounded border border-[#3a2c1a] bg-[#241a0e]/85 p-6 text-center text-sm opacity-80 backdrop-blur-sm">
-                Aktuell sind keine offenen Räume verfügbar. Eröffne den ersten!
+                {t("Aktuell sind keine offenen Räume verfügbar. Eröffne den ersten!")}
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -277,9 +279,9 @@ function GruppeLobby() {
                         {r.has_password && <Lock className="h-3.5 w-3.5 opacity-60" />}
                       </div>
                       <p className="text-xs opacity-70">
-                        {setting?.title ?? r.setting}
-                        {r.include_npc_companions ? " · mit Brem & Yelva" : ""}
-                        {isActive ? ` · läuft (${r.status})` : ""}
+                        {t(setting?.title ?? r.setting)}
+                        {r.include_npc_companions ? ` · ${t("mit Brem & Yelva")}` : ""}
+                        {isActive ? ` · ${t("läuft ({status})", { vars: { status: r.status } })}` : ""}
                       </p>
                       <p className="mt-2 inline-flex items-center gap-1 text-[11px] uppercase tracking-wider opacity-70">
                         <Users className="h-3 w-3" /> {r.member_count ?? 0}/{r.max_players}
@@ -299,22 +301,22 @@ function GruppeLobby() {
                         >
                           {isHost
                             ? isActive
-                              ? "Weiterspielen"
-                              : "Zum Vorzimmer"
+                              ? t("Weiterspielen")
+                              : t("Zum Vorzimmer")
                             : isActive
-                              ? "Wieder einsteigen"
+                              ? t("Wieder einsteigen")
                               : full
-                                ? "Voll"
+                                ? t("Voll")
                                 : joining === r.id
-                                  ? "Trete bei …"
-                                  : "Beitreten"}
+                                  ? t("Trete bei …")
+                                  : t("Beitreten")}
                         </button>
                         {isHost && (
                           <button
                             type="button"
                             onClick={() => handleDelete(r)}
-                            title="Raum löschen"
-                            aria-label="Raum löschen"
+                            title={t("Raum löschen")}
+                            aria-label={t("Raum löschen")}
                             className="rounded border-2 border-red-800/60 bg-transparent px-3 py-2 text-red-300 hover:bg-red-900/30"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -351,6 +353,7 @@ function CreateRoomDialog({
   onClose: () => void;
   onCreated: (roomId: string) => void;
 }) {
+  const t = useT();
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [setting, setSetting] = useState<string>("city");
@@ -409,32 +412,32 @@ function CreateRoomDialog({
         onSubmit={submit}
         className="w-full max-w-lg rounded border border-[#3a2c1a] bg-[#241a0e] p-6 text-[#f1e6c8]"
       >
-        <h2 className="mb-4 font-serif text-xl">Neuen Raum eröffnen</h2>
+        <h2 className="mb-4 font-serif text-xl">{t("Neuen Raum eröffnen")}</h2>
         <label className="mb-3 block text-sm">
-          <span className="mb-1 block text-xs uppercase tracking-wider opacity-70">Raumname</span>
+          <span className="mb-1 block text-xs uppercase tracking-wider opacity-70">{t("Raumname")}</span>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={40}
             className="w-full rounded border border-[#3a2c1a] bg-[#1a120a] px-3 py-2 text-sm"
-            placeholder="z.B. Layards Tafel"
+            placeholder={t("z.B. Layards Tafel")}
             required
           />
         </label>
         <label className="mb-3 block text-sm">
-          <span className="mb-1 block text-xs uppercase tracking-wider opacity-70">Passwort (optional)</span>
+          <span className="mb-1 block text-xs uppercase tracking-wider opacity-70">{t("Passwort (optional)")}</span>
           <input
             type="text"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             maxLength={40}
             className="w-full rounded border border-[#3a2c1a] bg-[#1a120a] px-3 py-2 text-sm"
-            placeholder="leer = offen für alle"
+            placeholder={t("leer = offen für alle")}
           />
         </label>
         <label className="mb-3 block text-sm">
-          <span className="mb-1 block text-xs uppercase tracking-wider opacity-70">Setting</span>
+          <span className="mb-1 block text-xs uppercase tracking-wider opacity-70">{t("Setting")}</span>
           <select
             value={setting}
             onChange={(e) => setSetting(e.target.value)}
@@ -442,28 +445,28 @@ function CreateRoomDialog({
           >
             {DSA_SETTINGS.filter((s) => !s.donorOnly || s.id === "wish").map((s) => (
               <option key={s.id} value={s.id}>
-                {s.title}
+                {t(s.title)}
               </option>
             ))}
           </select>
-          {selected && <p className="mt-1 text-[11px] opacity-60">{selected.blurb}</p>}
+          {selected && <p className="mt-1 text-[11px] opacity-60">{t(selected.blurb)}</p>}
         </label>
         {selected?.requiresWish && (
           <label className="mb-3 block text-sm">
-            <span className="mb-1 block text-xs uppercase tracking-wider opacity-70">Wunsch-Beschreibung</span>
+            <span className="mb-1 block text-xs uppercase tracking-wider opacity-70">{t("Wunsch-Beschreibung")}</span>
             <textarea
               value={wishBrief}
               onChange={(e) => setWishBrief(e.target.value)}
               maxLength={600}
               rows={3}
               className="w-full rounded border border-[#3a2c1a] bg-[#1a120a] px-3 py-2 text-sm"
-              placeholder="Was sollt ihr erleben? Tjark hält sich daran, solange es zur Aventurien-Lore passt."
+              placeholder={t("Was sollt ihr erleben? Tjark hält sich daran, solange es zur Aventurien-Lore passt.")}
             />
           </label>
         )}
         <div className="mb-3 grid grid-cols-2 gap-3">
           <label className="block text-sm">
-            <span className="mb-1 block text-xs uppercase tracking-wider opacity-70">Max. Spieler</span>
+            <span className="mb-1 block text-xs uppercase tracking-wider opacity-70">{t("Max. Spieler")}</span>
             <select
               value={maxPlayers}
               onChange={(e) => setMaxPlayers(Number(e.target.value))}
@@ -481,11 +484,11 @@ function CreateRoomDialog({
               onChange={(e) => setIncludeCompanions(e.target.checked)}
               className="h-4 w-4 accent-[#c9a84c]"
             />
-            <span className="text-xs">Brem &amp; Yelva als NSC-Gefährten</span>
+            <span className="text-xs">{t("Brem & Yelva als NSC-Gefährten")}</span>
           </label>
         </div>
         {error && (
-          <p className="mb-3 rounded border border-red-700/60 bg-red-900/30 p-2 text-xs text-red-200">{error}</p>
+          <p className="mb-3 rounded border border-red-700/60 bg-red-900/30 p-2 text-xs text-red-200">{t(error)}</p>
         )}
         <div className="flex items-center justify-end gap-2">
           <button
@@ -493,14 +496,14 @@ function CreateRoomDialog({
             onClick={onClose}
             className="rounded border border-[#3a2c1a] px-3 py-2 text-xs uppercase tracking-wider opacity-70 hover:opacity-100"
           >
-            Abbrechen
+            {t("Abbrechen")}
           </button>
           <button
             type="submit"
             disabled={busy}
             className="rounded border-2 border-[#c9a84c] bg-[#c9a84c] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#1a120a] hover:bg-[#e0bf65] disabled:opacity-50"
           >
-            {busy ? "Erstelle …" : "Erstellen"}
+            {busy ? t("Erstelle …") : t("Erstellen")}
           </button>
         </div>
       </form>

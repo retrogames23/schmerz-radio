@@ -42,6 +42,7 @@ import { cleanIdea, IDEA_EFFECTS, MAX_IDEA } from "@/game/dsa/ideas";
 import { TALENTS } from "@/game/dsa/rules/talents";
 import { readHeroSheet, type HeroSheet } from "@/game/dsa/heroSheet";
 import { checkOutcomeNote } from "@/game/dsa/difficulty";
+import { startLang, storedLang } from "@/game/dsa/names";
 import {
   knownPlaces,
   memoryFromRow,
@@ -293,14 +294,16 @@ function detectImplicitEnd(reply: string): "victory" | "defeat" | "aborted" | nu
     /(damit\s+endet|hier\s+endet|so\s+endet)\s+(unser|dein|das)\s+(abenteuer|kapitel)/i.test(reply) ||
     /abenteuer\s+(ist\s+)?(zu\s+ende|vorbei|beendet|abgeschlossen)/i.test(reply) ||
     /kapitel\s+(ist\s+)?(zu\s+ende|beendet|geschlossen|abgeschlossen)/i.test(reply) ||
+    /\b(?:this|that|our|your|the)\s+(?:adventure|chapter|story)\s+(?:ends|is\s+(?:over|finished|complete|at\s+an\s+end)|comes\s+to\s+an\s+end|has\s+ended)/i.test(reply) ||
+    /\bhere\s+ends\s+(?:this|our|your|the)\s+(?:adventure|chapter|story)/i.test(reply) ||
     /wir\s+pausieren\s+das\s+spiel\s+(hier|jetzt)/i.test(reply) ||
     /ende\s+(des|dieses)\s+abenteuers/i.test(reply) ||
     /(epi(?:sches|sodisches|log)|finale).{0,80}(p(?:ä|ae)uschen|pause|ruhepause|wohlverdient)/i.test(reply);
   if (!closure) return null;
-  if (/(stirbt|f(?:ä|ae)llt\s+tot|unterliegt\s+endg(?:ü|ue)ltig|niederlage|verloren\s+ist\s+alles)/i.test(t)) {
+  if (/(stirbt|f(?:ä|ae)llt\s+tot|unterliegt\s+endg(?:ü|ue)ltig|niederlage|verloren\s+ist\s+alles|\bdies\b|\byou\s+(?:are|lie)\s+dead\b|\bdefeat|\ball\s+is\s+lost\b)/i.test(t)) {
     return "defeat";
   }
-  if (/(bricht\s+ab|verl(?:ä|ae)sst\s+den\s+tisch|outtime\s+beendet)/i.test(t)) {
+  if (/(bricht\s+ab|verl(?:ä|ae)sst\s+den\s+tisch|outtime\s+beendet|leaves?\s+the\s+table)/i.test(t)) {
     return "aborted";
   }
   return "victory";
@@ -867,6 +870,8 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             wounds: 0,
             rerolled: !!character.rerolled,
           };
+          const lang = startLang(b.lang);
+          if (lang !== "de") characterSnap.lang = lang;
           const heroFile = await loadHeroFile(admin, heroUid, heroSlot, b.sheet);
           const staticLore = buildStaticMasterLore(settingId as DsaSettingId, runtimeMode);
           logLoreSizeOnce(settingId, staticLore);
@@ -952,6 +957,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             return json(500, { error: "Speichern fehlgeschlagen." });
           }
           return json(200, {
+            lang,
             reply: cleanReply,
             parsed,
             imageTag: imgTag,
@@ -1101,6 +1107,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
               };
             }
           }
+          const lang = storedLang(rawSnap);
           const settingId = row.setting as DsaSettingId;
           const wishBrief = (row as { wish_brief?: string | null }).wish_brief ?? null;
           const isOpenSetting = DONOR_ONLY_SETTINGS.has(settingId);
@@ -1109,7 +1116,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           let offtopicStreak = row.offtopic_streak ?? 0;
           if (action === "say") {
             const lower = (newTurn.content || "").toLowerCase();
-            const meta = /\b(pizza|essen|hunger|wlan|handy|internet|server|tjark|brem|yelva|spiel|regelwerk|kantine|kowalk|mira|insa)\b/.test(
+            const meta = /\b(pizza|essen|hunger|wlan|handy|internet|server|tjark|brem|yelva|spiel|regelwerk|kantine|canteen|hungry|phone|rulebook|kowalk|mira|insa)\b/.test(
               lower,
             );
             offtopicStreak = meta ? offtopicStreak + 1 : 0;
@@ -1155,7 +1162,8 @@ export const Route = createFileRoute("/api/public/dsa-master")({
           let ragBlock = "";
           const lastAssistant = [...history].reverse().find((m) => m.role === "assistant")?.content;
           const sceneQuery = sceneQueryFrom(lastAssistant);
-          if (sceneQuery) {
+          // Das Regelwerk liegt nur auf Deutsch vor und bleibt deutschen Runden vorbehalten.
+          if (sceneQuery && lang === "de") {
             try {
               const hits = await searchDsaRulebook(`Atmosphäre und Schauplatz: ${sceneQuery}`, 2);
               if (hits.startsWith("QUELLEN")) {
@@ -1174,7 +1182,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             history,
             minEnd,
             chosenModel,
-            [wiTurn.block, ragBlock, checkOutcomeNote(newTurn.content), robbed ? gearLossNote(gearNow) : ""].filter(Boolean).join("\n\n"),
+            [wiTurn.block, ragBlock, checkOutcomeNote(newTurn.content), robbed ? gearLossNote(gearNow, lang) : ""].filter(Boolean).join("\n\n"),
           );
           if (!result.ok) return json(result.status, { error: result.error });
           const npcParsed = extractNpcMarkers(sanitizeReply(result.reply));
@@ -1194,7 +1202,7 @@ export const Route = createFileRoute("/api/public/dsa-master")({
             parsed = parseMasterTurn(reply);
           }
           if (robbed) {
-            reply = await settleLosses(apiKey, reply, gearNow);
+            reply = await settleLosses(apiKey, reply, gearNow, lang);
             parsed = parseMasterTurn(reply);
           }
           // Notnagel: Meister beschreibt narrativen Abschluss, hat aber den

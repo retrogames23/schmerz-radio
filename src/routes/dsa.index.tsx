@@ -1,3 +1,5 @@
+import { useT } from "@/i18n";
+import { Satz } from "@/i18n/Satz";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LogIn, LogOut, Swords, Users } from "lucide-react";
 import { useState } from "react";
@@ -90,6 +92,7 @@ export const Route = createFileRoute("/dsa/")({
 });
 
 function DsaLanding() {
+  const t = useT();
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-[#1a120a] text-[#f1e6c8]">
       {/* Stimmungsvolles Aventurien-Hintergrundbild mit sanfter Animation */}
@@ -104,7 +107,7 @@ function DsaLanding() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <div>
             <div className="text-[10px] uppercase tracking-[0.3em] opacity-60">Schmerz-Radio</div>
-            <h1 className="font-serif text-xl sm:text-2xl">DSA-Soloabenteuer mit KI-Meister</h1>
+            <h1 className="font-serif text-xl sm:text-2xl">{t("DSA-Soloabenteuer mit KI-Meister")}</h1>
           </div>
           <AuthControl />
         </div>
@@ -113,10 +116,9 @@ function DsaLanding() {
       {/* Pitch + CTA */}
       <section className="relative z-10 mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16 text-center">
         <p className="font-serif text-base sm:text-lg leading-relaxed text-[#f1e6c8]/90">
-          Spiele <strong>Das Schwarze Auge</strong> als Soloabenteuer im Browser. Würfle deinen
-          Helden, wähle ein Setting und erlebe rund eine Stunde klassische Pen-&-Paper-Tafelrunde
-          mit dem KI-Meister Tjark. Aventurien im Jahr 20 nach Hal — Reichsbehüter Brin verteidigt
-          das Mittelreich gegen den Dritten Orkensturm. Dein Tisch, dein Held, dein Bogen.
+          <Satz teile={{ dsa: <strong>{t("Das Schwarze Auge")}</strong> }}>
+            {t("Spiele {dsa} als Soloabenteuer im Browser. Würfle deinen Helden, wähle ein Setting und erlebe rund eine Stunde klassische Pen-&-Paper-Tafelrunde mit dem KI-Meister Tjark. Aventurien im Jahr 20 nach Hal — Reichsbehüter Brin verteidigt das Mittelreich gegen den Dritten Orkensturm. Dein Tisch, dein Held, dein Bogen.")}
+          </Satz>
         </p>
         <div className="mt-8">
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
@@ -125,14 +127,14 @@ function DsaLanding() {
               className="inline-flex items-center justify-center gap-2 rounded border-2 border-[#c9a84c] bg-[#c9a84c] px-6 py-3 text-sm font-bold uppercase tracking-[0.2em] text-[#1a120a] shadow-xl transition-colors hover:bg-[#e0bf65]"
             >
               <Swords className="h-4 w-4" strokeWidth={2.5} />
-              DSA-Solo-Abenteuer mit KI-Gefährten starten
+              {t("DSA-Solo-Abenteuer mit KI-Gefährten starten")}
             </Link>
             <Link
               to="/dsa/gruppe"
               className="inline-flex items-center justify-center gap-2 rounded border-2 border-[#c9a84c] bg-[#c9a84c] px-6 py-3 text-sm font-bold uppercase tracking-[0.2em] text-[#1a120a] shadow-xl transition-colors hover:bg-[#e0bf65]"
             >
               <Users className="h-4 w-4" strokeWidth={2.5} />
-              DSA-Gruppenabenteuer mit menschlichen Gefährten starten
+              {t("DSA-Gruppenabenteuer mit menschlichen Gefährten starten")}
             </Link>
           </div>
         </div>
@@ -143,8 +145,8 @@ function DsaLanding() {
         <dl className="space-y-5">
           {FAQS.map((f) => (
             <div key={f.q}>
-              <dt className="font-serif text-base text-[#f1e6c8]">{f.q}</dt>
-              <dd className="mt-1 text-sm leading-relaxed text-[#f1e6c8]/80">{f.a}</dd>
+              <dt className="font-serif text-base text-[#f1e6c8]">{t(f.q)}</dt>
+              <dd className="mt-1 text-sm leading-relaxed text-[#f1e6c8]/80">{t(f.a)}</dd>
             </div>
           ))}
         </dl>
@@ -154,11 +156,11 @@ function DsaLanding() {
       <section className="relative z-10 mx-auto max-w-3xl px-4 pb-8 sm:px-6">
         <div className="rounded border border-[#c9a84c]/40 bg-[#1a120a]/85 p-4 text-[11px] leading-relaxed text-[#f1e6c8]/65">
           <p className="mb-2 font-serif text-[12px] uppercase tracking-[0.18em] text-[#c9a84c]/90">
-            {DSA_ATTRIBUTION_HEADLINE}
+            {t(DSA_ATTRIBUTION_HEADLINE)}
           </p>
           <div className="space-y-2">
             {DSA_ATTRIBUTION_PARAGRAPHS.map((p, i) => (
-              <p key={i}>{p}</p>
+              <p key={i}>{t(p)}</p>
             ))}
           </div>
         </div>
@@ -170,6 +172,7 @@ function DsaLanding() {
 }
 
 function DsaFooter() {
+  const t = useT();
   const [impressumOpen, setImpressumOpen] = useState(false);
   const [ossOpen, setOssOpen] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
@@ -179,14 +182,9 @@ function DsaFooter() {
     <footer className="relative z-10 border-t border-[#3a2c1a] bg-[#1a120a]/80 px-4 py-6 sm:px-6">
       <div className="mx-auto max-w-3xl space-y-4 text-center">
         <p className="text-sm leading-relaxed text-[#f1e6c8]/80">
-          Dieses DSA-Online-Abenteuer ist ein Spiel innerhalb des Point&amp;Click-Adventures{" "}
-          <a
-            href="https://schmerz-radio.com/"
-            className="underline decoration-[#c9a84c]/60 underline-offset-2 hover:text-[#c9a84c]"
-          >
-            Schmerz-Radio
-          </a>
-          , kann aber auch unabhängig gespielt werden.
+          <Satz teile={{ spiel: <a href="https://schmerz-radio.com/" className="underline decoration-[#c9a84c]/60 underline-offset-2 hover:text-[#c9a84c]">Schmerz-Radio</a> }}>
+            {t("Dieses DSA-Online-Abenteuer ist ein Spiel innerhalb des Point&Click-Adventures {spiel}, kann aber auch unabhängig gespielt werden.")}
+          </Satz>
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] uppercase tracking-[0.2em] text-[#f1e6c8]/70">
@@ -217,7 +215,7 @@ function DsaFooter() {
             onClick={() => setImpressumOpen(true)}
             className="transition hover:text-[#c9a84c]"
           >
-            Impressum
+            {t("Impressum")}
           </button>
           <span aria-hidden="true" className="opacity-40">
             ·
@@ -227,13 +225,13 @@ function DsaFooter() {
             onClick={() => setCreditsOpen(true)}
             className="transition hover:text-[#c9a84c]"
           >
-            Inspirationen &amp; Dank
+            {t("Inspirationen & Dank")}
           </button>
           <span aria-hidden="true" className="opacity-40">
             ·
           </span>
           <a href="mailto:stephan.doerner@posteo.de" className="transition hover:text-[#c9a84c]">
-            Kontakt: stephan.doerner@posteo.de
+            {t("Kontakt: {mail}", { vars: { mail: "stephan.doerner@posteo.de" } })}
           </a>
           <span aria-hidden="true" className="opacity-40">
             ·
@@ -243,7 +241,7 @@ function DsaFooter() {
             onClick={() => setOssOpen(true)}
             className="transition hover:text-[#c9a84c]"
           >
-            Freie-Software-Komponenten &amp; Lizenzen
+            {t("Freie-Software-Komponenten & Lizenzen")}
           </button>
         </div>
       </div>
@@ -261,6 +259,7 @@ function DsaFooter() {
 }
 
 function AuthControl() {
+  const t = useT();
   const { user: authUser, signOut, loading } = useAuth();
   const user = registeredUser(authUser);
   const [authOpen, setAuthOpen] = useState(false);
@@ -275,7 +274,7 @@ function AuthControl() {
             onClick={() => void signOut()}
             className="inline-flex items-center gap-1 rounded border border-[#3a2c1a] bg-[#1a120a] px-2.5 py-1.5 uppercase tracking-wider hover:bg-[#3a2c1a]"
           >
-            <LogOut className="h-3 w-3" /> Abmelden
+            <LogOut className="h-3 w-3" /> {t("Abmelden")}
           </button>
         </div>
       ) : (
@@ -285,7 +284,7 @@ function AuthControl() {
             onClick={() => setAuthOpen(true)}
             className="inline-flex items-center gap-1 rounded border border-[#c9a84c] bg-[#c9a84c] px-2.5 py-1.5 font-bold uppercase tracking-wider text-[#1a120a] hover:bg-[#e0bf65]"
           >
-            <LogIn className="h-3 w-3" /> Anmelden
+            <LogIn className="h-3 w-3" /> {t("Anmelden")}
           </button>
           <AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} />
         </>

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { SettingsProvider, useSettings } from "@/audio/SettingsContext";
@@ -27,12 +28,13 @@ function DsaLayout() {
 }
 
 function MusicToggle() {
+  const t = useT();
   const { musicEnabled, toggleMusic } = useSettings();
   return (
     <button
       onClick={toggleMusic}
-      title={musicEnabled ? "Musik ausschalten" : "Musik einschalten"}
-      aria-label={musicEnabled ? "Musik ausschalten" : "Musik einschalten"}
+      title={musicEnabled ? t("Musik ausschalten") : t("Musik einschalten")}
+      aria-label={musicEnabled ? t("Musik ausschalten") : t("Musik einschalten")}
       // Auf dem Handy oben: unten verdeckte der Knopf „Sagen“ und den Kampf.
       className="fixed right-2 top-2 sm:bottom-4 sm:right-4 sm:top-auto z-[80] flex items-center gap-2 rounded-full bg-black/60 px-3 py-2 text-sm text-white/90 backdrop-blur-sm transition-colors hover:bg-black/80"
     >
@@ -43,7 +45,7 @@ function MusicToggle() {
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
-          <span className="hidden sm:inline">Musik an</span>
+          <span className="hidden sm:inline">{t("Musik an")}</span>
         </>
       ) : (
         <>
@@ -52,7 +54,7 @@ function MusicToggle() {
             <line x1="23" y1="9" x2="17" y2="15"></line>
             <line x1="17" y1="9" x2="23" y2="15"></line>
           </svg>
-          <span className="hidden sm:inline">Musik aus</span>
+          <span className="hidden sm:inline">{t("Musik aus")}</span>
         </>
       )}
     </button>

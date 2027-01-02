@@ -82,8 +82,8 @@ export function mergeCombatIntents(
 }
 
 const COMPANION_ALIASES: Record<"yelva" | "brem", string[]> = {
-  yelva: ["yelva", "yelvanyel", "elfe", "elfin", "auelfe", "elf "],
-  brem: ["brem", "brendan", "streuner", "halbgroschen"],
+  yelva: ["yelva", "yelvanyel", "elfe", "elfin", "auelfe", "elf ", "elven"],
+  brem: ["brem", "brendan", "streuner", "halbgroschen", "rogue"],
 };
 
 /**
@@ -100,11 +100,11 @@ export const YELVA_DEFAULT_SPELLS: Record<string, number> = {
   blitz_dich_find: 5,
 };
 
-const BACKLINE_RE = /(hinten|hintergrund|zur(?:ü|ue)ck|deckung|distanz|abseits|nicht in (?:die )?erste reihe)/i;
-const RANGED_RE = /(pfeil|pfeile|bogen|fernkampf|auflegen|aus der distanz|wurfmesser|schleuder)/i;
-const BLIND_RE = /(blend(?:e|en|et|est)?|geblend|sand in die augen|augen[- ]?streich|verblend)/i;
-const PROTECT_RE = /(besch(?:ü|ue)tz|decke(?:n|t)?(?: mich)?|verteid(?:ig)?|deckung halt|halt(?:e|en) frei)/i;
-const FLANK_RE = /(flank|umkreis|umgeh|hinterhalt|von hinten|in den r(?:ü|ue)cken)/i;
+const BACKLINE_RE = /(hinten|hintergrund|zur(?:ü|ue)ck|deckung|distanz|abseits|nicht in (?:die )?erste reihe|\bstay(?:s|ing)? back\b|\bhangs? back\b|\b(?:at|in) the (?:back|rear)\b|\bout of the front (?:line|row)\b|\bfrom a distance\b|\bcover\b)/i;
+const RANGED_RE = /(pfeil|pfeile|bogen|fernkampf|auflegen|aus der distanz|wurfmesser|schleuder|\barrows?\b|\b(?:long|short)?bow\b|from a distance|throwing kni|\bsling\b)/i;
+const BLIND_RE = /(blend(?:e|en|et|est)?|geblend|sand in die augen|augen[- ]?streich|verblend|\bblind(?:s|ed|ing)?\b|(?:sand|dirt|dust) in (?:the|his|her|their|its) eyes)/i;
+const PROTECT_RE = /(besch(?:ü|ue)tz|decke(?:n|t)?(?: mich)?|verteid(?:ig)?|deckung halt|halt(?:e|en) frei|\bprotect|\bdefend|\bguard (?:me|us|him|her|them)\b|\bcover (?:me|us|him|her|them)\b)/i;
+const FLANK_RE = /(flank|umkreis|umgeh|hinterhalt|von hinten|in den r(?:ü|ue)cken|\bambush|\bfrom behind\b|\b(?:circle|go|sneak) (?:a)?round\b)/i;
 
 /**
  * Schlüsselwörter pro Zauber-ID. Greift sowohl den Spruchnamen selbst als
@@ -112,17 +112,17 @@ const FLANK_RE = /(flank|umkreis|umgeh|hinterhalt|von hinten|in den r(?:ü|ue)ck
  * tatsächlich nutzen („Heile mich", „Beschwichtige ihn", „Adlerblick").
  */
 const SPELL_KEYWORDS: Record<string, RegExp> = {
-  ignifaxius: /(ignifaxius|feuerstoß|feuerstoss|feuerstrahl)/i,
-  blitz_dich_find: /(blitz dich find|blitz)/i,
-  fulminictus: /(fulminictus|druckwelle)/i,
-  balsam_salabunde: /(balsam(?: salabunde)?|salabunde|heilzauber|heile? (?:mich|ihn|sie|uns|layard|brem))/i,
-  horriphobus: /(horriphobus|furcht|panik)/i,
-  armatrutz: /(armatrutz|magischer schild|magisches schild|schutzzauber)/i,
-  axxeleratus: /(axxeleratus|hast)/i,
-  bannbaladin: /(bannbaladin|beschwichtig|besänftig|besaenftig|befried(?:e|en|et|ige|igen)|singt? sie? ruhig)/i,
-  flim_flam: /(flim ?flam|magisches? licht|leuchtkugel)/i,
-  adlerauge: /(adlerauge|adlerblick|scharfes? sehen)/i,
-  odem_arcanum: /(odem(?: arcanum)?|magie aufsp(?:ü|ue)ren|magische aura)/i,
+  ignifaxius: /(ignifaxius|feuerstoß|feuerstoss|feuerstrahl|\b(?:fire ?ball|fire ?bolt|jet of flame)\b)/i,
+  blitz_dich_find: /(blitz dich find|blitz|blinding flash)/i,
+  fulminictus: /(fulminictus|druckwelle|shock ?wave)/i,
+  balsam_salabunde: /(balsam(?: salabunde)?|salabunde|heilzauber|heile? (?:mich|ihn|sie|uns|layard|brem)|healing spell|\bheal (?:me|him|her|us|them|layard|brem)\b)/i,
+  horriphobus: /(horriphobus|furcht|panik|\b(?:terror|panic)\b)/i,
+  armatrutz: /(armatrutz|magischer schild|magisches schild|schutzzauber|magic(?:al)? shield|protective spell)/i,
+  axxeleratus: /(axxeleratus|hast|\bhaste\b)/i,
+  bannbaladin: /(bannbaladin|beschwichtig|besänftig|besaenftig|befried(?:e|en|et|ige|igen)|singt? sie? ruhig|\bsoothe|\bpacify|\bcharm (?:him|her|them|it)\b)/i,
+  flim_flam: /(flim ?flam|magisches? licht|leuchtkugel|magic(?:al)? light|ball of light)/i,
+  adlerauge: /(adlerauge|adlerblick|scharfes? sehen|eagle.?eye)/i,
+  odem_arcanum: /(odem(?: arcanum)?|magie aufsp(?:ü|ue)ren|magische aura|detect magic|magical aura)/i,
 };
 
 /** Sucht in einem (kleingeschriebenen) Textfragment nach einer Spruch-ID. */

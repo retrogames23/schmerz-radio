@@ -1,3 +1,4 @@
+import { startLang } from "@/game/dsa/names";
 import { checkOutcomeNote } from "@/game/dsa/difficulty";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
@@ -572,7 +573,7 @@ async function runMasterAndStore(
     getModelLimits(model).historyWindow,
   );
   const storedSummary =
-    sum.folded > 0 ? writeGroupSummary(sum.summary, loaded[sum.folded - 1].idx) : room.summary;
+    sum.folded > 0 ? writeGroupSummary(sum.summary, loaded[sum.folded - 1].idx, prior.lang) : room.summary;
   const history: StoredTurn[] = loaded
     .slice(sum.folded)
     .map(({ role, content }) => ({ role, content }));
@@ -601,7 +602,8 @@ async function runMasterAndStore(
   let ragBlock = "";
   const lastAssistant = [...history].reverse().find((m) => m.role === "assistant")?.content;
   const sceneQuery = sceneQueryFrom(lastAssistant);
-  if (sceneQuery) {
+  // Das Regelwerk liegt nur auf Deutsch vor und bleibt deutschen Runden vorbehalten.
+  if (sceneQuery && prior.lang === "de") {
     try {
       const hits = await searchDsaRulebook(`Atmosphäre und Schauplatz: ${sceneQuery}`, 2);
       if (hits.startsWith("QUELLEN")) {
@@ -1002,9 +1004,11 @@ export const Route = createFileRoute("/api/public/dsa-group")({
             });
           }
           // Nur ein Aufruf eröffnet; bis Tjark fertig ist, bleibt die Runde gesperrt.
+          // Die Sprache wählt, wer eröffnet; sie gilt für alle am Tisch.
+          const lang = startLang(b.lang);
           const { data: opened } = await admin
             .from("dsa_group_rooms")
-            .update({ status: "active", collect_started_at: narratingSince(Date.now()) })
+            .update({ status: "active", collect_started_at: narratingSince(Date.now()), ...(lang === "de" ? {} : { summary: writeGroupSummary("", -1, lang) }) })
             .eq("id", roomId)
             .eq("status", "lobby")
             .select("*")

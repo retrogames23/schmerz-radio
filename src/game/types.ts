@@ -1271,6 +1271,8 @@ export interface DsaCharacterSummary {
   /** Gewürfelte Werte dieser Schwächen. Fehlt bei älteren Helden → FLAW_VALUE. */
   flawValues?: import("@/game/dsa/flaws").FlawValues;
   rerolled: boolean;
+  /** Sprache des laufenden Abenteuers, vom Server beim Start gesetzt. Fehlt = Deutsch. */
+  lang?: import("@/game/dsa/names").DsaLang;
   /** "m" | "w" (oder freier Text). Steuert u.a. die Porträt-Auswahl. */
   geschlecht?: string;
   /**

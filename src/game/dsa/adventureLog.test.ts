@@ -69,8 +69,8 @@ describe("Verlauf eines Abenteuers", () => {
   });
 
   test("Gruppen-Zusammenfassung trägt ihren Stand mit sich", () => {
-    assert.deepEqual(readGroupSummary(""), { text: "", upTo: -1 });
-    assert.deepEqual(readGroupSummary(writeGroupSummary("- a\n- b", 57)), { text: "- a\n- b", upTo: 57 });
+    assert.deepEqual(readGroupSummary(""), { text: "", upTo: -1, lang: "de" });
+    assert.deepEqual(readGroupSummary(writeGroupSummary("- a\n- b", 57)), { text: "- a\n- b", upTo: 57, lang: "de" });
   });
 });
 

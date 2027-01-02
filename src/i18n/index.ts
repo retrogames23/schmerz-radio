@@ -36,8 +36,11 @@ export const LOCALES: Record<Lang, string> = { de: "de-DE", en: "en-GB", xx: "de
 const CATALOGS: Partial<Record<Lang, () => Promise<Catalog[]>>> = {
   en: () =>
     Promise.all([
+      // Zuerst die Namen des Rollenspiels: Ein eigener Eintrag geht vor.
+      import("@/game/dsa/names/catalog").then((m) => m.namesCatalog("en")),
       import("./en/oberflaeche.json").then((m): Catalog => m.default),
       import("./en/dialoge.json").then((m): Catalog => m.default),
+      import("./en/rollenspiel.json").then((m): Catalog => m.default),
     ]),
 };
 

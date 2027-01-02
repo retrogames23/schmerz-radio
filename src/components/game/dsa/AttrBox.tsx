@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { memo, useEffect, useRef, useState } from "react";
 import { ATTR_LABEL, type Attr } from "@/game/dsa/dice";
 
@@ -8,6 +9,7 @@ interface Props {
 }
 
 function AttrBoxImpl({ attr, finalValue, rolling }: Props) {
+  const t = useT();
   const [shown, setShown] = useState<number | null>(finalValue);
   const lastFinal = useRef<number | null>(null);
   const [pulseKey, setPulseKey] = useState(0);
@@ -29,7 +31,7 @@ function AttrBoxImpl({ attr, finalValue, rolling }: Props) {
   return (
     <div className="flex min-w-0 flex-col items-center">
       <div className="dsa-typed hidden w-full truncate text-center text-[8px] uppercase tracking-[0.2em] dsa-ink-faded mb-0.5 sm:block">
-        {ATTR_LABEL[attr]}
+        {t(ATTR_LABEL[attr])}
       </div>
       <div
         className={`dsa-box-thick flex h-9 w-9 items-center justify-center sm:h-14 sm:w-14 ${
@@ -46,7 +48,7 @@ function AttrBoxImpl({ attr, finalValue, rolling }: Props) {
         </span>
       </div>
       <div className="dsa-typed text-[10px] font-bold tracking-widest dsa-ink mt-0.5">
-        {attr}
+        {t(attr)}
       </div>
     </div>
   );

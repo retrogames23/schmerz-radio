@@ -4,6 +4,7 @@
  * Rechenbasis ist der Kreuzer; Zahlungen wechseln automatisch.
  */
 import type { GearItem, HeroGear } from "./gear";
+import type { DsaLang } from "./names";
 
 export interface CoinDef {
   id: "dukaten" | "silbertaler" | "heller" | "kreuzer";
@@ -25,10 +26,10 @@ export const MAX_COIN_COUNT = 9999;
 /** Erkennt Münznamen (Dukat, Silberling, Taler, Heller, Kreuzer). */
 export function coinFor(nameOrId: string): CoinDef | null {
   const s = (nameOrId || "").toLowerCase();
-  if (/dukat/.test(s)) return COINS[0];
-  if (/silber(taler|ling|münz)|^taler|^silbertaler$|^reisegeld$/.test(s)) return COINS[1];
-  if (/heller/.test(s)) return COINS[2];
-  if (/kreuzer/.test(s)) return COINS[3];
+  if (/dukat|\bducats?\b/.test(s)) return COINS[0];
+  if (/silber(taler|ling|münz)|^taler|^silbertaler$|^reisegeld$|^silver ?(thalers?|coins?|pieces?)\b|^thalers?\b/.test(s)) return COINS[1];
+  if (/heller|\bhall?ers?\b/.test(s)) return COINS[2];
+  if (/kreuzer|\bkreutzers?\b/.test(s)) return COINS[3];
   return null;
 }
 
@@ -43,8 +44,8 @@ export function purseKreuzer(gear: HeroGear): number {
 }
 
 /** "3 D, 4 S, 2 H" bzw. "leer". */
-export function formatKreuzer(k: number): string {
-  if (k <= 0) return "leer";
+export function formatKreuzer(k: number, lang: DsaLang = "de"): string {
+  if (k <= 0) return lang === "en" ? "empty" : "leer";
   const parts: string[] = [];
   let rest = k;
   for (const c of COINS) {
