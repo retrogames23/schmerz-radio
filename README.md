@@ -28,7 +28,7 @@ The story is playable from start to finish, in German:
 - **Act I** — building E67, a sealed door and a broken telephone.
 - **Act II** — a research assignment that leads to the neighbouring building
   E71 and to the administration.
-- **Act III** — the search for the source of 104.6. Four endings, two of them
+- **Act III** — the search for the source of 104.6. Five endings, two of them
   in the courthouse, followed by photo-style end credits.
 
 There is also a **DSA mode** (solo and group play with an AI game master) at
@@ -75,7 +75,8 @@ Checks before a change is merged:
 | `bunx tsc --noEmit` | Types |
 | `bun test src` | Unit tests |
 | `bun run build` | Production build |
-| `bun run quest:solve` | Plays the story automatically and reports dead ends |
+| `bun run quest:solve` | Checks the puzzle chain up to the start of Act II and reports dead ends |
+| `bun run quest:play` | Plays the whole game with random clicks, through all five endings (`--games 20 --seed 100` for more) |
 | `bun run lore:check` | Texts against the rules in `LORE.md` |
 | `bun run quest:check` | Static search for unused or unreachable story flags. Reports known false alarms and therefore always exits with an error; compare the counts before and after a change |
 | `bun scripts/hints-check.mjs` | Hint system (one known false alarm, `act3.money`) |

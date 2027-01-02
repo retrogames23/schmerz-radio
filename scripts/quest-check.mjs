@@ -434,31 +434,46 @@ if (useLlm) {
   await runLlmLoreReview();
 }
 
+/** Alle Sätze, die ein Sprecher in den fest geschriebenen Dialogen sagt. */
+function spokenLines(dialogs, speaker) {
+  const lines = Object.values(dialogs)
+    .flatMap((tree) => Object.values(tree.lines))
+    .filter((line) => line.speaker === speaker && typeof line.text === "string")
+    .map((line) => line.text);
+  return [...new Set(lines)];
+}
+
+/** Höchstens `max` Sätze, gleichmäßig über alle Gespräche verteilt (Token-Budget). */
+const spread = (lines, max) =>
+  lines.length <= max
+    ? lines
+    : Array.from({ length: max }, (_, i) => lines[Math.floor((i * lines.length) / max)]);
+
 async function runLlmLoreReview() {
+  // Braucht scripts/bun-asset-loader.mjs als Preload (steht in package.json).
+  const { dialogs } = await import("../src/game/dialogs/index.ts");
+  const { npcPersonas, dialogSummaries } = await import("../src/game/npcPersonas.ts");
+  const review = Object.values(npcPersonas).map((persona) => ({
+    persona,
+    lines: spokenLines(dialogs, persona.speaker),
+  }));
+  for (const { persona, lines } of review) {
+    if (lines.length === 0) {
+      add("INFO", "LLM ohne Sätze", `Für ${persona.id} (${persona.speaker}) gibt es keine Dialogsätze zu prüfen.`);
+    }
+  }
   const apiKey = process.env.LOVABLE_API_KEY;
   if (!apiKey) {
     add(
       "INFO",
       "LLM übersprungen",
-      "LOVABLE_API_KEY nicht gesetzt — überspringe LLM-Pass.",
+      `LOVABLE_API_KEY nicht gesetzt — überspringe LLM-Pass (${review.length} Figuren, ${review.reduce((n, r) => n + r.lines.length, 0)} Sätze lägen bereit).`,
     );
     return;
   }
-  const { npcPersonas, dialogSummaries } = await import(
-    "../src/game/npcPersonas.ts"
-  );
-  const dialogsSrc = files["src/game/dialogs.ts"];
-  // Pro NPC die Texte aller seiner staticDialogIds aus dialogs.ts ziehen.
-  for (const persona of Object.values(npcPersonas)) {
-    const speaker = persona.speaker;
-    // Pull alle Zeilen, in denen dieser Speaker spricht.
-    const re = new RegExp(
-      `speaker:\\s*"${speaker}"[^}]*?text:\\s*"([^"]+)"`,
-      "g",
-    );
-    const lines = [...dialogsSrc.matchAll(re)].map((m) => m[1]);
+  for (const { persona, lines } of review) {
     if (lines.length === 0) continue;
-    const sample = lines.slice(0, 30); // Token-Budget
+    const sample = spread(lines, 60);
     const summaries = persona.staticDialogIds
       .map((id) => dialogSummaries[id])
       .filter(Boolean);

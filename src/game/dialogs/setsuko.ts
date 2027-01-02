@@ -38,8 +38,9 @@ const setsukoScheckLines = (hub: string): Record<string, DialogLine> => ({
  * Zeigen des Schambehafteten — „So befreiend!“
  *
  * Nur wer hartnäckig nachfragt (Kunst- UND Körper-Ebene) und dann
- * weiterbohrt, hört von „Zero is Infinity“. Sie kennt die Leute,
- * sie gehört nicht dazu.
+ * weiterbohrt, hört von „Zero is Infinity“. Sie sagt, sie gehöre nicht
+ * dazu. Das ist gelogen: Sie gehört zum inneren Kreis und gibt es erst in
+ * Akt III zu (LORE.md, dialogs/suche.ts).
  */
 export const setsukoDialogs: Record<string, DialogTree> = {
   setsukoIntro: {
