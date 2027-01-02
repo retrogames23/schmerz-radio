@@ -211,8 +211,8 @@
     "☕ Buy me a coffee": "☕ Buy me a coffee",
     "Built with Lovable": "Built with Lovable",
     "Impressum": "Legal notice",
-    "Direkt zum DSA-Soloabenteuer": "Straight to the DSA solo adventure",
-    "DSA-Soloabenteuer": "DSA solo adventure",
+    "Direkt zum DSA-Soloabenteuer": "Straight to the Dark Eye solo adventure",
+    "DSA-Soloabenteuer": "Dark Eye solo adventure",
     "Kontakt: stephan.doerner@posteo.de": "Contact: stephan.doerner@posteo.de",
     "Weniger": "Less",
     "Mehr": "More",
@@ -992,7 +992,16 @@
     "Bereit ✓": "Ready ✓",
     "Bereit": "Ready",
     "Abenteuer starten": "Start adventure",
-    "Chance {n} %": "Chance {n}%"
+    "Chance {n} %": "Chance {n}%",
+    "Verbindlich ist die deutsche Fassung.": "This is a translation. The German version is the legally binding one.",
+    "Dies ist ein privates Hobbyprojekt, das ich in meiner Freizeit entwickle. Um die Kosten der Entwicklung mit {lovable} und der Cloud-AI-Chats zu decken, freue ich mich über freiwillige Unterstützungsbeiträge.": "This is a private hobby project that I work on in my spare time. Voluntary contributions are welcome. They help to cover the cost of development with {lovable} and of the AI chats.",
+    "SCHMERZ·RADIO – Cozypunk Point-&-Click-Adventure": "SCHMERZ·RADIO (Pain Radio) – a cosypunk point-and-click adventure",
+    "DSA-Soloabenteuer mit KI-Meister – kostenlos online spielen": "The Dark Eye solo adventures with an AI gamemaster – play free online",
+    "DSA-Tafelrunde – Helden- und Abenteuerverwaltung": "The Dark Eye – your heroes and adventures",
+    "DSA-Gruppenabenteuer – Räume und Lobby": "The Dark Eye group adventures – rooms and lobby",
+    "Vorzimmer der Tafelrunde – SCHMERZ·RADIO DSA": "Before the game – SCHMERZ·RADIO The Dark Eye",
+    "Gemeinsames Abenteuer – SCHMERZ·RADIO DSA": "Group adventure – SCHMERZ·RADIO The Dark Eye",
+    "Dein Soloabenteuer – SCHMERZ·RADIO DSA": "Your solo adventure – SCHMERZ·RADIO The Dark Eye"
   },
   "sprecher": {
     "ÄLTERER MANN": "OLDER MAN",

@@ -174,7 +174,7 @@ Figuren im Haus reden darüber. Das bleibt, auf Englisch als *The Dark Eye* und
   Startbild und im Pausenmenü. Gemerkt wird sie im Browser.
 - `/` bleibt Deutsch, `/en` ist die englische Startseite mit eigenem Titel und
   eigener Beschreibung für Suchmaschinen. Die Adressen verweisen aufeinander.
-- Konto-Mails gehen in der Sprache hinaus, in der das Konto angelegt wurde.
+- Konto-Mails gehen in der Sprache hinaus, in der jemand gerade spielt.
 - Impressum und Datenschutz bleiben deutsch verbindlich, mit übersetzter Lesefassung.
 
 ## 8. Prüfen
@@ -198,17 +198,28 @@ Figuren im Haus reden darüber. Das bleibt, auf Englisch als *The Dark Eye* und
 | 3 | KI-Gespräche und Browserstimme nach Sprache | Figuren antworten in der gewählten Sprache |
 | 4 | Rollenspiel: feste Ergebnisse, Kennungen, Kampftexte | Regeln hängen nicht mehr am deutschen Wort |
 | 5 | Weltpaket schreiben und anschließen | Rollenspiel läuft ohne das Regelwerk |
-| 6 | Sprachwahl, `/en`, Mails, Bilder durchsehen | bereit für eine zweite Sprache |
+| 6 | Sprachwahl, `/en`, Mails, Bilder durchsehen | bereit für eine zweite Sprache, noch verborgen |
 | 7 | Akt I auf Englisch als Probe, dann der Rest | Englische Ausgabe |
 
-**Stand:** Etappe 1 bis 5 sind gebaut.
+**Stand:** Etappe 1 bis 6 sind gebaut. Die Sprachwahl bleibt bis zum Ende von Etappe 7
+verborgen.
 
 - `?lang=en` zeigt die vorhandenen englischen Texte, `?lang=xx` die Testsprache,
-  `?lang=de` stellt zurück. Der Browser merkt sich die Wahl. Im Spiel weist nichts
-  darauf hin.
+  `?lang=de` stellt zurück. Der Browser merkt sich die Wahl.
+- **Englisch freischalten:** `"en"` in `PUBLISHED` eintragen (`src/i18n/index.ts`). Dann
+  steht die Sprachwahl im Startbild und im Pausenmenü, neue Besucher bekommen die Sprache
+  ihres Browsers, und Suchmaschinen sehen `/en`. Bis dahin sieht die Wahl nur, wer schon
+  auf Englisch gestellt hat.
+- `/en` ist die englische Startseite (`src/lib/startseite.ts`). Sie läuft schon, trägt aber
+  noch `noindex`.
+- **Mails:** Konto-Mails kommen in der Sprache, in der jemand gerade spielt. Sie steckt im
+  Rücksprung des Links (`?lang=en`). Bei der Dankesmail merkt sie sich die Zahlung.
+- **Bilder:** Alle gemalten Aufschriften stehen mit Bedeutung in `UEBERSETZUNG.md`,
+  Abschnitt 12.
 - Das ganze Hauptspiel läuft durch die Übersetzung, samt Bedienoberfläche, Terminals,
   Workbench, FastWeb und Servermeldungen. Das Rollenspiel auch: Heldenbogen, Spieltisch,
-  Gruppenraum und Kampf. Ausgenommen sind Impressum und Mails.
+  Gruppenraum und Kampf. Das Impressum hat eine Lesefassung, verbindlich bleibt
+  die deutsche.
 - Figuren, MARV-9, Bram, die Chaträume und `auskunft.bin` antworten auf Englisch, wenn
   Englisch gewählt ist. An echten Antworten geprüft.
 - Englisch gibt es die Bedienoberfläche, das Rollenspiel ohne Tjarks Erzählung und die Probe aus `PROBE_EN.md`. Geschichte

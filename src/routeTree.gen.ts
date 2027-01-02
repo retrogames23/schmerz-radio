@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DsaRouteImport } from './routes/dsa'
+import { Route as EnRouteImport } from './routes/en'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as VertonungRouteImport } from './routes/vertonung'
 import { Route as ApiVoiceStudioRouteImport } from './routes/api/voice-studio'
@@ -46,6 +47,11 @@ const IndexRoute = IndexRouteImport.update({
 const DsaRoute = DsaRouteImport.update({
   id: '/dsa',
   path: '/dsa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnRoute = EnRouteImport.update({
+  id: '/en',
+  path: '/en',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -187,6 +193,7 @@ const LovableEmailTransactionalPreviewRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dsa': typeof DsaRouteWithChildren
+  '/en': typeof EnRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/vertonung': typeof VertonungRoute
   '/api/voice-studio': typeof ApiVoiceStudioRoute
@@ -216,6 +223,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/en': typeof EnRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/vertonung': typeof VertonungRoute
   '/api/voice-studio': typeof ApiVoiceStudioRoute
@@ -247,6 +255,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dsa': typeof DsaRouteWithChildren
+  '/en': typeof EnRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/vertonung': typeof VertonungRoute
   '/api/voice-studio': typeof ApiVoiceStudioRoute
@@ -279,6 +288,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dsa'
+    | '/en'
     | '/sitemap.xml'
     | '/vertonung'
     | '/api/voice-studio'
@@ -308,6 +318,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/en'
     | '/sitemap.xml'
     | '/vertonung'
     | '/api/voice-studio'
@@ -338,6 +349,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/dsa'
+    | '/en'
     | '/sitemap.xml'
     | '/vertonung'
     | '/api/voice-studio'
@@ -369,6 +381,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DsaRoute: typeof DsaRouteWithChildren
+  EnRoute: typeof EnRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VertonungRoute: typeof VertonungRoute
   ApiVoiceStudioRoute: typeof ApiVoiceStudioRoute
@@ -404,6 +417,13 @@ declare module '@tanstack/react-router' {
       path: '/dsa'
       fullPath: '/dsa'
       preLoaderRoute: typeof DsaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en': {
+      id: '/en'
+      path: '/en'
+      fullPath: '/en'
+      preLoaderRoute: typeof EnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -636,6 +656,7 @@ const DsaRouteWithChildren = DsaRoute._addFileChildren(DsaRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DsaRoute: DsaRouteWithChildren,
+  EnRoute: EnRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VertonungRoute: VertonungRoute,
   ApiVoiceStudioRoute: ApiVoiceStudioRoute,

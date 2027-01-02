@@ -1,10 +1,18 @@
-import { useEffect } from "react";
-import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import {
+  Outlet,
+  Link,
+  createRootRoute,
+  HeadContent,
+  Scripts,
+  useRouterState,
+} from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/auth/AuthContext";
 import { MailLinkDialog } from "@/auth/MailLinkDialog";
-import { useLangFromUrl, useT } from "@/i18n";
+import { startText } from "@/lib/startseite";
+import { PUBLISHED, startPath, useFirstLang, useT } from "@/i18n";
 
 function NotFoundComponent() {
   const t = useT();
@@ -90,7 +98,7 @@ export const Route = createRootRoute({
           alternateName: "Schmerz-Radio 104,6",
           description: "Kostenloses klassisches Point-&-Click-Adventure im Cozypunk-Universum.",
           url: "https://schmerz-radio.com/",
-          inLanguage: "de",
+          inLanguage: PUBLISHED,
           genre: ["Adventure", "Point and Click", "Cozypunk"],
           gamePlatform: "Web Browser",
           applicationCategory: "Game",
@@ -111,8 +119,11 @@ export const Route = createRootRoute({
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  // Nur für den ersten Aufbau, danach setzt setLang die Sprache der Seite.
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const [lang] = useState(path === startPath("en") ? "en" : "de");
   return (
-    <html lang="de">
+    <html lang={lang}>
       <head>
         <HeadContent />
       </head>
@@ -124,8 +135,21 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Seitentitel im Browser. Der Server schickt ihn auf Deutsch, `/en` auf Englisch. */
+function useTranslatedTitle() {
+  const t = useT();
+  const title = useRouterState({
+    select: (s) => s.matches.flatMap((m) => m.meta ?? []).reverse().find((m) => m?.title)?.title,
+  });
+  useEffect(() => {
+    // Auf `/en` steht der Titel schon auf Englisch. Umgeschaltet gilt wieder der deutsche.
+    if (title) document.title = t(title === startText("en").title ? startText("de").title : title);
+  }, [t, title]);
+}
+
 function RootComponent() {
-  useLangFromUrl();
+  useFirstLang();
+  useTranslatedTitle();
   useEffect(() => {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);

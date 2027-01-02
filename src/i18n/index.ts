@@ -20,6 +20,13 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 export const LANGS = ["de", "en", "xx"] as const;
 export type Lang = (typeof LANGS)[number];
 
+/**
+ * Fertige Sprachen. Nur sie bietet das Spiel an, und nur sie gelten beim ersten
+ * Besuch nach der Sprache des Browsers. Steht hier "en", erscheint auch die
+ * Sprachwahl und `/en` wird für Suchmaschinen freigegeben.
+ */
+export const PUBLISHED: readonly Lang[] = ["de"];
+
 /** Zusammenhang → deutscher Satz → Übersetzung. "" gilt überall. */
 export type Catalog = Record<string, Record<string, string>>;
 export type Vars = Record<string, string | number>;
@@ -279,8 +286,7 @@ export async function setLang(lang: Lang): Promise<void> {
   state = { lang, catalog };
   document.documentElement.lang = LOCALES[lang].slice(0, 2);
   try {
-    if (lang === "de") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, lang);
+    localStorage.setItem(KEY, lang);
   } catch {
     // Ohne Speicher gilt die Wahl bis zum Neuladen.
   }
@@ -292,22 +298,53 @@ const subscribe = (f: () => void) => {
   return () => void listeners.delete(f);
 };
 
-/**
- * Noch gibt es keine sichtbare Auswahl (Etappe 6). Bis dahin stellt `?lang=en`
- * oder `?lang=xx` die Sprache ein und `?lang=de` zurück.
- */
-export function useLangFromUrl() {
+/** Startseite einer Sprache. */
+export const startPath = (lang: Lang) => (lang === "en" ? "/en" : "/");
+
+/** Sprache beim Öffnen: Adresse, dann frühere Wahl, dann Browser, sonst Deutsch. */
+export function firstLang(
+  from: { search: string; path: string; stored: string | null; browser: readonly string[] },
+  published: readonly Lang[] = PUBLISHED,
+): Lang {
+  const asked = new URLSearchParams(from.search).get("lang");
+  if (isLang(asked)) return asked;
+  if (from.path === startPath("en")) return "en";
+  if (isLang(from.stored)) return from.stored;
+  for (const tag of from.browser) {
+    const hit = published.find((lang) => tag.toLowerCase().split("-")[0] === lang);
+    if (hit) return hit;
+  }
+  return "de";
+}
+
+/** Stellt die Sprache beim Öffnen ein. Gehört in die oberste Komponente. */
+export function useFirstLang() {
   useEffect(() => {
-    let lang: unknown = new URLSearchParams(window.location.search).get("lang");
+    let stored: string | null = null;
     try {
-      if (!isLang(lang)) lang = localStorage.getItem(KEY);
+      stored = localStorage.getItem(KEY);
     } catch {
       // siehe setLang
     }
-    if (isLang(lang) && lang !== wanted)
+    const { search, pathname: path } = window.location;
+    const lang = firstLang({ search, path, stored, browser: navigator.languages ?? [] });
+    if (lang !== wanted)
       setLang(lang).catch((err) => console.warn("Sprache nicht ladbar:", err));
   }, []);
 }
+
+/** Wahl durch den Spieler. Die Adresse der Startseite zieht mit, das Spiel läuft weiter. */
+export async function chooseLang(lang: Lang): Promise<void> {
+  await setLang(lang);
+  const url = new URL(window.location.href);
+  url.searchParams.delete("lang");
+  if (url.pathname === "/" || url.pathname === startPath("en")) url.pathname = startPath(lang);
+  // Am Router vorbei: Er würde die Seite wechseln und das laufende Spiel beenden.
+  History.prototype.replaceState.call(window.history, window.history.state, "", url);
+}
+
+export const useLang = (): Lang =>
+  useSyncExternalStore(subscribe, getLang, () => START.lang);
 
 /** Übersetzungsfunktion für Komponenten. Sie bleibt dieselbe, bis die Sprache wechselt. */
 export function useT(): T {

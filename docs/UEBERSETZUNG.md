@@ -220,3 +220,44 @@ gewöhnliches Wort und braucht eine andere Lösung.
 3. „In Regel“ wird „in rule“.
 4. Titel: SCHMERZ·RADIO mit dem Zusatz “Pain Radio”
 5. Keine externen Probeleser
+
+## 12. Schrift auf den Bildern
+
+Die Bilder bleiben deutsch. Diese Liste nennt jede lesbare Aufschrift in den benutzten
+Bildern. „Text“ heißt: Beim Anklicken, im Namen der Klickzone oder in der Bildzeile steht
+sie schon, und die Übersetzung gibt dort die Bedeutung wieder. „Ergänzen“ heißt: Der
+deutsche Text nennt sie nicht. Die Übersetzung baut die Bedeutung in den genannten Satz
+ein, im Deutschen ändert sich nichts.
+
+| Ort | Aufschrift | Bedeutung | Wo |
+| --- | --- | --- | --- |
+| Korridor 35 | Archiv, Leitstelle E67, Technik | Archive, Control Room E67, Maintenance | Text |
+| Korridor 35 | Dienstplan, Schichtplan | duty roster, shift plan | Text |
+| Korridor 35, 36 | Versorgungsachse, Aufgang 6, Kantine | supply corridor, Stair 6, canteen | Text |
+| Korridor 36 | Abschnitt, Kantine, Verwaltung; „Heute nicht besetzt“ | section, canteen, administration; “Not staffed today” | Text |
+| Kantine | Nährstoffausgabe E67, Bitte anstellen | nutrient counter, please queue | Ergänzen: Ausgabetheke |
+| Kantine | Handschuhe bei jeder Ausgabe / nur bei flüssigen Rationen | gloves at every serving / only for liquid rations | Text |
+| Kantine | Ruhe bei der Ausgabe; Nährstoffplan: Grundration, Kompensation, Zusatz | quiet at the counter; nutrient plan: basic ration, compensation, supplement | Ergänzen: Hygiene-Aushänge |
+| Zimmer 3603 | Kantine 3602 – Verwaltung | Canteen 3602 – Administration | Text: Tür 3603 |
+| Korridor 46, Gemeinschaftsraum, Leitstelle | Resonanz-Hygiene | resonance hygiene | Text |
+| Miras Zimmer | Resonanzhygiene (durchgestrichen), Tag der Stille – bald | resonance hygiene, crossed out; Day of Silence – soon | Text |
+| Quadrantenschleuse | Übergang Quadrant 71 | passage to Quadrant 71 | Ergänzen: Tür betrachten |
+| Verbindungsgang | Z.K.S. | bleibt, Mira erklärt es | Text |
+| Verbindungsgang, Kneipe | Zum stillen Funk | The Silent Radio | Text |
+| Kneipe | Pissoir | gents | Text |
+| Kneipe | Sektor-Solidarität (drei Plakate) | sector solidarity | Ergänzen: Einleitung des Raums |
+| Empfang E71 | Tafel der Etagen, Korridor 15, Korridor 16 – Ambulanz & Labor | floor directory, Corridor 15, Corridor 16 – outpatients and laboratory | Text |
+| Empfang E71 | Resonanz-Hygiene – bitte respektieren. Mundschutz schafft Vertrauen | please observe resonance hygiene; a mask builds trust | Ergänzen: Hinweisschild |
+| Korridor 15 | Quarantäne | quarantine | Text |
+| Gemeinschaftsraum E71 | Zu verschenken | free to take | Text |
+| Gemeinschaftsraum E71 | Spiele, Demos, Texte, Grafik | games, demos, texts, graphics | nur Stimmung |
+| Bus | Genaues Fahrgeld bereithalten. Kein Wechselgeld. | exact fare only, no change given | nur Stimmung |
+| Zwischensequenz Akt II | Legitimationsschreiben liegt zur Abholung bereit … | | Text |
+| Zwischensequenz Sanitäter | Rettung | ambulance service | nur Stimmung |
+| Buch „Lob des Vorgangs“ | Bitte Nummer ziehen; Schalter geöffnet | take a number; counter open | Ergänzen: Abb. 2 |
+| Buch über das Mandatsdeutsch | Auskunft, Antragsannahme, Bescheide | information, applications, decisions | Ergänzen: Abb. 1 |
+| Buch über das Mandatsdeutsch | Antrag auf Zuteilung; Ressort, Kontingent, Naryad, Sprawka, Case | application for allocation; die fünf Feldnamen bleiben | Ergänzen: Abb. 2 |
+| Heft „Sperrmüll“ | Titelseite: Das Heft, das nicht vorgesehen ist | the magazine nobody provided for | Ergänzen: Bildzeile des Titels |
+| GFA-Manifest | Dafür, Dagegen | for, against | Ergänzen: Abbildung 5 |
+
+Türnummern, “Linie 28” und das gerahmte “Good software, better people” brauchen nichts.

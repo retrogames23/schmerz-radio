@@ -9,6 +9,7 @@ import { AuthDialog } from "@/auth/AuthDialog";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { useTrackSwitch } from "@/hooks/useTrackSwitch";
 import { scenes } from "@/game/scenes";
+import { LangSwitch } from "@/components/LangSwitch";
 import { CloseButton } from "./CloseButton";
 import { useT } from "@/i18n";
 
@@ -93,6 +94,8 @@ export function PauseMenu({ open, onClose }: Props) {
             {t("Pause")}
           </h2>
         </div>
+
+        <LangSwitch className="mb-4" />
 
         {/* Toggles */}
         <section className="mb-6 space-y-3 border border-border bg-black/40 p-4">

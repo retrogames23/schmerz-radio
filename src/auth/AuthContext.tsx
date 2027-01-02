@@ -10,6 +10,11 @@ import {
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { getLang } from "@/i18n";
+
+/** Rücksprung nach einer Konto-Mail. Die Sprache darin bestimmt auch die der Mail (auth-mail.tsx). */
+const mailReturn = () =>
+  window.location.origin + (getLang() === "en" ? "/?lang=en" : "");
 
 interface AuthContextValue {
   user: User | null;
@@ -93,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: email.trim(),
       password,
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: mailReturn(),
       },
     });
     return error ? { error: error.message } : {};
@@ -116,7 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const requestPasswordReset = useCallback(async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: window.location.origin,
+      redirectTo: mailReturn(),
     });
     return error ? { error: error.message } : {};
   }, []);
