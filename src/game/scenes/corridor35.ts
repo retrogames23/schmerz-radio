@@ -68,11 +68,12 @@ export const corridor35Scenes: Record<string, Scene> = {
       },
       {
         id: "back35",
+        wayOut: true,
         x: 85,
         y: 15,
         w: 15,
         h: 75,
-        label: "Versorgungsachse → Aufgang 6 · Kantine",
+        label: "Zurück zu Aufgang 6 · Kantine",
         kind: "exit",
         exitDir: "right",
         onUse: (api) => api.goTo("corridor36"),

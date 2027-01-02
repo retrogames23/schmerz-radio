@@ -166,6 +166,9 @@ export const communalE67Scenes: Record<string, Scene> = {
           : "Unter den Rohren blinkt ein rotes Licht, das niemand quittiert.";
       if (api.hasFlag("act3Started"))
         return `Samstag, keine Ausgabe. Zwei Kittel, ein Regal voller Dosen, eine Liste auf der Theke. ${licht}`;
+      // Freitags schließt die Kantine um 13:15 Uhr (Handbuch §5).
+      if (api.hasFlag("reportFiled"))
+        return `Freitags schließt die Ausgabe mittags. Zwei Kittel sind noch da, ein Regal voller Dosen, eine blank gewischte Theke. ${licht}`;
       return api.hasFlag("act2Started")
         ? `Frühstücksausgabe. Zwei Kittel, ein Regal voller Dosen, eine blank gewischte Theke. ${licht}`
         : `Zwei Kittel, ein Regal voller Dosen. Ein Schild zeigt, wo man sich anstellt. ${licht}`;

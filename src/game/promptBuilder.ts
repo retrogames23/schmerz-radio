@@ -67,7 +67,7 @@ export function todayLine(active: ReadonlySet<StoryFlag>): string {
   if (active.has("act3Started"))
     return `HEUTE ist Samstag, der 8. November 1997, gegen ${hour} Uhr. Es regnet, 3 Grad. Gestern war Freitag.`;
   if (active.has("act2Started"))
-    return `HEUTE ist Freitag, der 7. November 1997, gegen ${hour} Uhr vormittags. Grau, 4 Grad. Gestern war Donnerstag.`;
+    return `HEUTE ist Freitag, der 7. November 1997, gegen ${hour} Uhr${hour === "09" ? " vormittags" : ""}. Grau, 4 Grad. Gestern war Donnerstag.`;
   return `HEUTE ist Donnerstag, der 6. November 1997, gegen ${hour} Uhr. Nieselregen, 4 Grad.`;
 }
 

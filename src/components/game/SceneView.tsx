@@ -21,6 +21,7 @@ import { DecalLayer } from "./scene/DecalLayer";
 import { HotspotLayer } from "./scene/HotspotLayer";
 import { fitImage, visiblePart, type Box } from "@/game/stageFit";
 import { CinemaProjection } from "./CinemaProjection";
+import { WayOutButton } from "./mobile/WayOutButton";
 import { useCourt } from "@/game/court/clock";
 import { courtPhase } from "@/game/scenes/gericht";
 import { useEditActive } from "@/dev/dialogPatchState";
@@ -477,17 +478,20 @@ export function SceneView() {
       {/* Ab hier an der Bühne ausgerichtet, nicht am Bild: Auf dem Handy ragt
           das Bild oben und unten über den sichtbaren Bereich hinaus. */}
 
-      {/* Mobile: Toggle für Hotspot-Rahmen (Ersatz für Leertaste) */}
+      {/* Mobile: Toggle für Hotspot-Rahmen (Ersatz für Leertaste), daneben der Weg hinaus */}
       {isTouch && (
-        <button
-          type="button"
-          onClick={() => setTouchReveal((v) => !v)}
-          className="absolute bottom-3 left-3 z-30 tap inline-flex h-10 w-10 items-center justify-center rounded-sm border border-amber-glow/40 bg-background/85 text-amber-glow amber-glow"
-          aria-label={touchReveal ? t("Hotspots ausblenden") : t("Hotspots einblenden")}
-          aria-pressed={touchReveal}
-        >
-          {touchReveal ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-        </button>
+        <div className="pointer-events-none absolute bottom-3 left-3 z-30 flex items-end gap-2 *:pointer-events-auto">
+          <button
+            type="button"
+            onClick={() => setTouchReveal((v) => !v)}
+            className="tap inline-flex h-10 w-10 items-center justify-center rounded-sm border border-amber-glow/40 bg-background/85 text-amber-glow amber-glow"
+            aria-label={touchReveal ? t("Hotspots ausblenden") : t("Hotspots einblenden")}
+            aria-pressed={touchReveal}
+          >
+            {touchReveal ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+          </button>
+          <WayOutButton />
+        </div>
       )}
 
       {/* Caption */}

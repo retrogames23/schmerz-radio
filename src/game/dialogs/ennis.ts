@@ -68,7 +68,7 @@ export const ennisDialogs: Record<string, DialogTree> = {
       e7b: {
         id: "e7b",
         speaker: "ENNIS",
-        text: "Den Namen sagen Sie hier nicht. Nicht in meiner Tür. Schönen Tag, Worag.",
+        text: "Den Namen sagen Sie hier nicht. Nicht in meiner Tür. Auf Wiedersehen, Worag.",
         requires: ["act2Started"],
         next: "e8",
       },

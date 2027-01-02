@@ -433,7 +433,13 @@ export function gameDay(has: (f: StoryFlag) => boolean): {
       up: 4014,
       time: has("act3StudioEntered") ? "20:14:42" : "11:14:42",
     };
-  if (has("act2Started")) return { date: "Fre 07 Nov", up: 4013, time: "09:14:42" };
+  if (has("act2Started"))
+    return {
+      date: "Fre 07 Nov",
+      up: 4013,
+      // Mit dem Bericht ist der Arbeitstag vorbei, zu Hause ist es Abend.
+      time: has("reportFiled") ? "19:36:42" : "09:14:42",
+    };
   // Wer schon in einem Konbini stand, hat die Nachtsperre ab 19 Uhr erlebt.
   const evening = has("krollKnownAct1") || has("mindenKnownAct1") || has("sectorDoorOpen");
   const time = evening ? "19:24:42" : has("calledForCode") ? "16:52:42" : "16:14:42";

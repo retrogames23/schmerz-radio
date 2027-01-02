@@ -1164,7 +1164,7 @@ export const miraDialogs: Record<string, DialogTree> = {
   miraHubBelogen: hub(
     "miraHubBelogen",
     "Ach. Niemand ist wieder da.",
-    "Niemand. Und so früh schon.",
+    "Niemand. Und gleich am nächsten Tag.",
     "Samstag. Und niemand kommt mich besuchen.",
   ),
   miraHubGeholfen: hub(
@@ -1182,7 +1182,7 @@ export const miraDialogs: Record<string, DialogTree> = {
   miraHubVertraut: hub(
     "miraHubVertraut",
     "Du bist es. Du hast den Zettel also nicht verloren.",
-    "Du bist es. Auch tagsüber. Mutig.",
+    "Du bist es. Zwei Tage hintereinander. Mutig.",
     "Du bist es. Samstags kommt sonst nur mein Onkel.",
   ),
   // ── Fragen statt einbrechen ───────────────────────────────────────

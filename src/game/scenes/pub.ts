@@ -119,6 +119,7 @@ export const pubScenes: Record<string, Scene> = {
       },
       {
         id: "leavePub",
+        wayOut: true,
         x: 16.1,
         y: 27.7,
         w: 12,

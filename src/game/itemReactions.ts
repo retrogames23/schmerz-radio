@@ -1,3 +1,4 @@
+import { konbiniNight } from "./konbiniHours";
 import type { GameApi, InventoryItemId } from "./types";
 
 /**
@@ -84,6 +85,7 @@ export const actsAsClick = (item: InventoryItemId, target: string): boolean =>
   AS_CLICK[item]?.includes(target) ?? false;
 
 const act2 = (api: GameApi) => api.hasFlag("act2Started");
+const shopOpen = (api: GameApi) => !konbiniNight(api.hasFlag);
 
 const MIRA_REACTIONS: Reactions = {
   painRadio: [
@@ -242,7 +244,7 @@ const REACTIONS: Record<string, Reactions> = {
           ]
         : ["Kroll: „Batterien hätte ich dafür. Aber nicht nach neunzehn Uhr.“"],
     reichsmark: (api) =>
-      act2(api)
+      shopOpen(api)
         ? ["Kroll: „Erst die Ware, dann das Geld. Sonst kommt der Münzzähler durcheinander.“"]
         : ["Kroll: „Geld haben hier alle. Haben Sie auch einen Schein?“"],
     residentId: [
@@ -265,7 +267,7 @@ const REACTIONS: Record<string, Reactions> = {
       "Minden nickt zum leeren Haken im Regal. „Passen Sie gut darauf auf. Neue gibt es erst im Januar.“",
     ],
     reichsmark: (api) =>
-      act2(api)
+      shopOpen(api)
         ? ["Minden: „Sagen Sie mir erst, was Ihnen fehlt. Dann sehen wir, ob man es kaufen kann.“"]
         : ["Minden: „Nach neunzehn Uhr zählt nur der Schein. Es tut mir leid.“"],
     condom: ["Minden: „Die Haltbarkeit steht auf der Rückseite.“ Mehr sagt sie nicht."],
@@ -481,12 +483,15 @@ const REACTIONS: Record<string, Reactions> = {
   },
   konbiniRegister: {
     reichsmark: (api) =>
-      act2(api)
+      shopOpen(api)
         ? ["Die Münzschächte warten. Aber Layard hat nichts, was er bezahlen müsste."]
         : ["Der Münzzähler steht auf 0000. Nachts wird nicht gezählt."],
   },
   konbiniE71Register: {
-    reichsmark: ["Layard hält eine Münze an den Schacht. Ohne Ware nimmt die Kasse sie nicht."],
+    reichsmark: (api) =>
+      shopOpen(api)
+        ? ["Layard hält eine Münze an den Schacht. Ohne Ware nimmt die Kasse sie nicht."]
+        : ["Der Münzzähler steht auf 0000. Nachts wird nicht gezählt."],
   },
   cafeteriaCounter: {
     residentId: [

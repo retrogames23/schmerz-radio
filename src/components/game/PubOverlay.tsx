@@ -218,7 +218,7 @@ export function PubOverlay() {
       }`}
     >
       {/* Header */}
-      <div className="relative flex items-center justify-between gap-3 border-b border-amber-glow/20 px-4 py-2 pr-12 phone:py-1 phone:pr-[calc(56px*var(--tb))]">
+      <div className="relative flex items-center justify-between gap-3 border-b border-amber-glow/20 px-4 py-2 pr-28 phone:py-1 phone:pr-[calc(112px*var(--tb))]">
         <span className="font-mono-crt text-xs uppercase tracking-widest text-amber-glow">
           {t("„Zum stillen Funk“ · {n}/{max} besetzt", {
             vars: { n: seatedCount, max: PUB_MAX_SEATS },
@@ -260,7 +260,7 @@ export function PubOverlay() {
           </button>
         </div>
         <span className="absolute right-2 top-2 phone:top-0">
-          <CloseButton onClick={() => game.api.goTo("passage")} label="Kneipe verlassen" />
+          <CloseButton onClick={() => game.api.goTo("passage")} label="Kneipe verlassen" text="Hinaus" />
         </span>
       </div>
 

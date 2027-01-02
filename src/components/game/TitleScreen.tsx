@@ -277,9 +277,6 @@ export function TitleScreen({ onStart }: Props) {
             {autosave ? t("▸ Neues Spiel") : t("▸ Spiel beginnen")}
           </button>
         </div>
-        <p className="mt-4 hidden font-mono-crt text-sm text-foreground/85 text-shadow-hard phone:portrait:block">
-          {t("Zum Spielen das Handy quer halten.")}
-        </p>
       </div>
 
       {/* Spacer pushes the footer to the bottom. */}

@@ -675,7 +675,7 @@ export const HINT_QUESTS: HintQuest[] = [
     title: "Akt III — Samstag",
     priority: 30,
     isActive: (a) => a.hasFlag("act3Started"),
-    isResolved: (a) => a.hasFlag("act3Shopped"),
+    isResolved: (a) => a.hasFlag("act3Shopped") || a.hasFlag("act3StudioEntered"),
     hints: [
       "Das Brotfach ist leer. Irgendwo im Haus gibt es Brot.",
       "Fahr mit dem Aufzug in die Lobby und geh in den Konbini neben dem Aufzug. Sprich mit Herrn Kroll an der Kasse.",
