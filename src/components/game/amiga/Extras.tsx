@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 
 /** Der Ball von der CES 1984, auf eigenem Schirm. */
@@ -136,6 +137,7 @@ export function Boing() {
 
 /** Einschalten: Hand mit Diskette, dann das Startfenster von AmigaDOS. */
 export function Boot({ onDone }: { onDone: () => void }) {
+  const t = useT();
   const [n, setN] = useState(0);
   const done = useRef(onDone);
   useEffect(() => {
@@ -169,7 +171,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
           style={{ height: "62%", maxWidth: "80%" }}
           shapeRendering="crispEdges"
           role="img"
-          aria-label="Hand mit Workbench-Diskette"
+          aria-label={t("Hand mit Workbench-Diskette")}
         >
           <g stroke="#000" strokeWidth="1.5" strokeLinejoin="bevel">
             <path d="M44 6 H88 L92 10 V52 H44 Z" fill="#77c" />

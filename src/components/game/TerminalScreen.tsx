@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { useT } from "@/i18n";
 import type { Tone } from "@/game/terminal/machines";
 import type { Line } from "@/game/terminal/terminalHelpers";
 
@@ -25,6 +26,7 @@ export const TerminalScreen = memo(function TerminalScreen({
   tone,
   scrollRef,
 }: Props) {
+  const t = useT();
   return (
     <div
       ref={scrollRef}
@@ -39,7 +41,7 @@ export const TerminalScreen = memo(function TerminalScreen({
             COLORS[tone][l.kind === "in" ? "in" : l.kind === "system" || l.kind === "busy" ? "system" : "out"]
           }
         >
-          {l.text || "\u00A0"}
+          {l.text ? (l.kind === "in" ? l.text : t(l.text)) : "\u00A0"}
         </div>
       ))}
     </div>

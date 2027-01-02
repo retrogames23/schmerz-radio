@@ -46,8 +46,7 @@ function missingCode(api: GameApi): string[] {
     ];
   }
   return [
-    "Layard kennt keinen Code. Er hat hier auch nichts zu suchen —",
-    "noch nicht. Er hat keinen Auftrag, der ihn hindurchschickt.",
+    "Layard kennt keinen Code. Er hat hier auch nichts zu suchen — noch nicht. Er hat keinen Auftrag, der ihn hindurchschickt.",
     "[ Layard betrachtet die Tür eine Weile. Dann dreht er sich um. ]",
   ];
 }

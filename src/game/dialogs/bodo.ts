@@ -228,7 +228,7 @@ export const bodoDialogs: Record<string, DialogTree> = {
         text: "Niemand will den Vorgesetzten wirklich holen. Auch Brust nicht. Auch Vossbeck nicht. Schreiben Sie sich das ins Phrasenbuch.",
         choices: [
           {
-            text: "[ »Holen Sie Ihren Vorgesetzten« ins Phrasenbuch übernehmen ]",
+            text: "[ „Holen Sie Ihren Vorgesetzten“ ins Phrasenbuch übernehmen ]",
             action: (api) => {
               api.setFlag("learnedAttackVorgesetzten");
               // Legt das Phrasenbuch in die Aktentasche, falls es noch fehlt.

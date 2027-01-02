@@ -52,10 +52,8 @@ export const kellerE67Scenes: Record<string, Scene> = {
           }
           if (!api.hasFlag("knowsStrang46")) {
             api.showText([
-              "Sieben Drehknöpfe, sieben Steigstränge. Die Beschriftung ist",
-              "handgeschriebenes Klebeband, dreimal überklebt und nicht zu lesen.",
-              "Welcher Strang welchen Korridor versorgt, steht hier nicht —",
-              "Layard dreht nicht auf Verdacht an fremder Betriebstechnik.",
+              "Sieben Drehknöpfe, sieben Steigstränge. Die Beschriftung ist handgeschriebenes Klebeband, dreimal überklebt und nicht zu lesen.",
+              "Welcher Strang welchen Korridor versorgt, steht hier nicht — Layard dreht nicht auf Verdacht an fremder Betriebstechnik.",
             ]);
             return;
           }
@@ -64,8 +62,7 @@ export const kellerE67Scenes: Record<string, Scene> = {
           api.setFlag("miraFlatOpen");
           api.showText([
             "Vierter Knopf von links, Strang 46.",
-            "Layard dreht ihn bis zum Anschlag. Der Schlauch über dem Kasten",
-            "beginnt zu zittern; irgendwo weit oben füllt sich ein Rohr.",
+            "Layard dreht ihn bis zum Anschlag. Der Schlauch über dem Kasten beginnt zu zittern; irgendwo weit oben füllt sich ein Rohr.",
             "[ Steigstrang 46 steht auf Maximum. In Korridor 46 wird es warm. ]",
           ]);
         },

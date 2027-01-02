@@ -6,6 +6,7 @@ import { gameDay } from "@/game/terminal/machines";
 import { playBeep, playKeypress } from "@/audio/sfx";
 import { chatterFor, chatterDelayMs, chatterTimestamp } from "@/game/sectorChatter";
 import { CloseButton } from "./CloseButton";
+import { useT, useTypedInput } from "@/i18n";
 
 interface Line {
   text: string;
@@ -22,6 +23,8 @@ interface Line {
  * Alte Eingaben (tap/listen/burn) bleiben als Alias erhalten.
  */
 export function NodeTerminal() {
+  const t = useT();
+  const typed = useTypedInput();
   const { nodeOpen, closeNode, api, flags, ending } = useGame();
   const { sfxVolume } = useSettings();
   const [lines, setLines] = useState<Line[]>([]);
@@ -190,7 +193,7 @@ export function NodeTerminal() {
       stopListening();
       return;
     }
-    const raw = input.trim().toLowerCase();
+    const raw = typed.toGerman("befehl", input.trim().toLowerCase());
     if (!raw) return;
     playBeep(0.4 * sfxVolume);
     const echo: Line = { text: `node-5610# ${input}`, kind: "in" };
@@ -528,7 +531,7 @@ export function NodeTerminal() {
                       : "text-amber-glow/70"
               }
             >
-              {l.text || "\u00A0"}
+              {l.text ? (l.kind === "in" ? l.text : t(l.text)) : "\u00A0"}
             </div>
           ))}
         </div>
@@ -553,12 +556,12 @@ export function NodeTerminal() {
             className="tap-row flex-1 bg-transparent font-mono-crt text-[15px] text-amber-glow caret-amber-glow outline-none disabled:opacity-40 placeholder:text-amber-glow/40 sm:text-base"
             placeholder={
               busy
-                ? "… Ausgabe läuft …"
+                ? t("… Ausgabe läuft …")
                 : listening
-                  ? "… Mitschnitt läuft. Enter beendet."
+                  ? t("… Mitschnitt läuft. Enter beendet.")
                   : searching(api)
-                    ? "vorgang | drucken | siegel | exit"
-                    : "vorgang | mitschnitt | drucken | loeschlauf | exit"
+                    ? t("vorgang | drucken | siegel | exit")
+                    : t("vorgang | mitschnitt | drucken | loeschlauf | exit")
             }
             spellCheck={false}
             autoComplete="off"

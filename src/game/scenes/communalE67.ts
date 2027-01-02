@@ -138,8 +138,7 @@ export const communalE67Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "„Das Schwarze Auge“, dritte Edition. Eselsohren, Kaffeeflecken,",
-            "mit Bleistift annotiert: „Praxisregel — KEINE Charaktertode in der Anreise.“",
+            "„Das Schwarze Auge“, dritte Edition. Eselsohren, Kaffeeflecken, mit Bleistift annotiert: „Praxisregel — KEINE Charaktertode in der Anreise.“",
           ]),
       },
       {
@@ -243,9 +242,7 @@ export const communalE67Scenes: Record<string, Scene> = {
               "Ein dünner, hellblauer Carbon-Quittungsbogen, oben perforiert. Trägt vorgedruckt: »QUITTUNG / SCHICHT __ / KOPIE FÜR E70«. Zwei Felder warten leer: Code und Schicht-Gegenzeichnung.",
           });
           api.showText([
-            "Layard zieht einen Bogen vom Quittungsblock ab — der oberste,",
-            "dünn und hellblau, perforiert. Brust steht zwei Meter weiter und",
-            "sieht weg. Kowalk auch. Quittungsbögen kosten nichts.",
+            "Layard zieht einen Bogen vom Quittungsblock ab — der oberste, dünn und hellblau, perforiert. Brust steht zwei Meter weiter und sieht weg. Kowalk auch. Quittungsbögen kosten nichts.",
             "[ Quittungsbogen Schicht B (blanko) eingesteckt. ]",
           ]);
         },
@@ -380,8 +377,7 @@ export const communalE67Scenes: Record<string, Scene> = {
             api.showText(
               [
                 "Der Login-Prompt blinkt. Niemand hat Layard hierher gebeten.",
-                "Er setzt sich trotzdem. Die Sitzung läuft noch, sie ist nur",
-                "kurz raus, weil ihre Wohnung glüht.",
+                "Er setzt sich trotzdem. Die Sitzung läuft noch, sie ist nur kurz raus, weil ihre Wohnung glüht.",
                 "[ Layard benutzt Miras Maschine ohne Erlaubnis. ]",
               ],
               open,

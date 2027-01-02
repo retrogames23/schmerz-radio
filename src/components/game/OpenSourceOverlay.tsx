@@ -1,4 +1,6 @@
 import { CloseButton } from "./CloseButton";
+import { useT } from "@/i18n";
+import { Satz } from "@/i18n/Satz";
 
 interface Props {
   open: boolean;
@@ -77,6 +79,7 @@ const fonts: Component[] = [
 ];
 
 export function OpenSourceOverlay({ open, onClose }: Props) {
+  const t = useT();
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 px-4 py-8">
@@ -87,19 +90,17 @@ export function OpenSourceOverlay({ open, onClose }: Props) {
           className="absolute right-3 top-3"
         />
         <h2 className="mb-4 font-display text-xl uppercase tracking-[0.3em] text-amber-glow amber-glow">
-          Freie-Software-Komponenten
+          {t("Freie-Software-Komponenten")}
         </h2>
 
         <div className="overflow-y-auto pr-2 font-mono-crt text-sm leading-relaxed text-foreground space-y-5">
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Schmerz-Radio ist ein freies Hobbyprojekt und nutzt zahlreiche
-            Open-Source-Komponenten. Der Sourcecode des Spiels selbst steht
-            unter der MIT-Lizenz und ist auf GitHub einsehbar.
+            {t("Schmerz-Radio ist ein freies Hobbyprojekt und nutzt zahlreiche Open-Source-Komponenten. Der Sourcecode des Spiels selbst steht unter der MIT-Lizenz und ist auf GitHub einsehbar.")}
           </p>
 
           <div>
             <div className="text-amber-glow uppercase tracking-[0.2em] text-xs mb-1">
-              Sourcecode dieses Spiels
+              {t("Sourcecode dieses Spiels")}
             </div>
             <a
               href="https://github.com/retrogames23/schmerz-radio"
@@ -107,16 +108,16 @@ export function OpenSourceOverlay({ open, onClose }: Props) {
               rel="noopener noreferrer"
               className="text-amber-glow underline-offset-4 hover:underline amber-glow break-all"
             >
-              Schmerz-Radio (GitHub-Repo)
+              {t("Schmerz-Radio (GitHub-Repo)")}
             </a>
             <div className="text-xs text-muted-foreground mt-1">
-              Lizenz: MIT
+              {t("Lizenz: MIT")}
             </div>
           </div>
 
           <div>
             <div className="text-amber-glow uppercase tracking-[0.2em] text-xs mb-1">
-              Spiel-Assets (Bilder, Musik, Texte)
+              {t("Spiel-Assets (Bilder, Musik, Texte)")}
             </div>
             <a
               href="https://creativecommons.org/licenses/by-sa/4.0/"
@@ -127,17 +128,15 @@ export function OpenSourceOverlay({ open, onClose }: Props) {
               Creative Commons BY-SA 4.0
             </a>
             <div className="text-xs text-muted-foreground mt-1">
-                Alle eigens für Schmerz-Radio erstellten Bilder, Musikstücke,
-                Cursor und Story-Texte stehen unter CC BY-SA 4.0 — frei nutz-,
-                veränder- und weitergabbar bei Namensnennung („Stephan Dörner /
-                Schmerz-Radio") und unter gleicher Lizenz. Details siehe
-              <code className="ml-1">LICENSE-ASSETS</code> im Repository.
+              <Satz teile={{ datei: <code className="ml-1">LICENSE-ASSETS</code> }}>
+                {t("Alle eigens für Schmerz-Radio erstellten Bilder, Musikstücke, Cursor und Story-Texte stehen unter CC BY-SA 4.0 — frei nutz-, veränder- und weitergabbar bei Namensnennung („Stephan Dörner / Schmerz-Radio\") und unter gleicher Lizenz. Details siehe {datei} im Repository.")}
+              </Satz>
             </div>
           </div>
 
           <div>
             <div className="text-amber-glow uppercase tracking-[0.2em] text-xs mb-2">
-              Verwendete Open-Source-Komponenten
+              {t("Verwendete Open-Source-Komponenten")}
             </div>
             <ul className="divide-y divide-amber-glow/15 border-y border-amber-glow/15">
               {components.map((c) => (
@@ -149,7 +148,7 @@ export function OpenSourceOverlay({ open, onClose }: Props) {
                       rel="noopener noreferrer"
                       className="text-foreground hover:text-amber-glow underline-offset-4 hover:underline truncate"
                     >
-                      {c.name}
+                      {t(c.name)}
                     </a>
                     <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                       {c.license}
@@ -157,7 +156,7 @@ export function OpenSourceOverlay({ open, onClose }: Props) {
                   </div>
                   {c.note && (
                     <div className="text-xs italic text-muted-foreground mt-0.5">
-                      {c.note}
+                      {t(c.note)}
                     </div>
                   )}
                 </li>
@@ -167,7 +166,7 @@ export function OpenSourceOverlay({ open, onClose }: Props) {
 
           <div>
             <div className="text-amber-glow uppercase tracking-[0.2em] text-xs mb-2">
-              Verwendete Schriftarten
+              {t("Verwendete Schriftarten")}
             </div>
             <ul className="divide-y divide-amber-glow/15 border-y border-amber-glow/15">
               {fonts.map((c) => (
@@ -179,7 +178,7 @@ export function OpenSourceOverlay({ open, onClose }: Props) {
                       rel="noopener noreferrer"
                       className="text-foreground hover:text-amber-glow underline-offset-4 hover:underline truncate"
                     >
-                      {c.name}
+                      {t(c.name)}
                     </a>
                     <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                       {c.license}
@@ -187,7 +186,7 @@ export function OpenSourceOverlay({ open, onClose }: Props) {
                   </div>
                   {c.note && (
                     <div className="text-xs italic text-muted-foreground mt-0.5">
-                      {c.note}
+                      {t(c.note)}
                     </div>
                   )}
                 </li>
@@ -196,10 +195,7 @@ export function OpenSourceOverlay({ open, onClose }: Props) {
           </div>
 
           <p className="text-xs italic leading-relaxed text-muted-foreground">
-            Spielmusik, Bilder, Cursor und Story-Texte sind eigenständige
-            Werke und nicht Teil der MIT-Lizenz des Quellcodes — sie stehen
-            unter CC BY-SA 4.0 (siehe oben). Schriftarten unterliegen ihren
-            jeweiligen eigenen Lizenzbedingungen.
+            {t("Spielmusik, Bilder, Cursor und Story-Texte sind eigenständige Werke und nicht Teil der MIT-Lizenz des Quellcodes — sie stehen unter CC BY-SA 4.0 (siehe oben). Schriftarten unterliegen ihren jeweiligen eigenen Lizenzbedingungen.")}
           </p>
         </div>
       </div>

@@ -31,8 +31,6 @@ import {
   type AttackPhrase,
 } from "../bureaucracyDuel";
 
-/** Zitat mitten im Satz: ohne eigene Zeichen und ohne Schlusspunkt. */
-const ohnePunkt = (s: string) => s.replace(/^[„»]|[“«]$/g, "").replace(/\.$/, "");
 
 // ──────────────────────────────────────────────────────────────────
 // Hilfen
@@ -266,12 +264,12 @@ function buildTrainingFall(
     r1Miss: {
       id: "r1Miss",
       speaker: "BRUST",
-      text: `Falsche Antwort, Bewohner Worag. Korrekt wäre gewesen: »${ohnePunkt(r1Correct.text)}« — notieren Sie sich das. — Punkt Brust.`,
+      text: `Falsche Antwort, Bewohner Worag. Korrekt wäre gewesen: »${r1Correct.text}« — notieren Sie sich das. — Punkt Brust.`,
       subtext:
         "Er sagt den Satz gegen sich selbst, langsam, zum Mitschreiben.",
       choices: [
         {
-          text: `[ »${ohnePunkt(r1Correct.shortLabel)}« ins Phrasenbuch übernehmen ]`,
+          text: `[ ${r1Correct.shortLabel} ins Phrasenbuch übernehmen ]`,
           hiddenWhen: [],
           action: (a) => a.learnParagraph(r1Correct.id),
           next: "r2Brust",
@@ -299,11 +297,11 @@ function buildTrainingFall(
     r2Miss: {
       id: "r2Miss",
       speaker: "BRUST",
-      text: `Falsche Antwort, Bewohner Worag. Korrekt wäre gewesen: »${ohnePunkt(r2Correct.text)}«. — Punkt Brust.`,
+      text: `Falsche Antwort, Bewohner Worag. Korrekt wäre gewesen: »${r2Correct.text}« — Punkt Brust.`,
       subtext: "Brust legt den Bleistift kurz quer. Kowalk hebt den Blick.",
       choices: [
         {
-          text: `[ »${ohnePunkt(r2Correct.shortLabel)}« ins Phrasenbuch übernehmen ]`,
+          text: `[ ${r2Correct.shortLabel} ins Phrasenbuch übernehmen ]`,
           action: (a) => a.learnParagraph(r2Correct.id),
           next: "r3Intro",
         },
@@ -343,10 +341,10 @@ function buildTrainingFall(
     r4MissResolve: {
       id: "r4MissResolve",
       speaker: "BRUST",
-      text: `Falsche Antwort, Bewohner Worag. Korrekt wäre gewesen: »${ohnePunkt(r4Correct.text)}«. — Punkt Brust.`,
+      text: `Falsche Antwort, Bewohner Worag. Korrekt wäre gewesen: »${r4Correct.text}« — Punkt Brust.`,
       choices: [
         {
-          text: `[ »${ohnePunkt(r4Correct.shortLabel)}« ins Phrasenbuch übernehmen und Fall abschließen ]`,
+          text: `[ ${r4Correct.shortLabel} ins Phrasenbuch übernehmen und Fall abschließen ]`,
           action: (a) => a.learnParagraph(r4Correct.id),
           nextDialog: (a) => resolveTraining(a, markWon),
         },

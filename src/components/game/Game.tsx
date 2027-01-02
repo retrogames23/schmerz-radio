@@ -3,6 +3,7 @@ import { SettingsProvider } from "@/audio/SettingsContext";
 import { unlockAudio } from "@/audio/sfx";
 import { preloadVoices } from "@/audio/speech";
 import { TitleScreen } from "./TitleScreen";
+import { useT } from "@/i18n";
 
 // Schweres Spiel-Bundle (Provider, alle Overlays, Szenen) erst laden,
 // nachdem der Spieler "Spiel beginnen" geklickt hat. Dadurch erscheint
@@ -50,11 +51,12 @@ export function Game() {
 }
 
 function GameLoading() {
+  const t = useT();
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-black text-amber-200">
       <div className="h-10 w-10 animate-spin rounded-full border-2 border-amber-200/30 border-t-amber-200" />
       <p className="font-mono text-sm tracking-widest opacity-70">
-        SCHMERZ-RADIO LÄDT…
+        {t("SCHMERZ-RADIO LÄDT…")}
       </p>
     </div>
   );

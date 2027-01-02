@@ -4,6 +4,7 @@ import { useSettings } from "@/audio/SettingsContext";
 import { playBeep, playKeypress, playUnlock } from "@/audio/sfx";
 import { CloseButton } from "./CloseButton";
 import { Delete, Check } from "lucide-react";
+import { useT } from "@/i18n";
 
 type Status = "idle" | "ok" | "err";
 
@@ -26,6 +27,7 @@ interface LockConfig {
 }
 
 export function Keypad() {
+  const t = useT();
   const { keypadOpen, closeKeypad, api, flags } = useGame();
   const { sfxVolume } = useSettings();
   const [code, setCode] = useState("");
@@ -178,14 +180,14 @@ export function Keypad() {
           <div className="mb-3 flex items-center gap-2">
             <span className={`h-2.5 w-2.5 rounded-full transition-all ${ledClass}`} />
             <span className="font-mono-crt text-[0.65rem] uppercase tracking-[0.3em] text-amber-glow/80">
-              {config.label}
+              {t(config.label)}
             </span>
           </div>
 
           {/* Display */}
           <div className="mb-4 rounded-sm border border-amber-glow/30 bg-black p-3">
             <div className="font-mono-crt text-[0.6rem] uppercase tracking-[0.3em] text-phosphor/70">
-              {screenText}
+              {t(screenText)}
             </div>
             <div className="mt-2 flex justify-between gap-1">
               {displaySlots.map((d, i) => (
@@ -204,7 +206,7 @@ export function Keypad() {
           </div>
 
           {misses >= 2 && status !== "ok" && (
-            <p className="mb-3 text-center text-sm italic text-foreground/80">{config.reminder}</p>
+            <p className="mb-3 text-center text-sm italic text-foreground/80">{t(config.reminder)}</p>
           )}
         </div>
 
@@ -244,6 +246,7 @@ interface BtnProps {
 }
 
 function KeypadButton({ children, onClick, variant = "default", disabled, ariaLabel }: BtnProps) {
+  const t = useT();
   const base =
     "tap flex h-12 items-center justify-center rounded-sm border-2 font-mono-crt text-lg uppercase transition-all active:translate-y-[1px] active:shadow-none disabled:opacity-40 disabled:cursor-not-allowed";
   const palette =
@@ -257,7 +260,7 @@ function KeypadButton({ children, onClick, variant = "default", disabled, ariaLa
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel && t(ariaLabel)}
       className={`${base} ${palette}`}
     >
       {children}

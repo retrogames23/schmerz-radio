@@ -909,10 +909,8 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             !api.hasFlag("tookPencilStub")
           ) {
             api.showText([
-              "Lotti hat etwas zwischen den Vorderpfoten — etwas Kurzes,",
-              "Spitzes, Holziges. Ein Bleistiftstummel, drei Zentimeter.",
-              "Sie schiebt ihn unauffällig in Layards Richtung. Sie weiß,",
-              "dass er etwas zu schreiben — oder zu reiben — hat.",
+              "Lotti hat etwas zwischen den Vorderpfoten — etwas Kurzes, Spitzes, Holziges. Ein Bleistiftstummel, drei Zentimeter.",
+              "Sie schiebt ihn unauffällig in Layards Richtung. Sie weiß, dass er etwas zu schreiben — oder zu reiben — hat.",
               "[ Nachsehen kannst du auf dem Tisch links neben Bodos Terminal. ]",
             ]);
           } else if (api.hasFlag("knowsLotti")) {
@@ -1019,8 +1017,7 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
             ]);
           } else {
             api.showText([
-              "Ein altes CRT-Terminal. Bodo hat einen Blick darauf, der",
-              "deutlich macht: nicht jetzt, Layard.",
+              "Ein altes CRT-Terminal. Bodo hat einen Blick darauf, der deutlich macht: nicht jetzt, Layard.",
             ]);
           }
         },

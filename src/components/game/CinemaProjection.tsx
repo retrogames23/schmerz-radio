@@ -4,6 +4,7 @@ import filmAsset from "@/assets/lehrfilm-mandatsgebiet.mp4.asset.json";
 import filmAssetMobile from "@/assets/lehrfilm-mandatsgebiet-mobile.mp4.asset.json";
 import { useQA } from "@/dev/overlayQAState";
 import { useMusic } from "@/audio/MusicPlayer";
+import { useT } from "@/i18n";
 
 /**
  * Lichtspielsaal 5 (Etage 5, Gebäude E71).
@@ -13,6 +14,7 @@ import { useMusic } from "@/audio/MusicPlayer";
  * erneut starten (Flag `cinemaFilmSeen`).
  */
 export function CinemaProjection() {
+  const t = useT();
   const { scene, flags, api } = useGame();
   const qa = useQA();
   const music = useMusic();
@@ -128,7 +130,7 @@ export function CinemaProjection() {
           }}
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-sm border border-amber-glow/60 bg-background/85 px-4 py-2 font-mono-crt text-xs uppercase tracking-widest text-amber-glow hover:bg-amber-glow/20"
         >
-          Ton einschalten
+          {t("Ton einschalten")}
         </button>
       )}
       <button
@@ -139,7 +141,7 @@ export function CinemaProjection() {
         }}
         className="absolute -bottom-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-amber-glow/40 bg-background/80 px-3 py-1 font-mono-crt text-[10px] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/15"
       >
-        Vorführung beenden
+        {t("Vorführung beenden")}
       </button>
     </div>
   );

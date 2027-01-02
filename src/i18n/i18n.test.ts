@@ -1,9 +1,26 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { catalogErrors, readCatalogs } from "../../scripts/i18n-check";
-import { readSource } from "../../scripts/i18n-texte";
+import { readSource, translatable } from "../../scripts/i18n-texte";
+import {
+  adventureCommand,
+  adventureComplete,
+  adventureStart,
+  newAdventureState,
+} from "../game/adventureGame";
 import { dialogs } from "../game/dialogs";
-import { getLang, mergeCatalogs, setLang, translate, translateChapters, type T } from ".";
+import { lottiCommand, lottiStart, newLottiState } from "../game/lottiProgram";
+import { helpLines, MACHINES } from "../game/terminal/machines";
+import {
+  completeInput,
+  getLang,
+  mergeCatalogs,
+  setLang,
+  toGermanInput,
+  translate,
+  translateChapters,
+  type T,
+} from ".";
 
 const catalog = {
   "": { Weiter: "Continue", "{n} Dinge": "{n} items" },
@@ -45,6 +62,79 @@ describe("translate", () => {
   });
 });
 
+describe("zusammengesetzte Sätze", () => {
+  const en = {
+    "": {
+      "{1} gibt Layard {2}.": "{1} gives Layard {2}.",
+      "einen Apfel": "an apple",
+      "einen Brief": "a letter",
+      "Status: {1}": "State: {1}",
+      offen: "open",
+    },
+  };
+  const tr = (s: string) => translate("en", en, s);
+
+  test("werden an ihrer Form erkannt, Eingesetztes wird mitübersetzt", () => {
+    assert.equal(tr("Mira gibt Layard einen Apfel."), "Mira gives Layard an apple.");
+    assert.equal(
+      tr("Mira gibt Layard einen Apfel, einen Brief."),
+      "Mira gives Layard an apple, a letter.",
+    );
+    assert.equal(tr("Status: offen"), "State: open");
+  });
+
+  test("Zitate und Buchtitel behalten ihre Anführungszeichen", () => {
+    assert.equal(tr("„offen“"), "“open”");
+    assert.equal(tr("„offen“ — M. Ehrenhart, 1981."), "“open” — M. Ehrenhart, 1981.");
+    assert.equal(tr("„zu“"), "„zu“");
+  });
+
+  test("Überschriften, Listen und Tabellen behalten ihren Aufbau", () => {
+    const table = {
+      "": {
+        Kiosk: "Newsstand",
+        Do: "Thu",
+        trocken: "dry",
+        "sie wollte heute nicht warten und lief weg.": "today she would not wait and ran off.",
+      },
+    };
+    const row = (s: string) => translate("en", table, s);
+    assert.equal(row("── Kiosk"), "── Newsstand");
+    assert.equal(row("– Kiosk"), "– Newsstand");
+    assert.equal(row("[Kiosk]"), "[Newsstand]");
+    assert.equal(row("  06:40   trocken   — Kiosk"), "  06:40   dry       — Newsstand");
+    assert.equal(
+      row("  Do 06.11.     sie wollte heute nicht…"),
+      "  Thu 06.11.    today she would not wa…",
+    );
+  });
+
+  test("Unbekanntes bleibt deutsch", () => {
+    assert.equal(tr("Mira nimmt Layard einen Apfel."), "Mira nimmt Layard einen Apfel.");
+  });
+});
+
+describe("Eingaben", () => {
+  const en = mergeCatalogs(readCatalogs().map(([, c]) => c));
+  const typed = (s: string) => toGermanInput(en, "eingabe", s);
+
+  test("englische Worte kommen deutsch an, deutsche bleiben", () => {
+    assert.equal(typed("go north"), "geh nord");
+    assert.equal(typed("LOOK AT the table"), "untersuche das table");
+    assert.equal(typed("nimm mantel"), "nimm mantel");
+    assert.equal(toGermanInput(en, "befehl", "feed beef"), "geben rind");
+    assert.equal(toGermanInput({}, "befehl", "feed beef"), "feed beef");
+  });
+
+  test("Tab ergänzt in der Sprache des Spielers", () => {
+    const s = newAdventureState();
+    const tab = (input: string) =>
+      completeInput(en, "eingabe", input, (i) => adventureComplete(s, i));
+    assert.equal(tab("inven").newInput, "inventory ");
+    assert.equal(tab("op").newInput, "open ");
+  });
+});
+
 test("Auf dem Server lässt sich keine Sprache einstellen", async () => {
   assert.equal(typeof window, "undefined");
   await setLang("en");
@@ -73,6 +163,43 @@ describe("englischer Katalog", () => {
     const done = new Set(catalogs.flatMap(([, c]) => Object.values(c).flatMap(Object.keys)));
     assert.deepEqual(
       [...source.direct].filter((s) => !done.has(s)),
+      [],
+    );
+  });
+
+  test("kein Text steht fest im Aufbau einer Komponente", () => {
+    assert.deepEqual(source.hardWired, []);
+  });
+
+  test("jede Ausgabe der Textprogramme ist übersetzbar", () => {
+    const ok = translatable(source);
+    const out: string[] = [];
+    for (const room of [
+      "",
+      "nimm mantel|raus",
+      "nimm mantel|raus|nimm brief|raus|ost|kauf zeitung",
+    ]) {
+      const s = newAdventureState();
+      out.push(...adventureStart(s));
+      const path = room.split("|").filter(Boolean);
+      const words =
+        "schau|hilfe|inventar|verworfen|warte|horch|setz dich|sag hallo|danke|report|antrag|iss apfel|streichle pferd|öffne tür|rede mit nachbar|nimm stuhl|gib brief|leg brief|blubb";
+      for (const line of [...path, ...words.split("|")]) out.push(...adventureCommand(s, line).out);
+    }
+    for (const day of [6, 8]) {
+      const s = newLottiState(day);
+      out.push(...lottiStart(s));
+      for (const line of "heute|woche|vorrat|liefer|hilfe|geben|geben rind|geben rind|geben rind|geben gras|notiz|notiz x|blubb|exit".split(
+        "|",
+      ))
+        out.push(...lottiCommand(s, line).out);
+    }
+    for (const m of Object.values(MACHINES))
+      for (const remote of [false, true])
+        for (const on of [false, true])
+          out.push(...helpLines(m, () => on, remote).map((l) => l.text));
+    assert.deepEqual(
+      [...new Set(out)].filter((line) => !ok(line)),
       [],
     );
   });

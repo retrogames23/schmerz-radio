@@ -6,12 +6,14 @@ import { useBackToClose } from "@/hooks/useBackButton";
 import { ensureAuthSession, getDisplayName, getShiftNumber } from "@/multiplayer/identity";
 import { useDonationStatus } from "@/hooks/useDonationStatus";
 import { useQA } from "@/dev/overlayQAState";
+import { useT } from "@/i18n";
 
 // Helle Spraydosen-Farben, durchwechselnd: rot, grün, blau, gelb, weiß, magenta, orange
 const COLORS = ["#e63946", "#3ddc84", "#3a86ff", "#ffd60a", "#f5f5f5", "#ff5fb0", "#ff7a1a"];
 const FONTS = ["font-graffiti-1", "font-graffiti-2", "font-graffiti-3"];
 
 export function ToiletWallOverlay() {
+  const t = useT();
   const game = useGame();
   const active = game.scene === "pubToilet";
   const wall = useToiletWall(active);
@@ -56,11 +58,11 @@ export function ToiletWallOverlay() {
       <button
         type="button"
         onClick={() => game.api.goTo("pub")}
-        aria-label="Zurück zur Kneipe"
+        aria-label={t("Zurück zur Kneipe")}
         className="tap pointer-events-auto absolute right-3 top-3 z-10 flex items-center gap-2 rounded-sm border border-amber-glow/50 bg-background/85 px-3 py-2 font-mono-crt text-xs uppercase tracking-widest text-amber-glow shadow-lg hover:bg-amber-glow/15"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={2.25} />
-        Zurück zur Kneipe
+        {t("Zurück zur Kneipe")}
       </button>
       {/* Wand mit Graffiti */}
       <div className="relative flex-1 overflow-hidden">
@@ -78,7 +80,7 @@ export function ToiletWallOverlay() {
               mixBlendMode: "screen",
               opacity: g.isAnonymous ? 0.9 : 1,
             }}
-            title={`${g.displayName}${g.isAnonymous ? " · verblasst nach 48 h" : ""}`}
+            title={`${g.displayName}${g.isAnonymous ? ` · ${t("verblasst nach 48 h")}` : ""}`}
           >
             {g.text}
           </div>
@@ -92,7 +94,7 @@ export function ToiletWallOverlay() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") onWrite(); }}
             maxLength={140}
-            placeholder="Etwas an die Wand kritzeln (max 140) …"
+            placeholder={t("Etwas an die Wand kritzeln (max 140) …")}
             className="tap-row flex-1 rounded-sm border border-border bg-background/80 px-2 py-1 font-display text-sm text-foreground"
           />
           <button
@@ -100,15 +102,15 @@ export function ToiletWallOverlay() {
             disabled={busy || !input.trim()}
             className="tap-row rounded-sm border border-amber-glow/50 bg-amber-glow/10 px-3 py-1 font-mono-crt text-xs uppercase tracking-widest text-amber-glow disabled:opacity-40"
           >
-            Kritzeln
+            {t("Kritzeln")}
           </button>
         </div>
         <p className="mt-1 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground">
           {donation.unlocked
-            ? "Unterstützer*innen-Code aktiv – deine Kritzelei bleibt für immer."
-            : "Deine Kritzelei verblasst nach 48 h. Mit Unterstützer*innen-Code bleibt sie für immer."}
+            ? t("Unterstützer*innen-Code aktiv – deine Kritzelei bleibt für immer.")
+            : t("Deine Kritzelei verblasst nach 48 h. Mit Unterstützer*innen-Code bleibt sie für immer.")}
         </p>
-        {err && <p className="mt-1 font-mono-crt text-xs text-rust">{err}</p>}
+        {err && <p className="mt-1 font-mono-crt text-xs text-rust">{t(err)}</p>}
       </div>
     </div>
   );

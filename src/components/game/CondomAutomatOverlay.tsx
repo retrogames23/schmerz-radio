@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useGame } from "@/game/GameContext";
 import { CloseButton } from "./CloseButton";
 import type { InventoryItem, StoryFlag } from "@/game/types";
+import { useT } from "@/i18n";
 
 /**
  * Kondomautomat-Overlay in der Toilette von „Zum stillen Funk".
@@ -9,6 +10,7 @@ import type { InventoryItem, StoryFlag } from "@/game/types";
  * eine OP-Maske (Reihe 3) für 1 RM. Nach erstem Kauf ist Reihe 3 leer.
  */
 export function CondomAutomatOverlay() {
+  const t = useT();
   const { condomAutomatOpen, closeCondomAutomat, api } = useGame();
 
   useEffect(() => {
@@ -99,7 +101,7 @@ export function CondomAutomatOverlay() {
       className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 px-3 py-4"
       onClick={closeCondomAutomat}
       role="dialog"
-      aria-label="Kondomautomat"
+      aria-label={t("Kondomautomat")}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -112,15 +114,15 @@ export function CondomAutomatOverlay() {
           className="sticky top-0 z-10 float-right -mr-3 -mt-3 ml-2"
         />
         <div className="font-display text-[10px] uppercase tracking-[0.3em] text-emerald-300/70">
-          Mintgrüner Automat · „Zum stillen Funk“
+          {t("Mintgrüner Automat · „Zum stillen Funk“")}
         </div>
         <h2 className="mt-1 font-display text-xl font-bold text-emerald-100">
-          Reihe wählen
+          {t("Reihe wählen")}
         </h2>
         <p className="mt-2 font-mono-crt text-xs leading-relaxed text-emerald-200/80">
-          Drei Reihen, drei Knöpfe. Eine Reichsmark pro Zug.{" "}
+          {t("Drei Reihen, drei Knöpfe. Eine Reichsmark pro Zug.")}{" "}
           <span className="text-emerald-300/70">
-            (Münzfach: {money} RM)
+            {t("(Münzfach: {n} RM)", { vars: { n: money } })}
           </span>
         </p>
 
@@ -139,13 +141,13 @@ export function CondomAutomatOverlay() {
                 }`}
               >
                 <div className="text-emerald-100">
-                  {row.title}{" "}
+                  {t(row.title)}{" "}
                   <span className="text-[11px] text-emerald-300/70">
-                    · 1 RM
+                    {t("· 1 RM")}
                   </span>
                 </div>
                 <div className="text-[11px] text-emerald-200/60">
-                  {row.subtitle}
+                  {t(row.subtitle)}
                 </div>
                 <button
                   type="button"
@@ -154,10 +156,10 @@ export function CondomAutomatOverlay() {
                   className="tap mt-2 w-full rounded-sm border border-emerald-400/60 bg-emerald-500/15 px-3 py-1.5 font-display text-xs uppercase tracking-widest text-emerald-100 hover:bg-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {taken
-                    ? `▸ Reihe ${row.rowNumber} ist leer`
+                    ? t("▸ Reihe {n} ist leer", { vars: { n: row.rowNumber } })
                     : broke
-                      ? "▸ Keine Reichsmark mehr"
-                      : `▸ Knopf von Reihe ${row.rowNumber} drücken`}
+                      ? t("▸ Keine Reichsmark mehr")
+                      : t("▸ Knopf von Reihe {n} drücken", { vars: { n: row.rowNumber } })}
                 </button>
               </li>
             );

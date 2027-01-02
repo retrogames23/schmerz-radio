@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useGame } from "@/game/GameContext";
 import { COUNTERS, LEARNED_ATTACKS, PHRASES, STARTER_COUNTERS } from "@/game/bureaucracyDuel";
 import { CloseButton } from "./CloseButton";
+import { useT } from "@/i18n";
 
 /**
  * Phrasenbuch (Akt I, Bürokratie-Duell).
@@ -13,6 +14,7 @@ import { CloseButton } from "./CloseButton";
  * Phrasenbuch.
  */
 export function ParagraphenNotizbuchOverlay() {
+  const t = useT();
   const { notizbuchOpen, closeNotizbuch, learnedParagraphs, flags } = useGame();
 
   const entries = useMemo(
@@ -21,14 +23,16 @@ export function ParagraphenNotizbuchOverlay() {
         .filter((c) => STARTER_COUNTERS.has(c.id) || learnedParagraphs.has(c.id))
         .map((c) => ({
           ...c,
-          use: `Schlägt: ${c.beats.map((id) => PHRASES[id]?.shortLabel).join(" · ")}`,
+          use: t("Schlägt: {phrasen}", {
+            vars: { phrasen: c.beats.map((id) => t(PHRASES[id]?.shortLabel ?? "")).join(" · ") },
+          }),
         })),
       ...LEARNED_ATTACKS.filter((a) => flags.has(a.flag)).map((a) => ({
         ...a,
-        use: "Zum Eröffnen",
+        use: t("Zum Eröffnen"),
       })),
     ],
-    [learnedParagraphs, flags],
+    [learnedParagraphs, flags, t],
   );
 
   if (!notizbuchOpen) return null;
@@ -37,7 +41,7 @@ export function ParagraphenNotizbuchOverlay() {
     <div
       className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 px-3 py-4"
       role="dialog"
-      aria-label="Phrasenbuch"
+      aria-label={t("Phrasenbuch")}
     >
       <div className="relative flex max-h-full w-full max-w-2xl flex-col rounded-sm border-2 border-amber-glow/60 bg-[#1f1505] p-5 text-amber-glow shadow-[0_20px_80px_rgba(0,0,0,0.7)]">
         <CloseButton
@@ -47,11 +51,10 @@ export function ParagraphenNotizbuchOverlay() {
           className="absolute right-2 top-2"
         />
         <div className="font-display text-xs uppercase tracking-[0.3em] text-amber-glow/70">
-          Phrasenbuch
+          {t("Phrasenbuch")}
         </div>
-        <p className="mt-2 font-mono-crt text-xs leading-relaxed text-amber-glow/80">
-          Layards handgeschriebene Sammlung. Was hier nicht steht, fällt ihm im Duell erst auf dem
-          Heimweg ein.
+        <p className="mt-2 pr-12 font-mono-crt text-xs leading-relaxed text-amber-glow/80">
+          {t("Layards handgeschriebene Sammlung. Was hier nicht steht, fällt ihm im Duell erst auf dem Heimweg ein.")}
         </p>
 
         <div className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
@@ -61,11 +64,11 @@ export function ParagraphenNotizbuchOverlay() {
               className="rounded-sm border border-amber-glow/30 bg-black/30 px-3 py-2 font-mono-crt text-[12px] leading-relaxed"
             >
               <div className="font-display text-sm uppercase tracking-wider text-amber-glow">
-                {c.shortLabel}
+                {t(c.shortLabel)}
               </div>
-              <div className="mt-1 text-amber-glow/85">»{c.text}«</div>
+              <div className="mt-1 text-amber-glow/85">»{t(c.text)}«</div>
               {c.learnHint && (
-                <div className="mt-1 italic text-amber-glow/60">Notiz am Rand: {c.learnHint}</div>
+                <div className="mt-1 italic text-amber-glow/60">{t("Notiz am Rand:")} {t(c.learnHint)}</div>
               )}
               <div className="mt-1 text-[11px] uppercase tracking-wider text-amber-glow/55">
                 {c.use}

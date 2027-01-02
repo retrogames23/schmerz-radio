@@ -209,10 +209,10 @@ export const herbertDialogs: Record<string, DialogTree> = {
                 api.addItem({
                   id: b.itemId,
                   name: b.itemName,
-                  description: `${b.title} — ${b.author}, ${b.year}. Leihgabe der Bewohnerbibliothek 1101. ${b.blurb}`,
+                  description: `„${b.title}“ — ${b.author}, ${b.year}. Leihgabe der Bewohnerbibliothek 1101. ${b.blurb}`,
                 });
                 api.showText([
-                  `${b.title} — ${b.author}, ${b.year}.`,
+                  `„${b.title}“ — ${b.author}, ${b.year}.`,
                   "Herbert schiebt es über den Tresen, zieht eine Karteikarte heraus und notiert ein Datum. „Bringen Sie es zurück, wenn Sie es gelesen haben. Oder wenn nicht.“",
                 ]);
               },

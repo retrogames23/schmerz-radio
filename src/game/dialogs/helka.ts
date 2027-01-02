@@ -21,7 +21,7 @@ const phraseLines: Record<string, DialogLine> = {
     text: "Er hatte es nie gelesen. Die meisten kennen ihr eigenes Schild nicht, es hängt ja auf unserer Seite. — Schreiben Sie sich den Satz auf, Herr Worag. Er funktioniert auch bei Vossbeck.",
     choices: [
       {
-        text: "[ »Lesen Sie Ihr Schild vor« ins Phrasenbuch übernehmen ]",
+        text: "[ „Lesen Sie Ihr Schild vor“ ins Phrasenbuch übernehmen ]",
         action: (api) => {
           api.setFlag("learnedAttackTuerschild");
           // Legt das Phrasenbuch in die Aktentasche, falls es noch fehlt.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Smartphone } from "lucide-react";
+import { useT } from "@/i18n";
 
 const VISIBLE_MS = 8000;
 
@@ -8,6 +9,7 @@ const VISIBLE_MS = 8000;
  * aufrecht, erscheint einmal pro Spielstart und verschwindet von selbst.
  */
 export function RotateHint() {
+  const t = useT();
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     const t = window.setTimeout(() => setVisible(false), VISIBLE_MS);
@@ -22,9 +24,9 @@ export function RotateHint() {
     >
       <Smartphone className="rotate-hint-phone h-12 w-12" strokeWidth={1.5} aria-hidden />
       <span className="font-mono-crt text-base leading-snug">
-        Dreh dein Handy nach rechts. Gespielt wird im Querformat.
+        {t("Dreh dein Handy nach rechts. Gespielt wird im Querformat.")}
       </span>
-      <span className="font-mono-crt text-sm text-foreground/80">Antippen zum Schließen</span>
+      <span className="font-mono-crt text-sm text-foreground/80">{t("Antippen zum Schließen")}</span>
     </button>
   );
 }

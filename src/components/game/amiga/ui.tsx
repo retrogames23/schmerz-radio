@@ -8,6 +8,7 @@ import {
   type PointerEvent as RPE,
   type ReactNode,
 } from "react";
+import { useT } from "@/i18n";
 
 export interface Box {
   x: number;
@@ -78,6 +79,7 @@ export function useDrag(on: {
 
 /** Zwei übereinander liegende Blätter: nach hinten, nach vorn. */
 export function DepthGadgets({ onBack, onFront }: { onBack: () => void; onFront: () => void }) {
+  const t = useT();
   const sheet = (front: boolean) => (
     <svg
       width="20"
@@ -99,8 +101,8 @@ export function DepthGadgets({ onBack, onFront }: { onBack: () => void; onFront:
         type="button"
         className="am-gad"
         style={{ width: 28 }}
-        aria-label="Nach hinten"
-        title="Nach hinten"
+        aria-label={t("Nach hinten")}
+        title={t("Nach hinten")}
         onPointerDown={stop}
         onClick={onBack}
       >
@@ -110,8 +112,8 @@ export function DepthGadgets({ onBack, onFront }: { onBack: () => void; onFront:
         type="button"
         className="am-gad"
         style={{ width: 28 }}
-        aria-label="Nach vorn"
-        title="Nach vorn"
+        aria-label={t("Nach vorn")}
+        title={t("Nach vorn")}
         onPointerDown={stop}
         onClick={onFront}
       >
@@ -123,18 +125,19 @@ export function DepthGadgets({ onBack, onFront }: { onBack: () => void; onFront:
 
 export function CloseGadget({
   onClose,
-  label = "Schließen",
+  label,
 }: {
   onClose: () => void;
   label?: string;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
       className="am-gad"
       style={{ width: 24 }}
-      aria-label={label}
-      title={label}
+      aria-label={label ?? t("Schließen")}
+      title={label ?? t("Schließen")}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={onClose}
     >
@@ -198,6 +201,7 @@ export function Scroller({
     if (ref.current) ro.observe(ref.current);
     return () => ro.disconnect();
   }, [measure, ref]);
+  const t = useT();
   const by = (dx: number, dy: number) => ref.current?.scrollBy({ left: dx, top: dy });
   const arrow = (label: string, ch: string, dx: number, dy: number) => (
     <button
@@ -236,8 +240,8 @@ export function Scroller({
             onPos={(p) => ref.current?.scrollTo({ top: p * m.H })}
             vertical
           />
-          {arrow("Hoch", "▲", 0, -48)}
-          {arrow("Runter", "▼", 0, 48)}
+          {arrow(t("Hoch"), "▲", 0, -48)}
+          {arrow(t("Runter"), "▼", 0, 48)}
           {!horizontal && corner}
         </div>
       </div>
@@ -250,8 +254,8 @@ export function Scroller({
             part={m.w / m.W}
             onPos={(p) => ref.current?.scrollTo({ left: p * m.W })}
           />
-          {arrow("Nach links", "◀", -48, 0)}
-          {arrow("Nach rechts", "▶", 48, 0)}
+          {arrow(t("Nach links"), "◀", -48, 0)}
+          {arrow(t("Nach rechts"), "▶", 48, 0)}
           {corner}
         </div>
       )}
@@ -334,6 +338,7 @@ export function AmigaWindow({
   onFront: () => void;
   children: ReactNode;
 }) {
+  const t = useT();
   const [ghost, setGhost] = useState<Box | null>(null);
   const moved = (dx: number, dy: number): Box => ({
     ...box,
@@ -359,7 +364,7 @@ export function AmigaWindow({
     <div
       {...size}
       role="button"
-      aria-label="Größe ändern"
+      aria-label={t("Größe ändern")}
       className="am-gad"
       style={{ width: 20, height: 20, touchAction: "none" }}
     >
@@ -411,7 +416,7 @@ export function AmigaWindow({
                 alignItems: "center",
                 padding: "2px 0",
               }}
-              title={`${Math.round(gauge * 100)} % belegt`}
+              title={t("{n} % belegt", { vars: { n: Math.round(gauge * 100) } })}
             >
               E
               <div

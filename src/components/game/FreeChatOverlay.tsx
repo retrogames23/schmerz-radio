@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { openThreads } from "@/game/dsa/heroMemory";
 import { getSetting } from "@/game/dsa/llmAdventure";
 import { upgradeToHero } from "@/game/dsa/advancement";
+import { useT } from "@/i18n";
 
 interface UiMsg {
   role: "user" | "assistant";
@@ -36,6 +37,7 @@ function LocalLoadingFooter({
   pct?: number;
   onCancel: () => void;
 }) {
+  const t = useT();
   const percent =
     typeof pct === "number" ? Math.max(0, Math.min(100, Math.round(pct * 100))) : null;
   return (
@@ -43,14 +45,14 @@ function LocalLoadingFooter({
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 font-mono-crt text-sm uppercase tracking-widest text-amber-glow">
           <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Lokales Modell lädt …</span>
+          <span>{t("Lokales Modell lädt …")}</span>
         </div>
         <button
           type="button"
           onClick={onCancel}
           className="rounded-sm border border-rust/50 px-3 py-1.5 font-mono-crt text-xs uppercase tracking-widest text-rust hover:bg-rust/10"
         >
-          Später · Dialog schließen
+          {t("Später · Dialog schließen")}
         </button>
       </div>
       <div className="h-2 w-full overflow-hidden rounded-sm bg-background/60">
@@ -65,15 +67,13 @@ function LocalLoadingFooter({
         />
       </div>
       <div className="mt-3 flex items-start justify-between gap-3 font-mono-crt text-sm leading-relaxed text-foreground">
-        <span className="break-words">{text}</span>
+        <span className="break-words">{t(text)}</span>
         <span className="shrink-0 text-amber-glow/90">
-          {percent !== null ? `${percent}%` : "läuft …"}
+          {percent !== null ? `${percent}%` : t("läuft …")}
         </span>
       </div>
       <p className="mt-3 font-display text-base leading-relaxed text-muted-foreground">
-        Das Spiel ist nicht abgestürzt. Beim ersten Mal wird ein lokales Sprachmodell (~4–5 GB, je
-        nach Hardware kleiner) in deinen Browser geladen. Du kannst diesen Dialog schließen — der
-        Download läuft im Hintergrund weiter.
+        {t("Das Spiel ist nicht abgestürzt. Beim ersten Mal wird ein lokales Sprachmodell (~4–5 GB, je nach Hardware kleiner) in deinen Browser geladen. Du kannst diesen Dialog schließen — der Download läuft im Hintergrund weiter.")}
       </p>
     </div>
   );
@@ -118,6 +118,7 @@ function FreeChatInner({
   signedIn: boolean;
   onClose: () => void;
 }) {
+  const t = useT();
   const game = useGame();
   const persona = getPersona(npcId)!;
   const { runtime, status } = useLlmRuntime(npcId);
@@ -443,7 +444,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
 
   const speakerColor = SPEAKER_COLORS[persona.speaker] ?? "text-foreground";
   const modeLabel =
-    status.kind === "local" ? (status.ready ? "● Lokal" : "● Lokal lädt …") : "☁ Cloud";
+    status.kind === "local" ? (status.ready ? t("● Lokal") : t("● Lokal lädt …")) : t("☁ Cloud");
 
   return (
     <div className="absolute inset-0 z-50 flex items-end justify-center bg-black/60 px-3 pb-4 sm:items-center sm:pb-0 phone:p-0">
@@ -452,10 +453,10 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
         <div className="flex items-center justify-between border-b border-amber-glow/20 px-4 py-3 pr-12">
           <div className="flex items-center gap-3">
             <span className={`font-mono-crt text-base uppercase tracking-[0.3em] ${speakerColor}`}>
-              {persona.speaker}
+              {t(persona.speaker, { ctx: "sprecher" })}
             </span>
             <span className="font-mono-crt text-xs uppercase tracking-widest text-muted-foreground">
-              · Freies Gespräch
+              {t("· Freies Gespräch")}
             </span>
           </div>
           <div className="flex items-center gap-3 font-mono-crt text-xs uppercase tracking-widest text-muted-foreground">
@@ -464,16 +465,16 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
                 Spam). Lokale Antworten kosten nichts → kein Limit anzeigen. */}
             {status.kind === "cloud" && (
               <span className={patience.remaining < 10 ? "text-rust" : ""}>
-                Geduld: {patience.remaining}/{PATIENCE_MAX}
+                {t("Geduld: {n}/{max}", { vars: { n: patience.remaining, max: PATIENCE_MAX } })}
               </span>
             )}
             {isMarv && marv && (
               <span
                 className={marv.unlocked ? "text-phosphor" : "text-amber-glow/80"}
-                title="So weit vertraut MARV-9 dir. Bei drei von drei öffnet er die Tür."
+                title={t("So weit vertraut MARV-9 dir. Bei drei von drei öffnet er die Tür.")}
               >
-                Vertrauen: {Math.min(3, marv.empathyScore)}/3
-                {marv.unlocked ? " · offen" : ""}
+                {t("Vertrauen: {n}/3", { vars: { n: Math.min(3, marv.empathyScore) } })}
+                {marv.unlocked && ` · ${t("offen")}`}
               </span>
             )}
             {devMode && (
@@ -523,7 +524,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
               </span>
             </div>
             <p className="mb-2 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground">
-              Mode-Wechsel: Dialog kurz schließen & neu öffnen, damit Runtime greift.
+              Mode-Wechsel: Dialog kurz schließen &amp; neu öffnen, damit Runtime greift.
             </p>
 
             <details className="mb-2" open>
@@ -563,11 +564,12 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
           {messages.length === 0 && (
             <p className="font-display text-base italic leading-relaxed text-muted-foreground">
-              [ Du sprichst jetzt frei mit {persona.displayName}.
-              {status.kind === "local" && !status.ready
-                ? " Das lokale Modell wird gerade geladen — Fortschritt siehst du unten."
-                : ""}{" "}
-              Bleib höflich — die Geduld ist begrenzt. ]
+              {t(
+                status.kind === "local" && !status.ready
+                  ? "[ Du sprichst jetzt frei mit {name}. Das lokale Modell wird gerade geladen — Fortschritt siehst du unten. Bleib höflich — die Geduld ist begrenzt. ]"
+                  : "[ Du sprichst jetzt frei mit {name}. Bleib höflich — die Geduld ist begrenzt. ]",
+                { vars: { name: t(persona.displayName) } },
+              )}
             </p>
           )}
           <div className="flex flex-col gap-3">
@@ -585,7 +587,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
                     m.role === "user" ? "text-muted-foreground" : speakerColor
                   }`}
                 >
-                  {m.role === "user" ? "LAYARD" : persona.speaker}
+                  {t(m.role === "user" ? "LAYARD" : persona.speaker, { ctx: "sprecher" })}
                 </div>
                 <div className="whitespace-pre-wrap font-display text-lg leading-relaxed text-foreground">
                   {m.content}
@@ -597,12 +599,12 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
                 role="status"
                 className="self-center text-center font-display text-base italic text-phosphor"
               >
-                [ Der Magnetriegel klickt. Die Tür zur Kneipe ist offen. ]
+                {t("[ Der Magnetriegel klickt. Die Tür zur Kneipe ist offen. ]")}
               </p>
             )}
             {sending && (
               <div className="self-start font-mono-crt text-sm italic text-amber-glow">
-                {persona.displayName} sagt …
+                {t("{name} sagt …", { vars: { name: t(persona.displayName) } })}
               </div>
             )}
           </div>
@@ -623,25 +625,29 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
         )}
         {error && (
           <div className="border-t border-rust/40 bg-rust/10 px-4 py-3 font-mono-crt text-sm text-rust">
-            {error}
+            {t(error)}
           </div>
         )}
         {needsLogin && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-amber-glow/30 bg-amber-glow/5 px-4 py-3 font-display text-base text-foreground">
-            <span>Für freie Gespräche brauchst du ein Konto. Es ist kostenlos.</span>
+            <span>{t("Für freie Gespräche brauchst du ein Konto. Es ist kostenlos.")}</span>
             <button
               type="button"
               onClick={() => setAuthOpen(true)}
               className="tap rounded-sm border border-amber-glow/60 px-3 py-1 font-mono-crt text-sm uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
             >
-              Anmelden
+              {t("Anmelden")}
             </button>
           </div>
         )}
         {locked && !needsLogin && (
           <div className="border-t border-rust/40 bg-rust/10 px-4 py-3 font-mono-crt text-sm text-rust">
-            {persona.displayName} braucht eine Pause. Versuch es in {lockMins}{" "}
-            {lockMins === 1 ? "Minute" : "Minuten"} noch einmal.
+            {t(
+              lockMins === 1
+                ? "{name} braucht eine Pause. Versuch es in einer Minute noch einmal."
+                : "{name} braucht eine Pause. Versuch es in {n} Minuten noch einmal.",
+              { vars: { name: t(persona.displayName), n: lockMins } },
+            )}
           </div>
         )}
 
@@ -662,10 +668,10 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
             rows={2}
             placeholder={
               needsLogin
-                ? "Erst anmelden."
+                ? t("Erst anmelden.")
                 : locked
-                  ? "Eingabe gesperrt."
-                  : `Was sagst du zu ${persona.displayName}?`
+                  ? t("Eingabe gesperrt.")
+                  : t("Was sagst du zu {name}?", { vars: { name: t(persona.displayName) } })
             }
             className="min-h-[44px] flex-1 resize-none rounded-sm border border-border bg-secondary/40 px-3 py-2 font-display text-sm text-foreground outline-none focus:border-amber-glow/60 disabled:opacity-50"
             style={{ fontSize: "1rem" }}
@@ -676,7 +682,7 @@ Regeln: Erfinde KEINE Abenteuer-Ereignisse, die hier nicht stehen. Mach kein Mei
             disabled={locked || sending || needsLogin || !input.trim()}
             className="rounded-sm border border-amber-glow/40 px-4 py-2 font-mono-crt text-sm uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10 disabled:opacity-40"
           >
-            Senden
+            {t("Senden")}
           </button>
         </div>
       </div>

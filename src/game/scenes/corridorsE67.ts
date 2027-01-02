@@ -515,8 +515,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
             api.setFlag("saw5610Door");
             api.showText(
               [
-                "Layard tritt an die Tür. Das blaue Wartungs-LED",
-                "schaltet auf Grün — von ganz alleine.",
+                "Layard tritt an die Tür. Das blaue Wartungs-LED schaltet auf Grün — von ganz alleine.",
                 "Ein dumpfes Klacken in der Wand: die Magnetriegel geben nach.",
                 "Der Hausmeister-Reset von vorhin hat hier mit aufgeräumt.",
                 "Hinter der Tür: kein Korridor. Ein Raum.",
@@ -531,9 +530,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
             api.showText([
               "Eine Stahltür, schmal, in die Wand eingelassen.",
               "Schild: »5610 · Technik · Kein Zutritt«.",
-              "Kein Keypad — nur ein flacher Kartenleser und ein blaues",
-              "Wartungs-LED, das ruhig blinkt. Ohne Wartungskarte",
-              "oder gelöste Wartungssperre bleibt die Tür zu.",
+              "Kein Keypad — nur ein flacher Kartenleser und ein blaues Wartungs-LED, das ruhig blinkt. Ohne Wartungskarte oder gelöste Wartungssperre bleibt die Tür zu.",
             ]);
           } else {
             api.showText([
@@ -692,8 +689,7 @@ export const corridorsE67Scenes: Record<string, Scene> = {
               "Bodos vergessene Thermoskanne. Mattgrün, eine ordentliche Delle an der Seite, der Schraubdeckel klemmt. Innen riecht es noch schwach nach Karton-Tee.",
           });
           api.showText([
-            "Auf einem der warmen Racks, halb hinter einem Patchkabel-Wirrwarr,",
-            "steht eine grüne Thermoskanne. Mit Delle. Genau wie Bodo gesagt hat.",
+            "Auf einem der warmen Racks, halb hinter einem Patchkabel-Wirrwarr, steht eine grüne Thermoskanne. Mit Delle. Genau wie Bodo gesagt hat.",
             "[ Thermoskanne eingesteckt. ]",
           ]);
         },

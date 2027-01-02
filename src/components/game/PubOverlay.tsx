@@ -6,6 +6,7 @@ import { CloseButton } from "./CloseButton";
 import { usePubPresence, PUB_MAX_SEATS } from "@/multiplayer/usePubPresence";
 import { usePubChat, type PubChatMessage } from "@/multiplayer/usePubChat";
 import { supabase } from "@/integrations/supabase/client";
+import { useT } from "@/i18n";
 
 type Tab = "bar" | "bram";
 
@@ -15,6 +16,7 @@ const SEAT_IDLE_MS = 5 * 60_000;
 const BRAM_COOLDOWN_MS = 2500;
 
 export function PubOverlay() {
+  const t = useT();
   const game = useGame();
   const sceneActive = game.scene === "pub";
 
@@ -217,8 +219,11 @@ export function PubOverlay() {
       {/* Header */}
       <div className="relative flex items-center justify-between gap-3 border-b border-amber-glow/20 px-4 py-2 pr-12 phone:py-1 phone:pr-[calc(56px*var(--tb))]">
         <span className="font-mono-crt text-xs uppercase tracking-widest text-amber-glow">
-          „Zum stillen Funk“ · {seatedCount}/{PUB_MAX_SEATS} besetzt
-          {presence.me ? ` · du bist Schicht ${presence.me.shiftNumber}` : ""}
+          {t("„Zum stillen Funk“ · {n}/{max} besetzt", {
+            vars: { n: seatedCount, max: PUB_MAX_SEATS },
+          })}
+          {presence.me &&
+            ` · ${t("du bist Schicht {nr}", { vars: { nr: presence.me.shiftNumber } })}`}
         </span>
         <div className="flex items-center gap-1">
           <TabButton
@@ -227,7 +232,7 @@ export function PubOverlay() {
               setTab("bar");
               setMinimized(false);
             }}
-            label={`Bar-Chat${chat.messages.length > 0 ? ` (${chat.messages.length})` : ""}`}
+            label={`${t("Bar-Chat")}${chat.messages.length > 0 ? ` (${chat.messages.length})` : ""}`}
           />
           <TabButton
             active={tab === "bram"}
@@ -241,16 +246,16 @@ export function PubOverlay() {
             type="button"
             onClick={() => setMinimized((m) => !m)}
             className="tap-row ml-2 rounded-sm border border-amber-glow/40 px-2 py-1 font-mono-crt text-[10px] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
-            title={collapsed ? "Chat-Fenster ausklappen" : "Chat-Fenster einklappen"}
+            title={collapsed ? t("Chat-Fenster ausklappen") : t("Chat-Fenster einklappen")}
           >
-            {collapsed ? "▲ Chat" : "▼ Chat"}
+            {collapsed ? t("▲ Chat") : t("▼ Chat")}
           </button>
           <button
             type="button"
             onClick={() => game.api.goTo("pubToilet")}
             className="tap-row ml-2 rounded-sm border border-amber-glow/40 px-2 py-1 font-mono-crt text-[10px] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
           >
-            Toilette →
+            {t("Toilette →")}
           </button>
         </div>
         <span className="absolute right-2 top-2 phone:top-0">
@@ -261,14 +266,13 @@ export function PubOverlay() {
       {/* Voll-Vorschau-Banner (immer sichtbar, wenn voll) */}
       {isFull && (
         <div className="border-b border-rust/40 bg-rust/10 px-4 py-2 font-mono-crt text-[11px] uppercase tracking-widest text-rust">
-          Alle fünf Hocker besetzt. Du stehst am Eingang und hörst zu. Wird ein Platz frei, kannst
-          du dich setzen.
+          {t("Alle fünf Hocker besetzt. Du stehst am Eingang und hörst zu. Wird ein Platz frei, kannst du dich setzen.")}
         </div>
       )}
 
       {err && (
         <p role="alert" className="px-4 pt-2 font-mono-crt text-xs text-rust">
-          {err}
+          {t(err)}
         </p>
       )}
 
@@ -300,19 +304,19 @@ export function PubOverlay() {
                 title={
                   occ
                     ? occ.isAnonymous
-                      ? `Anonym, Schicht ${occ.shiftNumber}`
+                      ? t("Anonym, Schicht {nr}", { vars: { nr: occ.shiftNumber } })
                       : occ.displayName
-                    : "Frei"
+                    : t("Frei")
                 }
               >
-                {`Hocker ${i + 1}: `}
-                {mine ? "du · aufstehen" : occ ? truncate(occ.displayName, 16) : "frei · setzen"}
+                {t("Hocker {n}:", { vars: { n: i + 1 } })}{" "}
+                {mine ? t("du · aufstehen") : occ ? truncate(occ.displayName, 16) : t("frei · setzen")}
               </button>
             );
           })}
           {!collapsed && (
             <div className="mt-2 rounded-sm border border-border bg-background/40 p-2 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground">
-              5 Min ohne Aktion → der Hocker wird frei.
+              {t("5 Min ohne Aktion → der Hocker wird frei.")}
             </div>
           )}
         </div>
@@ -330,12 +334,12 @@ export function PubOverlay() {
                   {isFull ? (
                     lastFiveBar.length === 0 ? (
                       <p className="font-display text-sm italic text-muted-foreground">
-                        Drinnen ist es still. Nur Gläser klirren.
+                        {t("Drinnen ist es still. Nur Gläser klirren.")}
                       </p>
                     ) : (
                       <>
                         <p className="mb-1 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground">
-                          Du hörst nur das Letzte mit:
+                          {t("Du hörst nur das Letzte mit:")}
                         </p>
                         {lastFiveBar.map((m) => (
                           <ChatLine key={m.id} m={m} />
@@ -344,7 +348,7 @@ export function PubOverlay() {
                     )
                   ) : chat.messages.length === 0 ? (
                     <p className="font-display text-sm italic text-muted-foreground">
-                      Stille. Nur das Brummen der Leuchtstoffröhre.
+                      {t("Stille. Nur das Brummen der Leuchtstoffröhre.")}
                     </p>
                   ) : (
                     chat.messages.map((m) => <ChatLine key={m.id} m={m} />)
@@ -363,10 +367,10 @@ export function PubOverlay() {
                     maxLength={240}
                     placeholder={
                       isFull
-                        ? "Voll — du kannst hier nichts sagen."
+                        ? t("Voll — du kannst hier nichts sagen.")
                         : canType
-                          ? "Sag was. Bram hört auch zu."
-                          : "Erst auf einen Hocker setzen …"
+                          ? t("Sag was. Bram hört auch zu.")
+                          : t("Erst auf einen Hocker setzen …")
                     }
                     disabled={!canType || isFull}
                     className="tap-row flex-1 rounded-sm border border-border bg-background/80 px-2 py-1 font-display text-sm text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
@@ -376,7 +380,7 @@ export function PubOverlay() {
                     disabled={!canType || isFull || !barInput.trim()}
                     className="tap-row rounded-sm border border-amber-glow/50 bg-amber-glow/10 px-3 py-1 font-mono-crt text-xs uppercase tracking-widest text-amber-glow disabled:opacity-40"
                   >
-                    Senden
+                    {t("Senden")}
                   </button>
                 </div>
               </>
@@ -390,7 +394,7 @@ export function PubOverlay() {
                 >
                   {bramHistory.length === 0 && (
                     <p className="font-display text-sm italic text-muted-foreground">
-                      Bram trocknet ein Glas, schaut dich kurz an. „Was’n?“
+                      {t("Bram trocknet ein Glas, schaut dich kurz an. „Was’n?“")}
                     </p>
                   )}
                   {bramHistory.map((m, i) => (
@@ -400,13 +404,13 @@ export function PubOverlay() {
                           m.role === "user" ? "text-muted-foreground" : "text-amber-glow"
                         }`}
                       >
-                        {m.role === "user" ? "Du · leise" : "Bram · über die Theke"}
+                        {m.role === "user" ? t("Du · leise") : t("Bram · über die Theke")}
                       </span>
                       <div className="text-foreground whitespace-pre-wrap">{m.content}</div>
                     </div>
                   ))}
                   {bramSending && (
-                    <p className="font-mono-crt text-xs italic text-amber-glow">Bram überlegt …</p>
+                    <p className="font-mono-crt text-xs italic text-amber-glow">{t("Bram überlegt …")}</p>
                   )}
                 </div>
                 <div className="mt-2 flex gap-2">
@@ -420,7 +424,7 @@ export function PubOverlay() {
                       if (e.key === "Enter" && !bramSending) void onSendBram();
                     }}
                     maxLength={400}
-                    placeholder={signedIn ? "Bram leise zuwinken …" : "Erst anmelden."}
+                    placeholder={signedIn ? t("Bram leise zuwinken …") : t("Erst anmelden.")}
                     disabled={bramSending || !signedIn}
                     className="tap-row flex-1 rounded-sm border border-border bg-background/80 px-2 py-1 font-display text-sm text-foreground placeholder:text-muted-foreground/60 disabled:opacity-50"
                   />
@@ -429,23 +433,23 @@ export function PubOverlay() {
                     disabled={bramSending || !signedIn || !bramInput.trim()}
                     className="tap-row rounded-sm border border-amber-glow/50 bg-amber-glow/10 px-3 py-1 font-mono-crt text-xs uppercase tracking-widest text-amber-glow disabled:opacity-40"
                   >
-                    Sagen
+                    {t("Sagen")}
                   </button>
                 </div>
                 {!signedIn && (
                   <p className="mt-2 flex flex-wrap items-center gap-2 font-display text-sm text-foreground">
-                    Mit Bram kannst du reden, sobald du angemeldet bist.
+                    {t("Mit Bram kannst du reden, sobald du angemeldet bist.")}
                     <button
                       type="button"
                       onClick={() => setAuthOpen(true)}
                       className="tap rounded-sm border border-amber-glow/60 px-2 py-1 font-mono-crt text-xs uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
                     >
-                      Anmelden
+                      {t("Anmelden")}
                     </button>
                   </p>
                 )}
                 <p className="mt-1 font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground">
-                  Privates Gespräch — die anderen am Tresen hören es nicht.
+                  {t("Privates Gespräch — die anderen am Tresen hören es nicht.")}
                 </p>
               </>
             )}

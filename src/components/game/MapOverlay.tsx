@@ -8,12 +8,14 @@ import { startBusRide } from "@/game/busRideState";
 import { pickBusComposition } from "@/game/busPassengers";
 import { useDevMode } from "@/dev/devMode";
 import mapBg from "@/assets/map-sector-28.jpg";
+import { useT } from "@/i18n";
 
 /**
  * Ausschnitt von Sektor 28 (Vogelperspektive).
  * Freigeschaltet, sobald Vossbeck die Zentralverwaltungsstelle nennt.
  */
 export function MapOverlay() {
+  const t = useT();
   const { mapOpen, closeMap, api, scene } = useGame();
   const [selected, setSelected] = useState<MapPlace | null>(null);
   const dev = useDevMode();
@@ -71,10 +73,10 @@ export function MapOverlay() {
       >
         <div className="flex items-center justify-between gap-3 border-b border-amber-glow/20 px-4 py-2 phone:py-0">
           <div className="font-display text-xs uppercase tracking-[0.28em] text-amber-glow/85">
-            Sektor 28 — Lageplan (Ausschnitt)
+            {t("Sektor 28 — Lageplan (Ausschnitt)")}
           </div>
           <div className="font-mono-crt hidden text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:block">
-            Bestandsübersicht · Stand lfd. Jahr
+            {t("Bestandsübersicht · Stand lfd. Jahr")}
           </div>
           <CloseButton onClick={closeMap} tone="amber" label="Karte schließen" />
         </div>
@@ -84,7 +86,7 @@ export function MapOverlay() {
           <div className="relative shrink-0 md:my-auto md:flex-1 phone:my-0 phone:aspect-video phone:h-full phone:flex-none">
             <img
               src={mapBg}
-              alt="Ausschnitt aus dem Lageplan von Sektor 28 aus der Vogelperspektive"
+              alt={t("Ausschnitt aus dem Lageplan von Sektor 28 aus der Vogelperspektive")}
               width={1920}
               height={1080}
               loading="lazy"
@@ -104,7 +106,7 @@ export function MapOverlay() {
                   type="button"
                   onClick={() => setSelected(p)}
                   onDoubleClick={() => travel(p)}
-                  title={p.label}
+                  title={t(p.label)}
                   style={{ left: `${p.x}%`, top: `${p.y}%` }}
                   className={`group absolute -translate-x-1/2 -translate-y-1/2 phone:p-[calc(9px*var(--tb))] ${
                     p.travelTo ? "z-10" : ""
@@ -127,8 +129,8 @@ export function MapOverlay() {
                       active ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
                     }`}
                   >
-                    {p.label}
-                    {isHere && <span className="ml-1 opacity-70">(hier)</span>}
+                    {t(p.label)}
+                    {isHere && <span className="ml-1 opacity-70">{t("(hier)")}</span>}
                   </span>
                 </button>
               );
@@ -141,16 +143,16 @@ export function MapOverlay() {
               <>
                 <div>
                   <div className="font-display text-sm uppercase tracking-[0.2em] text-amber-glow">
-                    {selected.label}
+                    {t(selected.label)}
                   </div>
                   {selected.kicker && (
                     <div className="font-mono-crt mt-0.5 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                      {selected.kicker}
+                      {t(selected.kicker)}
                     </div>
                   )}
                 </div>
                 <p className="text-sm leading-relaxed text-foreground/85">
-                  {selected.text}
+                  {t(selected.text)}
                 </p>
                 {selected.travelTo && selected.travelTo !== scene && (
                   <button
@@ -158,24 +160,23 @@ export function MapOverlay() {
                     onClick={() => travel(selected)}
                     className="tap mt-auto inline-flex shrink-0 items-center justify-center rounded-sm border border-amber-glow/60 bg-gradient-to-b from-amber-glow/15 to-transparent px-3 py-2 text-xs uppercase tracking-[0.2em] text-amber-glow transition-all hover:-translate-y-px hover:border-amber-glow"
                   >
-                    {selected.farAway ? "Mit der Linie 28 fahren" : "Dorthin gehen"}
+                    {selected.farAway ? t("Mit der Linie 28 fahren") : t("Dorthin gehen")}
                   </button>
                 )}
                 {selected.travelTo && selected.travelTo === scene && (
                   <div className="mt-auto text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                    Sie befinden sich hier.
+                    {t("Sie befinden sich hier.")}
                   </div>
                 )}
                 {selected.travelPending && (
                   <div className="mt-auto rounded-sm border border-white/15 bg-black/40 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-                    Zutritt derzeit nur nach Vorlage — Termin wird zugewiesen.
+                    {t("Zutritt derzeit nur nach Vorlage — Termin wird zugewiesen.")}
                   </div>
                 )}
               </>
             ) : (
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Punkt auf dem Plan wählen für Einzelheiten. Größere, hell gefüllte Punkte sind
-                begehbar.
+                {t("Punkt auf dem Plan wählen für Einzelheiten. Größere, hell gefüllte Punkte sind begehbar.")}
               </p>
             )}
             {dev && (

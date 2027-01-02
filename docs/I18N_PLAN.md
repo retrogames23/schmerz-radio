@@ -1,6 +1,6 @@
 # Mehrsprachigkeit: Bauplan
 
-Stand: 2.1.2027. Nur geplant, noch nichts gebaut. Die Entscheidungen in
+Stand: 2.1.2027. Etappe 1 und 2 sind gebaut (Abschnitt 9). Die Entscheidungen in
 Abschnitt 10 sind getroffen. Ton und Vorgehen der Übersetzung stehen in
 `docs/UEBERSETZUNG.md`.
 
@@ -196,21 +196,37 @@ Figuren im Haus reden darüber. Das bleibt, auf Englisch als *The Dark Eye* und
 | 6 | Sprachwahl, `/en`, Mails, Bilder durchsehen | bereit für eine zweite Sprache |
 | 7 | Akt I auf Englisch als Probe, dann der Rest | Englische Ausgabe |
 
-**Stand:** Etappe 1 ist gebaut.
+**Stand:** Etappe 1 und 2 sind gebaut.
 
 - `?lang=en` zeigt die vorhandenen englischen Texte, `?lang=xx` die Testsprache,
   `?lang=de` stellt zurück. Der Browser merkt sich die Wahl. Im Spiel weist nichts
   darauf hin.
-- Angeschlossen sind Dialoge, Textfenster, Räume, Klickzonen, Aktentasche, Hilfe und
-  Tipps, Bücher, Fernseher, Busfahrt, Zwischensequenzen und Abspann.
-- Englisch gibt es bisher die Probe aus `PROBE_EN.md` und die Knöpfe dieser Fenster.
-  Alles andere bleibt auf Deutsch stehen.
-- `bun run i18n:check` zählt je Bereich, was fehlt. Mit `--offen` nennt es die Stellen,
-  die Etappe 2 umbaut: fest verdrahtete Texte und Sätze mit eingesetzten Werten.
-- Neue Knöpfe und Hinweise in diesen Fenstern laufen durch `t("…")`. Ein Test schlägt
-  an, wenn die Übersetzung fehlt oder ein Schlüssel nicht mehr im Spiel steht.
-- Noch offen: die Zufallspartien in der Testsprache (Abschnitt 8). Sie kommen mit
-  Etappe 2, denn vorher melden sie nur, was `--offen` schon nennt.
+- Das ganze Hauptspiel läuft durch die Übersetzung, samt Bedienoberfläche, Terminals,
+  Workbench, FastWeb und Servermeldungen. Ausgenommen sind Rollenspiel, KI-Antworten,
+  Impressum und Mails.
+- Englisch gibt es die Bedienoberfläche und die Probe aus `PROBE_EN.md`. Geschichte
+  und Terminalausgaben bleiben bis Etappe 7 deutsch.
+- `bun run i18n:check` zählt je Bereich, was fehlt. Mit `--offen` nennt es fest
+  verdrahtete Texte und Sätze mit eingesetzten Werten ohne Übersetzung, mit
+  `--fehlend <bereich>` die einzelnen Sätze.
+
+So funktioniert es:
+
+- **Neue Knöpfe und Hinweise** laufen durch `t("…")`. Tests schlagen an, wenn die
+  Übersetzung fehlt, ein Schlüssel nicht mehr im Spiel steht oder ein Text fest in
+  einer Komponente steht. Steht im Satz etwas Fettes, hilft `<Satz>`.
+- **Sätze mit eingesetzten Werten** stehen im Katalog mit Nummern: aus
+  `Status: ${x}` wird `"Status: {1}"`. Eingesetztes wird mitübersetzt, auch
+  Aufzählungen. Endungen gehören nicht in die Lücke („dose“ und „dosen“, nicht
+  „dose“ und „n“).
+- **Aufbau bleibt:** Anführungszeichen, Überschriften (`── `), Listen (`– `), eckige
+  Klammern und Spalten braucht der Katalog nicht.
+- **Getippte Befehle** stehen in den Zusammenhängen `eingabe` (Textadventure) und
+  `befehl` (Lotti, Wartungsrechner): deutsches Wort → `"take | get"`, das erste ist das
+  übliche. Die deutschen Worte gelten weiter. Die Gegenstände des Textadventures
+  kommen mit Etappe 7 dazu, ebenso seine Texte. Programm- und Dateinamen bleiben.
+- **Zufallspartien:** `bun run quest:play` meldet jeden gezeigten Satz, den kein
+  Katalog finden kann. Ein Test prüft dasselbe für die Textprogramme.
 
 Nach jeder Etappe lässt sich veröffentlichen, denn auf Deutsch ändert sich nichts
 Sichtbares. Die Sprachwahl erscheint erst, wenn eine Übersetzung fertig ist.

@@ -5,6 +5,8 @@
  * nur für diesen Browser. Diese Datei wird vom Titelbild geladen und darf
  * deshalb keine Szenen oder Dialoge importieren.
  */
+import { getLang, LOCALES } from "@/i18n";
+
 const KEY = "e67.autosave.v1";
 
 export interface AutosaveMeta {
@@ -58,7 +60,7 @@ export function writeAutosave(meta: AutosaveMeta, state: unknown): boolean {
 export function formatSaveDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString("de-DE", {
+  return d.toLocaleString(LOCALES[getLang()], {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",

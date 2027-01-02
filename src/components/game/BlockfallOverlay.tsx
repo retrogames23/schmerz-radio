@@ -6,6 +6,7 @@ import {
   writeLocalHighscore,
   type BlockfallScoreRow,
 } from "@/game/blockfallScores";
+import { useT } from "@/i18n";
 
 /**
  * ASCII-BLOCKFALL für Layards Terminal ("./blockfall.bin").
@@ -303,6 +304,7 @@ interface Props {
 }
 
 export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
+  const t = useT();
   const [board, setBoard] = useState<Board>(emptyBoard);
   const [piece, setPiece] = useState<Piece>(() => newPiece(randomType()));
   const [nextType, setNextType] = useState<number>(randomType);
@@ -511,34 +513,36 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
         </pre>
         <div className="text-[13px] leading-relaxed sm:text-sm">
           <div>BLOCKFALL</div>
-          <div className="mt-2">SCORE {String(score).padStart(6, "0")}</div>
-          <div>BEST {String(Math.max(highscore, score)).padStart(6, "0")}</div>
-          <div>REIHEN {String(lines).padStart(4, "0")}</div>
-          <div>STUFE {String(level).padStart(2, "0")} / 99</div>
-          <div className="opacity-70">TAKT {dropInterval(level)} ms</div>
-          <div className="mt-3">NÄCHSTER:</div>
+          <div className="mt-2">{t("SCORE")} {String(score).padStart(6, "0")}</div>
+          <div>{t("BEST")} {String(Math.max(highscore, score)).padStart(6, "0")}</div>
+          <div>{t("REIHEN")} {String(lines).padStart(4, "0")}</div>
+          <div>{t("STUFE")} {String(level).padStart(2, "0")} / 99</div>
+          <div className="opacity-70">{t("TAKT")} {dropInterval(level)} ms</div>
+          <div className="mt-3">{t("NÄCHSTER:")}</div>
           <pre className="text-[13px] leading-tight">{nextRows.join("\n")}</pre>
           <div className="mt-4 opacity-70">
-            ← → bewegen · ↑ drehen
-            <br />↓ schneller · Leertaste fallen
-            <br />P Pause · R neu · Q Ende
+            {t("← → bewegen · ↑ drehen")}
+            <br />{t("↓ schneller · Leertaste fallen")}
+            <br />{t("P Pause · R neu · Q Ende")}
           </div>
         </div>
       </div>
 
-      {paused && !over && <div className="mt-3">— PAUSE — [P]</div>}
+      {paused && !over && <div className="mt-3">{t("— PAUSE — [P]")}</div>}
       {over && (
         <div className="mt-3">
           <div>
-            — SPIEL ENDE — Stufe {level}, {lines} Reihen, {score} Punkte.
+            {t("— SPIEL ENDE — Stufe {stufe}, Reihen: {reihen}, Punkte: {punkte}.", {
+              vars: { stufe: level, reihen: lines, punkte: score },
+            })}
           </div>
-          {newBest && <div>NEUER PERSÖNLICHER BESTWERT.</div>}
-          {!listed && <div>Das Ergebnis konnte nicht in die Bestenliste eingetragen werden.</div>}
+          {newBest && <div>{t("NEUER PERSÖNLICHER BESTWERT.")}</div>}
+          {!listed && <div>{t("Das Ergebnis konnte nicht in die Bestenliste eingetragen werden.")}</div>}
           <div className="mt-3">
-            <div>— BESTENLISTE (SEKTORWEIT) —</div>
-            {rankingState !== "ready" && <div className="opacity-70">wird abgerufen …</div>}
+            <div>{t("— BESTENLISTE (SEKTORWEIT) —")}</div>
+            {rankingState !== "ready" && <div className="opacity-70">{t("wird abgerufen …")}</div>}
             {rankingState === "ready" && ranking.length === 0 && (
-              <div className="opacity-70">(noch keine Einträge)</div>
+              <div className="opacity-70">{t("(noch keine Einträge)")}</div>
             )}
             {rankingState === "ready" && ranking.length > 0 && (
               <pre className="text-[13px] leading-tight">
@@ -555,7 +559,7 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
               </pre>
             )}
           </div>
-          <div className="opacity-70">[R] neues Spiel · [Q] zurück zum Terminal</div>
+          <div className="opacity-70">{t("[R] neues Spiel · [Q] zurück zum Terminal")}</div>
         </div>
       )}
 
@@ -565,7 +569,7 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
           ←
         </button>
         <button type="button" className={btn} onClick={rotate}>
-          DREHEN
+          {t("DREHEN")}
         </button>
         <button type="button" className={btn} onClick={() => move(1)}>
           →
@@ -574,16 +578,16 @@ export function BlockfallOverlay({ onExit, tone = "phosphor" }: Props) {
           ↓
         </button>
         <button type="button" className={btn} onClick={hardDrop}>
-          FALLEN
+          {t("FALLEN")}
         </button>
         <button type="button" className={btn} onClick={() => setPaused((v) => !v)}>
-          PAUSE
+          {t("PAUSE")}
         </button>
         <button type="button" className={btn} onClick={restart}>
-          NEU
+          {t("NEU")}
         </button>
         <button type="button" className={btn} onClick={onExit}>
-          ENDE
+          {t("ENDE")}
         </button>
       </div>
     </div>

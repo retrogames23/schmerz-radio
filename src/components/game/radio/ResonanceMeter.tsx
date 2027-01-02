@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { useT } from "@/i18n";
 
 interface Props {
   resonance: number;
@@ -6,6 +7,7 @@ interface Props {
 
 /** Resonanz-Balken — eigenständig memoisiert. */
 function ResonanceMeterImpl({ resonance }: Props) {
+  const t = useT();
   const colorText =
     resonance > 70
       ? "text-destructive"
@@ -21,7 +23,7 @@ function ResonanceMeterImpl({ resonance }: Props) {
   return (
     <div>
       <div className="mb-1 flex items-center justify-between text-xs uppercase tracking-widest text-muted-foreground">
-        <span>Resonanz</span>
+        <span>{t("Resonanz")}</span>
         <span className={colorText}>{Math.round(resonance)}%</span>
       </div>
       <div className="h-2 overflow-hidden rounded-sm border border-border bg-black/60">
@@ -32,7 +34,7 @@ function ResonanceMeterImpl({ resonance }: Props) {
       </div>
       {resonance > 70 && (
         <p className="mt-2 text-center text-xs uppercase tracking-widest text-destructive crt-flicker">
-          ⚠ Zu nah. Resonanz-Überlastung droht.
+          {t("⚠ Zu nah. Resonanz-Überlastung droht.")}
         </p>
       )}
     </div>
