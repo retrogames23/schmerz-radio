@@ -1,5 +1,6 @@
 import { miraLiedTo } from "../miraState";
 import type { DialogChoice, DialogLine, DialogTree, GameApi } from "../types";
+import { meldungNight, meldungStand } from "./meldung";
 import { l, tree } from "./zeilen";
 
 /**
@@ -34,16 +35,22 @@ const third = ask([
   { text: `„${SHEET.next}“`, next: "r3" },
 ]);
 
+/** Helka am Sonntag, je nachdem, was aus der Meldung von 1989 geworden ist. */
+const HELKA_SUNDAY = {
+  schild: "Helka Vint ist nicht dabei. Eingeladen hat sie keiner.",
+  besuch:
+    "Helka Vint ist im guten Mantel gekommen und hineingegangen. Korr hat ihr einen Hocker hingerückt, gleich hinter der Tür. Gesagt hat er nichts.",
+  schweigen:
+    "Helka Vint hat ihren guten Mantel an. Sie geht nicht wieder. Sie geht nur auch nicht hinein. Layard ist der Einzige hier draußen, der weiß, warum.",
+  egal: "Helka Vint hat ihren guten Mantel an. Sie geht nicht wieder. Sie geht nur auch nicht hinein.",
+};
+
 /** Wer am Sonntag noch gekommen ist. Nur, wen Layard kennt. */
 export function sundayDoor(api: GameApi) {
   api.showText([
     "Drinnen sind noch Hocker frei. Vor der Tür stehen trotzdem welche, die erst einmal nur schauen.",
     "Zwei Fremde, eine Frau und ein junger Mann, jeder mit einem Radio unter dem Arm. Sie sagen nicht, woher sie kommen. Es fragt auch keiner.",
-    ...(api.hasFlag("metHelka")
-      ? [
-          "Helka Vint hat ihren guten Mantel an. Sie geht nicht wieder. Sie geht nur auch nicht hinein.",
-        ]
-      : []),
+    ...(api.hasFlag("metHelka") ? [HELKA_SUNDAY[meldungStand(api.hasFlag) ?? "egal"]] : []),
     ...(api.hasFlag("metBodo")
       ? ["Bodo hat Bretter mitgebracht. „Für eine Bank“, sagt er. „Die waren übrig.“"]
       : []),
@@ -158,6 +165,7 @@ export const sonntagDialogs: Record<string, DialogTree> = {
     ],
     {
       onEnd: (api) => {
+        meldungNight(api);
         api.setFlag("act3SwitchedOff");
         api.setFlag("act3Broadcast");
         api.goTo("gartenSonntag");
@@ -206,8 +214,11 @@ export const sonntagDialogs: Record<string, DialogTree> = {
         "e5",
         "SYSTEM",
         "Ennis kommt herein und lässt die Tür offen. Er stellt eine Brotdose auf den Tisch, zwischen die Becher.",
-        "e6",
+        "e5b",
       ),
+      l("e5b", "SYSTEM", "Hinter der Tür sitzt Helka Vint. Ennis nickt ihr zu. Mehr nicht.", "e6", {
+        requires: ["meldungHelkaWent"],
+      }),
       l("e6", "SYSTEM", "Keiner von beiden sagt etwas. Sie haben ja gerade geredet.", "e7"),
       l("e7", "SYSTEM", "Layard zieht einen Hocker an den Ofen.", "e8"),
       l("e8", "LAYARD", "Wie geht es Ihnen?", "e9"),

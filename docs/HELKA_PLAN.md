@@ -1,6 +1,6 @@
 # Die Meldung: Bauplan für das Helka-Dilemma
 
-Stand: 2.1.2027. Etappe 1 ist gebaut, Etappe 2 offen. Alle vier Entscheidungen aus Abschnitt 9 sind
+Stand: 2.1.2027. Beide Etappen sind gebaut. Alle vier Entscheidungen aus Abschnitt 9 sind
 wie empfohlen getroffen.
 
 ## 1. Worum es geht
@@ -101,7 +101,7 @@ Ende geführt oder ihr Karstens Brief gebracht.
 | **Helka am Samstag** | Spricht durch die geschlossene Tür. Davor hängt ein Blechschild an Kupferdraht: „MELDET“. | Tür offen, sie ist müde und redet leichter. | Grüßt wie immer. Fragt: „Haben Sie noch einmal geraten?“ |
 | **Ennis am Samstag** | Redet mit Layard, grüßt Helka nicht mehr. | Wortkarg, aber ruhig. | Wie heute. |
 | **Ende 5, Kleingarten** | Helka fehlt. Ennis kommt wie bisher. | Helka kommt herein. Korr rückt ihr einen Hocker hin. | Helka steht draußen wie heute. Nur Layard weiß, warum sie nicht hineingeht. |
-| **Abspann** | Das Schild hängt noch. Helka hat es geputzt. | Auf ihrem Flurtischchen steht eine zweite Tasse. | Helka hat Ennis ein Brot vor die Tür gelegt. Er fragt Layard, von wem es ist. |
+| **Abspann** | Das Schild hängt noch. Helka putzt es jede Woche. | In ihrem Flur steht ein zweiter Stuhl. | Helka hat Ennis ein Brot vor die Tür gelegt. Er fragt Layard, von wem es ist. |
 
 Hat Layard nie etwas herausgefunden, bleibt alles wie heute. Karstens Brief behält
 seine eigene Szene im Abspann. Ist beides passiert, steht dort eine Zeile mehr.
@@ -132,8 +132,8 @@ Die Antenne erklärt er auf Nachfrage selbst: „Bis zur Mitte kam es immer gut 
   den Brief an den Vater in jedem Fall heraus, auch wenn er wütend ist. Karstens
   Brief kann man Helka immer geben, notfalls durch den Briefschlitz.
 - Was am Samstag entschieden wird, verschwindet mit „Ab Freitagabend neu spielen“.
-- Helka und Ennis kennen den Stand auch im KI-Gespräch (`npcPersonas.ts`), verraten
-  ihn aber nicht von sich aus.
+- Helka kennt den Stand auch im KI-Gespräch (`npcPersonas.ts`), spricht ihn aber nicht
+  von sich aus an. Ennis hat kein KI-Gespräch.
 - `LORE.md` erhält Abschnitt 2, bevor der erste Text geschrieben wird.
 - Tests: jeder Zweig einzeln, Ende 5 aus jedem Stand erreichbar, alte Spielstände,
   dazu die zufällig gespielten Partien aus dem Stress-Test.

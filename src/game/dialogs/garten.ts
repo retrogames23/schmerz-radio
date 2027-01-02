@@ -1,5 +1,5 @@
 import type { DialogChoice, DialogTree, GameApi, StoryFlag } from "../types";
-import { meldungAngebot2614, meldungNachspiel2614 } from "./meldung";
+import { kenntMeldung, meldungAngebot2614, meldungNachspiel2614 } from "./meldung";
 import { l, tree } from "./zeilen";
 
 /**
@@ -17,6 +17,8 @@ export const GARDEN_SATURDAY_FLAGS: StoryFlag[] = [
   "gardenWolny",
   "gardenInvited",
   "gardenEnnisTold",
+  "gardenMeldung",
+  "gardenAntenne",
 ];
 
 /** Samstag bei Tag: Layard ist unterwegs und noch nicht in 4603. */
@@ -142,6 +144,12 @@ function korrChoices(a: GameApi): DialogChoice[] {
                 next: "r1",
               },
         ]
+      : []),
+    ...(kenntMeldung(a) && !a.hasFlag("gardenMeldung")
+      ? [{ text: "Wissen Sie, wer Sie 1989 gemeldet hat?", next: "v1" }]
+      : []),
+    ...(a.hasFlag("helkaToldWire") && a.hasFlag("gardenMeldung") && !a.hasFlag("gardenAntenne")
+      ? [{ text: "Wozu war das Kabel im Lichtschacht?", next: "t1" }]
       : []),
     { text: "[ Aufstehen. ]", next: a.hasFlag("gardenInvited") ? "z2" : "z1" },
   ];
@@ -399,6 +407,33 @@ export const gartenDialogs: Record<string, DialogTree> = {
     l("k0", "KORR", "Setzen Sie sich. Der vordere Hocker wackelt nicht.", undefined, {
       end: undefined,
       choicesFn: korrChoices,
+    }),
+
+    l("v1", "KORR", "Die Vint. Sie stand am Fenster, als ich das Kabel angebunden habe.", "v2"),
+    l("v2", "KORR", "Danach hat sie mir zwei Jahre lang die Aufzugtür aufgehalten.", "v3"),
+    l("v3", "LAYARD", "Warum haben Sie nie etwas gesagt?", "v4"),
+    l("v4", "KORR", "Sie hätte damit aufgehört.", "v5"),
+    l("v5", "LAYARD", "Ennis hat ihr ein Schild an die Tür gehängt. Darauf steht: MELDET.", "v6", {
+      requires: ["meldungSchildSeen"],
+    }),
+    l("v6", "KORR", "Hat er das Ende nach innen gebogen?", "v7", {
+      requires: ["meldungSchildSeen"],
+    }),
+    l("v7", "LAYARD", "Ja.", "v8", { requires: ["meldungSchildSeen"] }),
+    l("v8", "KORR", "Dann beruhigt er sich wieder.", "v9", { requires: ["meldungSchildSeen"] }),
+    l("v9", "SYSTEM", "Korr dreht einen Apfel in der Hand und sucht die Druckstelle.", undefined, {
+      end: undefined,
+      choices: [
+        { text: "[ Es dabei lassen. ]", action: (x) => x.setFlag("gardenMeldung"), next: "k0" },
+      ],
+    }),
+
+    l("t1", "KORR", "Eine Antenne. Abends kam etwas herein, von weit weg. Immer dasselbe Lied.", "t2"),
+    l("t2", "KORR", "Bis zur Mitte kam es gut. Dann war es weg. Das Ende habe ich nie gehört.", "t3"),
+    l("t3", "LAYARD", "Ennis pfeift es.", "t4"),
+    l("t4", "KORR", "Ennis hat sich eins ausgedacht. Meins war bestimmt schlechter.", undefined, {
+      end: undefined,
+      choices: [{ text: "[ Nicken. ]", action: (x) => x.setFlag("gardenAntenne"), next: "k0" }],
     }),
 
     l("h1", "KORR", "Gemeldet bin ich in E81. Hier bin ich nur.", "h2"),

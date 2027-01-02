@@ -36,11 +36,27 @@ export const kenntMeldung = (api: GameApi): boolean =>
 export const schildHaengt = (api: GameApi): boolean =>
   saturday(api) && api.hasFlag("meldungEnnisTold");
 
-/** In der Nacht auf Samstag: Geht Helka hinüber, oder bleibt sie vor der Tür stehen? */
+type Has = (f: StoryFlag) => boolean;
+
+/** Traut sich Helka hinüber? Nur, wenn Layard ihr nähergekommen ist. */
+const close = (has: Has) => has("helkaHeideggerDone") || has("eilpostDelivered");
+
+/**
+ * Wie es ausgegangen ist, wenn der Samstag vorbei ist. `null`: Layard hat mit
+ * keinem darüber geredet.
+ */
+export function meldungStand(has: Has): "schild" | "besuch" | "schweigen" | null {
+  if (has("meldungEnnisTold")) return "schild";
+  if (has("meldungHelkaWent")) return "besuch";
+  if (has("meldungHelkaAsked") && !has("meldungHelkaTried") && close(has)) return "besuch";
+  return has("meldungGuessed") || has("meldungHelkaKnows") ? "schweigen" : null;
+}
+
+/** Über Nacht, einmal: Geht Helka hinüber, oder bleibt sie vor der Tür stehen? */
 export function meldungNight(api: GameApi) {
   if (!api.hasFlag("meldungHelkaAsked") || api.hasFlag("meldungEnnisTold")) return;
-  const close = api.hasFlag("helkaHeideggerDone") || api.hasFlag("eilpostDelivered");
-  if (close) api.setFlag("meldungHelkaWent");
+  if (api.hasFlag("meldungHelkaWent") || api.hasFlag("meldungHelkaTried")) return;
+  if (close(api.hasFlag)) api.setFlag("meldungHelkaWent");
   else api.setFlag("meldungHelkaTried");
 }
 

@@ -1,4 +1,5 @@
 import { miraMood } from "./miraState";
+import { meldungStand } from "./dialogs/meldung";
 import type { StoryFlag } from "./types";
 
 /**
@@ -56,11 +57,28 @@ const TITLE_MS = 9_000;
 const readingTime = (p: AbspannPanel) => 2800 + p.lines.join(" ").length * 42;
 const sum = (ps: AbspannPanel[]) => ps.reduce((n, p) => n + readingTime(p), 0);
 
+/** Helka, wenn Layard an der Meldung von 1989 gerührt hat. Passt zum Foto: Hand an der Tür. */
+const HELKA_MELDUNG = {
+  schild: [
+    "Helka Vint nimmt das Blechschild einmal in der Woche ab und putzt es.",
+    "Danach hängt sie es wieder an die Tür.",
+  ],
+  besuch: [
+    "In Helka Vints Flur stehen jetzt zwei Stühle.",
+    "Verziehen hat Ennis Korr ihr nicht. Aber manchmal klopft er.",
+  ],
+  schweigen: [
+    "Helka Vint hat ein Brot vor die Tür von 2614 gelegt und ist schnell wieder hineingegangen.",
+    "Ennis wird fragen, von wem es ist. Layard weiß es. Er weiß auch, wofür.",
+  ],
+};
+
 export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): AbspannPanel[] {
   const on = end === 4;
   const court = end === 1 || end === 3;
   const visit = end === 5;
   const mood = miraMood(has);
+  const stand = meldungStand(has);
   const all: (AbspannPanel | false)[] = [
     {
       id: "abend",
@@ -124,7 +142,14 @@ export function abspannPanels(end: EndingNo, has: (f: StoryFlag) => boolean): Ab
       id: "helka",
       image: "helka",
       optional: 5,
-      lines: has("eilpostDelivered")
+      lines: stand
+        ? [
+            ...HELKA_MELDUNG[stand],
+            ...(has("eilpostDelivered")
+              ? ["Am Donnerstag war sie auf dem Amt, im guten Mantel. Zwanzig Minuten lang."]
+              : []),
+          ]
+        : has("eilpostDelivered")
         ? [
             "Am Donnerstag hat Helka Vint ihren guten Mantel angezogen.",
             "Auf dem Amt hat sie zwanzig Minuten gesessen, dann ist sie wieder gegangen.",

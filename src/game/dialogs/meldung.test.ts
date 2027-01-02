@@ -1,7 +1,9 @@
 import { describe, test as it } from "node:test";
 import assert from "node:assert/strict";
 import { dialogs } from "./index";
-import { meldungDialogs, meldungNight } from "./meldung";
+import { meldungDialogs, meldungNight, meldungStand } from "./meldung";
+import { sundayDoor } from "./sonntag";
+import { abspannPanels, type EndingNo } from "../abspann";
 import { backToFriday } from "./samstag";
 import { scenes } from "../scenes";
 import type { DialogChoice, DialogLine, GameApi, StoryFlag } from "../types";
@@ -60,7 +62,7 @@ function play(g: ReturnType<typeof game>, id: string, ...picks: RegExp[]) {
       continue;
     }
     seen.push(line.text);
-    const choices: DialogChoice[] = (line.choices ?? []).filter(shown);
+    const choices: DialogChoice[] = (line.choicesFn?.(g.api) ?? line.choices ?? []).filter(shown);
     if (!choices.length) {
       next = line.end ? undefined : line.next;
       continue;
@@ -223,4 +225,63 @@ it("„Ab Freitagabend neu spielen“ nimmt den Samstag zurück, auch ohne gemer
     [...g.f].filter((x) => x.startsWith("meldung")),
     [],
   );
+});
+
+describe("Wie es ausgeht", () => {
+  const sunday = (flags: StoryFlag[]) => {
+    const g = game([...FRIDAY, "act3Started", ...flags]);
+    meldungNight(g.api);
+    let text = "";
+    sundayDoor({ ...g.api, showText: (t: string[]) => void (text = t.join(" ")) } as GameApi);
+    const end = (n: EndingNo) =>
+      abspannPanels(n, (f) => g.f.has(f))
+        .find((p) => p.id === "helka")!
+        .lines.join(" ");
+    return { g, text, end, stand: meldungStand((f) => g.f.has(f)) };
+  };
+  const KNOWS: StoryFlag[] = ["meldungHelkaKnows", "meldungHelkaAsked"];
+  it("ohne Gespräch bleibt alles wie heute", () => {
+    const s = sunday([]);
+    assert.equal(s.stand, null);
+    assert.match(s.text, /auch nicht hinein\.( |$)/);
+    assert.match(s.end(5), /Handbreit weiter/);
+  });
+  it("zeigt in jedem Ende denselben Ausgang", () => {
+    const cases: [StoryFlag[], string, RegExp, RegExp][] = [
+      [["meldungEnnisTold"], "schild", /nicht dabei/, /putzt es/],
+      [[...KNOWS, "helkaHeideggerDone"], "besuch", /hineingegangen/, /zwei Stühle/],
+      [KNOWS, "schweigen", /weiß, warum/, /ein Brot/],
+      [["meldungGuessed"], "schweigen", /weiß, warum/, /ein Brot/],
+      [[...KNOWS, "helkaHeideggerDone", "meldungEnnisTold"], "schild", /nicht dabei/, /putzt es/],
+    ];
+    for (const [flags, stand, door, credits] of cases) {
+      const s = sunday(flags);
+      assert.equal(s.stand, stand);
+      assert.match(s.text, door);
+      for (const n of [1, 2, 3, 4, 5] as const) assert.match(s.end(n), credits);
+    }
+    assert.match(sunday(["meldungEnnisTold", "eilpostDelivered"]).end(5), /putzt.*auf dem Amt/);
+  });
+  it("wer am Freitag nicht geklopft hat, holt es am Sonntag nicht heimlich nach", () => {
+    const s = sunday([...KNOWS, "meldungHelkaTried", "eilpostDelivered"]);
+    assert.equal(s.stand, "schweigen");
+    assert.ok(!s.g.f.has("meldungHelkaWent"));
+  });
+  it("Ennis nickt ihr nur zu, wenn sie drinnen sitzt", () => {
+    assert.match(play(sunday([...KNOWS, "helkaHeideggerDone"]).g, "sonntagEnde"), /nickt ihr zu/);
+    assert.doesNotMatch(play(sunday(KNOWS).g, "sonntagEnde"), /nickt ihr zu/);
+  });
+});
+
+describe("Korr in der Laube", () => {
+  it("weiß es längst und erklärt die Antenne", () => {
+    const g = game([...FRIDAY, "act3Started", "meldungEnnisTold", "meldungSchildSeen"]);
+    const said = play(g, "korr", /wer Sie 1989/, /dabei lassen/, /Kabel/, /Nicken/, /Aufstehen/);
+    assert.match(said, /Aufzugtür.*nach innen gebogen.*Antenne/);
+    assert.throws(() => play(g, "korr", /wer Sie 1989/, /dabei/), /fehlt/);
+  });
+  it("nur, wer beide Seiten kennt, kann fragen", () => {
+    const g = game(["act2Started", "act3Started", "gardenSign"]);
+    assert.throws(() => play(g, "korr", /wer Sie 1989/), /fehlt/);
+  });
 });

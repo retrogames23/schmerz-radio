@@ -385,6 +385,9 @@ export type StoryFlag =
   | "gardenInvited"
   /** Ennis weiß Ort und Uhrzeit. */
   | "gardenEnnisTold"
+  /** Korr hat gesagt, wer ihn gemeldet hat / wozu das Kabel war. */
+  | "gardenMeldung"
+  | "gardenAntenne"
   // ── Die Meldung von 1989 (dialogs/meldung.ts) ──
   /** Helka hat vom Kupferdraht am Kabel erzählt. */
   | "helkaToldWire"
