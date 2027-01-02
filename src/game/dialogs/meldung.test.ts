@@ -5,6 +5,8 @@ import { meldungDialogs, meldungNight, meldungStand } from "./meldung";
 import { sundayDoor } from "./sonntag";
 import { abspannPanels, type EndingNo } from "../abspann";
 import { backToFriday } from "./samstag";
+import { npcPersonas, personaFlags } from "../npcPersonas";
+import { buildSystemPrompt } from "../promptBuilder";
 import { scenes } from "../scenes";
 import type { DialogChoice, DialogLine, GameApi, StoryFlag } from "../types";
 
@@ -283,5 +285,32 @@ describe("Korr in der Laube", () => {
   it("nur, wer beide Seiten kennt, kann fragen", () => {
     const g = game(["act2Started", "act3Started", "gardenSign"]);
     assert.throws(() => play(g, "korr", /wer Sie 1989/), /fehlt/);
+  });
+});
+
+describe("Helkas KI-Gespräch", () => {
+  const prompt = (...flags: StoryFlag[]) => {
+    const helka = npcPersonas.helka;
+    assert.deepEqual(
+      flags.filter((f) => !personaFlags(helka).includes(f)),
+      [],
+    );
+    return buildSystemPrompt(helka, {
+      sceneTitle: "Korridor 26",
+      resonance: 30,
+      activeFlags: flags,
+      playedDialogIds: [],
+    });
+  };
+  it("nennt Korr erst, wenn Layard es weiß, und leugnet die Meldung nie", () => {
+    const fremd = prompt("metHelka");
+    assert.match(fremd, /streitest du es nicht ab/);
+    assert.doesNotMatch(fremd, /Kupferdraht/);
+    const draht = prompt("metHelka", "helkaToldWire");
+    assert.match(draht, /wer es war, sagst du nicht/);
+    assert.doesNotMatch(draht, /streitest du es nicht ab|Vater von Ennis/);
+    const weiss = prompt("metHelka", "helkaToldWire", "meldungHelkaKnows");
+    assert.match(weiss, /Streite das nie ab/);
+    assert.doesNotMatch(weiss, /wer es war, sagst du nicht/);
   });
 });

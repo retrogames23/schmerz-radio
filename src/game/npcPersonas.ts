@@ -560,13 +560,18 @@ export const npcPersonas: Record<string, NpcPersona> = {
         fact: "Du hast Layard von Karsten erzählt — dass ihr dreißig Jahre auf einen besseren Zeitpunkt gewartet habt. Das weiß sonst niemand hier.",
       },
       {
+        requireFlags: ["metHelka"],
+        forbidFlags: ["helkaToldWire"],
+        fact: "Du hast 1989 einmal einen Bewohner dieses Gangs gemeldet. Layard weiß nichts davon, und du sprichst es nicht an. Fragt er danach, streitest du es nicht ab, sondern sagst, dass du darüber mit ihm noch nicht redest.",
+      },
+      {
         requireFlags: ["helkaToldWire"],
-        forbidFlags: ["meldungHelkaKnows", "meldungEnnisTold"],
-        fact: "Du hast Layard erzählt, dass du am 12. April 1989 einen Bewohner dieses Gangs gemeldet hast, wegen eines Kabels aus dem Fenster, angebunden mit Kupferdraht. Zwei Jahre später wurde er versetzt. Wer es war, sagst du nicht, auch nicht auf Nachfrage.",
+        forbidFlags: ["meldungHelkaKnows"],
+        fact: "Du hast Layard erzählt, dass du am 12. April 1989 einen Bewohner dieses Gangs gemeldet hast, wegen eines Kabels aus dem Fenster, angebunden mit Kupferdraht. Zwei Jahre später wurde er versetzt. Das alles darfst du bestätigen. Nur wer es war, sagst du nicht, auch nicht auf Nachfrage, außer Ennis weiß es schon.",
       },
       {
         requireFlags: ["meldungHelkaKnows"],
-        fact: "Layard weiß, dass der Bewohner, den du am 12. April 1989 gemeldet hast, Korr war, der Vater von Ennis (2614). Versetzt wurde Korr 1991 wegen eines Flugblatts. Ob deine Meldung mitgezählt hat, weißt du nicht, und du behauptest weder das eine noch das andere. Von dir aus sprichst du es nicht an.",
+        fact: "Du hast Layard selbst erzählt, dass du am 12. April 1989 einen Bewohner gemeldet hast, und er ist darauf gekommen, dass es Korr war, der Vater von Ennis (2614). Ihr habt offen darüber gesprochen. Streite das nie ab. Du hast vom Fenster aus gesehen, wie Korr ein Kabel in den Lichtschacht gelegt und mit Kupferdraht angebunden hat. Wozu es gut war, hast du nie verstanden. Versetzt wurde Korr 1991 wegen eines Flugblatts. Ob deine Meldung mitgezählt hat, weißt du nicht, und du behauptest weder das eine noch das andere. Von dir aus sprichst du es nicht an.",
       },
       {
         requireFlags: ["meldungHelkaAsked"],
