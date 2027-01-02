@@ -1,7 +1,7 @@
-# Übersetzung: Vorschlag für Ton und Vorgehen
+# Übersetzung: Ton und Vorgehen
 
-Stand: 2.1.2027. Vorschlag, noch nichts übersetzt. Ausgearbeitet am Beispiel
-Englisch. Die Technik steht in `docs/I18N_PLAN.md`, die Welt in `LORE.md`.
+Stand: 2.1.2027. Beschlossen. Ausgearbeitet am Beispiel Englisch, eine Probe steht in
+`docs/uebersetzung/PROBE_EN.md`. Die Technik steht in `docs/I18N_PLAN.md`, die Welt in `LORE.md`.
 
 ## 1. Der Grundsatz
 
@@ -86,7 +86,7 @@ Sätze zusammenpassen.
 
 | Figur | Merkmal | Deutsch | Vorschlag |
 | --- | --- | --- | --- |
-| Insa | knapp, korrekt, darunter Wärme | Hier ist die Leitstelle E67, Sie sprechen mit Insa Bauerfeind. Ihr Anliegen? | Control Room E67, Insa Bauerfeind speaking. What is it concerning? |
+| Insa | knapp, korrekt, darunter Wärme | Hier ist die Leitstelle E67, Sie sprechen mit Insa Bauerfeind. Ihr Anliegen? | Control Room E67, Insa Bauerfeind speaking. What does it concern? |
 | Brust | zitiert, entscheidet nie | Ich kann das nicht entscheiden. | I am not in a position to decide that. |
 | Sasse | kurze Sätze, letzter Satz sitzt | Was Sie mir hinlegen, wird gestempelt. Gestempeltes bleibt hier. | What you put in front of me gets stamped. What is stamped stays here. |
 | Bodo | redet über Technik, meint anderes | Ich rieche Schwamm durch zwei Wände, Herr Worag. Da oben riecht es nach warmem Staub. | I can smell rot through two walls, Herr Worag. Up there it smells of warm dust. |
@@ -129,9 +129,15 @@ Jeder Begriff hat genau eine Übersetzung. Der Prüflauf meldet Abweichungen.
 | Vorgang | case | steht so schon im Buch |
 | Aktenzeichen | case number | |
 | Aushang | notice | |
+| Abschnittsverantwortlicher | section supervisor | |
+| Oberverwalter | Chief Administrator | |
+| Paraphe | initials | |
+| Durchschlag | carbon copy | |
+| angeben (im Protokoll) | declare | siehe Probe |
 | Übersagung | supersession | altmodisch, aber richtig |
 | Gegenzeichnung | countersignature | |
 | Vollmacht | letter of authority | |
+| Tresen, Schalter | counter | Ein Konter im Duell heißt deshalb *reply*. |
 | Formblatt 17/V | Form 17/V | |
 | Trockensiegel | embossed seal | |
 | Rohrpost | pneumatic post | |
@@ -184,15 +190,13 @@ englischen Namen nachzuschlagen, nicht zu erfinden.
 3. **Probe:** sechs Szenen mit etwa 3.000 Wörtern, die zusammen alle Töne abdecken:
    erster Anruf bei Insa, Kantine mit Kowalk und Brust, Mira an der Tür, Helkas Flur,
    Zimmer 5011, Nachbar in 1536.
-4. **Lesen ohne Original:** Jemand mit Englisch als Muttersprache liest die Probe und
-   kennt den deutschen Text nicht. Gefragt wird: Wer spricht hier? Wo stolperst du? Was
-   ist komisch, und ist es das mit Absicht?
+4. **Zweiter Durchgang:** Die englische Fassung wird ohne den deutschen Text daneben
+   gelesen und geprüft: Wer spricht hier? Wo stolpert man? Ist die Komik Absicht?
 5. **Nachziehen** der Regeln, erst danach der Rest.
 6. **Figur für Figur** übersetzen, nicht Datei für Datei. So bleibt die Stimme gleich.
 7. **Durchspielen** auf Englisch. Viele Fehler sieht man erst im Ablauf.
 
-Den ersten Entwurf kann ich schreiben. Schritt 4 kann ich nicht ersetzen: Ob der
-trockene Ton auf Englisch trägt, muss ein Mensch beurteilen, der so aufgewachsen ist.
+Externe Probeleser sind nicht vorgesehen.
 
 **Was der Prüflauf findet:** fehlende und veraltete Übersetzungen, Abweichungen von der
 Wortliste, falsche Platzhalter, „Mr“ statt „Herr“, mehr als einen Fremdbegriff je Zeile.
@@ -205,11 +209,10 @@ jeweils neu, denn jede hat ihren eigenen Amtston. Auf Französisch und Spanisch 
 du und Sie, dort wird beides übernommen. Auf Französisch ist „en règle“ ein
 gewöhnliches Wort und braucht eine andere Lösung.
 
-## 11. Zu entscheiden
+## 11. Entschieden
 
-1. **Englisch:** britisch (Empfehlung) oder amerikanisch
-2. **Herr und Frau:** bleiben deutsch (Empfehlung) oder Mr und Ms
-3. **„In Regel“:** „in rule“ (Empfehlung), „in order“ (unauffällig) oder „in Regel“
-   (unübersetzt)
-4. **Titel:** SCHMERZ·RADIO mit Zusatz (Empfehlung) oder PAIN·RADIO
-5. **Wer liest die Probe?** Du kennst jemanden, oder ihr sucht bezahlt jemanden
+1. Britisches Englisch
+2. Herr und Frau bleiben deutsch.
+3. „In Regel“ wird „in rule“.
+4. Titel: SCHMERZ·RADIO mit dem Zusatz “Pain Radio”
+5. Keine externen Probeleser

@@ -210,9 +210,7 @@ Personen, Hausnummern und Musiktitel bleiben.
 
 1. **Rollenspiel international:** bleibt DSA und Aventurien, mit eigenen kurzen Texten
    statt des Regelwerks.
-   **Vor der Veröffentlichung zu klären:** Ob die Genehmigung von Ulisses eine
-   englische Ausgabe umfasst, geht aus dem Hinweis in `src/lib/dsaAttribution.tsx`
-   nicht hervor. Dort nachfragen, bevor Etappe 7 öffentlich wird.
+   Eine neue Genehmigung wird dafür nicht eingeholt.
 2. **Deutsche Fassung des Rollenspiels:** bleibt DSA mit Regelwerk.
 3. **Schauplatz:** bleibt das fiktive Deutschland, Schilder und Namen bleiben deutsch.
 4. **Kneipenchat und Toilettenwand:** gemeinsam für alle Sprachen.
