@@ -167,8 +167,7 @@ export function HandbookOverlay({ open, onClose }: Props) {
                         onClose();
                         setTimeout(() => {
                           api.showText([
-                            "Layard zieht den Aushang heraus. Auf der Rückseite hat",
-                            "irgendwer einmal mit Kuli notiert: »7.1 IST OFFIZIELL.«",
+                            "Layard zieht den Aushang heraus. Auf der Rückseite hat irgendwer einmal mit Kuli notiert: »7.1 IST OFFIZIELL.«",
                             "Drei Ausrufezeichen. Nicht durchgestrichen.",
                             "[ Aushang 7.1 (Original) eingesteckt. ]",
                           ]);
@@ -240,11 +239,11 @@ function ChapterPager({
             ◂ {prev.shortTitle}
           </button>
         ) : (
-          <span className="opacity-40">— Anfang —</span>
+          <span className="opacity-40">{t("— Anfang —")}</span>
         )}
       </div>
       <div className="opacity-70">
-        Seite {idx + 1} / {chapters.length}
+        {t("Seite {n} / {max}", { vars: { n: idx + 1, max: chapters.length } })}
       </div>
       <div>
         {next ? (
@@ -256,7 +255,7 @@ function ChapterPager({
             {next.shortTitle} ▸
           </button>
         ) : (
-          <span className="opacity-40">— Ende —</span>
+          <span className="opacity-40">{t("— Ende —")}</span>
         )}
       </div>
     </div>

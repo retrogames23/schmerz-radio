@@ -10,6 +10,7 @@ import { useFullscreen } from "@/hooks/useFullscreen";
 import { useTrackSwitch } from "@/hooks/useTrackSwitch";
 import { scenes } from "@/game/scenes";
 import { CloseButton } from "./CloseButton";
+import { useT } from "@/i18n";
 
 interface Props {
   open: boolean;
@@ -35,6 +36,7 @@ const SCENE_LABEL: Record<string, string> = {
 };
 
 export function PauseMenu({ open, onClose }: Props) {
+  const t = useT();
   const { saveGame, loadGame, listSaves, deleteSave } = useGame();
   const settings = useSettings();
   const { user: session, signOut } = useAuth();
@@ -88,21 +90,21 @@ export function PauseMenu({ open, onClose }: Props) {
         />
         <div className="mb-5 flex items-center justify-between pr-10">
           <h2 className="font-display text-xl uppercase tracking-[0.3em] text-amber-glow amber-glow">
-            Pause
+            {t("Pause")}
           </h2>
         </div>
 
         {/* Toggles */}
         <section className="mb-6 space-y-3 border border-border bg-black/40 p-4">
-          <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Audio</div>
+          <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground">{t("Audio")}</div>
 
           <ToggleRow
-            label="Hintergrundmusik"
+            label={t("Hintergrundmusik")}
             checked={settings.musicEnabled}
             onChange={settings.toggleMusic}
           />
           <SliderRow
-            label="Musik-Lautstärke"
+            label={t("Musik-Lautstärke")}
             value={settings.musicVolume}
             disabled={!settings.musicEnabled}
             onChange={(v) => settings.set({ musicVolume: v })}
@@ -112,12 +114,12 @@ export function PauseMenu({ open, onClose }: Props) {
           {track.available && settings.musicEnabled && (
             <div className="hidden items-center gap-3 phone:flex">
               <span className="min-w-0 flex-1 truncate text-sm text-foreground">
-                Titel: {track.title}
+                {t("Titel: {name}", { vars: { name: track.title } })}
               </span>
               <button
                 type="button"
                 onClick={track.prev}
-                aria-label="Vorheriger Titel"
+                aria-label={t("Vorheriger Titel")}
                 className="tap flex items-center justify-center rounded-sm border border-amber-glow/50 text-amber-glow"
               >
                 <ChevronLeft aria-hidden />
@@ -125,7 +127,7 @@ export function PauseMenu({ open, onClose }: Props) {
               <button
                 type="button"
                 onClick={track.next}
-                aria-label="Nächster Titel"
+                aria-label={t("Nächster Titel")}
                 className="tap flex items-center justify-center rounded-sm border border-amber-glow/50 text-amber-glow"
               >
                 <ChevronRight aria-hidden />
@@ -134,7 +136,7 @@ export function PauseMenu({ open, onClose }: Props) {
           )}
 
           <ToggleRow
-            label="Vertonte Dialoge"
+            label={t("Vertonte Dialoge")}
             checked={settings.ttsEnabled}
             onChange={() => {
               settings.toggleTts();
@@ -143,7 +145,7 @@ export function PauseMenu({ open, onClose }: Props) {
           />
 
           <SliderRow
-            label="Sound-Effekte"
+            label={t("Sound-Effekte")}
             value={settings.sfxVolume}
             onChange={(v) => settings.set({ sfxVolume: v })}
           />
@@ -155,7 +157,7 @@ export function PauseMenu({ open, onClose }: Props) {
             onClick={fullscreen.toggle}
             className="tap mb-6 hidden w-full rounded-sm border border-amber-glow/50 px-3 text-xs uppercase tracking-widest text-amber-glow phone:block"
           >
-            {fullscreen.active ? "Vollbild verlassen" : "Vollbild einschalten"}
+            {fullscreen.active ? t("Vollbild verlassen") : t("Vollbild einschalten")}
           </button>
         )}
 
@@ -163,7 +165,7 @@ export function PauseMenu({ open, onClose }: Props) {
         <section className="space-y-2">
           <div className="flex items-center justify-between">
             <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
-              Spielstände
+              {t("Spielstände")}
             </div>
             {user ? (
               <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted-foreground">
@@ -173,7 +175,7 @@ export function PauseMenu({ open, onClose }: Props) {
                   onClick={() => signOut()}
                   className="tap rounded-sm border border-border px-2 py-1 hover:border-destructive hover:text-destructive"
                 >
-                  Abmelden
+                  {t("Abmelden")}
                 </button>
               </div>
             ) : (
@@ -182,21 +184,26 @@ export function PauseMenu({ open, onClose }: Props) {
                 onClick={() => setAuthOpen(true)}
                 className="tap rounded-sm border border-amber-glow/60 px-2 py-1 text-[10px] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
               >
-                Anmelden
+                {t("Anmelden")}
               </button>
             )}
           </div>
 
           <p className="text-xs text-muted-foreground">
             {autosave
-              ? `Automatisch gesichert in diesem Browser: ${[autosave.sceneTitle, formatSaveDate(autosave.savedAt)].filter(Boolean).join(" · ")}`
-              : "Dein Fortschritt wird in diesem Browser automatisch gesichert."}
+              ? t("Automatisch gesichert in diesem Browser: {stand}", {
+                  vars: {
+                    stand: [autosave.sceneTitle && t(autosave.sceneTitle), formatSaveDate(autosave.savedAt)]
+                      .filter(Boolean)
+                      .join(" · "),
+                  },
+                })
+              : t("Dein Fortschritt wird in diesem Browser automatisch gesichert.")}
           </p>
 
           {!user && (
             <p className="rounded-sm border border-amber-glow/30 bg-amber-glow/5 p-3 text-xs italic text-muted-foreground">
-              Für feste Spielstände in der Cloud bitte mit E-Mail oder Google anmelden. Damit
-              spielst du auch auf anderen Geräten weiter.
+              {t("Für feste Spielstände in der Cloud bitte mit E-Mail oder Google anmelden. Damit spielst du auch auf anderen Geräten weiter.")}
             </p>
           )}
 
@@ -207,17 +214,21 @@ export function PauseMenu({ open, onClose }: Props) {
             >
               <div className="min-w-0">
                 <div className="font-mono-crt text-xs uppercase tracking-widest text-amber-glow">
-                  Slot {i + 1}
+                  {t("Slot {n}", { vars: { n: i + 1 } })}
                 </div>
                 {slot ? (
                   <div className="mt-1 truncate text-sm text-foreground">
-                    {SCENE_LABEL[slot.scene] ?? scenes[slot.scene]?.title ?? "Spielstand"}{" "}
+                    {t(SCENE_LABEL[slot.scene] ?? scenes[slot.scene]?.title ?? "Spielstand")}{" "}
                     <span className="text-muted-foreground">
-                      · {slot.inventoryCount} Items · {formatSaveDate(slot.savedAt)}
+                      ·{" "}
+                      {t(slot.inventoryCount === 1 ? "{n} Item" : "{n} Items", {
+                        vars: { n: slot.inventoryCount },
+                      })}{" "}
+                      · {formatSaveDate(slot.savedAt)}
                     </span>
                   </div>
                 ) : (
-                  <div className="mt-1 text-sm italic text-muted-foreground">— leer —</div>
+                  <div className="mt-1 text-sm italic text-muted-foreground">{t("— leer —")}</div>
                 )}
               </div>
               <div className="flex shrink-0 gap-2">
@@ -233,16 +244,16 @@ export function PauseMenu({ open, onClose }: Props) {
                     try {
                       await saveGame(i);
                       setSlots(await listSaves());
-                      flash(`Slot ${i + 1} gespeichert.`);
+                      flash(t("Slot {n} gespeichert.", { vars: { n: i + 1 } }));
                     } catch (e) {
-                      flash(e instanceof Error ? e.message : "Speichern fehlgeschlagen.");
+                      flash(t(e instanceof Error ? e.message : "Speichern fehlgeschlagen."));
                     } finally {
                       setBusySlot(null);
                     }
                   }}
                   className="tap rounded-sm border border-amber-glow/50 px-3 py-1 text-xs uppercase tracking-widest text-amber-glow transition hover:bg-amber-glow/10 disabled:cursor-not-allowed disabled:opacity-30"
                 >
-                  Speichern
+                  {t("Speichern")}
                 </button>
                 <button
                   type="button"
@@ -252,10 +263,10 @@ export function PauseMenu({ open, onClose }: Props) {
                     try {
                       const ok = await loadGame(i);
                       if (ok) {
-                        flash(`Slot ${i + 1} geladen.`);
+                        flash(t("Slot {n} geladen.", { vars: { n: i + 1 } }));
                         onClose();
                       } else {
-                        flash("Laden fehlgeschlagen.");
+                        flash(t("Laden fehlgeschlagen."));
                       }
                     } finally {
                       setBusySlot(null);
@@ -263,13 +274,13 @@ export function PauseMenu({ open, onClose }: Props) {
                   }}
                   className="tap rounded-sm border border-phosphor/50 px-3 py-1 text-xs uppercase tracking-widest text-phosphor transition hover:bg-phosphor/10 disabled:cursor-not-allowed disabled:opacity-30"
                 >
-                  Laden
+                  {t("Laden")}
                 </button>
                 <button
                   type="button"
                   disabled={!slot || busySlot === i}
                   onBlur={() => setConfirmSlot(null)}
-                  aria-label={`Slot ${i + 1} löschen`}
+                  aria-label={t("Slot {n} löschen", { vars: { n: i + 1 } })}
                   onClick={async () => {
                     if (confirmSlot !== i) {
                       setConfirmSlot(i);
@@ -280,16 +291,16 @@ export function PauseMenu({ open, onClose }: Props) {
                     try {
                       await deleteSave(i);
                       setSlots(await listSaves());
-                      flash(`Slot ${i + 1} gelöscht.`);
+                      flash(t("Slot {n} gelöscht.", { vars: { n: i + 1 } }));
                     } catch {
-                      flash("Löschen fehlgeschlagen.");
+                      flash(t("Löschen fehlgeschlagen."));
                     } finally {
                       setBusySlot(null);
                     }
                   }}
                   className="tap rounded-sm border border-border px-2 py-1 text-xs uppercase tracking-widest text-muted-foreground transition hover:border-destructive hover:text-destructive disabled:cursor-not-allowed disabled:opacity-30"
                 >
-                  {confirmSlot === i ? "Löschen?" : "✕"}
+                  {confirmSlot === i ? t("Löschen?") : "✕"}
                 </button>
               </div>
             </div>
@@ -303,11 +314,11 @@ export function PauseMenu({ open, onClose }: Props) {
         )}
 
         <p className="mt-5 text-center text-xs italic text-muted-foreground phone:hidden">
-          ESC schließt das Menü.
+          {t("ESC schließt das Menü.")}
         </p>
 
         <div className="mt-3 text-center font-mono-crt text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-          Kontakt:{" "}
+          {t("Kontakt:")}{" "}
           <a
             href="mailto:stephan.doerner@posteo.de"
             className="text-amber-glow/80 underline-offset-4 hover:underline hover:text-amber-glow"

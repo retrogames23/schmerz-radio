@@ -27,8 +27,7 @@ export const leitstelleE67Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "Drei Schränke voll Hängeregistratur. Farbige Reiter in einem System,",
-            "das Layard nicht versteht.",
+            "Drei Schränke voll Hängeregistratur. Farbige Reiter in einem System, das Layard nicht versteht.",
             "Eine Schublade ist halb offen — vergilbte Akten, manche älter als er.",
             "Hier liegt mehr ungelesene Welt als in der ganzen Sektor-Bibliothek.",
           ]),
@@ -43,8 +42,7 @@ export const leitstelleE67Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "Drei beige Bakelit-Apparate. Einer davon ist abgehoben und liegt auf",
-            "dem Tisch — Insas Trick, die Vermittlung kurz still zu stellen.",
+            "Drei beige Bakelit-Apparate. Einer davon ist abgehoben und liegt auf dem Tisch — Insas Trick, die Vermittlung kurz still zu stellen.",
             "Die anderen beiden sind eingehängt. Insa sagt, der rechte klingelt nie.",
             "Er ist die direkte Leitung in einen Raum, in dem niemand mehr sitzt.",
           ]),
@@ -63,9 +61,7 @@ export const leitstelleE67Scenes: Record<string, Scene> = {
             "Vergilbtes Blatt, mit zwei Reißnägeln befestigt.",
             "„Resonanz-Hygiene · Ruhezeiten · Lüftung · Belegungsdichte · Türsiegel-Praxis.“",
             "Und ganz unten: „Resonanzindex Stufe 3 — Sieben-Tage-Regel empfohlen.“",
-            "Layard überlegt kurz, das Blatt abzunehmen — Insa sitzt zwei Meter weiter,",
-            "den Rücken halb zur Wand, und hört alles. Ein Aushang, der aus ihrem Büro",
-            "verschwindet, ist ihr Vorgang. Er lässt die Hand sinken.",
+            "Layard überlegt kurz, das Blatt abzunehmen — Insa sitzt zwei Meter weiter, den Rücken halb zur Wand, und hört alles. Ein Aushang, der aus ihrem Büro verschwindet, ist ihr Vorgang. Er lässt die Hand sinken.",
           ]);
         },
       },

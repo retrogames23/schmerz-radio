@@ -252,9 +252,7 @@ export function combineItem(
         // Quittungsblock liefert es. Ohne den geht's nicht.
         if (!ctx.api.hasItem("quittungBlankoB")) {
           ctx.api.showText([
-            "Layard braucht ein dünnes Stück Papier, um die Kontur",
-            "des Trockensiegels herauszureiben. Carbon-Formularpapier",
-            "wäre perfekt — aus der Kantine zum Beispiel.",
+            "Layard braucht ein dünnes Stück Papier, um die Kontur des Trockensiegels herauszureiben. Carbon-Formularpapier wäre perfekt — aus der Kantine zum Beispiel.",
           ]);
           return;
         }
@@ -267,8 +265,7 @@ export function combineItem(
           });
           ctx.api.setFlag("extractedSiegelAbdruck");
           ctx.api.showText([
-            "Layard legt ein Stück Papier (vom Quittungsblock abgerissen) über",
-            "die Vollmacht 4317 und reibt mit dem Stumpf des Bleistifts darüber.",
+            "Layard legt ein Stück Papier (vom Quittungsblock abgerissen) über die Vollmacht 4317 und reibt mit dem Stumpf des Bleistifts darüber.",
             "Langsam tritt der Trockensiegel-Stempel hervor:",
             "»BEWOHNERVERTRETUNG E67 / SCHICHT A«.",
             "Der Abdruck landet in der Aktentasche, beide Originale auch.",
@@ -315,8 +312,7 @@ export function combineItem(
     ) {
       if (ctx.api.hasFlag("sentForgedQuittung")) {
         ctx.api.showText([
-          "Layard hält die Hülse schon in der Hand. Sie ist längst",
-          "abgeschickt — jetzt heißt es: warten, bis Antwort kommt.",
+          "Layard hält die Hülse schon in der Hand. Sie ist längst abgeschickt — jetzt heißt es: warten, bis Antwort kommt.",
         ]);
         return;
       }

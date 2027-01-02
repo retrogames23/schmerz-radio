@@ -3,6 +3,7 @@ import type { Amiga, ProgramProps } from "./api";
 import { css, DEFAULT_PREFS, savePrefs, loadPrefs, type Prefs } from "./prefs";
 import { amigaDate, amigaTime } from "./shell";
 import { Btn, Scroller, Slider } from "./ui";
+import { useT } from "@/i18n";
 
 /** Änderungen wirken sofort; „Cancel“ holt den Stand beim Öffnen zurück. */
 function useDraft(amiga: Amiga, close: () => void) {
@@ -65,6 +66,7 @@ const Rows = ({ children }: { children: ReactNode }) => (
 );
 
 export function Preferences({ amiga, close }: ProgramProps) {
+  const t = useT();
   const { p, set, buttons } = useDraft(amiga, close);
   const [pen, setPen] = useState(0);
   const now = amiga.now();
@@ -80,7 +82,7 @@ export function Preferences({ amiga, close }: ProgramProps) {
         type="button"
         className="am-gad"
         style={{ width: 26, height: 14 }}
-        aria-label={`${label} vor`}
+        aria-label={t("{was} vor", { vars: { was: t(label) } })}
         onClick={() => tick(min)}
       >
         ▲
@@ -89,7 +91,7 @@ export function Preferences({ amiga, close }: ProgramProps) {
         type="button"
         className="am-gad"
         style={{ width: 26, height: 14 }}
-        aria-label={`${label} zurück`}
+        aria-label={t("{was} zurück", { vars: { was: t(label) } })}
         onClick={() => tick(-min)}
       >
         ▼
@@ -121,7 +123,7 @@ export function Preferences({ amiga, close }: ProgramProps) {
             <button
               key={i}
               type="button"
-              aria-label={`Farbe ${i}`}
+              aria-label={t("Farbe {n}", { vars: { n: i } })}
               aria-pressed={pen === i}
               onClick={() => setPen(i)}
               style={{
@@ -138,7 +140,7 @@ export function Preferences({ amiga, close }: ProgramProps) {
           <div key={n} style={{ display: "flex", gap: 6 }}>
             {n}
             <Slider
-              label={["Rot", "Grün", "Blau"][c]}
+              label={t(["Rot", "Grün", "Blau"][c])}
               max={15}
               value={p.colors[pen][c]}
               color={css([0, 1, 2].map((k) => (k === c ? 15 : 0)))}
@@ -212,7 +214,7 @@ export function Preferences({ amiga, close }: ProgramProps) {
         <div style={{ display: "flex", gap: 6 }}>
           Delay
           <Slider
-            label="Verzögerung"
+            label={t("Verzögerung")}
             max={5}
             value={p.keyDelay}
             onChange={(v) => set({ keyDelay: v })}
@@ -220,7 +222,7 @@ export function Preferences({ amiga, close }: ProgramProps) {
         </div>
         <div style={{ display: "flex", gap: 6 }}>
           Speed
-          <Slider label="Tempo" max={5} value={p.keySpeed} onChange={(v) => set({ keySpeed: v })} />
+          <Slider label={t("Tempo")} max={5} value={p.keySpeed} onChange={(v) => set({ keySpeed: v })} />
         </div>
       </Group>
       <Group label="Display Centering" w={170}>
@@ -244,7 +246,7 @@ export function Preferences({ amiga, close }: ProgramProps) {
               key={c}
               type="button"
               className="am-gad"
-              aria-label={l}
+              aria-label={t(l)}
               style={{ gridColumn: ((at - 1) % 3) + 1, gridRow: Math.ceil(at / 3) }}
               onClick={() => shift(dx, dy)}
             >
@@ -264,6 +266,7 @@ export function Preferences({ amiga, close }: ProgramProps) {
 }
 
 export function EditPointer({ amiga, close }: ProgramProps) {
+  const t = useT();
   const { p, set, buttons } = useDraft(amiga, close);
   const [pen, setPen] = useState(1);
   const paint = (x: number, y: number) =>
@@ -284,7 +287,7 @@ export function EditPointer({ amiga, close }: ProgramProps) {
             <button
               key={`${x},${y}`}
               type="button"
-              aria-label={`Punkt ${x + 1}, ${y + 1}`}
+              aria-label={t("Punkt {x}, {y}", { vars: { x: x + 1, y: y + 1 } })}
               onPointerDown={() => paint(x, y)}
               onPointerEnter={(e) => e.buttons === 1 && paint(x, y)}
               style={{
@@ -304,7 +307,7 @@ export function EditPointer({ amiga, close }: ProgramProps) {
               key={i}
               type="button"
               aria-pressed={pen === i}
-              aria-label={["Durchsichtig", "Farbe 1", "Farbe 2"][i]}
+              aria-label={t(["Durchsichtig", "Farbe 1", "Farbe 2"][i])}
               onClick={() => setPen(i)}
               style={{
                 flex: 1,
@@ -368,6 +371,7 @@ const List = ({
 );
 
 export function ChangeSerial({ amiga, close }: ProgramProps) {
+  const t = useT();
   const { p, set, buttons } = useDraft(amiga, close);
   return (
     <Rows>
@@ -393,7 +397,7 @@ export function ChangeSerial({ amiga, close }: ProgramProps) {
       </Group>
       {p.baud !== 2400 && (
         <div style={{ width: "100%", color: "var(--c3)" }}>
-          Zettel am Monitor: „Modem kann nur 2400! - Ruven“
+          {t("Zettel am Monitor: „Modem kann nur 2400! - Ruven“")}
         </div>
       )}
       <div style={{ width: "100%" }}>{buttons}</div>

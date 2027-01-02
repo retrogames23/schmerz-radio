@@ -115,8 +115,7 @@ export const commonRoomE71Scenes: Record<string, Scene> = {
         onUse: (api) =>
           api.showText([
             "»COMPUTE!'s Amiga Resource — March 1992«. Englisch, Hochglanz.",
-            "Auf dem Cover ein Screenshot, der hier in Mitteleuropa eigentlich",
-            "verboten sein müsste. In E71 liegt er offen auf dem Sofatisch.",
+            "Auf dem Cover ein Screenshot, der hier in Mitteleuropa eigentlich verboten sein müsste. In E71 liegt er offen auf dem Sofatisch.",
           ]),
       },
       {

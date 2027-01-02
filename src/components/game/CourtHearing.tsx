@@ -3,12 +3,14 @@ import { useGame } from "@/game/GameContext";
 import { COURT_ROOMS, tickCourt, useCourt } from "@/game/court/clock";
 import { lineAt } from "@/game/court/hearings";
 import { hearingIn } from "@/game/scenes/gericht";
+import { useT } from "@/i18n";
 
 /**
  * Treibt die Gerichtsuhr an und zeigt in einem fremden Saal, was dort gerade
  * gesagt wird. Es gibt kein „Weiter“: Das Verfahren wartet auf niemanden.
  */
 export function CourtHearing({ paused }: { paused: boolean }) {
+  const t = useT();
   const { scene, dialogId, textOverlay, cutscene, mapOpen, bookOpen, handbookOpen, api } =
     useGame();
   const running = COURT_ROOMS.includes(scene) && !cutscene && !paused && !bookOpen && !handbookOpen;
@@ -54,13 +56,13 @@ export function CourtHearing({ paused }: { paused: boolean }) {
           })}
         </div>
         <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
-          <span>Die Sitzung läuft von selbst weiter.</span>
+          <span>{t("Die Sitzung läuft von selbst weiter.")}</span>
           <button
             type="button"
             onClick={() => api.goTo("courtCorridor")}
             className="pointer-events-auto rounded-sm border border-amber-glow/40 px-3 py-1.5 text-amber-glow hover:bg-amber-glow/10"
           >
-            Leise hinausgehen
+            {t("Leise hinausgehen")}
           </button>
         </div>
       </div>

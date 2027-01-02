@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CloseButton } from "./CloseButton";
 import portraitLayard from "@/assets/portrait-layard.png";
+import { useT } from "@/i18n";
 
 interface Props {
   open: boolean;
@@ -13,6 +14,7 @@ interface Props {
  * geprägtem Bewohner-Code „2611“ (siehe §2 Abs. 7 im Handbuch).
  */
 export function IdCardOverlay({ open, onClose }: Props) {
+  const t = useT();
   const [side, setSide] = useState<"front" | "back">("front");
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export function IdCardOverlay({ open, onClose }: Props) {
         <button
           type="button"
           onClick={() => setSide((s) => (s === "front" ? "back" : "front"))}
-          aria-label="Ausweis umdrehen"
+          aria-label={t("Ausweis umdrehen")}
           className="block w-full perspective"
           style={{ perspective: "1000px" }}
         >
@@ -85,7 +87,7 @@ export function IdCardOverlay({ open, onClose }: Props) {
               {/* Wasserzeichen-Siegel */}
               <div className="pointer-events-none absolute right-4 bottom-4 flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#5a4015]/30 text-center font-display text-[7px] uppercase tracking-[0.3em] text-[#5a4015]/30">
                 <div className="leading-tight">
-                  Leitstelle<br />E67<br />· 26 ·
+                  {t("Leitstelle")}<br />E67<br />· 26 ·
                 </div>
               </div>
 
@@ -94,14 +96,14 @@ export function IdCardOverlay({ open, onClose }: Props) {
                 <div className="flex items-start justify-between border-b border-[#5a4015]/40 pb-2">
                   <div>
                     <div className="font-display text-[11px] font-bold uppercase tracking-[0.35em] text-[#3a2810]">
-                      Wohnkomplex E67 · Leitstelle
+                      {t("Wohnkomplex E67 · Leitstelle")}
                     </div>
                     <div className="font-mono-crt text-[9px] uppercase tracking-widest text-[#7a5a20]">
-                      Bewohner-Ausweis — Gebäude E67 / Etage 2 · Whg. 2611
+                      {t("Bewohner-Ausweis — Gebäude E67 / Etage 2 · Whg. 2611")}
                     </div>
                   </div>
                   <div className="text-right font-mono-crt text-[9px] leading-tight text-[#5a4015]">
-                    <div>Ausweis-Nr.</div>
+                    <div>{t("Ausweis-Nr.")}</div>
                     <div className="text-[13px] font-bold tracking-widest text-[#2a1c0a]">
                       2611-26-26
                     </div>
@@ -115,7 +117,7 @@ export function IdCardOverlay({ open, onClose }: Props) {
                     <div className="relative h-[8.5rem] w-[6.5rem] overflow-hidden rounded-sm border-2 border-[#3a2810] shadow-inner">
                       <img
                         src={portraitLayard}
-                        alt="Lichtbild Layard Worag"
+                        alt={t("Lichtbild Layard Worag")}
                         className="h-full w-full object-cover"
                         style={{ filter: "sepia(0.35) saturate(0.85) contrast(1.05)" }}
                       />
@@ -129,20 +131,20 @@ export function IdCardOverlay({ open, onClose }: Props) {
                       />
                     </div>
                     <div className="mt-1 font-mono-crt text-[7px] uppercase tracking-widest text-[#5a4015]/70">
-                      Lichtbild · 26
+                      {t("Lichtbild · 26")}
                     </div>
                   </div>
 
                   {/* Daten in zwei Spalten */}
                   <div className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 self-center font-mono-crt text-[11px] leading-tight">
-                    <Field label="Nachname" value="Worag" wide />
-                    <Field label="Vorname" value="Layard" />
-                    <Field label="Geburtsjahr" value="unleserlich" italic />
-                    <Field label="Wohnung" value="2611" mono />
-                    <Field label="Status" value="Bewohner · ständig" />
-                    <Field label="Klasse" value="C-7" />
-                    <Field label="Ausgestellt" value="??.??.????" italic />
-                    <Field label="Gültig bis" value="unleserlich" italic />
+                    <Field label={t("Nachname")} value="Worag" wide />
+                    <Field label={t("Vorname")} value="Layard" />
+                    <Field label={t("Geburtsjahr")} value="unleserlich" italic />
+                    <Field label={t("Wohnung")} value="2611" mono />
+                    <Field label={t("Status")} value="Bewohner · ständig" />
+                    <Field label={t("Klasse")} value="C-7" />
+                    <Field label={t("Ausgestellt")} value="??.??.????" italic />
+                    <Field label={t("Gültig bis")} value="unleserlich" italic />
                   </div>
                 </div>
 
@@ -150,7 +152,7 @@ export function IdCardOverlay({ open, onClose }: Props) {
                 <div className="mt-2 flex items-end justify-between gap-3">
                   <div className="flex-1">
                     <div className="border-t border-[#5a4015]/60 pt-0.5 text-[7px] uppercase tracking-widest text-[#5a4015]/70">
-                      Unterschrift Bewohner
+                      {t("Unterschrift Bewohner")}
                     </div>
                     <div
                       className="-mt-3 font-display text-[15px] italic text-[#2a1c0a]/80"
@@ -161,7 +163,7 @@ export function IdCardOverlay({ open, onClose }: Props) {
                   </div>
                   <div className="flex-1">
                     <div className="border-t border-[#5a4015]/60 pt-0.5 text-[7px] uppercase tracking-widest text-[#5a4015]/70">
-                      Leitstelle · Sachbearbeitung
+                      {t("Leitstelle · Sachbearbeitung")}
                     </div>
                     <div
                       className="-mt-2 font-display text-[12px] italic text-[#2a1c0a]/70"
@@ -173,8 +175,8 @@ export function IdCardOverlay({ open, onClose }: Props) {
                 </div>
 
                 <div className="mt-1 flex items-center justify-between font-mono-crt text-[8px] uppercase tracking-widest text-[#5a4015]/70">
-                  <span>Rückseite klicken</span>
-                  <span>Nicht knicken · nicht laminieren</span>
+                  <span>{t("Rückseite klicken")}</span>
+                  <span>{t("Nicht knicken · nicht laminieren")}</span>
                 </div>
               </div>
             </div>
@@ -197,7 +199,7 @@ export function IdCardOverlay({ open, onClose }: Props) {
                   {/* linke Spalte: Code */}
                   <div className="text-center">
                     <div className="font-mono-crt text-[9px] uppercase tracking-widest text-[#5a4015]">
-                      Bewohner-Code (§2 Abs. 7)
+                      {t("Bewohner-Code (§2 Abs. 7)")}
                     </div>
                     <div
                       className="mt-2 font-mono-crt text-5xl font-bold tracking-[0.4em] text-[#2a1c0a]"
@@ -209,7 +211,7 @@ export function IdCardOverlay({ open, onClose }: Props) {
                       2611
                     </div>
                     <div className="mt-2 font-display text-[9px] italic text-[#5a4015]">
-                      geprägt — bitte vor Lichteinfall schützen
+                      {t("geprägt — bitte vor Lichteinfall schützen")}
                     </div>
                   </div>
                   {/* rechte Spalte: Unterschriftsfeld + Strichcode */}
@@ -236,15 +238,15 @@ export function IdCardOverlay({ open, onClose }: Props) {
                 </div>
 
                 <div className="mt-1 flex items-center justify-between font-mono-crt text-[8px] uppercase tracking-widest text-[#5a4015]/70">
-                  <span>Eigentum der Leitstelle E67</span>
-                  <span>Bei Fund: 001</span>
+                  <span>{t("Eigentum der Leitstelle E67")}</span>
+                  <span>{t("Bei Fund: 001")}</span>
                 </div>
               </div>
             </div>
           </div>
         </button>
         <div className="mt-3 text-center font-mono-crt text-[10px] uppercase tracking-widest text-amber-glow/70">
-          Klick auf den Ausweis: umdrehen · ESC: schließen
+          {t("Klick auf den Ausweis: umdrehen · ESC: schließen")}
         </div>
       </div>
     </div>

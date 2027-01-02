@@ -12,7 +12,8 @@
  * Zwischen zwei Enden geht sie zurück auf Freitagabend, wie der Knopf im Spiel.
  *
  * Ein Fehler ist: ein fehlendes Gespräch, eine fehlende Zeile oder Szene, eine
- * Ausnahme, ein verschluckter Text oder ein Ende, das nicht erreicht wird.
+ * Ausnahme, ein verschluckter Text, ein Ende, das nicht erreicht wird, oder ein
+ * gezeigter Satz, den kein Übersetzungskatalog finden kann.
  *
  * Grenze: Szenen, Gespräche und Gegenstände sind echt. Die Overlays (Radio,
  * Terminals, Rohrpost, Automat, Tastenfeld) sind hier durch ihre Wirkung
@@ -30,6 +31,9 @@ import type {
   SceneId,
   StoryFlag,
 } from "../src/game/types";
+
+/** Texte, die das Spiel gezeigt hat, für die Prüfung auf Übersetzbarkeit. */
+const shown = new Set<string>();
 
 // Browser-Umgebung, die einzelne Klickzonen anfassen.
 let timers: (() => void)[] = [];
@@ -69,6 +73,7 @@ const { backToFriday, saturdayDoor } = await import("../src/game/dialogs/samstag
 const { mapPlaces } = await import("../src/game/mapSector28");
 const { MACHINES } = await import("../src/game/terminal/machines");
 const { STARTER_COUNTERS } = await import("../src/game/bureaucracyDuel");
+const { readSource, translatable } = await import("./i18n-texte");
 const { noteClue, searching } = await import("../src/game/dialogs/suche");
 
 type Ending = 1 | 2 | 3 | 4 | 5;
@@ -199,6 +204,7 @@ class Game {
         this.fail(`Text kaputt: ${JSON.stringify(lines).slice(0, 120)}`);
       if (this.text?.onClose)
         this.fail(`Textfenster überschrieben, seine Folge geht verloren: ${lines[0]}`);
+      for (const l of lines) shown.add(l);
       this.text = { onClose };
     },
     startDialog: (id: string) => {
@@ -450,9 +456,12 @@ class Game {
     const line = tree.lines[lineId];
     if (this.clumsy && this.chance(this.abortRate)) return this.endDialog(tree);
 
+    shown.add(line.text);
+    if (line.subtext) shown.add(line.subtext);
     const offered = (line.choices ?? line.choicesFn?.(this.api) ?? []).filter(
       (c) => this.open(c) && (!c.requiresRadio || this.radioOn),
     );
+    for (const c of offered) shown.add(c.text);
     const choices = this.steer(offered);
     const go = (next?: string) => this.continueAt(tree, next ?? (line.end ? undefined : line.next));
     if (!choices.length) return go();
@@ -702,5 +711,9 @@ for (let seed = firstSeed; seed < firstSeed + games; seed++) {
       `     Nach ${game.steps} Schritten in ${game.scene}. Zuletzt:\n       ${game.log.slice(-25).join("\n       ")}`,
     );
 }
+const canTranslate = translatable(readSource());
+const stuck = [...shown].filter((text) => !canTranslate(text));
+for (const text of stuck) console.log(`NICHT ÜBERSETZBAR  ${text.slice(0, 160)}`);
+console.log(`${shown.size} gezeigte Texte, ${stuck.length} davon kann kein Katalog übersetzen.`);
 console.log(`\n${games - failed} von ${games} Partien ohne Fehler durch alle fünf Enden.`);
-process.exit(failed ? 1 : 0);
+process.exit(failed || stuck.length ? 1 : 0);

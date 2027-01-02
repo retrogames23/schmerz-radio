@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFastWebChat } from "./useFastWebChat";
 import { getChatRoom, type ChatRoomId } from "@/game/fastWebChat/rooms";
+import { useT, type T } from "@/i18n";
 
 function fmtTime(ts: number): string {
   const d = new Date(ts);
@@ -9,11 +10,11 @@ function fmtTime(ts: number): string {
   return `${h}:${m}`;
 }
 
-function fmtCountdown(until: number): string {
+function fmtCountdown(t: T, until: number): string {
   const ms = Math.max(0, until - Date.now());
   const mins = Math.ceil(ms / 60000);
-  if (mins >= 60) return `${Math.ceil(mins / 60)}h`;
-  return `${mins} Min.`;
+  if (mins >= 60) return t("{n} h", { vars: { n: Math.ceil(mins / 60) } });
+  return t("{n} Min.", { vars: { n: mins } });
 }
 
 export function FastWebChatRoom({
@@ -21,6 +22,7 @@ export function FastWebChatRoom({
 }: {
   roomId?: ChatRoomId;
 }) {
+  const t = useT();
   const room = getChatRoom(roomId);
   const chat = useFastWebChat(true, roomId);
   const [input, setInput] = useState("");
@@ -76,11 +78,14 @@ export function FastWebChatRoom({
         }}
       >
         <span style={{ color: "#0f0" }}>
-          {room.channel} · {chat.sleeping ? "0" : String(room.personaIds.length)} user online
+          {room.channel} ·{" "}
+          {t("{n} user online", { vars: { n: chat.sleeping ? 0 : room.personaIds.length } })}
         </span>
         <span style={{ color: chat.sleeping ? "#ff8" : "#9f9" }}>
           {chat.sleeping
-            ? `[ Raum schläft — noch ~${chat.sleepingUntil ? fmtCountdown(chat.sleepingUntil) : "?"} ]`
+            ? t("[ Raum schläft — noch ~{zeit} ]", {
+                vars: { zeit: chat.sleepingUntil ? fmtCountdown(t, chat.sleepingUntil) : "?" },
+              })
             : ""}
         </span>
       </div>
@@ -98,8 +103,7 @@ export function FastWebChatRoom({
       >
         {chat.messages.length === 0 && (
           <div style={{ color: "#5a5" }}>
-            (Raum ist still. Schreib was, oder warte einen Moment — die anderen
-            user quatschen meist von alleine los.)
+            {t("(Raum ist still. Schreib was, oder warte einen Moment — die anderen user quatschen meist von alleine los.)")}
           </div>
         )}
         {chat.messages.map((m) => {
@@ -115,7 +119,7 @@ export function FastWebChatRoom({
         })}
         {chat.busy && (
           <div style={{ color: "#666", fontStyle: "italic" }}>
-            … jemand tippt
+            {t("… jemand tippt")}
           </div>
         )}
       </div>
@@ -131,7 +135,7 @@ export function FastWebChatRoom({
             fontSize: 11,
           }}
         >
-          ⚠ {chat.error}
+          ⚠ {t(chat.error)}
         </div>
       )}
 
@@ -184,7 +188,7 @@ export function FastWebChatRoom({
               setNameDraft(chat.playerName);
               setEditingName(true);
             }}
-            title="Username ändern"
+            title={t("Username ändern")}
             style={{
               background: "transparent",
               color: "#ff8",
@@ -205,9 +209,9 @@ export function FastWebChatRoom({
           placeholder={
             disabled
               ? chat.sleeping
-                ? "Raum schläft — komm später wieder."
-                : "Tageskontingent erreicht."
-              : "Nachricht eingeben…"
+                ? t("Raum schläft — komm später wieder.")
+                : t("Tageskontingent erreicht.")
+              : t("Nachricht eingeben…")
           }
           maxLength={200}
           style={{
@@ -234,7 +238,7 @@ export function FastWebChatRoom({
             cursor: disabled ? "default" : "pointer",
           }}
         >
-          send
+          {t("send")}
         </button>
       </form>
     </div>

@@ -38,8 +38,7 @@ export const cinemaE71Scenes: Record<string, Scene> = {
         onUse: (api) => {
           if (CINEMA_FILMS.length === 0) {
             api.showText([
-              "Eine große, leicht vergilbte Leinwand. In der Mitte ein heller Fleck,",
-              "wo jahrzehntelang dasselbe Testbild stand.",
+              "Eine große, leicht vergilbte Leinwand. In der Mitte ein heller Fleck, wo jahrzehntelang dasselbe Testbild stand.",
               "Kein Programm. Nur das Rauschen der Lüftung.",
             ]);
             return;

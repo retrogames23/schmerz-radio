@@ -3,6 +3,8 @@ import { useAuth } from "@/auth/AuthContext";
 import { AuthDialog } from "@/auth/AuthDialog";
 import { useBackToClose } from "@/hooks/useBackButton";
 import { getFreshAccessToken } from "@/auth/freshToken";
+import { getLang, LOCALES, useT } from "@/i18n";
+import { Satz } from "@/i18n/Satz";
 
 interface Props {
   open: boolean;
@@ -20,6 +22,7 @@ const PRESETS = [
 ];
 
 export function DonationModal({ open, onClose, variant, count, hardLimit = 50 }: Props) {
+  const t = useT();
   const { user } = useAuth();
   const [selected, setSelected] = useState<number>(500);
   const [custom, setCustom] = useState<string>("");
@@ -95,7 +98,7 @@ export function DonationModal({ open, onClose, variant, count, hardLimit = 50 }:
       <div className="fade-in w-full max-w-md rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.85)]">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-lg uppercase tracking-[0.3em] text-amber-glow amber-glow">
-            {headline}
+            {t(headline)}
           </h2>
           {variant !== "hard" && (
             <button
@@ -112,32 +115,30 @@ export function DonationModal({ open, onClose, variant, count, hardLimit = 50 }:
           {variant === "hard" ? (
             <>
               <p>
-                Du hast <span className="text-amber-glow">{count ?? hardLimit}</span>{" "}
-                Cloud-Antworten verbraucht. Cloud-KI kostet Geld pro Anfrage — und die fließt aus
-                meiner Tasche, nicht aus Werbung.
+                <Satz teile={{ n: <span className="text-amber-glow">{count ?? hardLimit}</span> }}>
+                  {t("Du hast {n} Cloud-Antworten verbraucht. Cloud-KI kostet Geld pro Anfrage — und die fließt aus meiner Tasche, nicht aus Werbung.")}
+                </Satz>
               </p>
               <p>
-                Mit einer einmaligen Unterstützung schaltest du{" "}
-                <span className="text-amber-glow">unbegrenzten Cloud-Chat</span> für deinen Account
-                frei. Lokal weiterspielen geht jederzeit kostenlos.
+                <Satz teile={{ chat: <span className="text-amber-glow">{t("unbegrenzten Cloud-Chat")}</span> }}>
+                  {t("Mit einer einmaligen Unterstützung schaltest du {chat} für deinen Account frei. Lokal weiterspielen geht jederzeit kostenlos.")}
+                </Satz>
               </p>
             </>
           ) : variant === "soft" ? (
             <>
               <p>
-                Schon <span className="text-amber-glow">{count ?? 30}</span> Cloud- Antworten
-                verbraucht. Wenn dir das Spiel gefällt: Ein kleiner Beitrag deckt die laufenden
-                KI-Kosten und schaltet unbegrenzten Chat frei.
+                <Satz teile={{ n: <span className="text-amber-glow">{count ?? 30}</span> }}>
+                  {t("Schon {n} Cloud-Antworten verbraucht. Wenn dir das Spiel gefällt: Ein kleiner Beitrag deckt die laufenden KI-Kosten und schaltet unbegrenzten Chat frei.")}
+                </Satz>
               </p>
               <p className="text-xs text-muted-foreground">
-                Du kannst weiterhin chatten — bis 50 Anfragen ist alles offen.
+                {t("Du kannst weiterhin chatten — bis 50 Anfragen ist alles offen.")}
               </p>
             </>
           ) : (
             <p>
-              Schmerz-Radio läuft auf einem Lovable-Server und Cloud-KI. Mit einem Beitrag schaltest
-              du unbegrenzten Cloud-Chat für deinen Account frei und hilfst, dass das Projekt online
-              bleibt.
+              {t("Schmerz-Radio läuft auf einem Lovable-Server und Cloud-KI. Mit einem Beitrag schaltest du unbegrenzten Cloud-Chat für deinen Account frei und hilfst, dass das Projekt online bleibt.")}
             </p>
           )}
         </div>
@@ -160,7 +161,7 @@ export function DonationModal({ open, onClose, variant, count, hardLimit = 50 }:
               <div className="font-display text-base">{p.label}</div>
               {p.recommended && (
                 <div className="mt-1 text-[9px] uppercase tracking-widest text-muted-foreground">
-                  empfohlen
+                  {t("empfohlen")}
                 </div>
               )}
             </button>
@@ -169,12 +170,12 @@ export function DonationModal({ open, onClose, variant, count, hardLimit = 50 }:
 
         <label className="mb-4 block">
           <span className="mb-1 block text-[10px] uppercase tracking-widest text-muted-foreground">
-            Eigener Betrag (€)
+            {t("Eigener Betrag (€)")}
           </span>
           <input
             type="text"
             inputMode="decimal"
-            placeholder="z. B. 7,50"
+            placeholder={t("z. B. 7,50")}
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
             className="w-full rounded-sm border border-border bg-black/60 px-3 py-2 font-mono-crt text-sm text-foreground outline-none focus:border-amber-glow"
@@ -183,7 +184,7 @@ export function DonationModal({ open, onClose, variant, count, hardLimit = 50 }:
 
         {error && (
           <div className="mb-3 rounded-sm border border-destructive/60 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-            {error}
+            {t(error)}
           </div>
         )}
 
@@ -196,8 +197,14 @@ export function DonationModal({ open, onClose, variant, count, hardLimit = 50 }:
           {busy
             ? "…"
             : !user || (user as { is_anonymous?: boolean }).is_anonymous || !user.email
-              ? "Anmelden & unterstützen"
-              : `${(amountCents / 100).toLocaleString("de-DE", { minimumFractionDigits: amountCents % 100 ? 2 : 0 })} € beitragen`}
+              ? t("Anmelden & unterstützen")
+              : t("{betrag} € beitragen", {
+                  vars: {
+                    betrag: (amountCents / 100).toLocaleString(LOCALES[getLang()], {
+                      minimumFractionDigits: amountCents % 100 ? 2 : 0,
+                    }),
+                  },
+                })}
         </button>
 
         {variant === "hard" && (
@@ -206,17 +213,16 @@ export function DonationModal({ open, onClose, variant, count, hardLimit = 50 }:
             onClick={onClose}
             className="mt-3 w-full text-center text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
           >
-            Lokal weiterspielen
+            {t("Lokal weiterspielen")}
           </button>
         )}
 
         <p className="mt-4 text-center text-[10px] text-muted-foreground">
-          Sichere Zahlung via Stripe · Quittung kommt automatisch per Mail
+          {t("Sichere Zahlung via Stripe · Quittung kommt automatisch per Mail")}
         </p>
 
         <p className="mt-2 text-center text-[10px] leading-relaxed text-muted-foreground/80">
-          Freiwilliges Trinkgeld zur Deckung der Cloud- und KI-Kosten — kein Entgelt für das Spiel
-          oder dessen DSA-Anteile. Schmerz-Radio bleibt kostenlos spielbar.
+          {t("Freiwilliges Trinkgeld zur Deckung der Cloud- und KI-Kosten — kein Entgelt für das Spiel oder dessen DSA-Anteile. Schmerz-Radio bleibt kostenlos spielbar.")}
         </p>
 
         <div className="mt-3 text-center">
@@ -226,7 +232,7 @@ export function DonationModal({ open, onClose, variant, count, hardLimit = 50 }:
             rel="noopener noreferrer"
             className="font-mono-crt text-[10px] uppercase tracking-[0.25em] text-muted-foreground underline-offset-4 hover:text-amber-glow hover:underline"
           >
-            Ohne Anmeldung unterstützen – ohne Code für unbegrenzte Chats
+            {t("Ohne Anmeldung unterstützen – ohne Code für unbegrenzte Chats")}
           </a>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import {
   useCallback,
   useEffect,
@@ -90,6 +91,7 @@ export function AmigaWorkbench() {
 
 function Machine({ visible, onLeave }: { visible: boolean; onLeave: () => void }) {
   useBackToClose(onLeave, visible);
+  const t = useT();
   const { flags } = useGame();
   const today = gameDay((f) => flags.has(f));
   const [disks, setDisks] = useState<Disks>(freshDisks);
@@ -897,7 +899,7 @@ function Machine({ visible, onLeave }: { visible: boolean; onLeave: () => void }
           onClick={onLeave}
           className="ml-auto min-h-9 rounded border border-[#6d6450] bg-[#e2dac4] px-3 font-bold text-[#3a3324] shadow-[inset_0_1px_0_#fff] hover:bg-[#f0e9d6]"
         >
-          Aufstehen ✕
+          {t("Aufstehen")} ✕
         </button>
       </div>
     </div>
@@ -1018,12 +1020,13 @@ function DeskIcon({
   onDrop: (px: number, py: number, dx: number, dy: number) => void;
 }) {
   const at = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const t = useT();
   return (
     <button
       type="button"
       data-icon={entry.id}
       data-drop={isDir(entry) ? entry.id : undefined}
-      aria-label={`${entry.name} öffnen`}
+      aria-label={t("{name} öffnen", { vars: { name: entry.name } })}
       aria-pressed={selected}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
@@ -1167,12 +1170,13 @@ function ProgramHost({
 }
 
 function Requester({ req, onAnswer }: { req: Request; onAnswer: (v: string | null) => void }) {
+  const t = useT();
   const [text, setText] = useState(req.input ?? "");
   return (
     <form
       className="am-win am-req"
       role="alertdialog"
-      aria-label={req.lines.join(" ")}
+      aria-label={req.lines.map((l) => t(l)).join(" ")}
       style={{ left: 8, top: 26, minWidth: 260, maxWidth: "calc(100% - 16px)", zIndex: 9900 }}
       onSubmit={(e) => {
         e.preventDefault();
@@ -1185,7 +1189,7 @@ function Requester({ req, onAnswer }: { req: Request; onAnswer: (v: string | nul
       </div>
       <div style={{ padding: "10px 12px", whiteSpace: "pre-wrap" }}>
         {req.lines.map((l, i) => (
-          <div key={i}>{l || "\u00a0"}</div>
+          <div key={i}>{t(l) || "\u00a0"}</div>
         ))}
       </div>
       {req.input !== undefined && (
@@ -1194,7 +1198,7 @@ function Requester({ req, onAnswer }: { req: Request; onAnswer: (v: string | nul
           onChange={(e) => setText(e.target.value)}
           maxLength={30}
           autoFocus
-          aria-label={req.lines[0]}
+          aria-label={t(req.lines[0])}
           style={{ margin: "0 12px 10px", padding: 2 }}
         />
       )}

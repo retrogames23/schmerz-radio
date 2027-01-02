@@ -25,6 +25,19 @@ const marker = (s: string) => /^(- |>|\|)/.exec(s)?.[0] ?? "";
 export function catalogErrors(catalog: Catalog, source: SourceTexts): string[] {
   const errors: string[] = [];
   for (const [ctx, entries] of Object.entries(catalog)) {
+    if (ctx === "eingabe" || ctx === "befehl") {
+      // Deutsches Wort → "englisches Wort | anderes Wort". Jedes darf nur einmal vorkommen.
+      const seen = new Map<string, string>();
+      for (const [de, words] of Object.entries(entries)) {
+        if (!source.words.has(de)) errors.push(`kein Wort eines Programms · ${ctx}: ${de}`);
+        for (const w of words.split("|").map((x) => x.trim().toLowerCase())) {
+          if (!/^[\p{L}\d][\p{L}\d ]*$/u.test(w)) errors.push(`kein Wort · ${ctx}: ${de} → ${w}`);
+          if (seen.has(w)) errors.push(`doppelt · ${ctx}: ${w} (${seen.get(w)} und ${de})`);
+          seen.set(w, de);
+        }
+      }
+      continue;
+    }
     if (!source.names.has(ctx)) errors.push(`Zusammenhang gibt es nicht: ${ctx}`);
     for (const [de, en] of Object.entries(entries)) {
       const at = `${ctx || "allgemein"}: ${de.slice(0, 70)}`;
@@ -60,7 +73,7 @@ if (import.meta.main) {
     for (const x of source.hardWired)
       console.log(`fest verdrahtet  ${x.at}  ${x.text.slice(0, 90)}`);
     for (const x of source.composed)
-      console.log(`zusammengesetzt  ${x.at}  ${x.text.slice(0, 90)}`);
+      if (!done.has(x.text)) console.log(`zusammengesetzt  ${x.at}  ${x.text.slice(0, 90)}`);
   }
   const errors = catalogs.flatMap(([f, c]) => catalogErrors(c, source).map((e) => `${f} · ${e}`));
   for (const s of source.direct)

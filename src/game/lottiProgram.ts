@@ -241,8 +241,8 @@ function renderVorrat(s: LottiState): string[] {
   const lines: string[] = [
     "── vorrat ────────────────────────────────────────",
     "",
-    `  rind          ${s.vorrat.rind} dose${s.vorrat.rind === 1 ? "" : "n"}`,
-    `  fisch         ${s.vorrat.fisch} dose${s.vorrat.fisch === 1 ? "" : "n"}`,
+    s.vorrat.rind === 1 ? "  rind          1 dose" : `  rind          ${s.vorrat.rind} dosen`,
+    s.vorrat.fisch === 1 ? "  fisch         1 dose" : `  fisch         ${s.vorrat.fisch} dosen`,
     `  trocken       ${s.vorrat.trocken} beutel`,
     "",
     `  nächste lieferung:  ${s.liefertermin}`,

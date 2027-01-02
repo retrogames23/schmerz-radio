@@ -113,8 +113,7 @@ export const kantinenverwaltung3603Scenes: Record<string, Scene> = {
         kind: "look",
         onUse: (api) =>
           api.showText([
-            "Pappschachteln, alphabetisch nach Paragraph sortiert. §1 ganz",
-            "oben links, §99 unten rechts, mit einem zusätzlichen roten Punkt.",
+            "Pappschachteln, alphabetisch nach Paragraph sortiert. §1 ganz oben links, §99 unten rechts, mit einem zusätzlichen roten Punkt.",
             "Vossbeck hat den §99 offenbar oft in der Hand.",
           ]),
       },

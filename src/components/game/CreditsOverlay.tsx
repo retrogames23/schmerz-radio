@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { CloseButton } from "./CloseButton";
 import { DSA_ATTRIBUTION_HEADLINE, DSA_ATTRIBUTION_PARAGRAPHS } from "@/lib/dsaAttribution";
+import { useT } from "@/i18n";
 
 interface Props {
   open: boolean;
@@ -68,19 +69,19 @@ const inspirations: Credit[] = [
 ];
 
 export function CreditsOverlay({ open, onClose, onOpenOss }: Props) {
+  const t = useT();
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 px-4 py-8">
       <div className="fade-in relative flex w-full max-w-2xl max-h-[90vh] flex-col overflow-hidden rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.85)]">
         <CloseButton onClick={onClose} label="Schließen" className="absolute right-3 top-3" />
         <h2 className="mb-4 font-display text-xl uppercase tracking-[0.3em] text-amber-glow amber-glow">
-          Inspirationen & Dank
+          {t("Inspirationen & Dank")}
         </h2>
 
         <div className="space-y-5 overflow-y-auto pr-2 font-mono-crt text-sm leading-relaxed text-foreground">
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Schmerz-Radio steht auf den Schultern von Riesen. Diese Projekte, Menschen und
-            Gemeinschaften haben das Spiel maßgeblich inspiriert oder es überhaupt erst ermöglicht.
+            {t("Schmerz-Radio steht auf den Schultern von Riesen. Diese Projekte, Menschen und Gemeinschaften haben das Spiel maßgeblich inspiriert oder es überhaupt erst ermöglicht.")}
           </p>
 
           <div className="space-y-4">
@@ -89,13 +90,13 @@ export function CreditsOverlay({ open, onClose, onOpenOss }: Props) {
                 key={item.title}
                 className="rounded border border-amber-glow/15 bg-background/50 p-3"
               >
-                <div className="font-display text-base text-amber-glow/90">{item.title}</div>
+                <div className="font-display text-base text-amber-glow/90">{t(item.title)}</div>
                 <div className="mt-0.5 text-xs uppercase tracking-wider text-muted-foreground">
-                  {item.creators}
+                  {typeof item.creators === "string" ? t(item.creators) : item.creators}
                 </div>
                 {item.note && (
                   <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    {item.note}
+                    {t(item.note)}
                   </p>
                 )}
               </div>
@@ -103,15 +104,12 @@ export function CreditsOverlay({ open, onClose, onOpenOss }: Props) {
           </div>
 
           <div className="rounded border border-amber-glow/15 bg-background/50 p-3">
-            <div className="font-display text-base text-amber-glow/90">Open-Source-Community</div>
+            <div className="font-display text-base text-amber-glow/90">{t("Open-Source-Community")}</div>
             <div className="mt-0.5 text-xs uppercase tracking-wider text-muted-foreground">
-              Alle Beteiligten weltweit
+              {t("Alle Beteiligten weltweit")}
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              Pauschal und von Herzen: Danke an jeden einzelnen Menschen, der freie Software
-              geschrieben, gepflegt, dokumentiert oder weitergegeben hat. Ohne diese gewaltige
-              gemeinsame Leistung wäre ein Solo-Hobbyprojekt wie Schmerz-Radio technisch unmöglich.
-              Details zu den konkret verwendeten Komponenten findest du unter
+              {t("Pauschal und von Herzen: Danke an jeden einzelnen Menschen, der freie Software geschrieben, gepflegt, dokumentiert oder weitergegeben hat. Ohne diese gewaltige gemeinsame Leistung wäre ein Solo-Hobbyprojekt wie Schmerz-Radio technisch unmöglich. Details zu den konkret verwendeten Komponenten findest du unter")}
               <button
                 type="button"
                 onClick={() => {
@@ -120,25 +118,23 @@ export function CreditsOverlay({ open, onClose, onOpenOss }: Props) {
                 }}
                 className="ml-1 text-amber-glow/80 underline-offset-4 hover:underline"
               >
-                Freie-Software-Komponenten &amp; Lizenzen
+                {t("Freie-Software-Komponenten & Lizenzen")}
               </button>
               .
             </p>
           </div>
 
           <p className="text-xs italic leading-relaxed text-muted-foreground">
-            Alle genannten Marken und Werke gehören ihren jeweiligen Rechteinhabern. Schmerz-Radio
-            ist ein unabhängiges Fan-Projekt und steht in keiner offiziellen Verbindung zu den
-            genannten Rechteinhabern.
+            {t("Alle genannten Marken und Werke gehören ihren jeweiligen Rechteinhabern. Schmerz-Radio ist ein unabhängiges Fan-Projekt und steht in keiner offiziellen Verbindung zu den genannten Rechteinhabern.")}
           </p>
 
           <div className="rounded border border-amber-glow/30 bg-background/60 p-3">
             <div className="mb-1.5 font-display text-sm uppercase tracking-wider text-amber-glow/90">
-              {DSA_ATTRIBUTION_HEADLINE}
+              {t(DSA_ATTRIBUTION_HEADLINE)}
             </div>
             <div className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
               {DSA_ATTRIBUTION_PARAGRAPHS.map((p, i) => (
-                <p key={i}>{p}</p>
+                <p key={i}>{t(p)}</p>
               ))}
             </div>
           </div>

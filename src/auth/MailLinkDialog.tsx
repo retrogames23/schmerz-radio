@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "./AuthContext";
 import { translateError } from "./AuthDialog";
+import { useT } from "@/i18n";
 
 const FIELD =
   "w-full rounded-sm border border-border bg-black/60 px-3 py-2 font-mono-crt text-sm text-foreground outline-none focus:border-amber-glow";
@@ -10,6 +11,7 @@ const BUTTON =
 
 /** Öffnet sich nach dem Klick in einer Konto-Mail: neues Passwort oder Hinweis auf einen abgelaufenen Link. */
 export function MailLinkDialog() {
+  const t = useT();
   const { mailLink, clearMailLink, setNewPassword, user } = useAuth();
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
@@ -58,37 +60,37 @@ export function MailLinkDialog() {
           id="mail-link-title"
           className="mb-4 font-display text-lg uppercase tracking-[0.3em] text-amber-glow amber-glow phone:tracking-[0.15em]"
         >
-          {mailLink === "expired" ? "Link abgelaufen" : "Neues Passwort"}
+          {mailLink === "expired" ? t("Link abgelaufen") : t("Neues Passwort")}
         </h2>
         {notice ? (
           <>
-            <p className="mb-5 text-sm leading-relaxed text-foreground">{notice}</p>
+            <p className="mb-5 text-sm leading-relaxed text-foreground">{t(notice)}</p>
             <button type="button" onClick={close} className={BUTTON} autoFocus>
-              Weiter
+              {t("Weiter")}
             </button>
           </>
         ) : (
           <form onSubmit={submit} className="space-y-3">
-            {user?.email && <p className="text-xs text-muted-foreground">Konto: {user.email}</p>}
-            <PasswordField label="Neues Passwort" value={password} onChange={setPassword} />
-            <PasswordField label="Noch einmal" value={repeat} onChange={setRepeat} />
+            {user?.email && <p className="text-xs text-muted-foreground">{t("Konto: {mail}", { vars: { mail: user.email } })}</p>}
+            <PasswordField label={t("Neues Passwort")} value={password} onChange={setPassword} />
+            <PasswordField label={t("Noch einmal")} value={repeat} onChange={setRepeat} />
             {error && (
               <div
                 role="alert"
                 className="rounded-sm border border-destructive/60 bg-destructive/10 px-3 py-2 text-xs text-destructive"
               >
-                {error}
+                {t(error)}
               </div>
             )}
             <button type="submit" disabled={busy} className={BUTTON}>
-              {busy ? "…" : "Passwort speichern"}
+              {busy ? "…" : t("Passwort speichern")}
             </button>
             <button
               type="button"
               onClick={close}
               className="tap w-full text-xs text-muted-foreground hover:text-foreground"
             >
-              Altes Passwort behalten
+              {t("Altes Passwort behalten")}
             </button>
           </form>
         )}

@@ -7,6 +7,7 @@ import { NO_SIGNAL_BAND, bandFor } from "@/game/radio/bands";
 import type { SceneId } from "@/game/types";
 import { Waveform } from "./radio/Waveform";
 import { ResonanceMeter } from "./radio/ResonanceMeter";
+import { useT } from "@/i18n";
 
 /** Hier reicht der Sender aus E67 nicht hin. */
 const E71_SCENES = new Set<SceneId>([
@@ -30,6 +31,7 @@ const E71_SCENES = new Set<SceneId>([
 const SNAP_FREQS = [100.5, 102.3, 103.8, 104.6, 105.7] as const;
 
 export function RadioPanel() {
+  const t = useT();
   const {
     radioOpen,
     closeRadio,
@@ -234,7 +236,7 @@ export function RadioPanel() {
         />
         <div className="mb-4 flex items-center justify-between pr-10">
           <h2 className="font-display text-xl uppercase tracking-[0.3em] text-amber-glow amber-glow">
-            Schmerz-Radio
+            {t("Schmerz-Radio")}
           </h2>
         </div>
 
@@ -244,14 +246,14 @@ export function RadioPanel() {
           <div className="mt-1 text-xs uppercase tracking-[0.3em] text-muted-foreground">MHz</div>
           {currentBand && (
             <div className="mt-3 text-sm text-foreground/90">
-              <span className="font-mono-crt text-amber-glow">▸</span> {currentBand.label}
-              <span className="ml-2 text-xs italic text-muted-foreground">({currentBand.art})</span>
+              <span className="font-mono-crt text-amber-glow">▸</span> {t(currentBand.label)}
+              <span className="ml-2 text-xs italic text-muted-foreground">({t(currentBand.art)})</span>
             </div>
           )}
         </div>
 
         <label className="mb-1 block text-xs uppercase tracking-widest text-muted-foreground">
-          Frequenz
+          {t("Frequenz")}
         </label>
         <input
           type="range"
@@ -281,7 +283,7 @@ export function RadioPanel() {
         </div>
 
         <label className="mb-1 block text-xs uppercase tracking-widest text-muted-foreground">
-          Lautstärke
+          {t("Lautstärke")}
         </label>
         <input
           type="range"

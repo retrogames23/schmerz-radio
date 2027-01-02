@@ -46,6 +46,7 @@ import {
   visibleChildren,
   type Line,
 } from "@/game/terminal/terminalHelpers";
+import { useT, useTypedInput } from "@/i18n";
 
 function findHost(query: string): NetHost | null {
   const q = query.toLowerCase().trim();
@@ -77,6 +78,8 @@ const TONES = {
 let savedAdventure: AdvState | null = null;
 
 export function Terminal() {
+  const t = useT();
+  const typed = useTypedInput();
   const {
     terminalOpen,
     closeTerminal,
@@ -469,7 +472,7 @@ export function Terminal() {
     if (advState) {
       playBeep(0.3 * sfxVolume);
       const echo: Line = { text: `> ${input}`, kind: "in" };
-      const result = adventureCommand(advState, raw);
+      const result = adventureCommand(advState, typed.toGerman("eingabe", raw));
       const out: Line[] = result.out.map((t) => ({ text: t, kind: "out" }) as Line);
       setLines((prev) => [...prev, echo, ...out, { text: "", kind: "out" }]);
       // History des Adventures pflegen (keine direkten Duplikate hintereinander).
@@ -493,7 +496,11 @@ export function Terminal() {
     if (lottiState) {
       playBeep(0.3 * sfxVolume);
       const echo: Line = { text: `lotti> ${input}`, kind: "in" };
-      const result = lottiCommand(lottiState, raw);
+      const result = lottiCommand(
+        lottiState,
+        // Der Wortlaut einer Notiz bleibt, wie er ist.
+        /^(notiz|note)\b/i.test(raw) ? raw : typed.toGerman("befehl", raw),
+      );
       const out: Line[] = result.out.map((t) => ({ text: t, kind: "out" }) as Line);
       setLines((prev) => [...prev, echo, ...out, { text: "", kind: "out" }]);
       const h = advHistoryRef.current;
@@ -1348,9 +1355,9 @@ export function Terminal() {
                 // Tab-Completion — im Adventure kontextuell, sonst klassisch.
                 let result: CompleteResult;
                 if (advState) {
-                  result = adventureComplete(advState, input);
+                  result = typed.complete("eingabe", input, (s) => adventureComplete(advState, s));
                 } else if (lottiState) {
-                  result = lottiComplete(input);
+                  result = typed.complete("befehl", input, lottiComplete);
                 } else if (telnetHost) {
                   const host = findHost(telnetHost);
                   const hostFiles: Record<string, string[]> = {
@@ -1410,12 +1417,12 @@ export function Terminal() {
               className={`tap-row flex-1 bg-transparent font-mono-crt text-base outline-none disabled:opacity-40 ${tone.input}`}
               placeholder={
                 auskunftBusy
-                  ? "… Anfrage wird bearbeitet …"
+                  ? t("… Anfrage wird bearbeitet …")
                   : auskunftOn
-                    ? "Anfrage an die Verwaltung … ('exit' beendet)"
+                    ? t("Anfrage an die Verwaltung … ('exit' beendet)")
                     : scriptedRunning
-                      ? "… Ausgabe läuft …"
-                      : "Befehl eingeben …"
+                      ? t("… Ausgabe läuft …")
+                      : t("Befehl eingeben …")
               }
               spellCheck={false}
               autoComplete="off"

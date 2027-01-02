@@ -41,14 +41,14 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
                 ? "border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent text-amber-glow/80 hover:border-amber-glow/60"
                 : "border-border/60 bg-secondary/30 text-muted-foreground/60"
             }`}
-            title="Musik-Track wechseln"
+            title={t("Musik-Track wechseln")}
           >
             <button
               type="button"
               onClick={track.prev}
               className="rounded-sm p-0.5 transition-colors hover:text-amber-glow disabled:opacity-40"
               disabled={!musicEnabled}
-              aria-label="Vorheriger Track"
+              aria-label={t("Vorheriger Track")}
             >
               <ChevronLeft className="h-3 w-3" strokeWidth={2.25} />
             </button>
@@ -65,7 +65,7 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
               onClick={track.next}
               className="rounded-sm p-0.5 transition-colors hover:text-amber-glow disabled:opacity-40"
               disabled={!musicEnabled}
-              aria-label="Nächster Track"
+              aria-label={t("Nächster Track")}
             >
               <ChevronRight className="h-3 w-3" strokeWidth={2.25} />
             </button>
@@ -73,8 +73,8 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
           {hasPainRadio && <button
             type="button"
             onClick={() => game.api.openRadio()}
-            title="Schmerz-Radio öffnen (R)"
-            aria-label="Schmerz-Radio öffnen"
+            title={t("Schmerz-Radio öffnen (R)")}
+            aria-label={t("Schmerz-Radio öffnen")}
             className={`tap group relative inline-flex items-center gap-2 overflow-hidden phone:justify-center phone:p-0 rounded-sm border px-3 py-1.5 text-xs uppercase tracking-[0.2em] transition-all duration-200 ${
               radioActive
                 ? "border-amber-glow bg-amber-glow/15 text-amber-glow shadow-[0_0_14px_rgba(255,170,60,0.35)]"
@@ -85,7 +85,7 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
               className={`h-3.5 w-3.5 ${radioActive ? "animate-pulse" : ""}`}
               strokeWidth={2.25}
             />
-            <span className="font-display phone:hidden">Radio</span>
+            <span className="font-display phone:hidden">{t("Radio")}</span>
             {radioActive && (
               <span
                 aria-hidden
@@ -97,8 +97,8 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
             <button
               type="button"
               onClick={() => (mapOpen ? closeMap() : openMap())}
-              title="Karte von Sektor 28"
-              aria-label="Karte von Sektor 28"
+              title={t("Karte von Sektor 28")}
+              aria-label={t("Karte von Sektor 28")}
               className={`tap group inline-flex items-center gap-2 phone:justify-center phone:p-0 rounded-sm border px-3 py-1.5 text-xs uppercase tracking-[0.2em] transition-all duration-200 ${
                 mapOpen
                   ? "border-amber-glow bg-amber-glow/15 text-amber-glow shadow-[0_0_14px_rgba(255,170,60,0.35)]"
@@ -106,15 +106,15 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
               }`}
             >
               <MapIcon className="h-3.5 w-3.5" strokeWidth={2.25} />
-              <span className="font-display phone:hidden">Karte</span>
+              <span className="font-display phone:hidden">{t("Karte")}</span>
             </button>
           )}
           {dsaCharacter && (
             <button
               type="button"
               onClick={toggleDsaSheet}
-              title={`Charakterbogen ${dsaSheetOpen ? "schließen" : "öffnen"} (C)`}
-              aria-label={`Charakterbogen ${dsaSheetOpen ? "schließen" : "öffnen"}`}
+              title={dsaSheetOpen ? t("Charakterbogen schließen (C)") : t("Charakterbogen öffnen (C)")}
+              aria-label={dsaSheetOpen ? t("Charakterbogen schließen") : t("Charakterbogen öffnen")}
               className={`tap group inline-flex items-center gap-2 phone:justify-center phone:p-0 rounded-sm border px-3 py-1.5 text-xs uppercase tracking-[0.2em] transition-all duration-200 ${
                 dsaSheetOpen
                   ? "border-amber-glow bg-amber-glow/15 text-amber-glow shadow-[0_0_14px_rgba(255,170,60,0.35)]"
@@ -122,27 +122,27 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
               }`}
             >
               <ScrollText className="h-3.5 w-3.5" strokeWidth={2.25} />
-              <span className="font-display hidden sm:inline phone:hidden">Bogen</span>
+              <span className="font-display hidden sm:inline phone:hidden">{t("Bogen")}</span>
               <span className="font-mono-crt text-[10px] opacity-80 hidden md:inline phone:hidden">
-                {dsaCharacter.name.split(" ")[0]} · LE {dsaCharacter.le}
+                {dsaCharacter.name.split(" ")[0]} · {t("LE {n}", { vars: { n: dsaCharacter.le } })}
               </span>
             </button>
           )}
           <button
             type="button"
             onClick={onOpenPause}
-            title="Menü (ESC)"
-            aria-label="Menü öffnen"
+            title={t("Menü (ESC)")}
+            aria-label={t("Menü öffnen")}
             className="tap group inline-flex items-center gap-2 phone:justify-center phone:p-0 rounded-sm border border-border bg-secondary/40 px-3 py-1.5 text-xs uppercase tracking-[0.2em] text-foreground/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/60 hover:text-amber-glow"
           >
             <Menu className="h-3.5 w-3.5" strokeWidth={2.25} />
-            <span className="font-display phone:hidden">Menü</span>
+            <span className="font-display phone:hidden">{t("Menü")}</span>
           </button>
           <button
             type="button"
             onClick={fullscreen.toggle}
-            title={fullscreen.active ? "Vollbild verlassen" : "Vollbild"}
-            aria-label={fullscreen.active ? "Vollbild verlassen" : "Vollbild aktivieren"}
+            title={fullscreen.active ? t("Vollbild verlassen") : t("Vollbild")}
+            aria-label={fullscreen.active ? t("Vollbild verlassen") : t("Vollbild aktivieren")}
             className="group hidden h-8 w-8 items-center justify-center rounded-sm border border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent text-amber-glow/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow hover:shadow-[0_0_12px_rgba(255,170,60,0.25)] sm:inline-flex phone:hidden"
           >
             {fullscreen.active ? (
@@ -154,8 +154,8 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
           <button
             type="button"
             onClick={() => onOpenHelp("cheatsheet")}
-            title="Spielehilfe (F1)"
-            aria-label="Spielehilfe öffnen"
+            title={t("Spielehilfe (F1)")}
+            aria-label={t("Spielehilfe öffnen")}
             className="tap group inline-flex h-8 w-8 items-center phone:justify-center phone:p-0 justify-center rounded-sm border border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent text-amber-glow/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow hover:shadow-[0_0_12px_rgba(255,170,60,0.25)]"
           >
             <HelpCircle className="h-4 w-4" strokeWidth={2.25} />
@@ -163,13 +163,13 @@ function TopBarImpl({ onOpenPause, onOpenHelp }: Props) {
           <button
             type="button"
             onClick={() => onOpenHelp("hints")}
-            title="Tipps anzeigen"
-            aria-label="Tipps anzeigen — wenn du nicht weiterkommst"
+            title={t("Tipps anzeigen")}
+            aria-label={t("Tipps anzeigen — wenn du nicht weiterkommst")}
             className="tap group inline-flex h-8 items-center gap-1.5 phone:justify-center phone:p-0 rounded-sm border border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent px-2 text-amber-glow/85 transition-all duration-200 hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow hover:shadow-[0_0_12px_rgba(255,170,60,0.25)]"
           >
             <Lightbulb className="h-4 w-4" strokeWidth={2.25} />
             <span className="font-display text-[10px] uppercase tracking-[0.2em] hidden sm:inline phone:hidden">
-              Tipps
+              {t("Tipps")}
             </span>
           </button>
         </div>

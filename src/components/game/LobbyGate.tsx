@@ -7,6 +7,7 @@ import { playBeep, playKeypress, playUnlock } from "@/audio/sfx";
 import { useCoarsePointer } from "@/hooks/useCoarsePointer";
 import { CloseButton } from "./CloseButton";
 import { ItemIcon } from "./ItemIcon";
+import { useT } from "@/i18n";
 
 /**
  * Lobby-Schleuse (Tagesmodus). Steht zwischen Aufzug und dem Rest der
@@ -22,6 +23,7 @@ const LOBBY_LEN = 4;
 type Status = "idle" | "ok" | "err";
 
 export function LobbyGate() {
+  const t = useT();
   const {
     lobbyGateOpen,
     closeLobbyGate,
@@ -257,17 +259,17 @@ export function LobbyGate() {
         <div className="mb-3 flex items-center gap-2">
           <span className={`h-2.5 w-2.5 rounded-full transition-all ${ledClass}`} />
           <span className="font-mono-crt text-[0.65rem] uppercase tracking-[0.3em] text-amber-glow/80">
-            Lobby-Schleuse · E67 · Tagesmodus
+            {t("Lobby-Schleuse · E67 · Tagesmodus")}
           </span>
         </div>
 
         {/* Display */}
         <div className="mb-4 rounded-sm border border-amber-glow/30 bg-black p-3">
           <div className="font-mono-crt text-[0.9rem] uppercase tracking-[0.3em] text-phosphor/70">
-            {screenText}
+            {t(screenText)}
           </div>
           <div className="mt-2 font-mono-crt text-[0.8rem] uppercase tracking-[0.25em] text-amber-glow/55">
-            Identifikation über Wohnnummereinheit
+            {t("Identifikation über Wohnnummereinheit")}
           </div>
           <div className="mt-2 flex justify-between gap-2">
             {displaySlots.map((d, i) => (
@@ -299,19 +301,19 @@ export function LobbyGate() {
         >
           <div className="flex h-12 w-12 phone:h-[calc(40px*var(--tb))] phone:w-[calc(40px*var(--tb))] shrink-0 items-center justify-center rounded-sm border border-amber-glow/40 bg-black">
             {cardSlotted ? (
-              <ItemIcon id="residentId" size={32} title="Eingelegt" />
+              <ItemIcon id="residentId" size={32} title={t("Eingelegt")} />
             ) : (
               <span className="font-mono-crt text-[0.55rem] uppercase tracking-widest text-amber-glow/50">
-                Slot
+                {t("Slot")}
               </span>
             )}
           </div>
           <div className="flex-1 font-mono-crt text-[0.65rem] uppercase tracking-widest text-amber-glow/70">
             {cardSlotted
-              ? "Bewohner-Ausweis 2611 erkannt."
+              ? t("Bewohner-Ausweis 2611 erkannt.")
               : isCoarse
-                ? "Bewohner-Ausweis hier antippen."
-                : "Bewohner-Ausweis hier hineinziehen."}
+                ? t("Bewohner-Ausweis hier antippen.")
+                : t("Bewohner-Ausweis hier hineinziehen.")}
           </div>
           {cardSlotted && (
             <button
@@ -319,7 +321,7 @@ export function LobbyGate() {
               onClick={ejectCard}
               className="tap rounded-sm border border-amber-glow/50 bg-zinc-900 px-2 py-1 font-mono-crt text-[0.6rem] uppercase tracking-widest text-amber-glow hover:bg-amber-glow/15"
             >
-              Auswerfen
+              {t("Auswerfen")}
             </button>
           )}
         </div>
@@ -338,20 +340,20 @@ export function LobbyGate() {
             onClick={backspace}
             disabled={!cardSlotted}
             variant="muted"
-            ariaLabel="Löschen"
+            ariaLabel={t("Löschen")}
           >
             <Delete className="h-5 w-5" />
           </KeypadButton>
           <KeypadButton onClick={() => pressDigit("0")} disabled={!cardSlotted}>
             0
           </KeypadButton>
-          <KeypadButton onClick={submit} variant="ok" ariaLabel="Bestätigen">
+          <KeypadButton onClick={submit} variant="ok" ariaLabel={t("Bestätigen")}>
             <Check className="h-5 w-5" />
           </KeypadButton>
         </div>
 
         <div className="mt-3 text-center font-mono-crt text-[0.6rem] uppercase tracking-widest text-amber-glow/60">
-          §2 Abs. 7 — Code = Wohnung mod 10 000
+          {t("§2 Abs. 7 — Code = Wohnung mod 10 000")}
         </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useT } from "@/i18n";
 import type { Program, ProgramProps } from "./api";
 import { blocks, create, diskOf, find, parentOf, patch, type Entry } from "./fs";
 import { ChangePrinter, ChangeSerial, EditPointer, Preferences } from "./Preferences";
@@ -243,6 +244,7 @@ function PickText({ amiga, onPick }: Pick<ProgramProps, "amiga"> & { onPick: (e:
 }
 
 function More({ amiga, entry, active, setTitle, close }: ProgramProps) {
+  const t = useT();
   const [file, setFile] = useState(entry);
   const [pct, setPct] = useState(0);
   const box = useRef<HTMLDivElement>(null);
@@ -288,7 +290,7 @@ function More({ amiga, entry, active, setTitle, close }: ProgramProps) {
             overflowWrap: "anywhere",
           }}
         >
-          {find(amiga.disks, file.id)?.text ?? file.text}
+          {t(find(amiga.disks, file.id)?.text ?? file.text ?? "")}
         </pre>
       </Scroller>
       <button
@@ -317,8 +319,9 @@ function More({ amiga, entry, active, setTitle, close }: ProgramProps) {
 }
 
 function Notepad({ amiga, entry, setMenus, setTitle, close }: ProgramProps) {
+  const t = useT();
   const [file, setFile] = useState(entry?.text !== undefined ? entry : undefined);
-  const [body, setBody] = useState(entry?.text ?? "");
+  const [body, setBody] = useState(t(entry?.text ?? ""));
   const last = useRef({ amiga, body, file });
   useEffect(() => {
     last.current = { amiga, body, file };
@@ -400,6 +403,7 @@ export function robotSay(text: string) {
   ss.speak(u);
 }
 function Say({ amiga, arg }: ProgramProps) {
+  const tr = useT();
   const [t, setT] = useState("");
   const [said, setSaid] = useState<string[]>([]);
   const speak = (s: string) => {
@@ -440,7 +444,7 @@ function Say({ amiga, arg }: ProgramProps) {
         value={t}
         onChange={(e) => setT(e.target.value)}
         autoFocus
-        aria-label="Satz"
+        aria-label={tr("Satz")}
         maxLength={200}
         style={{ padding: 4 }}
       />
@@ -449,6 +453,7 @@ function Say({ amiga, arg }: ProgramProps) {
 }
 
 function Shell({ amiga, active, close }: ProgramProps) {
+  const t = useT();
   const [state, setState] = useState(() => ({
     cwd: amiga.disks.find((d) => d.device === "DF0")?.id ?? amiga.disks[0].id,
     fault: 0,
@@ -530,7 +535,7 @@ function Shell({ amiga, active, close }: ProgramProps) {
           const n = e.target.value.length;
           e.target.setSelectionRange(n, n);
         }}
-        aria-label="Befehl"
+        aria-label={t("Befehl")}
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
@@ -658,7 +663,8 @@ function Lines() {
 
 function Info({ amiga, entry, close }: ProgramProps) {
   const e = entry && find(amiga.disks, entry.id);
-  const [comment, setComment] = useState(e?.comment ?? "");
+  const t = useT();
+  const [comment, setComment] = useState(t(e?.comment ?? ""));
   if (!e) return <div style={{ padding: 8 }}>object not found</div>;
   const n = blocks(e);
   const locked = diskOf(amiga.disks, e.id)?.locked;
@@ -693,7 +699,7 @@ function Info({ amiga, entry, close }: ProgramProps) {
           rows={3}
           readOnly={locked}
           onChange={(x) => setComment(x.target.value.slice(0, 79))}
-          aria-label="Kommentar"
+          aria-label={t("Kommentar")}
           style={{ resize: "none", padding: 2 }}
         />
         <span style={{ gridColumn: "span 2", display: "flex", gap: 8 }}>

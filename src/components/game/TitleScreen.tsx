@@ -17,6 +17,7 @@ import { useRainEnabled } from "./useRainEnabled";
 import { isDevMode } from "@/dev/devMode";
 import { useInstallApp } from "@/hooks/useInstallApp";
 import { InstallAppHelp } from "./InstallAppHelp";
+import { useT } from "@/i18n";
 
 const titleTrack = titleTrackAsset.url;
 
@@ -46,6 +47,7 @@ interface Props {
 }
 
 export function TitleScreen({ onStart }: Props) {
+  const t = useT();
   const rainEnabled = useRainEnabled();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const startedRef = useRef(false);
@@ -198,11 +200,11 @@ export function TitleScreen({ onStart }: Props) {
       <button
         type="button"
         onClick={toggleMusic}
-        aria-label={musicOn ? "Musik ausschalten" : "Musik einschalten"}
+        aria-label={musicOn ? t("Musik ausschalten") : t("Musik einschalten")}
         className="tap absolute right-4 top-4 z-30 flex phone:right-[max(0.75rem,var(--safe-right))] phone:top-3 phone:justify-center phone:p-0 items-center gap-2 rounded-sm border border-amber-glow/50 bg-background/70 px-3 py-2 font-mono-crt text-xs uppercase tracking-widest text-amber-glow transition hover:bg-amber-glow/15"
       >
         {musicOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-        <span className="phone:hidden">{musicOn ? "Musik AN" : "Musik AUS"}</span>
+        <span className="phone:hidden">{musicOn ? t("Musik AN") : t("Musik AUS")}</span>
       </button>
 
       {!authLoading && (
@@ -213,7 +215,7 @@ export function TitleScreen({ onStart }: Props) {
             className="tap flex items-center gap-2 rounded-sm border border-amber-glow/50 bg-background/70 px-3 py-2 uppercase tracking-widest transition hover:bg-amber-glow/15"
           >
             {user ? <LogOut className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
-            {user ? "Abmelden" : "Anmelden"}
+            {user ? t("Abmelden") : t("Anmelden")}
           </button>
           {user?.email && (
             <span className="max-w-[14rem] truncate text-foreground/80 text-shadow-hard phone:hidden">
@@ -226,7 +228,7 @@ export function TitleScreen({ onStart }: Props) {
       {/* Title + tagline pinned in the upper third (where the artwork has sky). */}
       <div className="relative z-20 mt-[8vh] w-full phone:landscape:mt-[4vh]">
         <p className="font-mono-crt text-xs uppercase tracking-[0.5em] text-amber-glow/70 phone:tracking-[0.25em] phone:landscape:hidden">
-          Gebäude E67 · Sektor 28
+          {t("Gebäude E67 · Sektor 28")}
         </p>
 
         <h1 className="mt-4 font-display uppercase tracking-[0.18em] text-foreground text-shadow-hard -mr-[0.18em] whitespace-nowrap text-4xl sm:text-[min(6rem,8.6vw)] phone:portrait:text-[min(2.25rem,8vw)] phone:landscape:mt-0 phone:landscape:text-4xl">
@@ -235,15 +237,15 @@ export function TitleScreen({ onStart }: Props) {
             <span className="mx-3 phone:mx-1.5 amber-glow text-amber-glow">·</span>
             RADIO
           </span>
-          <span className="sr-only">SCHMERZ·RADIO – Ein Cozypunk-Point-&-Click-Adventure</span>
+          <span className="sr-only">{t("SCHMERZ·RADIO – Ein Cozypunk-Point-&-Click-Adventure")}</span>
         </h1>
 
         <div className="mt-3 font-mono-crt text-xl text-amber-glow amber-glow sm:text-2xl phone:landscape:mt-0">
-          auf 104,6
+          {t("auf 104,6")}
         </div>
 
         <p className="mx-auto mt-6 max-w-xl phone:landscape:mt-1 font-display text-base italic leading-relaxed text-foreground/85 sm:text-lg font-semibold phone:text-sm">
-          Ein klassisches Cozypunk-Point-&amp;-Click-Adventure
+          {t("Ein klassisches Cozypunk-Point-&-Click-Adventure")}
         </p>
 
         <div
@@ -258,10 +260,10 @@ export function TitleScreen({ onStart }: Props) {
               className="pointer-events-auto relative z-30 rounded-sm border border-amber-glow bg-background/85 px-4 py-3 sm:px-8 phone:landscape:px-5 font-display text-amber-glow backdrop-blur-sm transition hover:bg-amber-glow/15"
             >
               <span className="block whitespace-nowrap text-base uppercase tracking-[0.4em] phone:tracking-[0.2em] amber-glow">
-                ▸ Weiterspielen
+                {t("▸ Weiterspielen")}
               </span>
               <span className="mt-1 block font-mono-crt text-xs text-foreground/80">
-                {[autosave.sceneTitle, formatSaveDate(autosave.savedAt)]
+                {[t(autosave.sceneTitle ?? ""), formatSaveDate(autosave.savedAt)]
                   .filter(Boolean)
                   .join(" · ")}
               </span>
@@ -272,11 +274,11 @@ export function TitleScreen({ onStart }: Props) {
             onClick={handleStartRequest}
             className="pointer-events-auto relative z-30 rounded-sm border border-amber-glow/70 bg-background/80 px-8 phone:landscape:px-5 py-3 font-display text-base uppercase tracking-[0.4em] phone:tracking-[0.2em] text-amber-glow backdrop-blur-sm transition hover:bg-amber-glow/15 amber-glow whitespace-nowrap"
           >
-            {autosave ? "▸ Neues Spiel" : "▸ Spiel beginnen"}
+            {autosave ? t("▸ Neues Spiel") : t("▸ Spiel beginnen")}
           </button>
         </div>
         <p className="mt-4 hidden font-mono-crt text-sm text-foreground/85 text-shadow-hard phone:portrait:block">
-          Zum Spielen das Handy quer halten.
+          {t("Zum Spielen das Handy quer halten.")}
         </p>
       </div>
 
@@ -305,7 +307,7 @@ export function TitleScreen({ onStart }: Props) {
                 }
                 className="tap transition hover:text-amber-glow"
               >
-                Als App installieren
+                {t("Als App installieren")}
               </button>
             )}
             <button
@@ -313,7 +315,7 @@ export function TitleScreen({ onStart }: Props) {
               onClick={() => setDonationOpen(true)}
               className={`tap transition hover:text-amber-glow ${extra}`}
             >
-              ☕ Buy me a coffee
+              {t("☕ Buy me a coffee")}
             </button>
             <FooterDot />
             <a
@@ -323,7 +325,7 @@ export function TitleScreen({ onStart }: Props) {
               className={`tap inline-flex items-center gap-1.5 transition hover:text-amber-glow ${extra}`}
             >
               <span className="text-base leading-none">♥</span>
-              <span>Built with Lovable</span>
+              <span>{t("Built with Lovable")}</span>
             </a>
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono-crt text-sm uppercase tracking-[0.22em] text-muted-foreground phone:mt-0 phone:gap-x-5 phone:gap-y-0 phone:tracking-[0.08em]">
@@ -332,7 +334,7 @@ export function TitleScreen({ onStart }: Props) {
               onClick={() => setImpressumOpen(true)}
               className="tap transition hover:text-amber-glow"
             >
-              Impressum
+              {t("Impressum")}
             </button>
             <FooterDot />
             <button
@@ -340,22 +342,22 @@ export function TitleScreen({ onStart }: Props) {
               onClick={() => setCreditsOpen(true)}
               className={`tap transition hover:text-amber-glow ${extra}`}
             >
-              Inspirationen & Dank
+              {t("Inspirationen & Dank")}
             </button>
             <FooterDot />
             <Link
               to="/dsa"
               className="tap inline-flex items-center justify-center transition hover:text-amber-glow"
             >
-              <span className="phone:hidden">Direkt zum DSA-Soloabenteuer</span>
-              <span className="hidden phone:inline">DSA-Soloabenteuer</span>
+              <span className="phone:hidden">{t("Direkt zum DSA-Soloabenteuer")}</span>
+              <span className="hidden phone:inline">{t("DSA-Soloabenteuer")}</span>
             </Link>
             <FooterDot />
             <a
               href="mailto:stephan.doerner@posteo.de"
               className={`tap inline-flex items-center justify-center transition hover:text-amber-glow ${extra}`}
             >
-              Kontakt: stephan.doerner@posteo.de
+              {t("Kontakt: stephan.doerner@posteo.de")}
             </a>
             <FooterDot />
             <button
@@ -363,7 +365,7 @@ export function TitleScreen({ onStart }: Props) {
               onClick={() => setOssOpen(true)}
               className={`tap transition hover:text-amber-glow ${extra}`}
             >
-              Freie-Software-Komponenten &amp; Lizenzen
+              {t("Freie-Software-Komponenten & Lizenzen")}
             </button>
             <button
               type="button"
@@ -371,7 +373,7 @@ export function TitleScreen({ onStart }: Props) {
               aria-expanded={moreOpen}
               className="tap hidden text-amber-glow phone:block"
             >
-              {moreOpen ? "Weniger" : "Mehr"}
+              {moreOpen ? t("Weniger") : t("Mehr")}
             </button>
           </div>
         </div>
@@ -401,14 +403,14 @@ export function TitleScreen({ onStart }: Props) {
               id="pre-alpha-warning-title"
               className="font-display text-xl uppercase tracking-[0.25em] text-amber-glow amber-glow"
             >
-              {PRE_ALPHA_WARNING_UI_TEXT.title}
+              {t(PRE_ALPHA_WARNING_UI_TEXT.title)}
             </h2>
             <p className="mt-4 font-mono-crt text-sm leading-relaxed text-foreground">
-              {PRE_ALPHA_WARNING_UI_TEXT.body}
+              {t(PRE_ALPHA_WARNING_UI_TEXT.body)}
             </p>
             {autosave && (
               <p className="mt-3 font-mono-crt text-sm leading-relaxed text-amber-glow">
-                {OVERWRITE_NOTICE}
+                {t(OVERWRITE_NOTICE)}
               </p>
             )}
             <div className="mt-6 flex flex-col gap-2 phone:mt-4 sm:flex-row sm:justify-end">
@@ -417,7 +419,7 @@ export function TitleScreen({ onStart }: Props) {
                 onClick={() => setWarningOpen(false)}
                 className="tap rounded-sm border border-muted-foreground/40 bg-transparent px-4 py-2 font-mono-crt text-xs uppercase tracking-[0.3em] text-muted-foreground transition hover:border-muted-foreground hover:text-foreground"
               >
-                {PRE_ALPHA_WARNING_UI_TEXT.cancel}
+                {t(PRE_ALPHA_WARNING_UI_TEXT.cancel)}
               </button>
               <button
                 type="button"
@@ -425,7 +427,7 @@ export function TitleScreen({ onStart }: Props) {
                 autoFocus
                 className="tap rounded-sm border border-amber-glow/70 bg-amber-glow/10 px-4 py-2 font-mono-crt text-xs uppercase tracking-[0.3em] text-amber-glow transition hover:bg-amber-glow/20 amber-glow"
               >
-                {PRE_ALPHA_WARNING_UI_TEXT.acknowledge}
+                {t(PRE_ALPHA_WARNING_UI_TEXT.acknowledge)}
               </button>
             </div>
           </div>

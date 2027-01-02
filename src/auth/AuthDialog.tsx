@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useBackToClose } from "@/hooks/useBackButton";
 import { useAuth } from "./AuthContext";
+import { useT } from "@/i18n";
 
 interface Props {
   open: boolean;
@@ -17,6 +18,7 @@ const TITLE: Record<Mode, string> = {
 };
 
 export function AuthDialog({ open, onClose }: Props) {
+  const t = useT();
   const { signInEmail, signUpEmail, signInGoogle, requestPasswordReset } = useAuth();
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
@@ -89,7 +91,7 @@ export function AuthDialog({ open, onClose }: Props) {
       <div className="fade-in w-full max-w-md rounded-sm border border-amber-glow/50 bg-background p-6 shadow-[0_0_60px_rgba(0,0,0,0.85)]">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-lg uppercase tracking-[0.3em] text-amber-glow amber-glow">
-            {TITLE[mode]}
+            {t(TITLE[mode])}
           </h2>
           <button
             type="button"
@@ -102,14 +104,14 @@ export function AuthDialog({ open, onClose }: Props) {
 
         <p className="mb-4 text-xs italic text-muted-foreground">
           {mode === "forgot"
-            ? "Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst."
-            : "Speicherstände werden sicher in der Cloud gespeichert."}
+            ? t("Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.")
+            : t("Speicherstände werden sicher in der Cloud gespeichert.")}
         </p>
 
         <form onSubmit={submit} className="space-y-3">
           <label className="block">
             <span className="mb-1 block text-xs uppercase tracking-widest text-muted-foreground">
-              E-Mail
+              {t("E-Mail")}
             </span>
             <input
               type="email"
@@ -123,7 +125,7 @@ export function AuthDialog({ open, onClose }: Props) {
           {mode !== "forgot" && (
             <label className="block">
               <span className="mb-1 block text-xs uppercase tracking-widest text-muted-foreground">
-                Passwort
+                {t("Passwort")}
               </span>
               <input
                 type="password"
@@ -142,24 +144,23 @@ export function AuthDialog({ open, onClose }: Props) {
               className="tap text-xs text-muted-foreground underline-offset-4 hover:text-amber-glow hover:underline"
               onClick={() => switchMode("forgot")}
             >
-              Passwort vergessen?
+              {t("Passwort vergessen?")}
             </button>
           )}
           {mode === "signup" && (
             <p className="rounded-sm border border-amber-glow/30 bg-amber-glow/5 px-3 py-2 text-[11px] leading-relaxed text-amber-glow/90">
-              Achtung: Bitte benutze ein Passwort, das du nirgendwo anders benutzt — und auf keinen
-              Fall das Passwort deines E-Mail-Diensts.
+              {t("Achtung: Bitte benutze ein Passwort, das du nirgendwo anders benutzt — und auf keinen Fall das Passwort deines E-Mail-Diensts.")}
             </p>
           )}
 
           {error && (
             <div className="rounded-sm border border-destructive/60 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {error}
+              {t(error)}
             </div>
           )}
           {info && (
             <div className="rounded-sm border border-amber-glow/40 bg-amber-glow/10 px-3 py-2 text-xs text-amber-glow">
-              {info}
+              {t(info)}
             </div>
           )}
 
@@ -168,7 +169,7 @@ export function AuthDialog({ open, onClose }: Props) {
             disabled={busy}
             className="w-full rounded-sm border border-amber-glow bg-amber-glow/10 px-4 py-2 text-xs uppercase tracking-widest text-amber-glow transition hover:bg-amber-glow/20 disabled:opacity-50"
           >
-            {busy ? "…" : mode === "forgot" ? "Link schicken" : TITLE[mode]}
+            {busy ? "…" : mode === "forgot" ? t("Link schicken") : t(TITLE[mode])}
           </button>
         </form>
 
@@ -176,7 +177,7 @@ export function AuthDialog({ open, onClose }: Props) {
           <>
             <div className="my-4 flex items-center gap-3 text-[10px] uppercase tracking-widest text-muted-foreground">
               <div className="h-px flex-1 bg-border" />
-              oder
+              {t("oder")}
               <div className="h-px flex-1 bg-border" />
             </div>
 
@@ -186,7 +187,7 @@ export function AuthDialog({ open, onClose }: Props) {
               disabled={busy}
               className="w-full rounded-sm border border-border bg-black/40 px-4 py-2 text-xs uppercase tracking-widest text-foreground transition hover:border-amber-glow/60 hover:text-amber-glow disabled:opacity-50"
             >
-              Mit Google anmelden
+              {t("Mit Google anmelden")}
             </button>
           </>
         )}
@@ -194,24 +195,24 @@ export function AuthDialog({ open, onClose }: Props) {
         <div className="mt-5 text-center text-xs text-muted-foreground">
           {mode === "signin" ? (
             <>
-              Noch kein Account?{" "}
+              {t("Noch kein Account?")}{" "}
               <button
                 type="button"
                 className="text-amber-glow underline-offset-4 hover:underline"
                 onClick={() => switchMode("signup")}
               >
-                Registrieren
+                {t("Registrieren")}
               </button>
             </>
           ) : (
             <>
-              {mode === "forgot" ? "Wieder eingefallen?" : "Schon registriert?"}{" "}
+              {mode === "forgot" ? t("Wieder eingefallen?") : t("Schon registriert?")}{" "}
               <button
                 type="button"
                 className="text-amber-glow underline-offset-4 hover:underline"
                 onClick={() => switchMode("signin")}
               >
-                Anmelden
+                {t("Anmelden")}
               </button>
             </>
           )}
@@ -236,6 +237,6 @@ export function translateError(msg: string): string {
     return "Dieses Passwort ist zu leicht zu erraten. Bitte wähle ein anderes.";
   if (m.includes("session missing") || m.includes("session_not_found"))
     return "Der Link gilt nicht mehr. Bitte fordere einen neuen an.";
-  if (m.includes("password")) return "Passwort wird nicht akzeptiert: " + msg;
+  if (m.includes("password")) return `Passwort wird nicht akzeptiert: ${msg}`;
   return msg;
 }
