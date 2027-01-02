@@ -124,6 +124,10 @@ Jeder Begriff hat genau eine Übersetzung. Der Prüflauf meldet Abweichungen.
 | Aufgang | Stair | “Stair 6” |
 | Leitstelle | Control Room | |
 | Zentralverwaltungsstelle | Central Administration Office | |
+| Sektorverwaltung | Sector Administration | |
+| Sektor-Zentralverwaltung | Central Sector Administration | Helkas frühere Stelle |
+| Peilung, peilen | bearing, take a bearing | Walter |
+| Wartungs-Klar | Maintenance Clear | Brams klarer Schnaps |
 | Liegenschaften | Estates | echtes Behördenwort |
 | Bewohner | Resident | auch als Anrede: “Resident Worag” |
 | Vorgang | case | steht so schon im Buch |

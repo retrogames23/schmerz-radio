@@ -5,7 +5,7 @@ const phraseLines: Record<string, DialogLine> = {
   helkaTeachAttack1: {
     id: "helkaTeachAttack1",
     speaker: "HELKA",
-    text: "Brust. Vor einem halben Jahr. Ich kam von der Sortierung, zu spät, wie immer. »Die Sprechzeit ist vorbei.«",
+    text: "Brust. Vor einem halben Jahr. Ich wollte meine B2 abholen, gegen Abend, wenn niemand mehr ansteht. »Die Sprechzeit ist vorbei.«",
     next: "helkaTeachAttack2",
   },
   helkaTeachAttack2: {

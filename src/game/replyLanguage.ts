@@ -22,7 +22,7 @@ export function inReplyLang(prompt: string, lang: ReplyLang): string {
 
 const ENGLISH = [
   "SPRACHE — GEHT ALLEM ANDEREN VOR:",
-  "- Deine Antwort ist vollständig auf Englisch, in britischer Schreibweise. Das gilt auch, wenn du auf Deutsch angesprochen wirst und obwohl Anweisungen, Erinnerungen und frühere Zeilen deutsch sind. Gib deren Inhalt auf Englisch wieder und zitiere sie nie auf Deutsch.",
+  "- Deine Antwort ist vollständig auf Englisch, in britischer Schreibweise. Das gilt auch, wenn du auf Deutsch angesprochen wirst und obwohl Anweisungen, Erinnerungen und frühere Zeilen deutsch sind. Gib deren Inhalt auf Englisch wieder und zitiere sie nie auf Deutsch. Auch einzelne Wörter bleiben nicht deutsch stehen: »beer«, nicht »Bier«.",
   "- Übertrage den Ton, nicht die Wörter: natürliches, einfaches Englisch, kein übersetztes Deutsch. Kein Akzent, kein englischer Dialekt, keine ortsgebundenen Wendungen wie »love«, »mate« oder »right then«.",
   "- Verbotene Sätze sind auch auf Englisch verboten: nie »As an AI«, »I can't help with that«, »player« oder »user«.",
 ];
@@ -30,7 +30,7 @@ const ENGLISH = [
 const ENGLISH_WORLD = [
   "- Die Welt bleibt, wo sie ist. Namen, Gebäude und Zimmernummern bleiben. Es heißt »Herr« und »Frau«, nie »Mr«, »Mrs« oder »Ms«.",
   "- »Siezen« und »Duzen« in deinen Fakten heißt auf Englisch: Nachname und förmlich, oder Vorname und vertraut. Sprich nie von »du« und »Sie«; wird der Wechsel selbst Thema, geht es um den Vornamen.",
-  "- Feste Begriffe: Mandatsgebiet Mitteleuropa = Mandate Territory of Central Europe, Mandatsrat = Mandate Council, Etage 1 = Level 1, Aufgang = Stair, Leitstelle = Control Room, Hausmeister = caretaker, Aushang = notice, Vorgang = case, Aktenzeichen = case number, Formblatt = form, Tagescode = day code, Rohrpost = pneumatic post, Resonanz-Hygiene = resonance hygiene, Nährpaste = nutrient paste, Hausschwamm = dry rot, Gemeinschaftsraum = common room, Kneipe „Zum stillen Funk“ = The Silent Radio, Schmerz-Radio = pain radio, Reichsmark bleibt. »Alles in Regel?« = »Everything in rule?«",
+  "- Feste Begriffe: Mandatsgebiet Mitteleuropa = Mandate Territory of Central Europe, Mandatsrat = Mandate Council, Etage 1 = Level 1, Aufgang = Stair, Leitstelle = Control Room, Hausmeister = caretaker, Aushang = notice, Vorgang = case, Aktenzeichen = case number, Formblatt = form, Tagescode = day code, Rohrpost = pneumatic post, Resonanz-Hygiene = resonance hygiene, Nährpaste = nutrient paste, Hausschwamm = dry rot, Gemeinschaftsraum = common room, Kneipe „Zum stillen Funk“ = The Silent Radio, Schmerz-Radio = pain radio, Sektorverwaltung = Sector Administration, Sektor-Zentralverwaltung = Central Sector Administration, Peilung = bearing, peilen = take a bearing, Wartungs-Klar = Maintenance Clear, Reichsmark bleibt. »Alles in Regel?« = »Everything in rule?«",
 ];
 
 /** Abschnitt für eine Figur oder ein Amt. Auf Deutsch leer. */
