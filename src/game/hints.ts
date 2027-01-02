@@ -1,10 +1,13 @@
 /**
  * "Stuck?"-Hint-System nach Vorbild von Return to Monkey Island.
  *
- * Pro offene Quest existiert ein Eintrag mit drei Hinweis-Stufen:
+ * Pro offene Quest existiert ein Eintrag mit bis zu drei Hinweis-Stufen:
  *   1. Andeutung — erinnert nur an das Thema.
  *   2. Richtung  — nennt Ort/Person/Item konkret.
  *   3. Lösung    — sagt exakt, was als Nächstes zu tun ist.
+ * Die letzte Stufe ist immer die Lösung, auch bei kürzeren Einträgen.
+ *
+ * Führen mehrere Wege zum Ziel, nennt spätestens die Lösung alle.
  *
  * i18n-Hinweis: Alle Texte hier sind ganze Sätze. UI-Strings stehen in
  * `HINTS_UI_TEXT`. Keine String-Konkatenation in der Komponente.
@@ -14,7 +17,7 @@ import { tagescodeRead } from "./tagescode";
 import { stampMissing } from "./dialogs/raetselAkt2";
 import { quietOpen } from "./dialogs/stille";
 import type { GameApi } from "./types";
-import { canConfrontSetsuko, doorKnown, searching } from "./dialogs/suche";
+import { canConfrontSetsuko, doorKnown, searching, setsukoSuspected } from "./dialogs/suche";
 import { courtDay } from "./dialogs/gericht";
 import { allConvinced, gardenSunday, studioOver } from "./dialogs/studio";
 import { searchDecided, warnbriefWaiting } from "./dialogs/warnbrief";
@@ -55,7 +58,7 @@ export const HINT_QUESTS: HintQuest[] = [
   // KRITISCHER PFAD AKT I — strikt in der Reihenfolge, in der
   // das Spiel die nächste Aktion erzwingt. Tipps sind kleinteilig:
   // jeder Eintrag deckt genau EINEN Story-Trigger ab. Optionale
-  // Nebenpfade (B3, Bürokratie-Duell, Mira-Vertrauen, versteckte
+  // Nebenpfade (B3, Mira-Vertrauen, versteckte
   // Frequenzen) stehen weiter unten mit höherer Priorität-Zahl.
   // ════════════════════════════════════════════════════════════════
 
@@ -193,9 +196,9 @@ export const HINT_QUESTS: HintQuest[] = [
       a.hasFlag("elevatorMaintBlocked") && !a.hasFlag("elevatorMaintCleared"),
     isResolved: (a) => a.hasFlag("elevatorMaintCleared"),
     hints: [
-      "Der Aufzug fährt nicht mehr. Sieh dir zuerst seine Anzeige an. Die Sperre wurde nicht zentral, sondern von einem Hausmeister gesetzt.",
+      "Der Aufzug fährt nicht mehr. Sieh dir zuerst seine Anzeige an. Dort steht ein Name, und der wohnt auf deinem Korridor.",
       "In Korridor 26 wohnt Bodo (2612). Nur sein Hausmeister-Account kann die Sperre aufheben. Entweder tut er es selbst, oder du kommst an sein Terminal, wenn er nicht da ist.",
-      "Es gibt zwei Wege. Ehrlich: Sieh dir die versiegelte Tür 2615 an und erzähl Bodo, was dort war. Heimlich: Bodo geht nur für Lotti. Sieh dir in 2612 die Katze und die Rückseite des Hockers an und sag ihm, was dir aufgefallen ist. Sobald er weg ist, öffne sein Terminal und lösche die Wartungssperre 4711. War er schon einmal weg, sieh noch einmal hinter dem Hocker nach.",
+      "Es gibt zwei Wege. Ehrlich: Sieh dir die versiegelte Tür 2615 an und erzähl Bodo, was dort war. Heimlich: Bodo geht nur für Lotti. Sieh dir in 2612 die Katze und die Rückseite des Hockers an und sag ihm, was dir aufgefallen ist. War er schon einmal weg, sieh noch einmal hinter dem Hocker nach. Sobald er fort ist, öffne sein Terminal und tipp »maint cancel 4711«.",
     ],
   },
 
@@ -232,9 +235,9 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) =>
       a.hasFlag("tappedNode5610") || a.hasFlag("burnedNode5610"),
     hints: [
-      "Optional: hinter Tür 5610 steht der Vorgangsknoten des Hauses. Dort ist festgehalten, was aus den Meldungen aus E67 geworden ist.",
-      "Sobald die Wartungssperre 4711 gelöscht ist (Bodos Terminal), gibt der Magnetriegel auch hier nach.",
-      "Am Wartungsterminal öffnet »vorgang« den Bestand, »drucken« gibt ihn als Papierstreifen aus — den kann Layard in Zimmer 5011 vorlegen. »loeschlauf« löscht alles, schützt aber die Namen im Bestand.",
+      "Optional: Hinter Tür 5610 steht der Vorgangsknoten des Hauses. Dort ist festgehalten, was aus den Meldungen aus E67 geworden ist.",
+      "Die Tür öffnet sich mit Bodos Wartungskarte für 5610. Sie gibt auch ohne Karte nach, sobald die Wartungssperre 4711 am Aufzug aufgehoben ist.",
+      "Geh in Korridor 56 noch einmal an Tür 5610. Am Wartungsterminal dahinter öffnet »vorgang« den Bestand, »drucken« gibt ihn als Papierstreifen aus. Den kann Layard in Zimmer 5011 vorlegen. »loeschlauf« löscht alles, schützt aber die Namen im Bestand.",
     ],
   },
 
@@ -265,9 +268,9 @@ export const HINT_QUESTS: HintQuest[] = [
       !a.hasFlag("calledForCode"),
     isResolved: (a) => a.hasItem("formblatt17V") || a.hasItem("formblatt17VForged"),
     hints: [
-      "Vossbeck nimmt keinen Bewohner an, der ohne Formblatt 17/V kommt. Das Formblatt gibt es nur an einer Stelle — und nur nach einer Prüfung.",
-      "Herr Brust am rechten Tresen der Kantine 3602 prüft, ob du „satisfaktionsfähig“ bist. Drei Trainingsfälle in Folge gewinnen — Formblatt in der Hand.",
-      "Sprich Brust am Tresen an, wähle »Trainingsfall« und gewinn drei in Folge. Brust händigt dir dann Formblatt 17/V aus. Falls du an Brust scheiterst: zurück zu Kowalk — sie kennt einen anderen Weg.",
+      "Vossbeck nimmt keinen Bewohner an, der ohne Formblatt 17/V kommt. Das Formblatt gibt es nur an einer Stelle, und nur nach einer Prüfung.",
+      "Herr Brust am rechten Tresen der Kantine 3602 prüft, ob du „satisfaktionsfähig“ bist. Gewinn drei Trainingsfälle in Folge. Verlierst du, nennt er dir die richtige Antwort, und sie steht danach in deinem Phrasenbuch.",
+      "Sprich Brust an, wähle „Trainingsfall“ und gewinn drei in Folge. Die ersten drei kommen immer in derselben Reihenfolge. Danach gibt er dir das Formblatt 17/V. Kommst du nach dem ersten Fall nicht weiter, geh zu Frau Kowalk. Sie kennt einen anderen Weg.",
     ],
   },
   // 13b2) Kowalks anderer Weg zum Formblatt
@@ -279,8 +282,8 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) => a.hasItem("formblatt17V") || a.hasItem("formblatt17VForged"),
     hints: [
       "Frau Kowalk braucht drei Dinge: einen Bleistiftstummel, einen Blanko-Quittungsbogen und einen Abdruck von Philippes Vollmacht 4317. Gewinnst du doch noch bei Brust, brauchst du sie nicht.",
-      "Der Stummel liegt bei Bodo in 2612 auf dem Tisch links neben dem Terminal, der Quittungsblock bei Frau Kowalk am Tresen. Die Vollmacht hat Philippe in 2613. Hast du sie abgelehnt, sprich ihn noch einmal an.",
-      "Hol alle drei und benutze im Inventar den Bleistiftstummel mit der Vollmacht. Mit dem Abdruck gehst du zu Frau Kowalk. Sie macht daraus ein Formblatt 17/V für Vossbeck in 3603.",
+      "Der Stummel liegt bei Bodo in 2612 auf dem Tisch links neben dem Terminal, der Quittungsbogen bei Frau Kowalk am Tresen. Die Vollmacht hat Philippe in 2613. Hast du sie abgelehnt, sprich ihn noch einmal an.",
+      "Hol alle drei und benutze im Inventar den Bleistiftstummel mit der Vollmacht. Ohne den Quittungsbogen gelingt kein Abdruck. Mit dem Abdruck gehst du zu Frau Kowalk. Sie macht daraus ein Formblatt 17/V für Vossbeck in 3603.",
     ],
   },
   // 13c) Optional: Tillas 4317-K abschicken (Nebenakte)
@@ -299,7 +302,7 @@ export const HINT_QUESTS: HintQuest[] = [
 
   // 14) Endduell bei Vossbeck — Tagescode erstreiten
   {
-    id: "act1.callInsaForCode",
+    id: "act1.vossbeckDuel",
     title: "Vossbeck im Endduell schlagen — Tagescode",
     priority: 14,
     isActive: (a) =>
@@ -307,9 +310,9 @@ export const HINT_QUESTS: HintQuest[] = [
       !a.hasFlag("calledForCode"),
     isResolved: (a) => a.hasFlag("calledForCode"),
     hints: [
-      "Du hast das Formblatt. Jetzt zählt nur noch das eine Gespräch — bei Vossbeck nebenan in 3603.",
-      "Vossbeck führt das Endduell: vier Runden, zwei Treffer. Bei Sieg wird der Tagescode verschickt.",
-      "Geh in Tür 3603 (Kantinenverwaltung), gib das Formblatt 17/V ab und schlag Vossbeck im Endduell. Danach ist der Code unterwegs — wo er landet, ist eine andere Frage.",
+      "Du hast das Formblatt. Jetzt zählt nur noch das eine Gespräch, bei Vossbeck nebenan in 3603.",
+      "Vossbeck führt das Endduell: vier Runden, zwei Treffer. Seine Sätze klingen anders als die von Brust, meinen aber dasselbe. Die Antworten aus dem Training passen.",
+      "Geh in Tür 3603 (Kantinenverwaltung) und gib das Formblatt 17/V ab. Such in jeder Runde im Phrasenbuch die Antwort, die auf denselben Einwand passt: Tradition, Vorgesetzte oder Sprechzeit. Nach zwei Treffern ist der Tagescode freigegeben.",
     ],
   },
 
@@ -378,6 +381,8 @@ export const HINT_QUESTS: HintQuest[] = [
     priority: 15,
     isActive: (a) =>
       a.hasFlag("protocolReceived") &&
+      // Mit gesperrtem Aufzug kommt niemand in die Lobby.
+      !(a.hasFlag("elevatorMaintBlocked") && !a.hasFlag("elevatorMaintCleared")) &&
       !a.hasFlag("lobbyClearedDay"),
     isResolved: (a) => a.hasFlag("lobbyClearedDay"),
     hints: [
@@ -483,66 +488,14 @@ export const HINT_QUESTS: HintQuest[] = [
       "Frag Kowalk nach ihrer Tochter oder Brust nach dem geltenden Aushang. Sag dann bei Kowalk „Ich habe eine Vollmacht“ und wähl am Ende die neue Antwort. Hast du das Duell gegen Vossbeck schon gewonnen, hilft auch ein Besuch bei ihm in 3603. Bring die Dose anschließend zu Philippe in 2613.",
     ],
   },
-  // ── Optional: Trockensiegel-Abdruck aus der Vollmacht 4317 reiben ─
-  //   Kombination Bleistift-Stumpf + Vollmacht B3 braucht zusätzlich
-  //   ein dünnes Blatt vom Quittungsblock-B. Wer den nicht dabei hat,
-  //   bekommt in der Combine-Reaktion nur einen Hinweis — dieser Tipp
-  //   führt gezielt hin.
-  {
-    id: "act1.siegelAbdruck",
-    title: "Trockensiegel-Abdruck herausreiben (optional)",
-    priority: 53,
-    isActive: (a) =>
-      a.hasItem("pencilStub") &&
-      a.hasItem("b3Authorization") &&
-      !a.hasItem("siegelAbdruck"),
-    isResolved: (a) => a.hasItem("siegelAbdruck") || a.hasFlag("extractedSiegelAbdruck"),
-    hints: [
-      "Der Trockensiegel auf der Vollmacht 4317 lässt sich mit dem Bleistift-Stumpf abreiben — aber Layard braucht dazu ein dünnes, saugendes Blatt.",
-      "Ein Blatt aus dem Blanko-Quittungsblock-B (Kantine, Kowalk-Tresen) ist genau richtig. Ohne den Block passiert bei der Kombination Bleistift + Vollmacht gar nichts Nützliches.",
-      "Hol den Blanko-Quittungsblock-B bei Kowalk. Dann kombiniere im Inventar Bleistift-Stumpf mit der Vollmacht B3 (4317) — Layard reißt selbst ein Blatt vom Block und reibt den Trockensiegel-Abdruck heraus.",
-    ],
-  },
-  {
-    id: "act1.bureaucracyDuel",
-    title: "Bürokratie-Duell — Trainingsfälle gegen Brust",
-    priority: 51,
-    isActive: (a) =>
-      a.hasFlag("knowsVossbeckPath"),
-    isResolved: (a) =>
-      a.hasItem("formblatt17V") ||
-      a.hasItem("formblatt17VForged") ||
-      a.hasFlag("duelEndgameWon"),
-    hints: [
-      "Kowalk hat dir den Weg erklärt. Der nächste Schritt ist nicht Vossbeck, sondern Brust — am rechten Tresen der Kantine 3602.",
-      "Sprich Brust an und wähle „Trainingsfall“. Jeder Trainingsfall ergänzt dein Phrasenbuch — verlierst du, lernst du den Konter trotzdem (Brust nennt ihn dir selbst).",
-      "Geh in die Kantine 3602, sprich Brust an, wähle „Trainingsfall“ und gewinn drei in Folge — die ersten drei kommen immer in derselben Reihenfolge und werden schwerer. Wie viele du hast, sagt dir Brust. Danach händigt er dir Formblatt 17/V aus, mit dem dich Vossbeck in 3603 annimmt.",
-    ],
-  },
-  {
-    id: "act1.vossbeckEndgame",
-    title: "Endduell gegen Vossbeck",
-    priority: 52,
-    isActive: (a) =>
-      a.hasItem("formblatt17V") || a.hasItem("formblatt17VForged"),
-    isResolved: (a) =>
-      a.hasFlag("duelEndgameWon") ||
-      a.hasFlag("vossbeckGaveCode") ||
-      a.hasFlag("calledForCode"),
-    hints: [
-      "Vossbeck sitzt nebenan in der Kantinenverwaltung — Tür 3603 im Korridor 36, direkt neben der Kantine. Mit dem Formblatt 17/V in der Hand nimmt er dich an.",
-      "Vier Runden, zwei Treffer. Bei Sieg gibt Vossbeck den Tagescode frei. Er liegt dann im Verteiler der Leitstelle, nicht in deinem Postfach.",
-      "Vossbecks Phrasen sind neu formuliert, treffen aber dieselben Muster wie Brusts (Tradition, Vorgesetzten-Drohung, Sprechzeit). Die Konter aus dem Training passen sinngemäß — wer dort fleißig war, hat sie im Phrasenbuch.",
-    ],
-  },
 
   // ════════════════════════════════════════════════════════════════
   // AKT II — kritischer Pfad (Eröffnung)
   // ════════════════════════════════════════════════════════════════
   {
     id: "act2.visitInsa",
-    title: "Akt II — Insa in der Leitstelle besuchen",
-    priority: 20,
+    title: "Akt II — Insa in der Leitstelle besuchen (optional)",
+    priority: 24.5,
     isActive: (a) => a.hasFlag("act2Started") && !a.hasFlag("insaAct2BriefingDone"),
     isResolved: (a) => a.hasFlag("insaAct2BriefingDone"),
     hints: [
@@ -586,6 +539,19 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Der Empfang hat dir eine Zimmernummer genannt.",
       "Zimmer 5011, die Treppe hinauf. Du entscheidest bei jeder Frage, was du offenlegst. Es gibt keine falsche Antwort.",
+    ],
+  },
+  // Ohne Brief gibt es am Samstag keine Suche (`warnbriefWaiting`).
+  {
+    id: "act2.askAround",
+    title: "Akt II — Wer sendet da? (optional)",
+    priority: 24,
+    isActive: (a) => a.hasFlag("act2LetterPickedUp"),
+    isResolved: (a) => warnbriefWaiting(a) || a.hasFlag("gotWarnbrief"),
+    hints: [
+      "Für den Bericht musst du nicht wissen, woher das Radio sendet. Wenn du es selbst wissen willst, frag heute. Am Samstag ist es zu spät, damit anzufangen.",
+      "In E71, Korridor 11, wohnen drei Leute, die etwas wissen: Setsuko Arai (1102), Walter Grewe (1103) und Hanne Brodersen (1104). Frag nach, auch wenn sie ausweichen.",
+      "Es gibt zwei Wege. Kurz: Frag Walter nach den Resonanz-Überlastungen und dann, was in der Richtung steht. Frag Setsuko nach den Punkten, nach Essen und Körper und danach, ob das noch andere so machen wie sie. Bleib dran, und nicht dienstlich. Lass dich außerdem in Zimmer 5011 aufnehmen. Lang: Bring Hanne zum Erzählen, bis sie vom Erfinder spricht, und ruf ihn an. Danach liegt in Wohnung 2611 Post.",
     ],
   },
   {
@@ -754,8 +720,8 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) => a.hasFlag("act3QuietDone"),
     hints: [
       "Mira in 4601 will eine Stunde, in der auf Korridor 46 nichts läuft. Fragen musst du. Jeder Nachbar hat etwas, das ein anderer brauchen kann.",
-      "Roald in 4604 braucht ein Netz, und in 4602 hängt eins an der Klinke. In 4605 fehlen Schachfiguren. Sieh dir an, was Roald dir schenkt: Es steht von allein.",
-      "Hol das Einkaufsnetz in 4602 und bring es Roald in 4604. Stell seine Sicherungen in 4605 auf das Brett. Erzähl der Frau in 4602 von den fehlenden Königen. Danach zu Mira, und horch an 4603.",
+      "Sag zuerst Mira zu. Roald in 4604 braucht dann ein Netz, und in 4602 hängt eins an der Klinke. In 4605 fehlen Schachfiguren. Sieh dir an, was Roald dir schenkt: Es steht von allein.",
+      "Sag Mira: „Ich frage sie.“ Sprich dann mit Roald in 4604. Erst danach kannst du dir in 4602 das Einkaufsnetz leihen. Bring es Roald, und stell seine Sicherungen in 4605 auf das Brett. Erzähl der Frau in 4602 von den fehlenden Königen. Danach zu Mira, und horch an 4603.",
     ],
   },
   {
@@ -767,6 +733,20 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Hundertzwanzig Radios, bezahlt mit einem Bankscheck. Wer kennt den Mann, der sie verkauft hat?",
       "Sprich mit Hanne Brodersen in Wohnung 1104, Gebäude E71.",
+    ],
+  },
+  // Die Tür steht fest, aber noch weiß Layard nicht, wen er fragen soll.
+  // Wer bei Elsner war, bekommt stattdessen „Wer hat die Radios bezahlt?“.
+  {
+    id: "act3.whoOpens",
+    title: "Akt III — Wer sitzt hinter 4603?",
+    priority: 32,
+    isActive: (a) => searching(a) && doorKnown(a) && !a.hasFlag("elsnerOrderTold"),
+    isResolved: (a) => setsukoSuspected(a) || a.hasFlag("act3SetsukoAdmitted"),
+    hints: [
+      "Du kennst die Tür, aber nicht die Leute dahinter. Drüben in E71 reden sie offener als hier.",
+      "Setsuko Arai in Wohnung 1102, Korridor 11, kennt jeden, der sich nicht an Vorschriften hält.",
+      "Frag Setsuko nach den Punkten, nach Essen und Körper und danach, ob das noch andere so machen wie sie. Bleib dran, und sag nicht, dass du dienstlich fragst. Sprich sie danach auf Tür 4603 an.",
     ],
   },
   {
@@ -808,7 +788,7 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) => a.hasFlag("act3KoraConvinced") || studioClosing(a),
     hints: [
       "Kora will, dass nachts niemand allein ist. Weiß sie, dass ihr jemand geantwortet hat?",
-      "Dazu musst du den Nachbarn aus 2615 besucht haben: Zimmer 1536 in E71. Dr. Okwu in 1532 erlaubt es. Wie schnell er geklopft hat, steht auf dem Blatt der Sanitäter in seiner Nachttischschublade. Du kannst 4603 verlassen und wiederkommen.",
+      "Dazu musst du den Nachbarn aus 2615 besucht haben: Zimmer 1536 in E71. Dr. Okwu in 1532 erlaubt es. Wie schnell er geklopft hat, steht auf dem Blatt der Sanitäter in seiner Nachttischschublade, und auch im Bericht, den Philippe dir am Donnerstag vielleicht gegeben hat. Du kannst 4603 verlassen und wiederkommen.",
       "Zwölf Schläge in der Minute sind einer alle fünf Sekunden. Vergleiche das mit dem Bandplan an der Wand: Es ist Band 4. Sag Kora: „In 2615 hat jemand geantwortet.“",
     ],
   },
@@ -927,7 +907,7 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Mira testet dich, ohne es zu sagen. Es geht darum, ob du liest, was an den Wänden hängt.",
       "Auf ihrem Rechner liegt ein Text, „manifest.txt“. Und zum Thema Resonanz hängen im ganzen Haus Aushänge.",
-      "Lies „manifest.txt“ auf Miras Rechner und sieh dir einen Aushang zur Resonanz-Hygiene an, zum Beispiel im Korridor 46. Sprich Mira danach in 4601 noch einmal an. Erst das Gespräch entscheidet. War deine Antwort auf ihre Frage die falsche, kannst du sie dir dann noch einmal stellen lassen.",
+      "Auf drei Wegen kommst du an „manifest.txt“: Bring Mira die drei Aushänge, dann lässt sie dich an ihren Rechner. Oder dreh im Keller ihre Heizung auf, dann geht sie aus der Wohnung. Oder tipp an deinem Terminal »telnet mira.zks«. Das Passwort sind die drei Wörter hinter „Z.K.S.“, zusammengeschrieben und mit AE: ZENTRUMKAEFIGSTILLE. Dort dann »cat manifest.txt«. Sieh dir außerdem einen Aushang zur Resonanz-Hygiene an, zum Beispiel im Korridor 46. Sprich Mira danach in 4601 noch einmal an. Erst das Gespräch entscheidet. War deine Antwort auf ihre Frage die falsche, kannst du sie dir dann noch einmal stellen lassen.",
     ],
   },
 
@@ -980,6 +960,18 @@ export function getActiveHints(api: GameApi): HintQuest[] {
  */
 export const HINT_STATE_PREFIX = "hint:";
 
+/** Neues Spiel: Was im letzten aufgedeckt war, soll wieder verborgen sein. */
+export function clearHintState() {
+  if (typeof window === "undefined") return;
+  try {
+    Object.keys(window.sessionStorage)
+      .filter((k) => k.startsWith(HINT_STATE_PREFIX))
+      .forEach((k) => window.sessionStorage.removeItem(k));
+  } catch {
+    // Speicher gesperrt: Dann war auch nichts gemerkt.
+  }
+}
+
 /**
  * Summiert über alle Quests, wie viele Tipp-Stufen der Spieler insgesamt
  * enthüllt hat. Jede gelesene Stufe (1, 2 oder 3) zählt einzeln, also kann
@@ -1015,12 +1007,17 @@ export const HINTS_UI_TEXT = {
   noOpenQuests:
     "Du hast gerade keine offene Aufgabe, zu der ich dir einen Tipp geben könnte. Schau dich um, sprich mit Leuten und lies das Handbuch.",
   questPickerLabel: "Aktuelle Aufgabe",
-  hintLevelLabel: (level: 1 | 2 | 3) =>
-    level === 1 ? "Hinweis 1 — Andeutung"
-    : level === 2 ? "Hinweis 2 — Richtung"
-    : "Hinweis 3 — Lösung",
+  /** Die letzte Stufe ist immer die Lösung, egal wie viele es gibt. */
+  hintLevelLabel: (level: number, total: number) => {
+    const no = total === 1 ? "Hinweis" : `Hinweis ${level}`;
+    return level === total
+      ? `${no} — Lösung`
+      : level === 1
+        ? `${no} — Andeutung`
+        : `${no} — Richtung`;
+  },
   revealNext: "Nächsten Tipp anzeigen",
-  allRevealed: "Du hast alle drei Tipps zu dieser Aufgabe gesehen.",
+  allRevealed: "Mehr Tipps gibt es zu dieser Aufgabe nicht.",
   reset: "Tipps zurücksetzen",
   introHint:
     "Wähle eine Aufgabe und enthülle Schritt für Schritt mehr — nur so weit du musst.",

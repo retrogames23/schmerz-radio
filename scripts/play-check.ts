@@ -65,7 +65,7 @@ const { combineItem } = await import("../src/game/combine");
 const { miraIsHome, persistMiraEndState, computeMiraEndState } =
   await import("../src/game/miraState");
 const { beginCourtDay, courtDay, leaveCourt } = await import("../src/game/dialogs/gericht");
-const { backToFriday } = await import("../src/game/dialogs/samstag");
+const { backToFriday, saturdayDoor } = await import("../src/game/dialogs/samstag");
 const { mapPlaces } = await import("../src/game/mapSector28");
 const { MACHINES } = await import("../src/game/terminal/machines");
 const { STARTER_COUNTERS } = await import("../src/game/bureaucracyDuel");
@@ -541,7 +541,11 @@ class Game {
       for (const place of mapPlaces(api)) {
         const to = place.travelTo;
         if (to && to !== this.scene)
-          offer(`Karte/${place.id}`, () => (courtDay(api) ? leaveCourt(api) : api.goTo(to)));
+          offer(`Karte/${place.id}`, () => {
+            if (courtDay(api)) return leaveCourt(api);
+            if (this.scene === "apartment" && saturdayDoor(api)) return;
+            api.goTo(to);
+          });
       }
     // Handbuch: den Code mit dem Bleistift durchreiben (eigenes Overlay).
     if (

@@ -3,6 +3,7 @@ import { useGame } from "@/game/GameContext";
 import { mapPlaces, type MapPlace } from "@/game/mapSector28";
 import { CloseButton } from "./CloseButton";
 import { courtDay, leaveCourt } from "@/game/dialogs/gericht";
+import { saturdayDoor } from "@/game/dialogs/samstag";
 import { startBusRide } from "@/game/busRideState";
 import { pickBusComposition } from "@/game/busPassengers";
 import { useDevMode } from "@/dev/devMode";
@@ -50,6 +51,8 @@ export function MapOverlay() {
     closeMap();
     // Am Gerichtstag führt jeder Weg über den Ausgang.
     if (courtDay(api)) return leaveCourt(api);
+    // Am Samstag geht Layard zuerst durch die Wohnungstür, sonst beginnt die Suche nie.
+    if (scene === "apartment" && saturdayDoor(api)) return;
     if (place.farAway) {
       beginRide(place.travelTo, place.label);
       return;
