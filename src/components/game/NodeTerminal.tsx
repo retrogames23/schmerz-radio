@@ -284,6 +284,9 @@ export function NodeTerminal() {
             kind: "warn",
           },
           { text: "   16:30  Beide Eintragungen: dieselbe Paraphe.", delayMs: 420, kind: "warn" },
+          { text: "   ─── Altbestand E67, Korridor 26 ───", delayMs: 380, kind: "system" },
+          { text: "   12.04.89  Meldung, Wohnung 2614 — nicht bearbeitet.", delayMs: 340 },
+          { text: "   03.91     Meldung eingesehen. Kein Vermerk.", delayMs: 420, kind: "warn" },
           { text: "   ─── Beteiligte im Bestand ───", delayMs: 380, kind: "system" },
           {
             text: "   MARSCHKE, B.  — 12 eigenmächtige Wartungsfahrten",

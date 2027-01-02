@@ -639,7 +639,7 @@ export const NET_HOSTS: NetHost[] = [
       out["gemeldet.log"] = [
         "── meldungs-archiv, h. vint ──────────────────",
         "",
-        "12.04.1989  bewohner, drei türen weiter. lötarbeiten,",
+        "12.04.1989  bewohner, auf diesem gang. lötarbeiten,",
         "            kabel aus dem fenster in den lichtschacht.",
         "            status: nicht bearbeitet.",
         "            ergebnis für meldende: keine reaktion.",

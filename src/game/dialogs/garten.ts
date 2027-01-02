@@ -1,4 +1,5 @@
 import type { DialogChoice, DialogTree, GameApi, StoryFlag } from "../types";
+import { meldungAngebot2614, meldungNachspiel2614 } from "./meldung";
 import { l, tree } from "./zeilen";
 
 /**
@@ -37,6 +38,8 @@ export function gardenDoor2614(api: GameApi): boolean {
     api.startDialog("ennisSchild");
     return true;
   }
+  const home = !api.hasFlag("act3Started") || gardenDay(api);
+  if (home && meldungNachspiel2614(api)) return true;
   if (gardenDay(api) && api.hasFlag("gardenList") && !api.hasFlag("gardenLetter")) {
     api.startDialog("ennisBrief");
     return true;
@@ -45,6 +48,7 @@ export function gardenDoor2614(api: GameApi): boolean {
     api.startDialog("ennisMorgen");
     return true;
   }
+  if (home && meldungAngebot2614(api)) return true;
   if (api.hasFlag("gardenEnnisTold")) {
     api.showText(["Layard klopft nicht. Drinnen pfeift Ennis. Diesmal fängt er vorn an."]);
     return true;

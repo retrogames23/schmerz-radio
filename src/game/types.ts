@@ -385,6 +385,30 @@ export type StoryFlag =
   | "gardenInvited"
   /** Ennis weiß Ort und Uhrzeit. */
   | "gardenEnnisTold"
+  // ── Die Meldung von 1989 (dialogs/meldung.ts) ──
+  /** Helka hat vom Kupferdraht am Kabel erzählt. */
+  | "helkaToldWire"
+  /** Layard hat zu Helka gesagt, er habe geraten. */
+  | "meldungGuessed"
+  /** Helka weiß, dass Layard Korr erkannt hat. */
+  | "meldungHelkaKnows"
+  /** Layard hat Helka gebeten, es Ennis selbst zu sagen. */
+  | "meldungHelkaAsked"
+  /** Layard hat Helka angekündigt, es Ennis zu sagen. */
+  | "meldungWillTell"
+  /** Ennis weiß von der Meldung, aber nicht, von wem sie kam. */
+  | "meldungEnnisAsked"
+  /** Ennis weiß es von Layard. */
+  | "meldungEnnisTold"
+  | "meldungEnnisToldSaturday"
+  /** Nacht auf Samstag: Helka war bei Ennis / nur vor seiner Tür. */
+  | "meldungHelkaWent"
+  | "meldungHelkaTried"
+  /** Samstag, je einmal gesehen. */
+  | "meldungStimmen"
+  | "meldungSchildSeen"
+  | "meldungHelkaSaturday"
+  | "meldungEnnisSaturday"
   // Akt 1, Erweiterung: defekter Aufzug nach Protokoll-Übergabe.
   // Anfangs setzt das System (post-protocolReceived) eine Wartungssperre
   // 4711, die nur über Bodos Hausmeister-Account gelöscht werden kann.

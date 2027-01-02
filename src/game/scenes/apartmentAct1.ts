@@ -1,3 +1,4 @@
+import { meldungDoor2610, startEilpost } from "../dialogs/meldung";
 import { gardenDoor2614 } from "../dialogs/garten";
 import { elsnerCallId } from "../dialogs/elsner";
 import { evening, folderWaiting, takeFolder } from "../dialogs/bericht";
@@ -1182,9 +1183,10 @@ export const apartmentAct1Scenes: Record<string, Scene> = {
         kind: "talk",
         onUse: (api) => {
           if (api.hasFlag("metHelka") && api.hasItem("eilpostBuechse")) {
-            api.startDialog("helkaEilpost");
+            startEilpost(api);
             return;
           }
+          if (api.hasFlag("metHelka") && meldungDoor2610(api)) return;
           if (
             api.hasFlag("metHelka") &&
             tryPhoneRefusal(api, "askedHelkaPhone", "helkaPhoneRefusal", "helkaPhoneRefusalShort")

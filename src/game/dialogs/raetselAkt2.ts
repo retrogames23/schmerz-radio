@@ -1,3 +1,4 @@
+import { startEilpost } from "./meldung";
 import type { DialogChoice, DialogLine, DialogTree, GameApi } from "../types";
 import { l, tree } from "./zeilen";
 
@@ -183,7 +184,8 @@ export function combineAct2(api: GameApi, item: string, target: string): boolean
     // Beim ersten Klopfen stellt man sich erst vor.
     const known = api.hasFlag("metHelka");
     api.setFlag("metHelka");
-    api.startDialog(known ? "helkaEilpost" : "helkaAtDoor");
+    if (known) startEilpost(api);
+    else api.startDialog("helkaAtDoor");
     return true;
   }
   if (item === "kasseNotiz" && target === "setsuko") {

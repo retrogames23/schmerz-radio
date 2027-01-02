@@ -69,7 +69,7 @@ const GREETINGS: Greeting[] = [
     text: "Ach, Sie. Am Vormittag. Das ist neu. Die meisten Leute auf diesem Gang kenne ich nur am Geräusch ihrer Tür am Abend.",
     flag: "helkaAct2Greeted",
     known: "helkaKnownAct1",
-    trees: ["helkaSmalltalk", "helkaSmalltalk2", "helkaHeidegger", "helkaHeideggerShort"],
+    trees: ["helkaSmalltalk", "helkaSmalltalk2", "helkaHeidegger", "helkaHeideggerShort", "helkaNachtrag", "helkaDraht"],
   },
   {
     speaker: "ENNIS",

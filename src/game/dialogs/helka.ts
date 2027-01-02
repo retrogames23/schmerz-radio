@@ -163,6 +163,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
   helkaSmalltalk2: {
     id: "helkaSmalltalk2",
     start: "hs21",
+    onEnd: (api) => api.setFlag("helkaToldWire"),
     lines: {
       hs21: {
         id: "hs21",
@@ -173,7 +174,13 @@ export const helkaDialogs: Record<string, DialogTree> = {
       hs22: {
         id: "hs22",
         speaker: "HELKA",
-        text: "1989 habe ich einmal einen Bewohner gemeldet. Er hatte sich etwas zusammengelötet, ein Kabel lief bei ihm aus dem Fenster in den Lichtschacht. Ich habe bis heute nicht verstanden, wozu. Es ist nichts passiert. Mit ihm nicht. Mit der Meldung nicht. Mit mir auch nicht — und das hat mir am meisten zu denken gegeben.",
+        text: "1989 habe ich einmal einen Bewohner gemeldet. Er hatte sich etwas zusammengelötet, ein Kabel lief bei ihm aus dem Fenster in den Lichtschacht. Sehr ordentlich angebunden, mit Kupferdraht, drei Windungen. Ich habe noch gedacht: So jemand macht nichts Verbotenes.",
+        next: "hs22b",
+      },
+      hs22b: {
+        id: "hs22b",
+        speaker: "HELKA",
+        text: "Gemeldet habe ich ihn trotzdem. Es ist nichts passiert. Mit ihm nicht. Mit der Meldung nicht. Mit mir auch nicht — und das hat mir am meisten zu denken gegeben.",
         next: "hs23",
       },
       hs23: {
@@ -185,7 +192,7 @@ export const helkaDialogs: Record<string, DialogTree> = {
       hs24: {
         id: "hs24",
         speaker: "HELKA",
-        text: "Er wohnt noch hier. Drei Türen weiter. Er weiß es nicht. Ich weiß es. Sie wissen es jetzt auch.",
+        text: "Er hat noch zwei Jahre hier gewohnt, auf diesem Gang. Dann wurde er versetzt. Das eine hat mit dem anderen nichts zu tun. So habe ich es mir abgelegt.",
         choices: [
           {
             text: "Kowalk sagt, Sie haben Brust mal im Phrasen-Duell stehen lassen. Womit?",

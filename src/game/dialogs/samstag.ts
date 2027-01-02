@@ -1,5 +1,6 @@
 import { SATURDAY_GREETED } from "./act2Greetings";
 import { GARDEN_SATURDAY_FLAGS } from "./garten";
+import { clearMeldungSaturday, meldungNight } from "./meldung";
 import type { DialogTree, GameApi, StoryFlag } from "../types";
 import { evidenceGiven } from "./bericht";
 import { STUDIO_FLAGS, studioOver } from "./studio";
@@ -44,6 +45,7 @@ export function backToFriday(api: GameApi) {
     api.clearFlag(f),
   );
   api.clearFlag("ralfToldPaint");
+  clearMeldungSaturday(api);
   clearCourt(api);
   api.removeItem("miraEinkauf");
   api.removeItem("okwuListe");
@@ -122,6 +124,7 @@ export const samstagDialogs: Record<string, DialogTree> = {
               // Ältere Spielstände tragen das Ende 4 noch vom letzten Mal.
               a.clearFlag("act3Ending4Seen");
               a.markFriday();
+              meldungNight(a);
               a.setFlag("act3Started");
               a.startCutscene("act3Morning");
             },

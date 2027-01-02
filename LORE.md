@@ -634,3 +634,10 @@ vorgetragene Härte, Verwaltung als Tragödie und Geborgenheit zugleich.
 - **2027-01-01** — Helka ist Anfang sechzig: Lehre mit sechzehn, 41 Jahre
   Verwaltung, die letzten davon im Archiv, bis nach 1991. Die Bibliothek 1101
   hat dienstags und donnerstags von 17 bis 19 Uhr geöffnet, sonntags 10 bis 12.
+- **2027-01-02** — Die Meldung (`docs/HELKA_PLAN.md`): Der Bewohner, den Helka
+  am 12.4.1989 gemeldet hat, war R. Korr (2614), der Vater von Ennis. Sein Kabel
+  war eine Antenne; abends kam eine Melodie herein, der Empfang riss immer in der
+  Mitte ab. Die Meldung blieb „nicht bearbeitet“ und wurde im März 1991 noch
+  einmal eingesehen. Versetzt wurde Korr wegen eines Flugblatts. Ob die Meldung
+  mitgezählt hat, bleibt offen und wird nirgends aufgelöst. Ennis und Layard
+  wissen davon nur, was Layard herausfindet und weitersagt.

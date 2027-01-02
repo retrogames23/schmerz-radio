@@ -1,6 +1,7 @@
 # Die Meldung: Bauplan für das Helka-Dilemma
 
-Stand: 2.1.2027. Entwurf, noch nichts gebaut. Offene Entscheidungen: Abschnitt 9.
+Stand: 2.1.2027. Etappe 1 ist gebaut, Etappe 2 offen. Alle vier Entscheidungen aus Abschnitt 9 sind
+wie empfohlen getroffen.
 
 ## 1. Worum es geht
 
@@ -142,7 +143,7 @@ Die Antenne erklärt er auf Nachfrage selbst: „Bis zur Mitte kam es immer gut 
 KI-Gespräche. Veröffentlicht wird am besten erst nach Etappe 2, sonst zeigen Garten und
 Abspann noch den alten Stand.
 
-## 9. Offene Entscheidungen
+## 9. Entscheidungen (2.1.2027, alle wie empfohlen)
 
 1. **War die Meldung der Grund für die Versetzung?** Empfehlung: offen lassen. Der
    Grund bleibt das Flugblatt, die Meldung wurde nur wieder hervorgeholt. Sonst ist
