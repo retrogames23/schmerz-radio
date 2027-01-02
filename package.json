@@ -16,7 +16,8 @@
     "quest:solve:llm": "bun --preload ./scripts/bun-asset-loader.mjs scripts/solve-check.mjs --llm",
     "quest:check": "bun scripts/quest-check.mjs",
     "quest:check:llm": "bun --preload ./scripts/bun-asset-loader.mjs scripts/quest-check.mjs --llm",
-    "quest:play": "bun --preload ./scripts/bun-asset-loader.mjs scripts/play-check.ts"
+    "quest:play": "bun --preload ./scripts/bun-asset-loader.mjs scripts/play-check.ts",
+    "i18n:check": "bun scripts/i18n-check.ts"
   },
   "dependencies": {
     "@lovable.dev/cloud-auth-js": "^1.3.0",

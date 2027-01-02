@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
 import { scenes, useGame } from "@/game/GameContext";
 import { FloatingChatter } from "./FloatingChatter";
@@ -30,6 +31,7 @@ import {
 } from "@/dev/textPatchState";
 
 export function SceneView() {
+  const t = useT();
   const rainEnabled = useRainEnabled();
   const {
     scene,
@@ -340,7 +342,7 @@ export function SceneView() {
           key={bgTry}
           ref={imgRef}
           src={backgroundSrc}
-          alt={current.title}
+          alt={t(current.title, { ctx: scene })}
           fetchPriority="high"
           decoding="async"
           onLoad={() => {
@@ -481,7 +483,7 @@ export function SceneView() {
           type="button"
           onClick={() => setTouchReveal((v) => !v)}
           className="absolute bottom-3 left-3 z-30 tap inline-flex h-10 w-10 items-center justify-center rounded-sm border border-amber-glow/40 bg-background/85 text-amber-glow amber-glow"
-          aria-label={touchReveal ? "Hotspots ausblenden" : "Hotspots einblenden"}
+          aria-label={touchReveal ? t("Hotspots ausblenden") : t("Hotspots einblenden")}
           aria-pressed={touchReveal}
         >
           {touchReveal ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -526,10 +528,10 @@ export function SceneView() {
                 type="button"
                 onClick={() => setShowIntro(false)}
                 className="fade-in pointer-events-auto inline-block cursor-pointer rounded-sm bg-background/85 px-4 py-2"
-                aria-label="Weiter"
+                aria-label={t("Weiter")}
               >
                 <div className="font-display text-2xl text-foreground text-shadow-hard">
-                  {shownTitle}
+                  {t(shownTitle, { ctx: scene })}
                 </div>
               </button>
             );
@@ -565,9 +567,9 @@ export function SceneView() {
                 type="button"
                 onClick={() => setShowIntro(false)}
                 className="fade-in pointer-events-auto mx-auto max-w-2xl cursor-pointer rounded-sm bg-background/85 px-4 py-2 text-left font-display text-sm leading-relaxed text-muted-foreground sm:text-base"
-                aria-label="Weiter"
+                aria-label={t("Weiter")}
               >
-                {shownIntro}
+                {t(shownIntro, { ctx: scene })}
               </button>
             );
           })()}

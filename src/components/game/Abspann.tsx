@@ -1,3 +1,4 @@
+import { translateTexts, useT } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMusic } from "@/audio/MusicPlayer";
 import { useSettings } from "@/audio/SettingsContext";
@@ -118,9 +119,14 @@ export function Abspann({
   has: (f: StoryFlag) => boolean;
   onDone: () => void;
 }) {
+  const t = useT();
+  const ui = useMemo(() => translateTexts(t, ABSPANN_UI_TEXT), [t]);
   // Der Spielstand ändert sich während des Abspanns nicht.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const panels = useMemo(() => abspannPanels(end, has), [end]);
+  const panels = useMemo(
+    () => abspannPanels(end, has).map((p) => ({ ...p, lines: p.lines.map((line) => t(line)) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [end, t],
+  );
   const holds = useMemo(() => abspannHolds(panels), [panels]);
   const [idx, setIdx] = useState(0);
   const onDoneRef = useRef(onDone);
@@ -176,7 +182,7 @@ export function Abspann({
                   className="block max-h-[56cqh] w-auto max-w-full"
                 />
                 <span aria-hidden className="abspann-stamp">
-                  {ABSPANN_UI_TEXT.stamp}
+                  {ui.stamp}
                 </span>
               </div>
             </div>
@@ -192,10 +198,10 @@ export function Abspann({
       ) : (
         <div key="titel" className="abspann-fade space-y-6">
           <div className="font-display text-2xl tracking-[0.3em] text-amber-glow amber-glow sm:text-4xl">
-            {ABSPANN_UI_TEXT.title}
+            {ui.title}
           </div>
-          <p className="text-sm text-muted-foreground">{ABSPANN_UI_TEXT.song}</p>
-          <p className="font-display text-base text-foreground">{ABSPANN_UI_TEXT.thanks}</p>
+          <p className="text-sm text-muted-foreground">{ui.song}</p>
+          <p className="font-display text-base text-foreground">{ui.thanks}</p>
         </div>
       )}
       <button
@@ -206,7 +212,7 @@ export function Abspann({
         }}
         className="absolute right-4 top-4 rounded border border-amber-glow/30 bg-black/50 px-3 py-1.5 font-mono-crt text-xs text-amber-glow/60 hover:text-amber-glow"
       >
-        {ABSPANN_UI_TEXT.skip}
+        {ui.skip}
       </button>
     </div>
   );

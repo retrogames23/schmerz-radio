@@ -4,6 +4,7 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/auth/AuthContext";
 import { MailLinkDialog } from "@/auth/MailLinkDialog";
+import { useLangFromUrl } from "@/i18n";
 
 function NotFoundComponent() {
   return (
@@ -123,6 +124,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  useLangFromUrl();
   useEffect(() => {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);

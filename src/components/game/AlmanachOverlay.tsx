@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { translateChapters, translateTexts, useT } from "@/i18n";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ALMANACH_CHAPTERS,
   ALMANACH_SUBTITLE,
@@ -25,7 +26,10 @@ interface Props {
  * dazukommt.
  */
 export function AlmanachOverlay({ open, onClose }: Props) {
-  const [chapterId, setChapterId] = useState<string>(ALMANACH_CHAPTERS[0].id);
+  const t = useT();
+  const chapters = useMemo(() => translateChapters(t, ALMANACH_CHAPTERS), [t]);
+  const uiText = useMemo(() => translateTexts(t, ALMANACH_UI_TEXT), [t]);
+  const [chapterId, setChapterId] = useState<string>(chapters[0].id);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -48,14 +52,14 @@ export function AlmanachOverlay({ open, onClose }: Props) {
   if (!open) return null;
 
   const chapter =
-    ALMANACH_CHAPTERS.find((c) => c.id === chapterId) ?? ALMANACH_CHAPTERS[0];
+    chapters.find((c) => c.id === chapterId) ?? chapters[0];
 
   return (
     <div
       className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 px-3 py-4 phone:p-0"
       onClick={onClose}
       role="dialog"
-      aria-label={ALMANACH_UI_TEXT.ariaLabel}
+      aria-label={uiText.ariaLabel}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -74,13 +78,13 @@ export function AlmanachOverlay({ open, onClose }: Props) {
 
         <aside className="hidden w-56 phone:w-[calc(190px*var(--tb))] shrink-0 flex-col border-r-2 border-[#caa861] bg-[#ead8a8] p-4 sm:flex">
           <div className="font-display text-[13px] uppercase tracking-[0.16em] text-[#6b4a16]">
-            {ALMANACH_UI_TEXT.contents}
+            {uiText.contents}
           </div>
           <div className="mt-1 font-mono-crt text-[12px] uppercase tracking-[0.12em] text-[#6b4a16]">
-            {ALMANACH_UI_TEXT.chaptersUnit(ALMANACH_CHAPTERS.length)}
+            {uiText.chaptersUnit(chapters.length)}
           </div>
           <nav className="mt-3 flex flex-1 flex-col gap-1 overflow-y-auto pr-1">
-            {ALMANACH_CHAPTERS.map((c) => {
+            {chapters.map((c) => {
               const active = c.id === chapter.id;
               return (
                 <button
@@ -101,7 +105,7 @@ export function AlmanachOverlay({ open, onClose }: Props) {
             })}
           </nav>
           <div className="mt-3 border-t border-[#caa861] pt-2 font-mono-crt text-[11px] uppercase tracking-[0.12em] text-[#6b4a16]">
-            {ALMANACH_UI_TEXT.edition}
+            {uiText.edition}
           </div>
         </aside>
 
@@ -110,9 +114,9 @@ export function AlmanachOverlay({ open, onClose }: Props) {
             value={chapter.id}
             onChange={(e) => setChapterId(e.target.value)}
             className="tap-row rounded-sm border border-[#6b4a16] bg-[#f4e8c8] px-2 py-1 font-mono-crt text-xs text-[#2a1c0a]"
-            aria-label={ALMANACH_UI_TEXT.chapterSelectLabel}
+            aria-label={uiText.chapterSelectLabel}
           >
-            {ALMANACH_CHAPTERS.map((c) => (
+            {chapters.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.shortTitle}
               </option>
@@ -123,10 +127,10 @@ export function AlmanachOverlay({ open, onClose }: Props) {
         <div className="flex flex-1 flex-col">
           <header className="border-b-2 border-[#caa861] bg-[#ead8a8] px-6 py-3 pt-16 pr-12 sm:pt-3 phone:pr-[calc(60px*var(--tb))]">
             <div className="font-mono-crt text-[13px] uppercase tracking-[0.16em] text-[#6b4a16]">
-              {ALMANACH_TITLE}
+              {t(ALMANACH_TITLE)}
             </div>
             <div className="mt-0.5 font-display text-[13px] italic tracking-wide text-[#5a4015]">
-              {ALMANACH_SUBTITLE}
+              {t(ALMANACH_SUBTITLE)}
             </div>
           </header>
 
@@ -172,10 +176,13 @@ function ChapterPager({
   chapter: AlmanachChapter;
   onPick: (id: string) => void;
 }) {
-  const idx = ALMANACH_CHAPTERS.findIndex((c) => c.id === chapter.id);
-  const prev = idx > 0 ? ALMANACH_CHAPTERS[idx - 1] : null;
+  const t = useT();
+  const chapters = useMemo(() => translateChapters(t, ALMANACH_CHAPTERS), [t]);
+  const uiText = useMemo(() => translateTexts(t, ALMANACH_UI_TEXT), [t]);
+  const idx = chapters.findIndex((c) => c.id === chapter.id);
+  const prev = idx > 0 ? chapters[idx - 1] : null;
   const next =
-    idx < ALMANACH_CHAPTERS.length - 1 ? ALMANACH_CHAPTERS[idx + 1] : null;
+    idx < chapters.length - 1 ? chapters[idx + 1] : null;
   return (
     <div className="flex items-center justify-between font-mono-crt text-[13px] text-[#5a4015]">
       <div>
@@ -188,11 +195,11 @@ function ChapterPager({
             ◂ {prev.shortTitle}
           </button>
         ) : (
-          <span className="opacity-40">{ALMANACH_UI_TEXT.pagerStart}</span>
+          <span className="opacity-40">{uiText.pagerStart}</span>
         )}
       </div>
       <div className="opacity-70">
-        {ALMANACH_UI_TEXT.pagerOf(idx + 1, ALMANACH_CHAPTERS.length)}
+        {uiText.pagerOf(idx + 1, chapters.length)}
       </div>
       <div>
         {next ? (
@@ -204,7 +211,7 @@ function ChapterPager({
             {next.shortTitle} ▸
           </button>
         ) : (
-          <span className="opacity-40">{ALMANACH_UI_TEXT.pagerEnd}</span>
+          <span className="opacity-40">{uiText.pagerEnd}</span>
         )}
       </div>
     </div>

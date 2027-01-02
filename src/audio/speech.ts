@@ -2,6 +2,7 @@
  * Sprachausgabe: spielt gespeicherte Aufnahmen ab. Fehlt eine, spricht die
  * Stimme des Browsers. Das Spiel selbst erzeugt nie eine Aufnahme.
  */
+import { getLang, LOCALES } from "@/i18n";
 import { getCachedAudio, setCachedAudio } from "./ttsCache";
 import {
   PROFILES,
@@ -80,13 +81,14 @@ function browserFallback(text: string, volume: number, narrator: boolean): Promi
   const synth = window.speechSynthesis;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "de-DE";
+  const lang = getLang();
+  u.lang = LOCALES[lang];
   u.volume = volume;
 
   // Für den Erzähler eine möglichst natürliche deutsche Stimme wählen.
   // Andere Sprecher behalten die System-Default — die TTS-Stimmen sind
   // ohnehin der Normalfall, der Browser-Fallback nur ein Notnagel.
-  if (narrator) {
+  if (narrator && lang !== "en") {
     const voice = pickNarratorVoice();
     if (voice) {
       u.voice = voice;
@@ -159,7 +161,7 @@ export async function say(
   // Cancel any line currently playing or in-flight.
   stopSpeech();
 
-  const spoken = spokenText(text);
+  const spoken = spokenText(text, getLang() !== "en");
   if (!spoken) return;
 
   const ac = new AbortController();

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { libraryBookByItemId } from "@/game/libraryE71Books";
 import { useEffect, useState } from "react";
 import { useGame } from "@/game/GameContext";
@@ -21,6 +22,7 @@ import type { InventoryItem } from "@/game/types";
 export function Inventory() {
   const { inventory, api, openHandbook, openIdCard, scene, ending } = useGame();
   const ride = useBusRide();
+  const t = useT();
   const drag = useInventoryDrag();
   const isCoarse = useCoarsePointer();
   const [open, setOpen] = useState(false);
@@ -166,8 +168,8 @@ export function Inventory() {
           setDetailId(null);
           setOpen((v) => !v);
         }}
-        title={open ? "Aktentasche schließen" : "Aktentasche öffnen"}
-        aria-label="Inventar"
+        title={open ? t("Aktentasche schließen") : t("Aktentasche öffnen")}
+        aria-label={t("Inventar")}
         className={`tap pointer-events-auto fixed bottom-4 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-sm border-2 transition-all duration-200 ${
           open
             ? "border-amber-glow bg-amber-glow/20 shadow-[0_0_18px_rgba(255,170,60,0.45)]"
@@ -190,20 +192,22 @@ export function Inventory() {
         <div
           className="pointer-events-auto fixed bottom-24 right-4 z-40 flex max-h-[calc(100%-7rem)] w-72 flex-col rounded-sm phone:bottom-4 phone:left-4 phone:right-[calc(60px*var(--tb))] phone:h-[calc(min(260px*var(--tb),100%-2rem))] phone:max-h-none phone:w-auto border-2 border-amber-glow/60 bg-background/95 p-3 shadow-[0_8px_30px_rgba(0,0,0,0.7)] backdrop-blur"
           role="dialog"
-          aria-label="Aktentasche"
+          aria-label={t("Aktentasche")}
         >
           <div className="mb-2 flex items-center justify-between">
             <div className="font-display text-xs uppercase tracking-[0.3em] text-amber-glow/80">
-              Aktentasche
+              {t("Aktentasche")}
             </div>
             <div className="font-mono-crt text-[10px] uppercase tracking-widest text-muted-foreground">
-              {inventory.length} {inventory.length === 1 ? "Ding" : "Dinge"}
+              {t(inventory.length === 1 ? "{n} Ding" : "{n} Dinge", {
+                vars: { n: inventory.length },
+              })}
             </div>
           </div>
 
           {inventory.length === 0 ? (
             <div className="py-6 text-center font-mono-crt text-xs italic text-muted-foreground/70">
-              — leer —
+              — {t("leer")} —
             </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col phone:flex-row phone:gap-4">
@@ -215,8 +219,8 @@ export function Inventory() {
                     <button
                       key={item.id}
                       type="button"
-                      aria-label={item.name}
-                      title={`${item.name} — ${item.description}`}
+                      aria-label={t(item.name)}
+                      title={`${t(item.name)} — ${t(item.description)}`}
                       onPointerDown={(e) => {
                         if (!isCoarse) handleItemPointerDown(e, item);
                       }}
@@ -235,9 +239,9 @@ export function Inventory() {
                             : "border-border hover:border-amber-glow/70 hover:bg-amber-glow/10"
                       }`}
                     >
-                      <ItemIcon id={item.id} size={28} title={item.name} count={item.count} />
+                      <ItemIcon id={item.id} size={28} title={t(item.name)} count={item.count} />
                       <span className="hidden w-full text-center font-mono-crt text-[10px] text-amber-glow/90 phone:line-clamp-2 phone:break-words phone:hyphens-auto">
-                        {item.name}
+                        {t(item.name)}
                       </span>
                       {(item.count ?? 1) > 1 && item.id !== "reichsmark" && (
                         <span className="pointer-events-none absolute -bottom-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-sm border border-amber-glow bg-background px-1 font-mono-crt text-[10px] leading-none text-amber-glow">
@@ -249,10 +253,10 @@ export function Inventory() {
                         className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden w-44 -translate-x-1/2 rounded-sm border border-amber-glow/60 bg-background/95 px-2 py-1.5 text-left font-mono-crt text-[10px] leading-snug text-amber-glow/90 shadow-[0_4px_18px_rgba(0,0,0,0.7)] pointer-fine:group-hover:block"
                       >
                         <span className="block font-display text-[10px] uppercase tracking-[0.15em] text-amber-glow">
-                          {item.name}
+                          {t(item.name)}
                         </span>
                         <span className="mt-0.5 block text-muted-foreground normal-case tracking-normal">
-                          {item.description}
+                          {t(item.description)}
                         </span>
                       </span>
                     </button>
@@ -263,8 +267,8 @@ export function Inventory() {
                 {detail ? (
                   <>
                     <div className="min-h-0 flex-1 overflow-y-auto">
-                      <div className="text-sm text-amber-glow">{detail.name}</div>
-                      <p className="mt-1 text-xs text-foreground">{detail.description}</p>
+                      <div className="text-sm text-amber-glow">{t(detail.name)}</div>
+                      <p className="mt-1 text-xs text-foreground">{t(detail.description)}</p>
                     </div>
                     <div className="mt-2 flex shrink-0 flex-wrap gap-2">
                       <button
@@ -275,7 +279,7 @@ export function Inventory() {
                         }}
                         className="tap min-h-11 flex-1 rounded-sm border-2 border-amber-glow/70 bg-amber-glow/15 px-2 text-xs text-amber-glow active:bg-amber-glow/30"
                       >
-                        Benutzen mit …
+                        {t("Benutzen mit …")}
                       </button>
                       {isReadableItem(detail) && (
                         <button
@@ -286,7 +290,7 @@ export function Inventory() {
                           }}
                           className="tap min-h-11 flex-1 rounded-sm border-2 border-amber-glow/70 bg-amber-glow/15 px-2 text-xs text-amber-glow active:bg-amber-glow/30"
                         >
-                          {detail.id === "painRadio" ? "Öffnen" : "Ansehen"}
+                          {detail.id === "painRadio" ? t("Öffnen") : t("Ansehen")}
                         </button>
                       )}
                     </div>
@@ -294,14 +298,16 @@ export function Inventory() {
                 ) : isCoarse ? (
                   <p className="text-xs">
                     {drag.selectedItem
-                      ? `${drag.selectedItem.name} ist in der Hand. Womit benutzen?`
-                      : "Tippe auf einen Gegenstand."}
+                      ? t("{ding} ist in der Hand. Womit benutzen?", {
+                          vars: { ding: t(drag.selectedItem.name) },
+                        })
+                      : t("Tippe auf einen Gegenstand.")}
                   </p>
                 ) : (
                   <>
-                    Klick: ansehen.
+                    {t("Klick: ansehen.")}
                     <br />
-                    Halten + ziehen: kombinieren.
+                    {t("Halten + ziehen: kombinieren.")}
                   </>
                 )}
               </div>
@@ -319,6 +325,7 @@ export function Inventory() {
  */
 export function DragCursorLayer() {
   const drag = useInventoryDrag();
+  const t = useT();
   if (!drag.dragItem || !drag.cursor) return null;
   return (
     <div
@@ -329,7 +336,7 @@ export function DragCursorLayer() {
       }}
     >
       <div className="rounded-sm border border-amber-glow/80 bg-background/85 p-1 shadow-[0_0_18px_rgba(255,170,60,0.6)]">
-        <ItemIcon id={drag.dragItem.id} size={28} title={drag.dragItem.name} />
+        <ItemIcon id={drag.dragItem.id} size={28} title={t(drag.dragItem.name)} />
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { useMusic } from "@/audio/MusicPlayer";
@@ -73,6 +74,7 @@ function formatRemaining(ms: number) {
  */
 export function BusRide() {
   const ride = useBusRide();
+  const t = useT();
   const { api } = useGame();
   const music = useMusic();
   const { sfxVolume } = useSettings();
@@ -246,7 +248,7 @@ export function BusRide() {
           {/* Businnenraum – bestimmt die Größe der Bühne, nie verzerrt */}
           <img
             src={BUS_COMPOSITIONS[ride.composition]}
-            alt="Innenraum eines abgenutzten Linienbusses mit drei sitzenden Fahrgästen"
+            alt={t("Innenraum eines abgenutzten Linienbusses mit drei sitzenden Fahrgästen")}
             width={1376}
             height={768}
             className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain"
@@ -314,8 +316,8 @@ export function BusRide() {
               key={p.id}
               type="button"
               onClick={() => openTalk(p)}
-              aria-label={`Mit ${p.name} sprechen`}
-              title={p.name}
+              aria-label={t("Mit {name} sprechen", { vars: { name: t(p.name) } })}
+              title={t(p.name)}
               className="cursor-talk group absolute rounded-sm outline-none ring-inset hover:ring-2 hover:ring-amber-glow/45 focus-visible:ring-2 focus-visible:ring-amber-glow"
               style={{
                 left: `${hotspot.x}%`,
@@ -325,7 +327,7 @@ export function BusRide() {
               }}
             >
               <span className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-amber-glow/50 bg-black/80 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.14em] text-amber-glow opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                {p.name}
+                {t(p.name)}
               </span>
             </button>
           ))}
@@ -341,10 +343,10 @@ export function BusRide() {
             >
               <div className="animate-fade-in rounded-md border border-amber-glow/35 bg-[#0d0e0c]/88 px-2.5 py-1.5 shadow-lg backdrop-blur-sm">
                 <div className="font-mono-crt text-[9px] uppercase tracking-[0.18em] text-amber-glow/70">
-                  {BUS_COUPLE_LABEL[chatter.npc]}
+                  {t(BUS_COUPLE_LABEL[chatter.npc])}
                 </div>
                 <p className="text-[12px] leading-snug text-foreground/90 sm:text-[13px]">
-                  {chatter.text}
+                  {t(chatter.text)}
                 </p>
               </div>
             </div>
@@ -353,10 +355,10 @@ export function BusRide() {
           {/* Fahrtanzeige */}
           <div className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-sm border border-amber-glow/40 bg-black/70 px-3 py-1 text-center">
             <div className="font-mono-crt text-[10px] uppercase tracking-[0.28em] text-amber-glow/85 sm:text-xs">
-              Linie 28 · {ride.targetLabel}
+              {t("Linie 28")} · {t(ride.targetLabel)}
             </div>
             <div className="font-mono-crt text-[10px] text-muted-foreground sm:text-[11px]">
-              Ankunft in {formatRemaining(remaining)}
+              {t("Ankunft in {zeit}", { vars: { zeit: formatRemaining(remaining) } })}
             </div>
           </div>
 
@@ -365,7 +367,7 @@ export function BusRide() {
             onClick={arrive}
             className="absolute right-2 top-2 rounded-sm border border-amber-glow/50 bg-black/70 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] text-amber-glow transition-all hover:-translate-y-px hover:border-amber-glow sm:text-xs"
           >
-            Fahrt überspringen
+            {t("Fahrt überspringen")}
           </button>
         </div>
       </div>
@@ -377,10 +379,10 @@ export function BusRide() {
             <div className="flex items-baseline justify-between gap-3">
               <div>
                 <div className="font-display text-sm uppercase tracking-[0.2em] text-amber-glow">
-                  {talking.name}
+                  {t(talking.name)}
                 </div>
                 <div className="font-mono-crt text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                  {talking.kicker}
+                  {t(talking.kicker)}
                 </div>
               </div>
               <button
@@ -391,7 +393,7 @@ export function BusRide() {
                 }}
                 className="rounded-sm border border-border/60 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:border-amber-glow/60 hover:text-amber-glow"
               >
-                Gespräch beenden
+                {t("Gespräch beenden")}
               </button>
             </div>
 
@@ -402,21 +404,21 @@ export function BusRide() {
                     key={i}
                     className="text-[15px] leading-relaxed text-foreground/90"
                   >
-                    {l}
+                    {t(l)}
                   </p>
                 ))}
               </div>
             )}
 
             <div className="mt-3 flex flex-col gap-1.5">
-              {openTopics.map((t) => (
+              {openTopics.map((topic) => (
                 <button
-                  key={t.id}
+                  key={topic.id}
                   type="button"
-                  onClick={() => chooseTopic(talking, t)}
+                  onClick={() => chooseTopic(talking, topic)}
                   className="rounded-sm border border-amber-glow/30 bg-gradient-to-b from-amber-glow/10 to-transparent px-3 py-2 text-left text-sm text-amber-glow/90 transition-all hover:-translate-y-px hover:border-amber-glow/70 hover:text-amber-glow"
                 >
-                  {t.label}
+                  {t(topic.label)}
                 </button>
               ))}
               {path.length > 0 && (
@@ -425,12 +427,12 @@ export function BusRide() {
                   onClick={() => setPath(path.slice(0, -1))}
                   className="rounded-sm border border-border/60 px-3 py-2 text-left text-sm text-muted-foreground transition-all hover:border-amber-glow/60 hover:text-amber-glow"
                 >
-                  Das Thema wechseln.
+                  {t("Das Thema wechseln.")}
                 </button>
               )}
               {openTopics.length === 0 && path.length === 0 && (
                 <p className="text-sm italic leading-relaxed text-muted-foreground">
-                  {talking.farewell}
+                  {t(talking.farewell)}
                 </p>
               )}
             </div>

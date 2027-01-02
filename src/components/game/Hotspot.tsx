@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { memo, useEffect, useRef } from "react";
 import { useGame } from "@/game/GameContext";
 import { useInventoryDrag } from "@/game/InventoryDragContext";
@@ -15,8 +16,11 @@ interface Props {
 }
 
 function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Props) {
-  const { api, setCaption, flags } = useGame();
+  const { api, setCaption, flags, scene } = useGame();
+  const t = useT();
+  /** Deutsch, wie ihn die Kombinationsregeln kennen. Angezeigt wird `shownLabel`. */
   const label = hotspot.labelFn?.(api) ?? hotspot.label;
+  const shownLabel = t(label, { ctx: scene });
   const drag = useInventoryDrag();
   const isCoarse = useCoarsePointer();
   const hoveredRef = useRef(false);
@@ -75,7 +79,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
       type="button"
       onMouseEnter={() => {
         hoveredRef.current = true;
-        setCaption(label);
+        setCaption(shownLabel);
       }}
       onMouseLeave={() => {
         hoveredRef.current = false;
@@ -83,7 +87,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
       }}
       onFocus={() => {
         hoveredRef.current = true;
-        setCaption(label);
+        setCaption(shownLabel);
       }}
       onBlur={() => {
         hoveredRef.current = false;
@@ -138,7 +142,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
         setCaption(null);
         hotspot.onUse(api);
       }}
-      aria-label={label}
+      aria-label={shownLabel}
       data-hotspot={hotspot.id}
       className={`absolute z-20 rounded-sm border transition-colors duration-200 focus:outline-none ${
         drag.activeItem
@@ -158,7 +162,7 @@ function HotspotImpl({ hotspot, reveal = false, directInteraction = false }: Pro
         <span
           className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-sm border border-amber-glow/60 bg-background/85 px-1.5 py-0.5 font-mono-crt text-[10px] leading-none text-amber-glow amber-glow"
         >
-          {label}
+          {shownLabel}
         </span>
       )}
     </button>

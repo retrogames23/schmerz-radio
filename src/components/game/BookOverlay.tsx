@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { translateChapters, translateTexts, useT } from "@/i18n";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { HandbookChapter } from "@/game/e67Handbook";
 import { CloseButton } from "./CloseButton";
 
@@ -29,7 +30,10 @@ interface Props {
  * damit weitere Bücher (z. B. „Die kürzeste Geschichte der Menschheit“)
  * dieselbe Darstellung nutzen können.
  */
-export function BookOverlay({ open, onClose, title, subtitle, chapters, uiText }: Props) {
+export function BookOverlay({ open, onClose, title, subtitle, ...book }: Props) {
+  const t = useT();
+  const chapters = useMemo(() => translateChapters(t, book.chapters), [t, book.chapters]);
+  const uiText = useMemo(() => translateTexts(t, book.uiText), [t, book.uiText]);
 
   const [chapterId, setChapterId] = useState<string>(chapters[0].id);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -74,7 +78,7 @@ export function BookOverlay({ open, onClose, title, subtitle, chapters, uiText }
         <CloseButton
           onClick={onClose}
           tone="amber"
-          label={uiText.closeLabel}
+          label={book.uiText.closeLabel}
           className="absolute right-2 top-2"
         />
 
@@ -129,10 +133,10 @@ export function BookOverlay({ open, onClose, title, subtitle, chapters, uiText }
         <div className="flex flex-1 flex-col">
           <header className="border-b-2 border-[#caa861] bg-[#ead8a8] px-6 py-3 pt-16 pr-12 sm:pt-3 phone:pr-[calc(60px*var(--tb))]">
             <div className="font-mono-crt text-[13px] uppercase tracking-[0.16em] text-[#432c06]">
-              {title}
+              {t(title)}
             </div>
             <div className="mt-0.5 font-display text-[13px] italic tracking-wide text-[#3d2905]">
-              {subtitle}
+              {t(subtitle)}
             </div>
           </header>
 

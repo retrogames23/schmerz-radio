@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { translateChapters, useT } from "@/i18n";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   HANDBOOK_CHAPTERS,
   HANDBOOK_SUBTITLE,
@@ -20,7 +21,9 @@ interface Props {
  *  - Klick außerhalb oder ESC schließt.
  */
 export function HandbookOverlay({ open, onClose }: Props) {
-  const [chapterId, setChapterId] = useState<string>(HANDBOOK_CHAPTERS[0].id);
+  const t = useT();
+  const chapters = useMemo(() => translateChapters(t, HANDBOOK_CHAPTERS), [t]);
+  const [chapterId, setChapterId] = useState<string>(chapters[0].id);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const { api } = useGame();
   const noticed = api.hasFlag("noticedTransferCode");
@@ -48,14 +51,14 @@ export function HandbookOverlay({ open, onClose }: Props) {
   if (!open) return null;
 
   const chapter =
-    HANDBOOK_CHAPTERS.find((c) => c.id === chapterId) ?? HANDBOOK_CHAPTERS[0];
+    chapters.find((c) => c.id === chapterId) ?? chapters[0];
 
   return (
     <div
       className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 px-3 py-4 phone:p-0"
       onClick={onClose}
       role="dialog"
-      aria-label="E67-Handbuch"
+      aria-label={t("E67-Handbuch")}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -75,13 +78,13 @@ export function HandbookOverlay({ open, onClose }: Props) {
         {/* Linke Spalte: Inhaltsverzeichnis */}
         <aside className="hidden w-56 phone:w-[calc(190px*var(--tb))] shrink-0 flex-col border-r-2 border-[#caa861] bg-[#ead8a8] p-4 sm:flex">
           <div className="font-display text-[13px] uppercase tracking-[0.16em] text-[#6b4a16]">
-            Inhalt
+            {t("Inhalt")}
           </div>
           <div className="mt-1 font-mono-crt text-[12px] uppercase tracking-[0.12em] text-[#6b4a16]">
-            {HANDBOOK_CHAPTERS.length} Kapitel
+            {t("{n} Kapitel", { vars: { n: chapters.length } })}
           </div>
           <nav className="mt-3 flex flex-1 flex-col gap-1 overflow-y-auto pr-1">
-            {HANDBOOK_CHAPTERS.map((c) => {
+            {chapters.map((c) => {
               const active = c.id === chapter.id;
               return (
                 <button
@@ -102,7 +105,7 @@ export function HandbookOverlay({ open, onClose }: Props) {
             })}
           </nav>
           <div className="mt-3 border-t border-[#caa861] pt-2 font-mono-crt text-[11px] uppercase tracking-[0.12em] text-[#6b4a16]">
-            7. rev. Fassung
+            {t("7. rev. Fassung")}
           </div>
         </aside>
 
@@ -112,9 +115,9 @@ export function HandbookOverlay({ open, onClose }: Props) {
             value={chapter.id}
             onChange={(e) => setChapterId(e.target.value)}
             className="tap-row rounded-sm border border-[#6b4a16] bg-[#f4e8c8] px-2 py-1 font-mono-crt text-xs text-[#2a1c0a]"
-            aria-label="Kapitel"
+            aria-label={t("Kapitel")}
           >
-            {HANDBOOK_CHAPTERS.map((c) => (
+            {chapters.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.shortTitle}
               </option>
@@ -126,10 +129,10 @@ export function HandbookOverlay({ open, onClose }: Props) {
         <div className="flex flex-1 flex-col">
           <header className="border-b-2 border-[#caa861] bg-[#ead8a8] px-6 py-3 pr-12 phone:pr-[calc(60px*var(--tb))] pt-14 sm:pt-3">
             <div className="font-mono-crt text-[13px] uppercase tracking-[0.16em] text-[#6b4a16]">
-              {HANDBOOK_TITLE}
+              {t(HANDBOOK_TITLE)}
             </div>
             <div className="mt-0.5 font-display text-[13px] italic tracking-wide text-[#5a4015]">
-              {HANDBOOK_SUBTITLE}
+              {t(HANDBOOK_SUBTITLE)}
             </div>
           </header>
 
@@ -147,8 +150,9 @@ export function HandbookOverlay({ open, onClose }: Props) {
                 {hasPencil ? (
                   <>
                     <p className="mb-2">
-                      Layard fährt mit dem Bleistiftstummel die Tesa-Kanten nach.
-                      Der Aushang löst sich in einem Stück ab.
+                      {t(
+                        "Layard fährt mit dem Bleistiftstummel die Tesa-Kanten nach. Der Aushang löst sich in einem Stück ab.",
+                      )}
                     </p>
                     <button
                       type="button"
@@ -172,13 +176,14 @@ export function HandbookOverlay({ open, onClose }: Props) {
                       }}
                       className="rounded-sm border border-[#6b4a16] bg-[#f4e8c8] px-3 py-1 text-[#2a1c0a] hover:bg-[#f0dfb0]"
                     >
-                      ▸ Aushang 7.1 herauslösen
+                      ▸ {t("Aushang 7.1 herauslösen")}
                     </button>
                   </>
                 ) : (
                   <p className="italic">
-                    Die Tesa-Streifen halten fest. Mit einem Bleistift oder etwas
-                    Ähnlichem ließe sich die Klebekante nachfahren.
+                    {t(
+                      "Die Tesa-Streifen halten fest. Mit einem Bleistift oder etwas Ähnlichem ließe sich die Klebekante nachfahren.",
+                    )}
                   </p>
                 )}
               </div>
@@ -217,10 +222,12 @@ function ChapterPager({
   chapter: HandbookChapter;
   onPick: (id: string) => void;
 }) {
-  const idx = HANDBOOK_CHAPTERS.findIndex((c) => c.id === chapter.id);
-  const prev = idx > 0 ? HANDBOOK_CHAPTERS[idx - 1] : null;
+  const t = useT();
+  const chapters = useMemo(() => translateChapters(t, HANDBOOK_CHAPTERS), [t]);
+  const idx = chapters.findIndex((c) => c.id === chapter.id);
+  const prev = idx > 0 ? chapters[idx - 1] : null;
   const next =
-    idx < HANDBOOK_CHAPTERS.length - 1 ? HANDBOOK_CHAPTERS[idx + 1] : null;
+    idx < chapters.length - 1 ? chapters[idx + 1] : null;
   return (
     <div className="flex items-center justify-between font-mono-crt text-[13px] text-[#5a4015]">
       <div>
@@ -237,7 +244,7 @@ function ChapterPager({
         )}
       </div>
       <div className="opacity-70">
-        Seite {idx + 1} / {HANDBOOK_CHAPTERS.length}
+        Seite {idx + 1} / {chapters.length}
       </div>
       <div>
         {next ? (

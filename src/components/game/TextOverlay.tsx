@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useGame } from "@/game/GameContext";
 import { CloseButton } from "./CloseButton";
@@ -56,7 +57,8 @@ export function buildTextPages(lines: string[], compact = false): string[][] {
 }
 
 export function TextOverlay() {
-  const { textOverlay, closeText } = useGame();
+  const { textOverlay, closeText, scene } = useGame();
+  const t = useT();
   const [idx, setIdx] = useState(0);
   const dev = useDevMode();
   const editActive = useEditActive();
@@ -77,7 +79,12 @@ export function TextOverlay() {
   // Anzahl der Seiten (nicht Zeilen) bestimmt das Weiterklicken.
   const patchedLines = textOverlay ? applyTextPatch(textOverlay) : null;
   const pages =
-    patchedLines && !editing ? buildTextPages(patchedLines, compact) : null;
+    patchedLines && !editing
+      ? buildTextPages(
+          patchedLines.map((line) => t(line ?? "", { ctx: scene })),
+          compact,
+        )
+      : null;
   const stepCount = editing
     ? (patchedLines?.length ?? 0)
     : (pages?.length ?? 0);
@@ -249,7 +256,7 @@ export function TextOverlay() {
           advance();
         }}
         className="fade-in max-h-full w-full max-w-3xl cursor-pointer overflow-y-auto rounded-sm border border-amber-glow/40 bg-background/95 px-6 py-5 text-left shadow-[0_0_40px_rgba(0,0,0,0.6)]"
-        aria-label="Weiter"
+        aria-label={t("Weiter")}
       >
         <p className="font-display text-lg leading-relaxed text-foreground text-shadow-hard sm:text-xl">
           {currentPage.map((line, i) => (
@@ -263,7 +270,9 @@ export function TextOverlay() {
           <span>
             {safeIdx + 1} / {total}
           </span>
-          <span className="amber-glow">{isLast ? "▣ Schließen" : "▸ Weiter"}</span>
+          <span className="amber-glow">
+            {isLast ? `▣ ${t("Schließen")}` : `▸ ${t("Weiter")}`}
+          </span>
         </div>
       </button>
       )}

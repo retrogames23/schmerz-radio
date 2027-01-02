@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useGame } from "@/game/GameContext";
@@ -273,6 +274,7 @@ function NeonFlicker({ beatKey }: { beatKey: string }) {
 }
 
 export function ParamedicsCutscene() {
+  const t = useT();
   const { cutscene, endCutscene, api } = useGame();
   const { sfxVolume, musicVolume, musicEnabled } = useSettings();
   const music = useMusic();
@@ -364,7 +366,7 @@ export function ParamedicsCutscene() {
           if (cancelledRef.current) return;
           setLineIdx(li);
           const startedAt = performance.now();
-          await speak(ln.speaker, ln.speech ?? ln.text, sfxVolume);
+          await speak(ln.speaker, t(ln.speech ?? ln.text), sfxVolume);
           if (cancelledRef.current) return;
           const remainingHold = ln.hold - (performance.now() - startedAt);
           if (remainingHold > 0) await wait(remainingHold);
@@ -628,7 +630,7 @@ export function ParamedicsCutscene() {
           onClick={finish}
           className="absolute right-4 top-4 rounded border border-amber-glow/40 bg-black/50 px-3 py-1.5 font-mono-crt text-xs text-amber-glow/80 transition-colors hover:bg-black/70 hover:text-amber-glow"
         >
-          Überspringen ⏵⏵
+          {t("Überspringen")} ⏵⏵
         </button>
       </motion.div>
 
@@ -650,7 +652,7 @@ export function ParamedicsCutscene() {
                 transition={{ delay: 0.08, duration: 0.22 }}
                 className="font-mono-crt text-xs uppercase tracking-[0.3em] text-amber-glow/60"
               >
-                {currentLine.speaker === "SYSTEM" ? "—" : currentLine.speaker}
+                {currentLine.speaker === "SYSTEM" ? "—" : t(currentLine.speaker, { ctx: "sprecher" })}
               </motion.div>
               <div
                 className={
@@ -659,7 +661,7 @@ export function ParamedicsCutscene() {
                     : "font-mono-crt text-lg text-amber-glow sm:text-xl"
                 }
               >
-                {currentLine.text}
+                {t(currentLine.text)}
               </div>
             </motion.div>
           )}

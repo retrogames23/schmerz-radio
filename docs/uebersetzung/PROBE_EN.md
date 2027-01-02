@@ -1,8 +1,8 @@
 # Übersetzung: Probe Englisch
 
 Stand: 2.1.2027. Sechs Szenen, knapp 2.700 englische Wörter. Regeln und Wortliste stehen
-in `docs/UEBERSETZUNG.md`. Die Zeilen liegen zusätzlich in
-`docs/uebersetzung/probe-en.json` und können so ins Spiel übernommen werden. Kursiv
+in `docs/UEBERSETZUNG.md`. Die Zeilen liegen seit
+Etappe 1 in `src/i18n/en/dialoge.json` und erscheinen im Spiel mit `?lang=en`. Kursiv
 steht der Nebentext. Wo sich ein Gespräch verzweigt, sind nicht alle Wege dabei.
 
 ## Drei Stellen zur Wahl

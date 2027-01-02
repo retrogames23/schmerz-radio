@@ -196,6 +196,22 @@ Figuren im Haus reden darüber. Das bleibt, auf Englisch als *The Dark Eye* und
 | 6 | Sprachwahl, `/en`, Mails, Bilder durchsehen | bereit für eine zweite Sprache |
 | 7 | Akt I auf Englisch als Probe, dann der Rest | Englische Ausgabe |
 
+**Stand:** Etappe 1 ist gebaut.
+
+- `?lang=en` zeigt die vorhandenen englischen Texte, `?lang=xx` die Testsprache,
+  `?lang=de` stellt zurück. Der Browser merkt sich die Wahl. Im Spiel weist nichts
+  darauf hin.
+- Angeschlossen sind Dialoge, Textfenster, Räume, Klickzonen, Aktentasche, Hilfe und
+  Tipps, Bücher, Fernseher, Busfahrt, Zwischensequenzen und Abspann.
+- Englisch gibt es bisher die Probe aus `PROBE_EN.md` und die Knöpfe dieser Fenster.
+  Alles andere bleibt auf Deutsch stehen.
+- `bun run i18n:check` zählt je Bereich, was fehlt. Mit `--offen` nennt es die Stellen,
+  die Etappe 2 umbaut: fest verdrahtete Texte und Sätze mit eingesetzten Werten.
+- Neue Knöpfe und Hinweise in diesen Fenstern laufen durch `t("…")`. Ein Test schlägt
+  an, wenn die Übersetzung fehlt oder ein Schlüssel nicht mehr im Spiel steht.
+- Noch offen: die Zufallspartien in der Testsprache (Abschnitt 8). Sie kommen mit
+  Etappe 2, denn vorher melden sie nur, was `--offen` schon nennt.
+
 Nach jeder Etappe lässt sich veröffentlichen, denn auf Deutsch ändert sich nichts
 Sichtbares. Die Sprachwahl erscheint erst, wenn eine Übersetzung fertig ist.
 

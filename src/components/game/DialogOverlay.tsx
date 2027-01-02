@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { markAsked, wasAsked } from "@/game/askedChoices";
 import { useEffect, useMemo, useRef } from "react";
 import { useGame } from "@/game/GameContext";
@@ -22,6 +23,7 @@ export function DialogOverlay() {
   const { dialogId, dialogLineId, advanceDialog, closeDialog, radioActive, api, openFreeChat } =
     useGame();
   const { ttsEnabled } = useSettings();
+  const t = useT();
   const dev = useDevMode();
   const editActive = useEditActive();
   useDialogPatchTick();
@@ -122,9 +124,9 @@ export function DialogOverlay() {
       stopSpeech();
       return;
     }
-    speak(shown.speaker, shown.text);
+    speak(shown.speaker, t(shown.text, { ctx: dialogId ?? undefined }));
     return () => stopSpeech();
-  }, [shown, ttsEnabled, editing]);
+  }, [shown, ttsEnabled, editing, t, dialogId]);
 
   // Tastatur: Space/Enter → weiter (wenn keine Auswahl ansteht)
   useEffect(() => {
@@ -422,20 +424,20 @@ export function DialogOverlay() {
                 speakerColor[shown.speaker] ?? "text-foreground"
               }`}
             >
-              {shown.speaker}
+              {t(shown.speaker, { ctx: "sprecher" })}
             </span>
           )}
           {showFreeMode && persona && (
             <button
               type="button"
-              title="Wechsle ins freie Gespräch (lokales KI-Modell)"
+              title={t("Wechsle ins freie Gespräch (lokales KI-Modell)")}
               onClick={(e) => {
                 e.stopPropagation();
                 enterFreeChat();
               }}
               className="mr-6 font-mono-crt text-[10px] uppercase tracking-widest text-amber-glow/60 transition hover:text-amber-glow"
             >
-              ▸ Frei reden …
+              ▸ {t("Frei reden …")}
             </button>
           )}
         </div>
@@ -532,11 +534,11 @@ export function DialogOverlay() {
         ) : (
           <>
             <p className="font-display text-lg leading-relaxed text-foreground text-shadow-hard">
-              {shown.text}
+              {t(shown.text, { ctx: tree.id })}
             </p>
             {shown.subtext && (
               <p className="slow-fade-in mt-3 font-mono-crt text-base italic text-amber-glow amber-glow">
-                ◉ {shown.subtext}
+                ◉ {t(shown.subtext, { ctx: tree.id })}
               </p>
             )}
           </>
@@ -589,9 +591,9 @@ export function DialogOverlay() {
                   />
                 ) : (
                   <span>
-                    {choice.text}
+                    {t(choice.text, { ctx: tree.id })}
                     {wasAsked(tree.id, choice.text) && (
-                      <span className="sr-only"> (schon gefragt)</span>
+                      <span className="sr-only"> ({t("schon gefragt")})</span>
                     )}
                   </span>
                 )}
@@ -606,7 +608,7 @@ export function DialogOverlay() {
               }}
               className="tap self-end rounded-sm border border-amber-glow/40 px-3 py-1 text-xs uppercase tracking-widest text-amber-glow hover:bg-amber-glow/10"
             >
-              {line.end || !line.next ? "▣ Beenden" : "▸ Weiter"}
+              {line.end || !line.next ? `▣ ${t("Beenden")}` : `▸ ${t("Weiter")}`}
             </button>
           )}
         </div>
