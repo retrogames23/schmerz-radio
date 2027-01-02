@@ -1,6 +1,6 @@
 # 2615: Bauplan für den ehrlichen Weg bei Bodo
 
-Stand: 2.1.2027. Etappe 1 ist gebaut (`src/game/dialogs/bodo2615.ts`), Etappe 2 ist offen.
+Stand: 2.1.2027. Beide Etappen sind gebaut (`src/game/dialogs/bodo2615.ts`).
 Alle vier Entscheidungen aus Abschnitt 8 sind wie empfohlen getroffen.
 
 ## 1. Worum es geht
@@ -101,8 +101,8 @@ Ohne Kommentar des Spiels, jeweils ein oder zwei Sätze:
   Vint macht nicht auf, aber sie hat zurückgeklopft.“
 - **Freitag, Ennis:** „Bodo war da. Ich habe gefragt, was er will, und er hat
   gesagt: nichts.“
-- **Samstag, Bodo über Heises Anrufe:** „Gestern hat er wieder gefragt, ob sich
-  jemand beschwert hat. Ich habe gesagt: Ja. Ich.“
+- **Samstag, Bodo über Heise:** „Gestern war er wieder da. Ob sich jemand beschwert
+  hat. Ich habe gesagt: Ja. Ich.“ In 4603 erzählt Torben dasselbe aus seiner Sicht.
 - **Ende 5, in der Laube:** Bodo setzt sich neben den Nachbarn aus 2615 und stellt
   sich vor. Mehr nicht.
 - **Abspann:** Bodo geht jeden Abend den Gang entlang und klopft an. In Ende 1, 2, 3

@@ -54,6 +54,11 @@ export function sundayDoor(api: GameApi) {
     ...(api.hasFlag("metBodo")
       ? ["Bodo hat Bretter mitgebracht. „Für eine Bank“, sagt er. „Die waren übrig.“"]
       : []),
+    ...(api.hasFlag("bodo2615Told")
+      ? [
+          "Dann geht er hinein und setzt sich neben den Nachbarn aus 2615. „Marschke“, sagt er. „2612.“",
+        ]
+      : []),
     ...(api.hasFlag("act3BagDelivered") && !miraLiedTo(api.hasFlag)
       ? ["Mira sitzt auf der Schwelle. Sie hat ihr Heft dabei und schreibt nichts hinein."]
       : []),

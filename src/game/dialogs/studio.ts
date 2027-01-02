@@ -412,8 +412,17 @@ export const studioDialogs: Record<string, DialogTree> = {
       l(
         "t4",
         "TORBEN",
-        "Ich rufe jede Woche an und frage. Es hat sich nie jemand beschwert. Ich weiß nicht, ob mich das beruhigt.",
+        "Ich gehe jede Woche zum Hausmeister und frage. Es hat sich nie jemand beschwert. Ich weiß nicht, ob mich das beruhigt.",
+        "t4b",
+        { hiddenWhen: ["bodo2615Told"] },
+      ),
+      // Nach dem Gespräch über 2615 (bodo2615.ts).
+      l(
+        "t4b",
+        "TORBEN",
+        "Ich gehe jede Woche zum Hausmeister und frage. Gestern hat sich zum ersten Mal jemand beschwert. Er selbst.",
         "t1",
+        { requires: ["bodo2615Told"] },
       ),
       l(
         "t1",

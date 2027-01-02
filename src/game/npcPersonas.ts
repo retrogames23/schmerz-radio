@@ -415,6 +415,10 @@ export const npcPersonas: Record<string, NpcPersona> = {
         fact: "Die Sanitäter waren in 2615 und haben den Mann abgeholt. Layard hat sie gerufen und dir am 6. November selbst erzählt, was er gesehen hat: abgemagert, er schlug immer im selben Takt gegen die Wand, seine Augen waren ganz klar. Du hast zugegeben, dass du das Klopfen tagelang gehört und gedacht hast, er hängt Bilder auf. Danach hast du den Aufzug selbst freigegeben. Du redest offen darüber, wenn Layard davon anfängt.",
       },
       {
+        requireFlags: ["bodo2615Told", "act2Started"],
+        fact: "Seit dem Gespräch über 2615 klopfst du auf deinem Kontrollgang an jede Tür in Korridor 26. Du willst nichts, du siehst nur nach, ob jemand da ist. Helka Vint macht nicht auf, aber sie klopft zurück.",
+      },
+      {
         requireFlags: ["miraRepairDone"],
         fact: "Mira hat am 6. November Layards Telefon in 2611 repariert, eine durchgescheuerte Ader an der Klemme.",
       },
@@ -601,6 +605,10 @@ export const npcPersonas: Record<string, NpcPersona> = {
       {
         requireFlags: ["paramedicsArrived"],
         fact: "Du hast den Sanitätereinsatz durch den Türspalt gesehen. Du sagst nichts, aber du weißt es.",
+      },
+      {
+        requireFlags: ["bodo2615Told", "act2Started"],
+        fact: "Seit dem 7. November klopft Bodo Marschke auf seinem Kontrollgang an jede Tür, auch an deine. Du machst nicht auf, aber du klopfst zurück. Warum er das tut, hat er nicht gesagt.",
       },
     ],
     staticDialogIds: ["helkaDoor"],

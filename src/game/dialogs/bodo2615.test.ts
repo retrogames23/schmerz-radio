@@ -4,6 +4,9 @@ import { scenes } from "../scenes";
 import { npcPersonas, personaFlags } from "../npcPersonas";
 import { buildSystemPrompt } from "../promptBuilder";
 import type { GameApi, StoryFlag } from "../types";
+import { abspannPanels, type EndingNo } from "../abspann";
+import { dialogs } from "./index";
+import { sundayDoor } from "./sonntag";
 import { bodoDialogs } from "./bodo";
 import { bodo2615Dialogs } from "./bodo2615";
 
@@ -131,5 +134,50 @@ describe("Bodo und die 2615", () => {
     const after = prompt("metBodo", "paramedicsArrived", "bodo2615Told");
     assert.match(after, /redest offen darüber/);
     assert.doesNotMatch(after, /weichst du aus/);
+  });
+
+  /** Alle Texte eines Gesprächs, die bei diesen Merkern zu sehen sind. */
+  const visible = (id: string, ...flags: StoryFlag[]) =>
+    Object.values(dialogs[id].lines)
+      .filter(
+        (x) =>
+          (x.requires ?? []).every((f) => flags.includes(f)) &&
+          !(x.hiddenWhen ?? []).some((f) => flags.includes(f)),
+      )
+      .map((x) => x.text)
+      .join(" ");
+
+  it("klingt am Freitag und am Samstag nach, sonst bleibt alles beim Alten", () => {
+    const friday: StoryFlag[] = ["act2Started", "bodoKnownAct1", "ennisKnownAct1"];
+    const cases: [string, StoryFlag[], RegExp, RegExp][] = [
+      ["bodoSmalltalk", friday, /an jede Tür geklopft/, /heute einen Termin/],
+      ["ennisSmalltalk", friday, /Der Hausmeister war eben da/, /Gut geschlafen/],
+      ["bodoHeise", [], /Ich habe gesagt: Ja\. Ich\./, /Nur, ob sich jemand beschwert hat/],
+      ["studioTorben", [], /Er selbst\./, /nie jemand beschwert/],
+    ];
+    for (const [id, flags, told, plain] of cases) {
+      assert.match(visible(id, ...flags, "bodo2615Told"), told, id);
+      assert.doesNotMatch(visible(id, ...flags), told, id);
+      assert.match(visible(id, ...flags), plain, id);
+    }
+  });
+
+  it("klingt in der Laube und im Abspann nach", () => {
+    const sunday = (...flags: StoryFlag[]) => {
+      let text = "";
+      sundayDoor({
+        hasFlag: (f: StoryFlag) => flags.includes(f),
+        showText: (lines: string[]) => void (text = lines.join(" ")),
+      } as unknown as GameApi);
+      return text;
+    };
+    assert.match(sunday("metBodo", "bodo2615Told"), /„Marschke“, sagt er/);
+    assert.doesNotMatch(sunday("metBodo"), /„Marschke“/);
+    const evening = (end: EndingNo) =>
+      abspannPanels(end, (f) => f === "metBodo" || f === "bodo2615Told")
+        .find((p) => p.id === "bodo")!
+        .lines.join(" ");
+    for (const end of [1, 2, 3, 5] as EndingNo[]) assert.match(evening(end), /seit Februar/);
+    assert.match(evening(4), /niemand auf/);
   });
 });

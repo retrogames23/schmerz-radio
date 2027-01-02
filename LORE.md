@@ -641,3 +641,9 @@ vorgetragene Härte, Verwaltung als Tragödie und Geborgenheit zugleich.
   einmal eingesehen. Versetzt wurde Korr wegen eines Flugblatts. Ob die Meldung
   mitgezählt hat, bleibt offen und wird nirgends aufgelöst. Ennis und Layard
   wissen davon nur, was Layard herausfindet und weitersagt.
+- **2027-01-02** — Bodo und 2615 (`docs/BODO_PLAN.md`): Bodo hat das Klopfen aus
+  2615 tagelang gehört und nicht nachgesehen. Die Wartungssperre setzt das System
+  von allein und schreibt den Hausmeister darunter. Erzählt Layard ihm am 6. November,
+  was er gesehen hat, klopft Bodo ab Freitag auf jedem Kontrollgang an alle Türen in
+  Korridor 26. Torben Heise kommt vorbei, um zu fragen; ans Telefon geht Bodo seit
+  zwölf Jahren nicht.
