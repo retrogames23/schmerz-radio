@@ -259,6 +259,9 @@ const FLAG_NO_WRITER_OK = new Set([
   "askedPhilippePhone",
   "askedEnnisPhone",
   "askedHelkaPhone",
+  "duelTrainingWon1",
+  "duelTrainingWon2",
+  "duelTrainingWon3",
 ]);
 
 // ── 4. Tote Flags / Items ─────────────────────────────────────────

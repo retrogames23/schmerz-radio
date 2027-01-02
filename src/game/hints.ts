@@ -269,8 +269,8 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) => a.hasItem("formblatt17V") || a.hasItem("formblatt17VForged"),
     hints: [
       "Vossbeck nimmt keinen Bewohner an, der ohne Formblatt 17/V kommt. Das Formblatt gibt es nur an einer Stelle, und nur nach einer Prüfung.",
-      "Herr Brust am rechten Tresen der Kantine 3602 prüft, ob du „satisfaktionsfähig“ bist. Gewinn drei Trainingsfälle in Folge. Verlierst du, nennt er dir die richtige Antwort, und sie steht danach in deinem Phrasenbuch.",
-      "Sprich Brust an, wähle „Trainingsfall“ und gewinn drei in Folge. Die ersten drei kommen immer in derselben Reihenfolge. Danach gibt er dir das Formblatt 17/V. Kommst du nach dem ersten Fall nicht weiter, geh zu Frau Kowalk. Sie kennt einen anderen Weg.",
+      "Herr Brust am rechten Tresen der Kantine 3602 prüft, ob du „satisfaktionsfähig“ bist. Bestehe drei Trainingsfälle. Verlierst du einen, nennt er dir die richtigen Antworten, und du kannst ihn sofort wiederholen.",
+      "Sprich Brust an, wähle „Trainingsfall“ und bestehe drei. Zwei Antworten für den dritten kennen Bodo (2612) und Helka (2610), frag vorher Frau Kowalk danach. Darfst du selbst eröffnen, lass Brust etwas suchen. Kommst du gar nicht weiter, geh zu Frau Kowalk. Sie kennt einen anderen Weg.",
     ],
   },
   // 13b2) Kowalks anderer Weg zum Formblatt
@@ -303,7 +303,7 @@ export const HINT_QUESTS: HintQuest[] = [
   // 14) Endduell bei Vossbeck — Tagescode erstreiten
   {
     id: "act1.vossbeckDuel",
-    title: "Vossbeck im Endduell schlagen — Tagescode",
+    title: "Bei Vossbeck vorsprechen — Tagescode",
     priority: 14,
     isActive: (a) =>
       (a.hasItem("formblatt17V") || a.hasItem("formblatt17VForged")) &&
@@ -311,8 +311,8 @@ export const HINT_QUESTS: HintQuest[] = [
     isResolved: (a) => a.hasFlag("calledForCode"),
     hints: [
       "Du hast das Formblatt. Jetzt zählt nur noch das eine Gespräch, bei Vossbeck nebenan in 3603.",
-      "Vossbeck führt das Endduell: vier Runden, zwei Treffer. Seine Sätze klingen anders als die von Brust, meinen aber dasselbe. Die Antworten aus dem Training passen.",
-      "Geh in Tür 3603 (Kantinenverwaltung) und gib das Formblatt 17/V ab. Such in jeder Runde im Phrasenbuch die Antwort, die auf denselben Einwand passt: Tradition, Vorgesetzte oder Sprechzeit. Nach zwei Treffern ist der Tagescode freigegeben.",
+      "Auch bei Vossbeck gibt es vier Runden, und zwei Treffer genügen. Seine Sätze klingen anders als die von Brust, meinen aber dasselbe. Die Antworten aus dem Training passen.",
+      "Geh in Tür 3603 (Kantinenverwaltung) und gib das Formblatt 17/V ab. Such in jeder Runde im Phrasenbuch die Antwort, die auf denselben Einwand passt: Tradition, Vorgesetzte oder Sprechzeit. Darfst du selbst eröffnen, sag ihm, dass ihm etwas entgangen ist. Nach zwei Treffern ist der Tagescode freigegeben.",
     ],
   },
 
@@ -485,7 +485,7 @@ export const HINT_QUESTS: HintQuest[] = [
     hints: [
       "Philippe hat dich um seine B3-Ration gebeten und dir seine Vollmacht 4317 mitgegeben. In der Kantine 3602 ist man sich über die Zuständigkeit nicht einig. Das kann ein Vorteil sein.",
       "Leg die Vollmacht bei Frau Kowalk vor. Erst sagt Brust nein. Dann hilft entweder etwas Persönliches (frag Kowalk vorher nach ihrer Tochter) oder Brusts eigenes Regelwerk (frag ihn vorher, welcher Aushang gilt).",
-      "Frag Kowalk nach ihrer Tochter oder Brust nach dem geltenden Aushang. Sag dann bei Kowalk „Ich habe eine Vollmacht“ und wähl am Ende die neue Antwort. Hast du das Duell gegen Vossbeck schon gewonnen, hilft auch ein Besuch bei ihm in 3603. Bring die Dose anschließend zu Philippe in 2613.",
+      "Frag Kowalk nach ihrer Tochter oder Brust nach dem geltenden Aushang. Sag dann bei Kowalk „Ich habe eine Vollmacht“ und wähl am Ende die neue Antwort. Hast du Vossbeck schon überzeugt, hilft auch ein Besuch bei ihm in 3603. Bring die Dose anschließend zu Philippe in 2613.",
     ],
   },
 

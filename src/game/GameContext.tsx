@@ -292,7 +292,6 @@ export function GameProvider({
   );
   const learnedParagraphsRef = useRef(learnedParagraphs);
   learnedParagraphsRef.current = learnedParagraphs;
-  const brustWinStreakRef = useRef(restored?.brustWinStreak ?? 0);
   const duelHitsRef = useRef(0);
   const [marvState, setMarvStateInternal] = useState<MarvSaveState>(
     () => restored?.marvState ?? INITIAL_MARV_STATE,
@@ -391,7 +390,6 @@ export function GameProvider({
       dsaCharacter: dsaCharacterRef.current,
       dsaSessionId: dsaSessionIdRef.current,
       learnedParagraphs: Array.from(learnedParagraphsRef.current),
-      brustWinStreak: brustWinStreakRef.current,
       marvState: marvStateRef.current,
       courtMs: courtTime(),
       askedChoices: askedList(),
@@ -413,7 +411,6 @@ export function GameProvider({
     setEnding(r.ending);
     learnedParagraphsRef.current = r.learnedParagraphs;
     setLearnedParagraphs(r.learnedParagraphs);
-    brustWinStreakRef.current = r.brustWinStreak;
     duelHitsRef.current = 0;
     marvStateRef.current = r.marvState;
     setMarvStateInternal(r.marvState);
@@ -679,14 +676,6 @@ export function GameProvider({
           }
           return n;
         });
-      },
-      getBrustWinStreak: () => brustWinStreakRef.current,
-      bumpBrustWinStreak: () => {
-        brustWinStreakRef.current += 1;
-        return brustWinStreakRef.current;
-      },
-      resetBrustWinStreak: () => {
-        brustWinStreakRef.current = 0;
       },
       bumpDuelHit: () => {
         duelHitsRef.current += 1;

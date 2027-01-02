@@ -16,7 +16,7 @@ describe("Spielstand wiederherstellen", () => {
         resonance: 12,
         ending: false,
         savedAt: "2026-12-30T10:00:00Z",
-        brustWinStreak: 2,
+        brustWinStreak: 2, // aus älteren Ständen, wird übergangen
         dsaSessionId: "abc",
         marvState: { empathyScore: 4, unlocked: true, oiled: false, messageCount: 3 },
       }),
@@ -26,16 +26,16 @@ describe("Spielstand wiederherstellen", () => {
     assert.equal(r.scene, "pub");
     assert.ok(r.flags.has("marvUnlocked"));
     assert.equal(r.inventory[0].count, 2);
-    assert.equal(r.brustWinStreak, 2);
     assert.equal(r.marvState.unlocked, true);
     assert.equal(r.dsaSessionId, "abc");
   });
 
   it("füllt alte Stände auf und fängt unbekannte Räume ab", () => {
-    const r = restorePersisted({ scene: "wegGefallen", flags: ["duelTrainingWon1"] }, known);
+    const r = restorePersisted({ scene: "wegGefallen", flags: ["learnedAttackTuerschild"] }, known);
     assert.ok(r);
     assert.equal(r.scene, "apartment");
-    assert.equal(r.brustWinStreak, 1);
+    assert.ok(r.learnedParagraphs.has("c-sprechzeit"));
+    assert.ok(!r.learnedParagraphs.has("c-vorgesetzte"));
     assert.ok(r.learnedParagraphs.size > 0);
     assert.ok(r.dsaSessionId);
   });

@@ -178,6 +178,12 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         text: "Zwei. Bodo aus 2612 — wegen einer Wassermarke. Und die Helka, Sortierung. Beide haben Brust mit einem einzigen Satz stehen lassen. Fragen Sie die, nicht mich. Ich schenke hier nur aus.",
         subtext:
           "Sie sagt die beiden Namen so beiläufig, dass es fast wie ein Auftrag klingt.",
+        next: "kPhrase2",
+      },
+      kPhrase2: {
+        id: "kPhrase2",
+        speaker: "KOWALK",
+        text: "Und wenn Sie selbst anfangen dürfen: Mit Vorschriften kommen Sie ihm nicht bei, die kann er auswendig. Er weiß bloß nie, wo er etwas hingelegt hat.",
         choices: [
           {
             text: "[ Bodo und Helka. Notiert. ]",
@@ -820,7 +826,14 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       bVossbeckHint: {
         id: "bVossbeckHint",
         speaker: "BRUST",
-        text: "Drei in Folge. Korrekt notiert. — Direkt nebenan, Tür 3603, Kantinenverwaltung. Dahinter sitzt Vossbeck. Er weiß bereits, dass Sie kommen. Klopfen Sie nicht. Vossbeck hört auf Aushänge, nicht auf Hände.",
+        text: "Drei Fälle, korrekt notiert. — Direkt nebenan, Tür 3603, Kantinenverwaltung. Dahinter sitzt Vossbeck. Er weiß bereits, dass Sie kommen. Klopfen Sie nicht. Vossbeck hört auf Aushänge, nicht auf Hände.",
+        next: "bVossbeckHint2",
+      },
+      bVossbeckHint2: {
+        id: "bVossbeckHint2",
+        speaker: "BRUST",
+        text: "Und lassen Sie ihn nichts suchen. Er findet alles. Er mag nur nicht hören, dass ihm etwas entgangen ist.",
+        subtext: "Brust sagt es mit Bewunderung. Er sieht dabei auf seine drei Stapel.",
         next: "b0",
       },
       bHyg1: {
@@ -957,7 +970,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
         next: "vAfter",
         choices: [
           {
-            text: "[ Endduell beginnen ]",
+            text: "[ Mit der Vorsprache beginnen ]",
             action: (api) => api.setFlag("metVossbeck"),
             nextDialog: "vossbeckDuel",
           },
@@ -1028,7 +1041,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
   },
   // Vossbeck winkt jeden Bewohner ab, der sich nicht vorher bei Brust
   // qualifiziert hat — Tür 3603 ist offen, der Vorgang aber nicht.
-  // Solange Layard noch keinen freigegebenen Vorgang hat (drei Trainingssiege
+  // Solange Layard noch keinen freigegebenen Vorgang hat (drei bestandene Fälle
   // bei Brust → vossbeckSummoned), winkt Vossbeck ihn ohne Federlesens ab.
   vossbeckUnready: {
     id: "vossbeckUnready",
@@ -1088,7 +1101,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       u3: {
         id: "u3",
         speaker: "VOSSBECK",
-        text: "Brust hat Ihnen einen ersten Trainingssieg notiert. Zwei fehlen — dann gibt er Ihnen das Formblatt.",
+        text: "Brust hat Ihnen einen ersten Fall notiert. Zwei fehlen — dann gibt er Ihnen das Formblatt.",
         next: "u4",
       },
       u4: { id: "u4", speaker: "VOSSBECK", text: "Zurück zum Tresen. Tür ist da.", end: true },
@@ -1115,7 +1128,7 @@ export const cafeteriaDialogs: Record<string, DialogTree> = {
       u3: {
         id: "u3",
         speaker: "VOSSBECK",
-        text: "Brust hat Ihnen zwei Trainingssiege notiert. Einen noch — dann gibt er Ihnen das Formblatt.",
+        text: "Brust hat Ihnen zwei Fälle notiert. Einer noch — dann gibt er Ihnen das Formblatt.",
         next: "u4",
       },
       u4: { id: "u4", speaker: "VOSSBECK", text: "Zurück zum Tresen. Tür ist da.", end: true },

@@ -1,3 +1,4 @@
+import { passedCases } from "../dialogs/bureaucracyDuel";
 import kantinenverwaltungBg from "@/assets/scene-kantinenverwaltung-3603.jpg";
 import type { Scene } from "../types";
 import { getMiraEndState } from "../miraState";
@@ -52,12 +53,12 @@ export const kantinenverwaltung3603Scenes: Record<string, Scene> = {
               return;
             }
             // Ohne Formblatt 17/V auf Vorsprache schaut Vossbeck gar nicht
-            // erst auf. Egal, ob Layard schon Trainingssiege bei Brust hat.
-            const streak = api.getBrustWinStreak();
+            // erst auf. Egal, wie viele Fälle Layard bei Brust bestanden hat.
+            const passed = passedCases(api);
             api.startDialog(
-              streak >= 2
+              passed >= 2
                 ? "vossbeckUnreadyTwo"
-                : streak === 1
+                : passed === 1
                   ? "vossbeckUnreadyOne"
                   : "vossbeckUnready",
             );

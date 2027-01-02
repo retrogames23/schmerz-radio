@@ -272,15 +272,6 @@ export const externalSteps: ExternalStep[] = [
     gibt: { flags: ["act2Started"] },
   },
   {
-    id: "ext.duelTraining",
-    quelle: "src/game/bureaucracyDuel.ts (Trainingsfälle bei Brust)",
-    braucht: { flags: ["metBrust"] },
-    gibt: {
-      flags: ["duelTrainingWon1", "duelTrainingWon2", "duelTrainingWon3", "vossbeckSummoned"],
-    },
-    variant: "win",
-  },
-  {
     id: "ext.duelEndgameWin",
     quelle: "src/game/bureaucracyDuel.ts (Endduell)",
     braucht: { flags: ["duelStarted"] },

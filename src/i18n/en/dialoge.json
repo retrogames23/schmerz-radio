@@ -5,7 +5,7 @@
     "Ihr Vorgang liegt im Stapel ganz unten.": "Your case is at the very bottom of the pile.",
     "Dann drehen Sie den Stapel um.": "Then turn the pile over.",
     "Dafür bin ich nicht zuständig.": "That does not fall to me.",
-    "Erstaunlich. Auf Ihrem Schild steht das Gegenteil.": "Astonishing. Your sign says the opposite.",
+    "Wofür sind Sie denn zuständig? Dann nehme ich das.": "What does fall to you, then? I will take that.",
     "Dafür bräuchten Sie einen Termin.": "You would need an appointment for that.",
     "Den haben wir doch gerade.": "We are having it now.",
     "Ihr Antrag ist abgelehnt. Eine reine Formsache.": "Your application is refused. A pure formality.",
@@ -14,12 +14,12 @@
     "Wunderbar. Holen Sie ihn. Ich warte.": "Wonderful. Fetch them. I will wait.",
     "Ohne Aktenzeichen nehme ich das gar nicht erst an, Bewohner.": "Without a case number I do not even accept this, Resident.",
     "Dann vergeben Sie eins. Der Stempel liegt vor Ihnen.": "Then assign one. The stamp is in front of you.",
-    "Der Dienstweg führt über Sektor Vier, nicht über meinen Tresen.": "The official channel runs through Sector Four, not across my counter.",
-    "Dann nehme ich die Abkürzung. Ich stehe gerade davor.": "Then I will take the short cut. I am standing in front of it.",
+    "Das geht nur über den Dienstweg.": "That has to go through the official channel.",
+    "Auf dem bin ich gekommen. Er endet an Ihrem Tresen.": "That is how I got here. It ends at your counter.",
     "Sie verwenden den falschen Vordruck. So kann das nichts werden.": "You are using the wrong form. Nothing can come of it like this.",
     "So schnell erkannt? Dann liegt der richtige ja griffbereit.": "Spotted so quickly? Then the right one must be close at hand.",
     "Die Sprechzeit ist vorbei. Kommen Sie morgen. Vielleicht.": "Consultation hours are over. Come tomorrow. Perhaps.",
-    "Dann machen Sie gerade Überstunden. Ich verrate nichts.": "Then you are working overtime. I will not tell anyone.",
+    "Lesen Sie mir bitte einmal die Zeiten auf Ihrem Schild vor. Laut.": "Please read me the hours on your sign. Aloud.",
     "Ohne zweite Unterschrift ist das nur Papier.": "Without a second signature, that is only paper.",
     "Dann sind Sie der Zweite. Hier unten, bitte.": "Then you are the second. Down here, please.",
     "Aus Datenschutzgründen darf ich Ihnen dazu nichts sagen.": "For reasons of data protection, I can tell you nothing about that.",
@@ -61,7 +61,23 @@
     "tschüss, ich muss noch in den stall.": "bye, still have to see to the barn.",
     "knoten ist wieder oben. wer ist da?": "node is up again. who's here?",
     "guten abend! ich hab neue argumente mitgebracht.": "good evening! i've brought new arguments.",
-    "hallo zusammen. ich hab tee, ich hab zeit.": "hello all. i have tea, i have time."
+    "hallo zusammen. ich hab tee, ich hab zeit.": "hello all. i have tea, i have time.",
+    "Ich weiß. Ich gehe jeden Morgen hindurch. — Punkt Worag.": "I know. I walk through it every morning. — Point to Worag.",
+    "Deshalb sind die Jalousien unten. — Punkt Worag.": "That is why the blinds are down. — Point to Worag.",
+    "Dann läge mein eigener oben. — Punkt Worag.": "Then my own would be on top. — Point to Worag.",
+    "Das hat noch niemand gefragt. — Punkt Worag.": "No one has ever asked that. — Point to Worag.",
+    "Dann ist es mein erster heute. — Punkt Worag.": "Then it is my first today. — Point to Worag.",
+    "Genehmigt. — Das Wort habe ich lange nicht benutzt. — Punkt Worag.": "Approved. — I have not used that word for a long time. — Point to Worag.",
+    "Der sitzt nebenan. Er war seit dem Frühjahr nicht hier. Ich lege ihm trotzdem alles hin. — Punkt Worag.": "He sits next door. He has not been in here since the spring. I put everything out for him all the same. — Point to Worag.",
+    "Das wird nicht nötig sein. Ich schreibe ihm seit Jahren. Er antwortet nicht. — Punkt Worag.": "That will not be necessary. I have been writing to him for years. He does not answer. — Point to Worag.",
+    "Ich habe noch nie eines vergeben. Nehmen Sie die Sieben. — Punkt Worag.": "I have never assigned one. Take seven. — Point to Worag.",
+    "Hier kommt selten jemand an. — Punkt Worag.": "It is rare for anyone to arrive. — Point to Worag.",
+    "Es ist der letzte. Ich hatte ihn aufgehoben. — Punkt Worag.": "It is the last one. I had been saving it. — Point to Worag.",
+    "Da steht eine Stunde länger. Ich weiß. Ich hoffe jeden Tag, dass es keiner liest. — Punkt Worag.": "It says one hour longer. I know. Every day I hope that no one reads it. — Point to Worag.",
+    "Mein Schild hängt außen. — Es ist sicher richtig. — Punkt Worag.": "My sign hangs on the outside. — I am sure it is correct. — Point to Worag.",
+    "Sonst werde ich immer nur als Zeuge gebraucht. — Punkt Worag.": "Otherwise I am only ever needed as a witness. — Point to Worag.",
+    "Dann sage ich es Ihnen leise. Es steht nichts drin. — Punkt Worag.": "Then I will tell you quietly. There is nothing in it. — Point to Worag.",
+    "Das hat man mir nicht gesagt. Ich warte auch. — Punkt Worag.": "I was not told. I am waiting as well. — Point to Worag."
   },
   "insa1": {
     "[ Layard hebt den Hörer. Wählt 001. Eine Frauenstimme. ]": "[ Layard lifts the receiver. Dials 001. A woman's voice. ]",
@@ -148,7 +164,8 @@
     "Zwei. Bodo aus 2612 — wegen einer Wassermarke. Und die Helka, Sortierung. Beide haben Brust mit einem einzigen Satz stehen lassen. Fragen Sie die, nicht mich. Ich schenke hier nur aus.": "Two. Bodo from 2612 — over a water token. And Helka, from Sorting. Both of them left Brust standing there with a single sentence. Ask them, not me. I only serve here.",
     "Sie sagt die beiden Namen so beiläufig, dass es fast wie ein Auftrag klingt.": "She says the two names so casually that it almost sounds like an assignment.",
     "Umsehen ist nicht verboten. Mitnehmen schon.": "Looking around is not forbidden. Taking things is.",
-    "Brust ist neu. Brust glaubt, was im neuesten Aushang steht. Ich halte mich an das, was funktioniert. Manchmal überschneidet sich das. Manchmal nicht. Wir streiten nicht über Hygiene, Worag. Wir streiten darüber, wer nachher schuld ist.": "Brust is new. Brust believes what the latest notice says. I go by what works. Sometimes the two overlap. Sometimes not. We are not arguing about hygiene, Worag. We are arguing about whose fault it will have been."
+    "Brust ist neu. Brust glaubt, was im neuesten Aushang steht. Ich halte mich an das, was funktioniert. Manchmal überschneidet sich das. Manchmal nicht. Wir streiten nicht über Hygiene, Worag. Wir streiten darüber, wer nachher schuld ist.": "Brust is new. Brust believes what the latest notice says. I go by what works. Sometimes the two overlap. Sometimes not. We are not arguing about hygiene, Worag. We are arguing about whose fault it will have been.",
+    "Und wenn Sie selbst anfangen dürfen: Mit Vorschriften kommen Sie ihm nicht bei, die kann er auswendig. Er weiß bloß nie, wo er etwas hingelegt hat.": "And if you are allowed to begin: regulations will not get you anywhere with him, he knows them by heart. He just never knows where he has put anything."
   },
   "cafeteriaBrust": {
     "Bewohner Worag. Identität gegengezeichnet. Anliegen?": "Resident Worag. Identity countersigned. Concerning?",
@@ -161,7 +178,9 @@
     "Das ist das erste Mal, dass er die Stimme leiser macht.": "It is the first time he has lowered his voice.",
     "Heute Morgen drei Sendungen ausgegangen. Eingehend: keine. Das Licht oben blinkt seit gestern. Frau Kowalk sagt, das blinkt manchmal einfach.": "Three items sent this morning. Received: none. The light up there has been blinking since yesterday. Frau Kowalk says it just blinks sometimes.",
     "Das Licht oben blinkt noch immer. Ich habe es gemeldet. Die Meldung ging mit der Rohrpost.": "The light up there is still blinking. I have reported it. The report went by pneumatic post.",
-    "Drei in Folge. Korrekt notiert. — Direkt nebenan, Tür 3603, Kantinenverwaltung. Dahinter sitzt Vossbeck. Er weiß bereits, dass Sie kommen. Klopfen Sie nicht. Vossbeck hört auf Aushänge, nicht auf Hände.": "Three in a row. Correctly noted. — Next door, 3603, Canteen Administration. Behind it sits Vossbeck. He already knows you are coming. Do not knock. Vossbeck responds to notices, not to hands."
+    "Drei Fälle, korrekt notiert. — Direkt nebenan, Tür 3603, Kantinenverwaltung. Dahinter sitzt Vossbeck. Er weiß bereits, dass Sie kommen. Klopfen Sie nicht. Vossbeck hört auf Aushänge, nicht auf Hände.": "Three cases, correctly noted. — Next door, 3603, Canteen Administration. Behind it sits Vossbeck. He already knows you are coming. Do not knock. Vossbeck responds to notices, not to hands.",
+    "Und lassen Sie ihn nichts suchen. Er findet alles. Er mag nur nicht hören, dass ihm etwas entgangen ist.": "And do not make him look for anything. He finds everything. He only dislikes hearing that something has escaped him.",
+    "Brust sagt es mit Bewunderung. Er sieht dabei auf seine drei Stapel.": "Brust says it with admiration. As he does so, he is looking at his three piles."
   },
   "cafeteriaVossbeck": {
     "Oberverwalter Vossbeck. Kantinenverwaltung E67, Bürokratiemeisterschaft.": "Chief Administrator Vossbeck. Canteen Administration E67, Mastery of Bureaucracy.",

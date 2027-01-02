@@ -114,7 +114,6 @@ class Game {
   disclosures = new Map<KnowledgeFlag, string>();
   paragraphs = new Set<string>(STARTER_COUNTERS ?? []);
   friday: Friday | null = null;
-  brustStreak = 0;
   duelHits = 0;
   radioOn = false;
   dsaCharacter: unknown = null;
@@ -246,9 +245,6 @@ class Game {
       this.paragraphs.add(p);
       if (!this.items.has("paragraphenNotizbuch")) this.give("paragraphenNotizbuch", 1);
     },
-    getBrustWinStreak: () => this.brustStreak,
-    bumpBrustWinStreak: () => ++this.brustStreak,
-    resetBrustWinStreak: () => void (this.brustStreak = 0),
     bumpDuelHit: () => ++this.duelHits,
     getDuelHits: () => this.duelHits,
     resetDuelHits: () => void (this.duelHits = 0),
